@@ -263,6 +263,22 @@ def skicka_notis(rubrik, text, lank=""):
 
 PROFIL_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,30}$")
 PROFILNAMN = re.compile(r"^\s*#\s*namn:\s*(.+?)\s*$", re.I)
+PROFILRAD_ID = re.compile(r"^\s*#\s*id:\s*([a-z0-9][a-z0-9-]{0,30})\s*$", re.I | re.M)
+
+
+def profil_filnamn(pid):
+    """Anonymt filnamn för en profil, så att namnen inte syns i repot. Appen räknar fram samma namn."""
+    kalla = os.environ.get("TMDB_KEY", "").strip()
+    return hashlib.sha256(f"zinefox-fil:{kalla}:{pid}".encode()).hexdigest()[:20] + ".krypt"
+
+
+def med_id(text, pid):
+    """Profilens id ligger som en rad i den krypterade filen."""
+    if PROFILRAD_ID.search(text):
+        return text
+    rader = text.splitlines()
+    plats = 1 if rader and PROFILNAMN.match(rader[0]) else 0
+    return "\n".join(rader[:plats] + [f"# id: {pid}"] + rader[plats:]).rstrip("\n") + "\n"
 
 
 def profilfiler():
@@ -277,10 +293,25 @@ def profilfiler():
                 else:
                     with open(gammal, encoding="utf-8") as g:
                         skriv_fil(ny, g.read())
-        ut = [(f[:-6], os.path.join(PROFIL_MAPP, f)) for f in sorted(os.listdir(PROFIL_MAPP))
-              if f.endswith(".krypt") and PROFIL_ID.match(f[:-6])]
+        # Ge varje profil ett anonymt filnamn. Har appen redan sparat under det nya namnet vinner den filen.
+        ut = {}
+        for f in sorted(os.listdir(PROFIL_MAPP)):
+            if not f.endswith(".krypt"):
+                continue
+            fil = os.path.join(PROFIL_MAPP, f)
+            text = las_fil(fil) or ""
+            m = PROFILRAD_ID.search(text)
+            pid = m.group(1).lower() if m else (f[:-6] if PROFIL_ID.match(f[:-6]) else None)
+            if not pid:
+                continue
+            mal = os.path.join(PROFIL_MAPP, profil_filnamn(pid))
+            if fil != mal:
+                if not os.path.exists(mal):
+                    skriv_fil(mal, med_id(text, pid))
+                os.remove(fil)
+            ut[pid] = mal
         if ut:
-            return ut
+            return sorted(ut.items())
     return [("standard", FOLJ_FIL)]
 
 

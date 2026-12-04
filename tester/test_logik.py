@@ -285,24 +285,36 @@ prof = {p["id"]: p for p in f7["profiler"]}
 assert set(prof) == {"elsa", "kristian"}, prof
 assert prof["elsa"]["namn"] == "Elsa" and prof["elsa"]["folj"] == ["tmdb:404", "nm0000303"]
 assert {p["imdb"] for p in f7["personer"]} == {"nm0000202", "tmdb:404", "nm0000303"}
-assert "# namn: Elsa" in z.las_fil(os.path.join(z.PROFIL_MAPP, "elsa.krypt"))
-assert "Ny Person" in z.las_fil(os.path.join(z.PROFIL_MAPP, "elsa.krypt")), "namn skrivs in i varje profil"
+assert "# namn: Elsa" in z.las_fil(os.path.join(z.PROFIL_MAPP, z.profil_filnamn("elsa")))
+assert "Ny Person" in z.las_fil(os.path.join(z.PROFIL_MAPP, z.profil_filnamn("elsa"))), "namn skrivs in i varje profil"
 # ärende för en viss profil
 json.dump({"issue": {"number": 9, "title": "Följ nm0000101", "body": "profil: elsa"}}, open(handelse, "w"))
 z.hantera_arende()
-assert "nm0000101" in z.las_lista(os.path.join(z.PROFIL_MAPP, "elsa.krypt"))[0]
-assert "nm0000101" not in z.las_lista(os.path.join(z.PROFIL_MAPP, "kristian.krypt"))[0]
+assert "nm0000101" in z.las_lista(os.path.join(z.PROFIL_MAPP, z.profil_filnamn("elsa")))[0]
+assert "nm0000101" not in z.las_lista(os.path.join(z.PROFIL_MAPP, z.profil_filnamn("kristian")))[0]
 
 # ---------- kryptering ----------
 filer = sorted(os.listdir(z.PROFIL_MAPP))
-assert "kristian.krypt" in filer and "elsa.krypt" in filer and "kristian.txt" not in filer and "elsa.txt" not in filer, filer
+assert z.profil_filnamn("kristian") in filer and z.profil_filnamn("elsa") in filer, filer
+assert not [f for f in filer if "kristian" in f or "elsa" in f], "inga profilnamn i filnamnen"
+assert "# id: elsa" in z.las_fil(os.path.join(z.PROFIL_MAPP, z.profil_filnamn("elsa")))
 assert "Ogiltig namn.txt" in filer, "ogiltiga filer rörs inte"
-for fil in [os.path.join(z.PROFIL_MAPP, "elsa.krypt"), z.FLODE_FIL, z.TILLSTAND_FIL]:
+for fil in [os.path.join(z.PROFIL_MAPP, z.profil_filnamn("elsa")), z.FLODE_FIL, z.TILLSTAND_FIL]:
     rad = open(fil, encoding="utf-8").read()
     for hemligt in ["Elsa", "nm0000303", "tmdb:404", "Ny Person", "Hennes film"]:
         assert hemligt not in rad, (fil, hemligt)
 assert not os.path.exists(z.FLODE_FIL[:-6] + ".json")
 assert json.load(open(os.path.join(os.path.dirname(z.FLODE_FIL), "nyckel.json")))["id"] == __import__("hashlib").sha256(b"zinefox-id:test").hexdigest()[:16]
+# en gammal kristian.krypt från appen ersätts av det anonyma namnet, och en nyare anonym fil vinner
+gammal_profil = os.path.join(z.PROFIL_MAPP, "kristian.krypt")
+z.skriv_fil(gammal_profil, "# namn: Kristian\nnm0000999\n")
+z.las_profiler()
+assert not os.path.exists(gammal_profil)
+assert "nm0000999" not in z.las_fil(os.path.join(z.PROFIL_MAPP, z.profil_filnamn("kristian"))), "den anonyma filen fanns redan och vinner"
+os.remove(os.path.join(z.PROFIL_MAPP, z.profil_filnamn("kristian")))
+z.skriv_fil(gammal_profil, "# namn: Kristian\nnm0000999\n")
+prof = {p["id"]: p for p in z.las_profiler()}
+assert prof["kristian"]["folj"] == ["nm0000999"] and prof["kristian"]["namn"] == "Kristian"
 # flödet är packat och skrivs inte om när bara tidsstämpeln ändrats
 assert json.load(open(z.FLODE_FIL)).get("gzip") is True
 innan = open(z.FLODE_FIL).read()

@@ -435,7 +435,7 @@ details[open]>summary::after{content:"\2212"}
 .pavatar{position:relative}
 .plas{position:absolute;right:-7px;bottom:-7px;width:30px;height:30px;border-radius:50%;background:var(--bg);color:var(--ink);display:grid;place-items:center;box-shadow:var(--skugga)}
 .plas svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-.texter label:first-child{margin-top:14px}
+.textgrupp{margin:26px 0 -6px;color:var(--mut)}
 
 .tomt{padding:40px 0 16px;max-width:520px}
 .tomt h2{margin:0 0 10px;font-size:26px;line-height:1.15;font-weight:800;letter-spacing:-.02em}
@@ -554,7 +554,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
 
     <section class="inst-del" id="inbjud" hidden>
       <h3>Bjud in</h3>
-      <p class="hint">Skriv namnet och gärna mobilnumret. Zinefox skapar en personlig kod och gör i ordning ett sms. Numret sparas inte.</p>
+      <p class="hint" data-text="inbjud-hjalp"></p>
       <form class="inbjud-form" id="inbjud-form" novalidate>
         <input id="inbjud-namn" type="text" maxlength="24" autocomplete="off" placeholder="Namn" aria-label="Namn">
         <input id="inbjud-tel" type="tel" autocomplete="off" placeholder="Mobilnummer, valfritt" aria-label="Mobilnummer">
@@ -1721,14 +1721,22 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   /* ---------- texter och logga som admin kan ändra ---------- */
   // Varje text har ett standardvärde. Ändringar sparas öppet i docs/data/sajt.json, eftersom startsidan behöver dem.
   const TEXTER = {
-    'grind-rubrik': {etikett: 'Startsidan: rubrik', std: 'Följ dem som gör filmerna du älskar.'},
-    'grind-text': {etikett: 'Startsidan: beskrivning', flerrad: true, std: 'Zinefox håller koll på skådespelare, regissörer och manusförfattare åt dig. När någon du följer dyker upp i ett nytt projekt hamnar det i ditt flöde, tillsammans med kommande premiärer, trailers och nyheter. Ett lugnt flöde utan reklam och algoritmer.'},
-    'grind-fraga': {etikett: 'Startsidan: frågan om kod', std: 'Har du en inbjudningskod?'},
-    'grind-hint': {etikett: 'Startsidan: hjälptext under kodfältet', flerrad: true, std: 'Zinefox är bara öppet för inbjudna just nu. Koden får du av den som bjöd in dig.'},
-    'grind-tidig': {etikett: 'Startsidan: märkning längst ner', std: 'Tidig version'},
-    'grind-fot': {etikett: 'Startsidan: text längst ner', flerrad: true, std: 'Zinefox byggs fortfarande. Funktioner kan ändras och ibland saknas något.'},
-    'valkommen': {etikett: 'Hälsning när någon kommer in', std: 'Välkommen {namn}! Sök efter någon att följa.', hjalp: '{namn} byts ut mot personens namn.'},
-    'sms': {etikett: 'Inbjudan i sms', flerrad: true, std: 'Hej {namn}! Här är din inbjudan till Zinefox. Öppna länken så kommer du in direkt:\n{lank}\n\nEller gå till {adress} och skriv koden {kod}.', hjalp: '{namn}, {kod}, {lank} och {adress} fylls i automatiskt.'},
+    'grind-rubrik': {grupp: 'Startsidan', etikett: 'Rubrik', std: 'Följ dem som gör filmerna du älskar.'},
+    'grind-text': {grupp: 'Startsidan', etikett: 'Beskrivning', flerrad: true, std: 'Zinefox håller koll på skådespelare, regissörer och manusförfattare åt dig. När någon du följer dyker upp i ett nytt projekt hamnar det i ditt flöde, tillsammans med kommande premiärer, trailers och nyheter. Ett lugnt flöde utan reklam och algoritmer.'},
+    'grind-fraga': {grupp: 'Startsidan', etikett: 'Frågan om kod', std: 'Har du en inbjudningskod?'},
+    'grind-hint': {grupp: 'Startsidan', etikett: 'Hjälptext under kodfältet', flerrad: true, std: 'Zinefox är bara öppet för inbjudna just nu. Koden får du av den som bjöd in dig.'},
+    'kod-form': {grupp: 'Startsidan', etikett: 'När koden har fel form', std: 'Koden har tio tecken, till exempel 7K2P9-QXM4H.'},
+    'kod-fel': {grupp: 'Startsidan', etikett: 'När koden inte finns', std: 'Den koden hittar vi inte. Kontrollera den eller be om en ny.'},
+    'hemskarm': {grupp: 'Startsidan', etikett: 'Tips om hemskärmen (iPhone)', flerrad: true, std: 'Tips: lägg Zinefox på hemskärmen först. Tryck på Dela i Safari, välj Lägg till på hemskärmen och skriv in koden i appen.'},
+    'grind-tidig': {grupp: 'Startsidan', etikett: 'Märkning längst ner', std: 'Tidig version'},
+    'grind-fot': {grupp: 'Startsidan', etikett: 'Text längst ner', flerrad: true, std: 'Zinefox byggs fortfarande. Funktioner kan ändras och ibland saknas något.'},
+    'sms': {grupp: 'Inbjudan', etikett: 'Inbjudan i sms', flerrad: true, std: 'Hej {namn}! Här är din inbjudan till Zinefox. Öppna länken så kommer du in direkt:\n{lank}\n\nEller gå till {adress} och skriv koden {kod}.', hjalp: '{namn}, {kod}, {lank} och {adress} fylls i automatiskt.'},
+    'valkommen': {grupp: 'Inbjudan', etikett: 'Hälsning när någon kommer in', std: 'Välkommen {namn}! Sök efter någon att följa.', hjalp: '{namn} byts ut mot personens namn.'},
+    'inbjud-hjalp': {grupp: 'Inbjudan', etikett: 'Hjälptext när du bjuder in', flerrad: true, std: 'Skriv namnet och gärna mobilnumret. Zinefox skapar en personlig kod och gör i ordning ett sms. Numret sparas inte.'},
+    'egen-kod': {grupp: 'Inbjudan', etikett: 'Text till din egen kod', flerrad: true, std: 'Öppna Zinefox på telefonen och skriv in koden. Du loggas in som admin, precis som här.'},
+    'pin-ny-rubrik': {grupp: 'Profil', etikett: 'Rubrik när pinkod erbjuds', std: 'Lås din profil med en pinkod'},
+    'pin-ny': {grupp: 'Profil', etikett: 'Text när pinkod erbjuds', flerrad: true, std: 'Välj fyra siffror. Pinkoden behövs när någon byter till din profil, till exempel på en surfplatta som ni delar. Du kan ändra den under kugghjulet.'},
+    'pin-las': {grupp: 'Profil', etikett: 'Text när pinkod efterfrågas', flerrad: true, std: 'Glömt den? Be den som är admin att ta bort pinkoden.'},
   };
   function txt(nyckel, ers = {}) {
     const egen = String((st.sajt.texter || {})[nyckel] || '').trim();
@@ -1762,10 +1770,12 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     st.sajt = ny; spara('zinefox-sajt', ny); tillampaSajt();
   }
   function ritaTexter() {
-    $('texter-falt').innerHTML = Object.entries(TEXTER).map(([k, t]) => `<label for="text-${k}">${esc(t.etikett)}</label>` +
+    const falt = ([k, t]) => `<label for="text-${k}">${esc(t.etikett)}</label>` +
       (t.flerrad ? `<textarea id="text-${k}" data-textfalt="${k}" rows="3">${esc(txt(k))}</textarea>`
                  : `<input id="text-${k}" data-textfalt="${k}" type="text" value="${esc(txt(k))}">`) +
-      (t.hjalp ? `<p class="hint">${esc(t.hjalp)}</p>` : '')).join('');
+      (t.hjalp ? `<p class="hint">${esc(t.hjalp)}</p>` : '');
+    $('texter-falt').innerHTML = ['Startsidan', 'Inbjudan', 'Profil'].map(g =>
+      `<p class="etikett textgrupp">${g}</p>` + Object.entries(TEXTER).filter(([, t]) => t.grupp === g).map(falt).join('')).join('');
   }
   $('texter-form').addEventListener('submit', e => {
     e.preventDefault();
@@ -1908,20 +1918,32 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const data = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, await dataNyckel(), bytes(text));
     return JSON.stringify({zinefox: 1, iv: tillB64(iv), data: tillB64(data)}) + '\n';
   }
-  // En profils följlista. sha gäller den krypterade filen och är null om bara den gamla .txt-filen finns.
+  // Profilfilerna har anonyma namn, så att profilnamnen inte syns i repot. Roboten räknar fram samma namn,
+  // och profilens id ligger som en rad i den krypterade filen.
+  async function profilSti(id) {
+    const h = await crypto.subtle.digest('SHA-256', bytes(`zinefox-fil:${String(inst.tmdb || '').trim()}:${id}`));
+    return 'profiler/' + [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 20) + '.krypt';
+  }
+  function medId(text, id) {
+    if (/^\s*#\s*id:/im.test(text)) return text;
+    const rader = text.split('\n'), plats = /^\s*#\s*namn:/i.test(rader[0] || '') ? 1 : 0;
+    rader.splice(plats, 0, `# id: ${id}`);
+    return rader.join('\n');
+  }
+  // En profils följlista. sha gäller filen med det anonyma namnet och är null om bara en äldre fil finns.
   async function lasProfilFil(id) {
-    for (const [sti, krypt] of [[`profiler/${id}.krypt`, true], [`profiler/${id}.txt`, false]]) {
+    for (const [sti, typ] of [[await profilSti(id), 'ny'], [`profiler/${id}.krypt`, 'krypt'], [`profiler/${id}.txt`, 'text']]) {
       const r = await fetch(`${ghUrl(sti)}?ref=main&t=${Date.now()}`, {cache: 'no-store', headers: ghHuvud()});
       if (r.status === 404) continue;
       if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'GitHub-nyckeln saknar behörighet' : 'GitHub svarade ' + r.status);
       const d = await r.json(), text = new TextDecoder().decode(franB64(d.content.replace(/\s/g, '')));
-      return krypt ? {text: await oppnaPaket(JSON.parse(text)), sha: d.sha} : {text, sha: null};
+      return {text: typ === 'text' ? text : await oppnaPaket(JSON.parse(text)), sha: typ === 'ny' ? d.sha : null};
     }
     return {text: '', sha: null};
   }
   async function skrivProfilFil(id, text, sha, meddelande) {
-    return fetch(ghUrl(`profiler/${id}.krypt`), {method: 'PUT', headers: ghHuvud({'Content-Type': 'application/json'}),
-      body: JSON.stringify({message: meddelande, branch: 'main', content: b64enc(await packaText(text)), ...(sha ? {sha} : {})})});
+    return fetch(ghUrl(await profilSti(id)), {method: 'PUT', headers: ghHuvud({'Content-Type': 'application/json'}),
+      body: JSON.stringify({message: meddelande, branch: 'main', content: b64enc(await packaText(medId(text, id))), ...(sha ? {sha} : {})})});
   }
   // Har appen samma TMDB-nyckel som roboten? Roboten publicerar ett fingeravtryck, aldrig nyckeln.
   async function kollaNyckel() {
@@ -1963,7 +1985,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if (/inbjudan=/.test(s)) return lasInbjudan(s) ? {} : {fel: 'Det där ser inte ut som en inbjudan från Zinefox.'};
     const m = s.match(/kod=([0-9A-Za-z-]+)/);
     const kod = kodRen(m ? decodeURIComponent(m[1]) : s);
-    if (!kodOk(kod)) return {fel: 'Koden har tio tecken, till exempel 7K2P9-QXM4H.'};
+    if (!kodOk(kod)) return {fel: txt('kod-form')};
     let fil;
     try { fil = (await lasRepoFil(INBJUDNINGAR)).json; } catch (e) { return {fel: 'Kunde inte nå Zinefox just nu. Försök igen om en stund.'}; }
     if (fil?.koder?.length) {
@@ -1978,7 +2000,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
         } catch (e) { /* inte den här koden */ }
       }
     }
-    return {fel: 'Den koden hittar vi inte. Kontrollera den eller be om en ny.'};
+    return {fel: txt('kod-fel')};
   }
   const kodLank = kod => `${location.origin}${location.pathname}#kod=${kodVisa(kod)}`;
   const inbjudanText = (namn, kod) => txt('sms', {namn, kod: kodVisa(kod), lank: kodLank(kod), adress: location.origin + location.pathname});
@@ -1986,7 +2008,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   function visaNyKod(namn, kod, tel, egen) {
     $('ny-kod').innerHTML = `<p class="etikett" style="margin:0">${egen ? 'Din egen kod' : 'Kod till ' + esc(namn)}</p>
       <span class="kod">${kodVisa(kod)}</span>
-      ${egen ? '<p class="hint" style="margin:0 0 12px">Öppna Zinefox på telefonen och skriv in koden. Du loggas in som admin, precis som här.</p>' : ''}
+      ${egen ? `<p class="hint" style="margin:0 0 12px">${esc(txt('egen-kod'))}</p>` : ''}
       <div class="knappar">${egen ? `<button class="knapp" type="button" data-kopiera-kod="${kod}" data-bara-kod>Kopiera koden</button>`
         : `<a class="knapp" href="${esc(smsLank(tel, namn, kod))}">Skicka sms</a><button class="knapp ljus" type="button" data-kopiera-kod="${kod}" data-namn="${esc(namn)}">Kopiera</button>` +
           (navigator.share ? `<button class="knapp ljus" type="button" data-dela-kod="${kod}" data-namn="${esc(namn)}">Dela</button>` : '')}</div>`;
@@ -2037,21 +2059,26 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     try {
       const {json} = await lasRepoFil(BILDER);
       const fam = await familjNyckel(), ut = {};
-      for (const [id, paket] of Object.entries(json?.bilder || {})) {
-        try { const b = await dekryptera(fam, paket); if (BILD_OK.test(b)) ut[id] = b; } catch (e) { /* gammal nyckel */ }
-      }
+      for (const [id, b] of Object.entries(await allaBilder(fam, json))) if (BILD_OK.test(b)) ut[id] = b;
       st.bilder = ut; spara('zinefox-bilder', ut);
       visaProfilknapp();
       if (!$('profiler').hidden) visaProfiler();
       if (!$('inst').hidden) ritaMinProfil();
     } catch (e) { /* bilderna kommer nästa gång */ }
   }
+  // Alla bilder ligger i ett krypterat paket. Äldre filer hade ett paket per profil.
+  async function allaBilder(fam, json) {
+    if (json?.paket) return dekryptera(fam, json.paket);
+    const ut = {};
+    for (const [id, paket] of Object.entries(json?.bilder || {})) { try { ut[id] = await dekryptera(fam, paket); } catch (e) { /* gammal nyckel */ } }
+    return ut;
+  }
   async function sparaBild(id, data) {
     const fam = await familjNyckel();
     await andraRepoFil(BILDER, async fil => {
-      const b = {...(fil?.bilder || {})};
-      if (data) b[id] = await kryptera(fam, data); else delete b[id];
-      return {bilder: b};
+      const b = await allaBilder(fam, fil);
+      if (data) b[id] = data; else delete b[id];
+      return {paket: await kryptera(fam, b)};
     }, data ? 'Zinefox: profilbild' : 'Zinefox: profilbild borttagen');
     if (data) st.bilder[id] = data; else delete st.bilder[id];
     spara('zinefox-bilder', st.bilder);
@@ -2131,10 +2158,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     pinLage = lage;
     const namn = profiler().find(p => p.id === lage.id)?.namn || '';
     const typ = lage.typ;
-    $('pin-rubrik').textContent = typ === 'las' ? `Pinkod för ${namn}` : typ === 'bekrafta' ? 'Skriv pinkoden igen' : 'Lås din profil med en pinkod';
-    $('pin-text').textContent = typ === 'las' ? 'Glömt den? Be den som är admin att ta bort pinkoden.'
-      : typ === 'bekrafta' ? 'Samma fyra siffror en gång till.'
-      : 'Välj fyra siffror. Pinkoden behövs när någon byter till din profil, till exempel på en surfplatta som ni delar. Du kan ändra den under kugghjulet.';
+    $('pin-rubrik').textContent = typ === 'las' ? `Pinkod för ${namn}` : typ === 'bekrafta' ? 'Skriv pinkoden igen' : txt('pin-ny-rubrik');
+    $('pin-text').textContent = typ === 'las' ? txt('pin-las') : typ === 'bekrafta' ? 'Samma fyra siffror en gång till.' : txt('pin-ny');
     $('pin-ok').textContent = typ === 'las' ? 'Fortsätt' : typ === 'bekrafta' ? 'Spara' : 'Nästa';
     $('pin-avbryt').textContent = typ === 'las' ? 'Avbryt' : 'Inte nu';
     $('pin-fel').hidden = true;
@@ -2174,8 +2199,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     document.body.classList.add('utloggad');
     $('profiler').hidden = true;
     $('grind').hidden = false;
-    const tips = iOS && !somApp ? '<b>Tips:</b> lägg Zinefox på hemskärmen först. Tryck på Dela i Safari, välj <b>Lägg till på hemskärmen</b> och skriv in koden i appen.' : '';
-    $('grind-tips').innerHTML = tips;
+    const tips = iOS && !somApp ? txt('hemskarm') : '';
+    $('grind-tips').textContent = tips;
     $('grind-tips').hidden = !tips;
   }
   function loggaIn() {
