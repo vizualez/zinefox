@@ -1,5 +1,5 @@
 {
- "uppdaterad": "2026-12-04T13:54:49Z",
+ "uppdaterad": "2026-12-04T13:56:17Z",
  "storfilmer": [
   {
    "rank": 1,
@@ -13,21 +13,67 @@
    "oversikt": "Folkkära hjältar från tre olika världar hamnar på en dödlig kollisionskurs inför ett existentiellt hot utan motstycke.",
    "team": {
     "regi": [
-     "Joe Russo",
-     "Anthony Russo"
+     {
+      "id": 19272,
+      "namn": "Joe Russo",
+      "bild": "/mgfu3w09c3NlG3KQtluw6kwC6ri.jpg"
+     },
+     {
+      "id": 19271,
+      "namn": "Anthony Russo",
+      "bild": "/adZKicRealrYLH3iuXclnqUqX1O.jpg"
+     }
     ],
     "manus": [
-     "Stephen McFeely",
-     "Michael Waldron"
+     {
+      "id": 5552,
+      "namn": "Stephen McFeely",
+      "bild": "/hkn9D5L8TguJUmv8fXy5sHyMEtq.jpg"
+     },
+     {
+      "id": 2094567,
+      "namn": "Michael Waldron",
+      "bild": "/qkvvUM56eHF2FqQvlsXjN6VLwCS.jpg"
+     }
     ],
     "skapare": [],
     "medverkande": [
-     "Robert Downey Jr.",
-     "Chris Evans",
-     "Chris Hemsworth",
-     "Pedro Pascal",
-     "Paul Rudd",
-     "Anthony Mackie"
+     {
+      "id": 3223,
+      "namn": "Robert Downey Jr.",
+      "bild": "/5qHNjhtjMD4YWH3UP0rm4tKwxCL.jpg",
+      "roll": "Victor von Doom  / Doctor Doom"
+     },
+     {
+      "id": 16828,
+      "namn": "Chris Evans",
+      "bild": "/3bOGNsHlrswhyW79uvIHH1V43JI.jpg",
+      "roll": "Steve Rogers"
+     },
+     {
+      "id": 74568,
+      "namn": "Chris Hemsworth",
+      "bild": "/piQGdoIQOF3C1EI5cbYZLAW1gfj.jpg",
+      "roll": "Thor"
+     },
+     {
+      "id": 1253360,
+      "namn": "Pedro Pascal",
+      "bild": "/cuhkTL3MezjArl80MnYl6QJQ4PQ.jpg",
+      "roll": "Reed Richards / Mister Fantastic"
+     },
+     {
+      "id": 22226,
+      "namn": "Paul Rudd",
+      "bild": "/6jtwNOLKy0LdsRAKwZqgYMAfd5n.jpg",
+      "roll": "Scott Lang / Ant-Man"
+     },
+     {
+      "id": 53650,
+      "namn": "Anthony Mackie",
+      "bild": "/vecvTm7SimizluJkyIwBxeLbvRm.jpg",
+      "roll": "Sam Wilson / Captain America"
+     }
     ]
    },
    "lank": "https://www.imdb.com/title/tt21357150/"
@@ -44,20 +90,62 @@
    "oversikt": "Paul Atreides brottas med konsekvenserna av sitt maktövertagande när politiska komplotter och risken för ett galaxomspännande heligt krig äventyrar framtiden som bara han kan se.",
    "team": {
     "regi": [
-     "Denis Villeneuve"
+     {
+      "id": 137427,
+      "namn": "Denis Villeneuve",
+      "bild": "/xzQYqb4nR8xT7Zdw5itbEL9K3fd.jpg"
+     }
     ],
     "manus": [
-     "Denis Villeneuve",
-     "Brian K. Vaughan"
+     {
+      "id": 137427,
+      "namn": "Denis Villeneuve",
+      "bild": "/xzQYqb4nR8xT7Zdw5itbEL9K3fd.jpg"
+     },
+     {
+      "id": 209343,
+      "namn": "Brian K. Vaughan",
+      "bild": "/9w2ATQ4YW4Kpp9zA90jMEWzstow.jpg"
+     }
     ],
     "skapare": [],
     "medverkande": [
-     "Timothée Chalamet",
-     "Zendaya",
-     "Jason Momoa",
-     "Florence Pugh",
-     "Rebecca Ferguson",
-     "Isaach de Bankolé"
+     {
+      "id": 1190668,
+      "namn": "Timothée Chalamet",
+      "bild": "/dFxpwRpmzpVfP1zjluH68DeQhyj.jpg",
+      "roll": "Paul Atreides"
+     },
+     {
+      "id": 505710,
+      "namn": "Zendaya",
+      "bild": "/1qup8tSt95HLbcy2c2xrx4iJNxv.jpg",
+      "roll": "Chani"
+     },
+     {
+      "id": 117642,
+      "namn": "Jason Momoa",
+      "bild": "/rsdpJXHtKDq4oAlWQyF01N4neBV.jpg",
+      "roll": "Hayt"
+     },
+     {
+      "id": 1373737,
+      "namn": "Florence Pugh",
+      "bild": "/qqDsryavx9rwSMhDAxW6OC7oNQg.jpg",
+      "roll": "Princess Irulan"
+     },
+     {
+      "id": 933238,
+      "namn": "Rebecca Ferguson",
+      "bild": "/lJloTOheuQSirSLXNA3JHsrMNfH.jpg",
+      "roll": "Lady Jessica"
+     },
+     {
+      "id": 4812,
+      "namn": "Isaach de Bankolé",
+      "bild": "/aGjABQBgTA3tduuh54hzWx0aQ44.jpg",
+      "roll": "Farok"
+     }
     ]
    },
    "lank": "https://www.imdb.com/title/tt31378509/"
@@ -74,19 +162,53 @@
    "oversikt": "When cynical rogue Kade Auberon is confronted by his mysterious past, he is hurled into a dangerous adventure across the galaxy that puts him on a crash course with destiny.",
    "team": {
     "regi": [
-     "Shawn Levy"
+     {
+      "id": 17825,
+      "namn": "Shawn Levy",
+      "bild": "/x7dJcZeemLlgRB2eHlBG60WFc2Q.jpg"
+     }
     ],
     "manus": [
-     "Jonathan Tropper"
+     {
+      "id": 1274663,
+      "namn": "Jonathan Tropper",
+      "bild": "/8cyJtu5Jja9Rw6uZNkKotL1F2rc.jpg"
+     }
     ],
     "skapare": [],
     "medverkande": [
-     "Ryan Gosling",
-     "Flynn Gray",
-     "Mia Goth",
-     "Matt Smith",
-     "Aaron Pierre",
-     "Jamael Westman"
+     {
+      "id": 30614,
+      "namn": "Ryan Gosling",
+      "bild": "/lyUyVARQKhGxaxy0FbPJCQRpiaW.jpg",
+      "roll": "Kade Auberon"
+     },
+     {
+      "id": 4291132,
+      "namn": "Flynn Gray",
+      "bild": "/nRz8kp8QqfXtyRjFPILNo9wSQAV.jpg",
+      "roll": "Rone Acroline"
+     },
+     {
+      "id": 1137824,
+      "namn": "Mia Goth",
+      "bild": "/rwko7XVaKFcJH1dtAIIsrgLMzHb.jpg"
+     },
+     {
+      "id": 136532,
+      "namn": "Matt Smith",
+      "bild": "/wxMdHj4UA6LgIU5MiA7CKySZeVU.jpg"
+     },
+     {
+      "id": 1763709,
+      "namn": "Aaron Pierre",
+      "bild": "/hNwZWdT2KxKj1YLbipvtUhNjfAp.jpg"
+     },
+     {
+      "id": 2266752,
+      "namn": "Jamael Westman",
+      "bild": "/2bfbMy9iMXEoN7BWQsQT8ff37XL.jpg"
+     }
     ]
    },
    "lank": "https://www.imdb.com/title/tt28069611/"
@@ -103,21 +225,67 @@
    "oversikt": "Våra hjältar har lyckats ta sig levande ur Jumanjis föränderliga djungelvärld. Men den här gången kommer spelet till oss - när Jumanji bryter sig loss från konsolen och släpper lös sitt kaos i vår värld.",
    "team": {
     "regi": [
-     "Jake Kasdan"
+     {
+      "id": 51851,
+      "namn": "Jake Kasdan",
+      "bild": "/6nRHjTSi2ZP0P1xZr5HA3GlzXmn.jpg"
+     }
     ],
     "manus": [
-     "Jeff Pinkner",
-     "Scott Rosenberg",
-     "Jake Kasdan"
+     {
+      "id": 168309,
+      "namn": "Jeff Pinkner",
+      "bild": "/kNGnNjc4r5pPLuReF4BFQ4TpxJ3.jpg"
+     },
+     {
+      "id": 3228,
+      "namn": "Scott Rosenberg",
+      "bild": "/ihudUGp6RV0KAjCCFwsal2xq8GV.jpg"
+     },
+     {
+      "id": 51851,
+      "namn": "Jake Kasdan",
+      "bild": "/6nRHjTSi2ZP0P1xZr5HA3GlzXmn.jpg"
+     }
     ],
     "skapare": [],
     "medverkande": [
-     "Dwayne Johnson",
-     "Kevin Hart",
-     "Jack Black",
-     "Karen Gillan",
-     "Alex Wolff",
-     "Morgan Turner"
+     {
+      "id": 18918,
+      "namn": "Dwayne Johnson",
+      "bild": "/5QApZVV8FUFlVxQpIK3Ew6cqotq.jpg",
+      "roll": "Dr. Smolder Bravestone"
+     },
+     {
+      "id": 55638,
+      "namn": "Kevin Hart",
+      "bild": "/byiNydUlM6oP8diA7WMvYbNM7a1.jpg",
+      "roll": "Franklin 'Mouse' Finbar"
+     },
+     {
+      "id": 70851,
+      "namn": "Jack Black",
+      "bild": "/rtCx0fiYxJVhzXXdwZE2XRTfIKE.jpg",
+      "roll": "Professor Sheldon 'Shelly' Oberon"
+     },
+     {
+      "id": 543261,
+      "namn": "Karen Gillan",
+      "bild": "/rWx8u4F4aYIqmjJDeMK78ysPsu0.jpg",
+      "roll": "Ruby Roundhouse"
+     },
+     {
+      "id": 934281,
+      "namn": "Alex Wolff",
+      "bild": "/7PMu5zFOEH7PqFDzrKThgKD4Ndf.jpg",
+      "roll": "Spencer Gilpin"
+     },
+     {
+      "id": 1188567,
+      "namn": "Morgan Turner",
+      "bild": "/oIpJr6lOOwixCGfpcTT42n7VKsO.jpg",
+      "roll": "Martha Kaply"
+     }
     ]
    },
    "lank": "https://www.imdb.com/title/tt26735127/"
@@ -134,19 +302,57 @@
    "oversikt": "Red faces his greatest challenge yet—surviving fatherhood… while saving the world.",
    "team": {
     "regi": [
-     "John Rice"
+     {
+      "id": 93883,
+      "namn": "John Rice",
+      "bild": "/mJ1A7pv4NlvfpD8ZqqXGLo8IGAm.jpg"
+     }
     ],
     "manus": [
-     "Thurop Van Orman"
+     {
+      "id": 1245730,
+      "namn": "Thurop Van Orman",
+      "bild": "/kKiWFAtDPInyBltWzdCKsDkmZsZ.jpg"
+     }
     ],
     "skapare": [],
     "medverkande": [
-     "Jason Sudeikis",
-     "Josh Gad",
-     "Danny McBride",
-     "Rachel Bloom",
-     "Emma Myers",
-     "Walker Scobell"
+     {
+      "id": 58224,
+      "namn": "Jason Sudeikis",
+      "bild": "/uuacnP9DOHMsmj8FhBi0cWWDgrn.jpg",
+      "roll": "Red (voice)"
+     },
+     {
+      "id": 54415,
+      "namn": "Josh Gad",
+      "bild": "/17iKlfWZBDTAucqjkhRKHr9xjIz.jpg",
+      "roll": "Chuck (voice)"
+     },
+     {
+      "id": 62862,
+      "namn": "Danny McBride",
+      "bild": "/sVFPzl2t5QlGudQKWAszIWZCXZv.jpg",
+      "roll": "Bomb (voice)"
+     },
+     {
+      "id": 1453801,
+      "namn": "Rachel Bloom",
+      "bild": "/hfnU70X7QOdiURFEd1hM7gQIe6J.jpg",
+      "roll": "Silver (voice)"
+     },
+     {
+      "id": 2604515,
+      "namn": "Emma Myers",
+      "bild": "/v1Y8RP39135ZOary9M4MbkrCAdn.jpg",
+      "roll": "June (voice)"
+     },
+     {
+      "id": 2867506,
+      "namn": "Walker Scobell",
+      "bild": "/gfIZFH6SpwpOU8zc04e5MkeJcj2.jpg",
+      "roll": "Glider (voice)"
+     }
     ]
    },
    "lank": "https://www.imdb.com/title/tt32557122/"
@@ -163,21 +369,67 @@
    "oversikt": "Ett galet äventyr fyllt av dinosaurier och lava tar Manny, Sid, Diego, Ellie, Scrat och resten av hjorden till outforskade delar av den farliga Förlorade världen.",
    "team": {
     "regi": [
-     "John Donkin"
+     {
+      "id": 5718,
+      "namn": "John Donkin",
+      "bild": "/rUPHZrY9M6CEf6yDbbR3gQNR8s2.jpg"
+     }
     ],
     "manus": [
-     "Michael Berg",
-     "Ray DeLaurentis",
-     "William Schifrin"
+     {
+      "id": 5716,
+      "namn": "Michael Berg",
+      "bild": "/iJZdP5ZM42lXlC47Z6ADX2Nx1hU.jpg"
+     },
+     {
+      "id": 2719237,
+      "namn": "Ray DeLaurentis",
+      "bild": "/qIeDDv1BLo6P9EKKuzF51YjJ2ei.jpg"
+     },
+     {
+      "id": 1231398,
+      "namn": "William Schifrin",
+      "bild": ""
+     }
     ],
     "skapare": [],
     "medverkande": [
-     "Ray Romano",
-     "John Leguizamo",
-     "Denis Leary",
-     "Simon Pegg",
-     "Queen Latifah",
-     "Ashley Park"
+     {
+      "id": 15757,
+      "namn": "Ray Romano",
+      "bild": "/zWT03QvuVYySlrjmHCojKrNYjoC.jpg",
+      "roll": "Manny (voice)"
+     },
+     {
+      "id": 5723,
+      "namn": "John Leguizamo",
+      "bild": "/kwYCdxTlDh9zauUCg4mp2XTCQTw.jpg",
+      "roll": "Sid (voice)"
+     },
+     {
+      "id": 5724,
+      "namn": "Denis Leary",
+      "bild": "/ph4hP11V1GpiOegnSklflqdo62G.jpg",
+      "roll": "Diego (voice)"
+     },
+     {
+      "id": 11108,
+      "namn": "Simon Pegg",
+      "bild": "/jw8bEEoTOithyNf0qxu4Zt1yaKp.jpg",
+      "roll": "Buck (voice)"
+     },
+     {
+      "id": 15758,
+      "namn": "Queen Latifah",
+      "bild": "/AeNoPcSWTsl1mOxiyXAKjVnzrwl.jpg",
+      "roll": "Ellie (voice)"
+     },
+     {
+      "id": 1285023,
+      "namn": "Ashley Park",
+      "bild": "/vfTM1VUdVEuB81WR9LEWYjPxDzo.jpg",
+      "roll": "Zee (voice)"
+     }
     ]
    },
    "lank": "https://www.imdb.com/title/tt34512981/"
@@ -194,20 +446,62 @@
    "oversikt": "En fasansfull historia i det medeltida England om hängivenhet, fördömelse och djävulen inom oss.",
    "team": {
     "regi": [
-     "Robert Eggers"
+     {
+      "id": 138781,
+      "namn": "Robert Eggers",
+      "bild": "/8Mbq0G8FguELKC8zNFunapPpkt5.jpg"
+     }
     ],
     "manus": [
-     "Robert Eggers",
-     "Sjón"
+     {
+      "id": 138781,
+      "namn": "Robert Eggers",
+      "bild": "/8Mbq0G8FguELKC8zNFunapPpkt5.jpg"
+     },
+     {
+      "id": 106200,
+      "namn": "Sjón",
+      "bild": "/2NxVUZqHmWid3P3WQTJzS3LBSn3.jpg"
+     }
     ],
     "skapare": [],
     "medverkande": [
-     "Aaron Taylor-Johnson",
-     "Lily-Rose Depp",
-     "Willem Dafoe",
-     "Bodhi Rae Breathnach",
-     "Ralph Ineson",
-     "Vidal Arzoni"
+     {
+      "id": 27428,
+      "namn": "Aaron Taylor-Johnson",
+      "bild": "/pFtHhih2XEaFaD3qOFyQW6q83br.jpg",
+      "roll": "Man"
+     },
+     {
+      "id": 1459885,
+      "namn": "Lily-Rose Depp",
+      "bild": "/fulxfCO2UjDTVX3lhy4mup4wXqM.jpg",
+      "roll": "Woman"
+     },
+     {
+      "id": 5293,
+      "namn": "Willem Dafoe",
+      "bild": "/ui8e4sgZAwMPi3hzEO53jyBJF9B.jpg",
+      "roll": "Old Hunter"
+     },
+     {
+      "id": 4088089,
+      "namn": "Bodhi Rae Breathnach",
+      "bild": "/v4PXpYOKUQtcUCp85KAW2bIiS51.jpg",
+      "roll": "Girl"
+     },
+     {
+      "id": 202032,
+      "namn": "Ralph Ineson",
+      "bild": "/sn3ONJw2pJxMHiCqPwvkaiWr5mc.jpg",
+      "roll": "Tall Hunter"
+     },
+     {
+      "id": 1917498,
+      "namn": "Vidal Arzoni",
+      "bild": "/dKyVt8FvccmqrMcP19aKGlnZykI.jpg",
+      "roll": "Man (young)"
+     }
     ]
    },
    "lank": "https://www.imdb.com/title/tt35514120/"
@@ -224,19 +518,54 @@
    "oversikt": "En vakt, en banktjänsteman och en mästertjuv leker en dödlig lek med bedrägerier och dubbelspel i denna okonventionella kuppfilm.",
    "team": {
     "regi": [
-     "Fernando Meirelles"
+     {
+      "id": 8557,
+      "namn": "Fernando Meirelles",
+      "bild": "/grFx0Bdmk8iGN4n1xqpKqBiCIZM.jpg"
+     }
     ],
     "manus": [
-     "Simon Kinberg"
+     {
+      "id": 11092,
+      "namn": "Simon Kinberg",
+      "bild": "/uEGvyKEVEotzWNeU0g2bN6b6s9q.jpg"
+     }
     ],
     "skapare": [],
     "medverkande": [
-     "Denzel Washington",
-     "Robert Pattinson",
-     "Daisy Edgar-Jones",
-     "Sean Harris",
-     "Danai Gurira",
-     "Moisés Arias"
+     {
+      "id": 5292,
+      "namn": "Denzel Washington",
+      "bild": "/jj2Gcobpopokal0YstuCQW0ldJ4.jpg",
+      "roll": "Christian Carter"
+     },
+     {
+      "id": 11288,
+      "namn": "Robert Pattinson",
+      "bild": "/3qZ09UE7lN6AtorfXFRYpEtSY93.jpg",
+      "roll": "Noah"
+     },
+     {
+      "id": 2230991,
+      "namn": "Daisy Edgar-Jones",
+      "bild": "/4Fdc3VSoVhkkEZNx5Zpz3AU6DYz.jpg",
+      "roll": "Rose"
+     },
+     {
+      "id": 16702,
+      "namn": "Sean Harris",
+      "bild": "/jouyaTu0UuZMNBrADRRkCQX1VX1.jpg"
+     },
+     {
+      "id": 82104,
+      "namn": "Danai Gurira",
+      "bild": "/z7H7QeQvr24vskGlANQhG43vozQ.jpg"
+     },
+     {
+      "id": 57412,
+      "namn": "Moisés Arias",
+      "bild": "/fc7krDmEA4VkIY4KOJjpMXGdsfg.jpg"
+     }
     ]
    },
    "lank": "https://www.imdb.com/title/tt12455636/"
@@ -253,20 +582,62 @@
    "oversikt": "Desperate to save her career, an opportunistic gallerist passes off a corpse as art at Art Basel Miami, drawing the attention of influencers and police.",
    "team": {
     "regi": [
-     "Cathy Yan"
+     {
+      "id": 1936668,
+      "namn": "Cathy Yan",
+      "bild": "/H6Y2WxO59lXgfTCictR0fhQ4DA.jpg"
+     }
     ],
     "manus": [
-     "Cathy Yan",
-     "James Pedersen"
+     {
+      "id": 1936668,
+      "namn": "Cathy Yan",
+      "bild": "/H6Y2WxO59lXgfTCictR0fhQ4DA.jpg"
+     },
+     {
+      "id": 3674051,
+      "namn": "James Pedersen",
+      "bild": ""
+     }
     ],
     "skapare": [],
     "medverkande": [
-     "Natalie Portman",
-     "Jenna Ortega",
-     "Sterling K. Brown",
-     "Daniel Brühl",
-     "Charli xcx",
-     "Zach Galifianakis"
+     {
+      "id": 524,
+      "namn": "Natalie Portman",
+      "bild": "/edPU5HxncLWa1YkgRPNkSd68ONG.jpg",
+      "roll": "Polina Polinski"
+     },
+     {
+      "id": 974169,
+      "namn": "Jenna Ortega",
+      "bild": "/yiL1tWLHwYrJznkjT2NKmR2YLMs.jpg",
+      "roll": "Kiki"
+     },
+     {
+      "id": 1225953,
+      "namn": "Sterling K. Brown",
+      "bild": "/uq4kBHad6mOA4iXpX8f16PQJBEA.jpg",
+      "roll": "Tom"
+     },
+     {
+      "id": 3872,
+      "namn": "Daniel Brühl",
+      "bild": "/3YlmTfiy5qZXkrdKGjaM1uMjGKP.jpg",
+      "roll": "Cristos"
+     },
+     {
+      "id": 1529997,
+      "namn": "Charli xcx",
+      "bild": "/xnYIKjdP2anSMmDlFbJN3zZQMkC.jpg",
+      "roll": "Alex Moreau"
+     },
+     {
+      "id": 58225,
+      "namn": "Zach Galifianakis",
+      "bild": "/qsDfoUlRnXHUiqZeBPWHzmgmKGX.jpg",
+      "roll": "Dalton Hardberry"
+     }
     ]
    },
    "lank": "https://www.imdb.com/title/tt34382912/"
@@ -283,19 +654,57 @@
    "oversikt": "In November 2023, amidst the height of a global AI boom, OpenAI co-founder Ilya Sutskever teamed with the company board to make one of the defining decisions that has drastically reshaped the company as we know it, the firing of current CEO Sam Altman. This controversial decision would lead to immense backlash, ultimately resulting in Altman's return …",
    "team": {
     "regi": [
-     "Luca Guadagnino"
+     {
+      "id": 78160,
+      "namn": "Luca Guadagnino",
+      "bild": "/A9n74Q8UvDZJkGo04KCC0oER6Qx.jpg"
+     }
     ],
     "manus": [
-     "Simon Rich"
+     {
+      "id": 1267186,
+      "namn": "Simon Rich",
+      "bild": "/ZE8mUKVGW22NzhCxBW1CW78ZkL.jpg"
+     }
     ],
     "skapare": [],
     "medverkande": [
-     "Andrew Garfield",
-     "Юра Борисов",
-     "Jason Schwartzman",
-     "Cooper Koch",
-     "Cooper Hoffman",
-     "Monica Barbaro"
+     {
+      "id": 37625,
+      "namn": "Andrew Garfield",
+      "bild": "/beO5YvbTjrr5yy8hW26KVDMSr35.jpg",
+      "roll": "Sam Altman"
+     },
+     {
+      "id": 1266686,
+      "namn": "Юра Борисов",
+      "bild": "/zLcD2UmXJG6m3qOQhNZs13SQRIp.jpg",
+      "roll": "Ilya Sutskever"
+     },
+     {
+      "id": 17881,
+      "namn": "Jason Schwartzman",
+      "bild": "/gCjMdmW1DiPAClHVl4zHEIffIsE.jpg",
+      "roll": "Zeke"
+     },
+     {
+      "id": 2402029,
+      "namn": "Cooper Koch",
+      "bild": "/vqSQfHQEUMad8ZkU4GtNXHdFip2.jpg",
+      "roll": "Patrick"
+     },
+     {
+      "id": 2764542,
+      "namn": "Cooper Hoffman",
+      "bild": "/yvrh3ayw2BJa1tJb3R6RzPVHPX1.jpg",
+      "roll": "Greg Brockman"
+     },
+     {
+      "id": 1525043,
+      "namn": "Monica Barbaro",
+      "bild": "/5vwytS9o5t8EINBGOGx677iowQi.jpg",
+      "roll": "Mira Murati"
+     }
     ]
    },
    "lank": "https://www.imdb.com/title/tt37171180/"
@@ -312,21 +721,67 @@
    "oversikt": "The fourth installment in the Sonic the Hedgehog film franchise. Plot TBA.",
    "team": {
     "regi": [
-     "Jeff Fowler"
+     {
+      "id": 93364,
+      "namn": "Jeff Fowler",
+      "bild": "/wExdubFgeBkEUP8MojKPKoOcgdZ.jpg"
+     }
     ],
     "manus": [
-     "Pat Casey",
-     "Josh Miller",
-     "John Whittington"
+     {
+      "id": 63453,
+      "namn": "Pat Casey",
+      "bild": "/tAhWI0rojGBVf9ikPcCRCMRLzBu.jpg"
+     },
+     {
+      "id": 63449,
+      "namn": "Josh Miller",
+      "bild": "/k8nVhTH4AFQvN1uZrXMdNIv48bM.jpg"
+     },
+     {
+      "id": 1492059,
+      "namn": "John Whittington",
+      "bild": "/oaaQ6BsmryuEeBlfTM7yAqqy874.jpg"
+     }
     ],
     "skapare": [],
     "medverkande": [
-     "Ben Schwartz",
-     "Jim Carrey",
-     "Kristen Bell",
-     "Idris Elba",
-     "Keanu Reeves",
-     "James Marsden"
+     {
+      "id": 222121,
+      "namn": "Ben Schwartz",
+      "bild": "/hWEQe66jXUAGVhbU5dy8s0IrrAQ.jpg",
+      "roll": "Sonic (voice)"
+     },
+     {
+      "id": 206,
+      "namn": "Jim Carrey",
+      "bild": "/y3U9QfPN6sJaGl6l68xjwWj28ig.jpg",
+      "roll": "Ivo Robotnik / Emperor Eggman"
+     },
+     {
+      "id": 40462,
+      "namn": "Kristen Bell",
+      "bild": "/rP74dJXl7EjinGM0shQtUOlH5s2.jpg",
+      "roll": "Amy Rose (voice)"
+     },
+     {
+      "id": 17605,
+      "namn": "Idris Elba",
+      "bild": "/be1bVF7qGX91a6c5WeRPs5pKXln.jpg",
+      "roll": "Knuckles (voice)"
+     },
+     {
+      "id": 6384,
+      "namn": "Keanu Reeves",
+      "bild": "/8RZLOyYGsoRe9p44q3xin9QkMHv.jpg",
+      "roll": "Shadow (voice)"
+     },
+     {
+      "id": 11006,
+      "namn": "James Marsden",
+      "bild": "/lf7OnfKZnMgNh9b98764tqSocGK.jpg",
+      "roll": "Tom Wachowski"
+     }
     ]
    },
    "lank": "https://www.imdb.com/title/tt16744566/"
@@ -343,19 +798,57 @@
    "oversikt": "When Mona Friedman is cast in a bit part at a small community theater, she transforms from a shy, unassuming housewife into a zealous method actor willing to do anything to protect the artistic integrity of her marginal role—even if it means waging war against the show’s domineering director.",
    "team": {
     "regi": [
-     "Jesse Eisenberg"
+     {
+      "id": 44735,
+      "namn": "Jesse Eisenberg",
+      "bild": "/2ojZrkt5rdkUi857WSeCatxXdGS.jpg"
+     }
     ],
     "manus": [
-     "Jesse Eisenberg"
+     {
+      "id": 44735,
+      "namn": "Jesse Eisenberg",
+      "bild": "/2ojZrkt5rdkUi857WSeCatxXdGS.jpg"
+     }
     ],
     "skapare": [],
     "medverkande": [
-     "Julianne Moore",
-     "Paul Giamatti",
-     "Halle Bailey",
-     "Colton Ryan",
-     "Eldar Isgandarov",
-     "K. Todd Freeman"
+     {
+      "id": 1231,
+      "namn": "Julianne Moore",
+      "bild": "/3YF19rWusxWfEI59ZM33dFhasRq.jpg",
+      "roll": "Mona Friedman"
+     },
+     {
+      "id": 13242,
+      "namn": "Paul Giamatti",
+      "bild": "/wbrVVJRr5TwhDZuvijBgOorzcAb.jpg",
+      "roll": "Jerry Blankenbuehler"
+     },
+     {
+      "id": 1735828,
+      "namn": "Halle Bailey",
+      "bild": "/1Gjdlx81P7xTeVwHNIDgjgmzZq5.jpg",
+      "roll": "Stef Mercer"
+     },
+     {
+      "id": 1948602,
+      "namn": "Colton Ryan",
+      "bild": "/vy2NSD9O8n7K1HFK5Kct1SHPk5U.jpg",
+      "roll": "Zachary Feldman"
+     },
+     {
+      "id": 5857295,
+      "namn": "Eldar Isgandarov",
+      "bild": "/qQAM7wKrppcjbfWpjS3ETX3yDJA.jpg",
+      "roll": "Piotr"
+     },
+     {
+      "id": 143328,
+      "namn": "K. Todd Freeman",
+      "bild": "/oH93DHGXt2NTzW1sqrqEYKGBrt2.jpg",
+      "roll": "Martin Reed"
+     }
     ]
    },
    "lank": "https://www.imdb.com/title/tt34718200/"
@@ -372,20 +865,61 @@
    "oversikt": "Clay dras tillbaka in i striden när biodlarorganisationen går på ohederlig fot och siktar på att kontrollera regeringen, och måste ta sig an just den grupp som skapade honom.",
    "team": {
     "regi": [
-     "Timo Tjahjanto"
+     {
+      "id": 235430,
+      "namn": "Timo Tjahjanto",
+      "bild": "/Aw0IoH1gMRihDiSyqcjxIQ02SWP.jpg"
+     }
     ],
     "manus": [
-     "Kurt Wimmer",
-     "Zak Penn"
+     {
+      "id": 13927,
+      "namn": "Kurt Wimmer",
+      "bild": "/w6yuLCfWRWXcFfAcTAmVV3xceHC.jpg"
+     },
+     {
+      "id": 11011,
+      "namn": "Zak Penn",
+      "bild": "/5Zx3o1Fmlu4sIYq4xn5WLyK2GNM.jpg"
+     }
     ],
     "skapare": [],
     "medverkande": [
-     "Jason Statham",
-     "Jeremy Irons",
-     "Yara Shahidi",
-     "Emmy Raver-Lampman",
-     "Bobby Naderi",
-     "Jemma Redgrave"
+     {
+      "id": 976,
+      "namn": "Jason Statham",
+      "bild": "/8l6lmrmKFDvhDjMJPj6tBpJdhaA.jpg",
+      "roll": "Adam Clay"
+     },
+     {
+      "id": 16940,
+      "namn": "Jeremy Irons",
+      "bild": "/w8Ct1q02Ht3sWdOSqfp3B85TzT.jpg",
+      "roll": "Wallace Westwyld"
+     },
+     {
+      "id": 118372,
+      "namn": "Yara Shahidi",
+      "bild": "/wzd0Q3NvCPtSmu1o02GfD4iJdqR.jpg"
+     },
+     {
+      "id": 2026050,
+      "namn": "Emmy Raver-Lampman",
+      "bild": "/cBkHUBzqoqrnkxDXWlqQmm91pD2.jpg",
+      "roll": "Agent Verona Parker"
+     },
+     {
+      "id": 1375501,
+      "namn": "Bobby Naderi",
+      "bild": "/3jfEwF7vyCTIDPPm2OFoFlEEVA0.jpg",
+      "roll": "Agent Matt Wiley"
+     },
+     {
+      "id": 80145,
+      "namn": "Jemma Redgrave",
+      "bild": "/1Lgtd9zpwwuyKqjmd5ME2lN9FUq.jpg",
+      "roll": "President Danforth"
+     }
     ]
    },
    "lank": "https://www.imdb.com/title/tt35935357/"
@@ -402,20 +936,62 @@
    "oversikt": "Shrek, Donkey and Fiona team up for another whirlwind, big-city adventure—this time, along with their sons Fergus and Farkle, they travel to the magical city of Further, Further Away to rescue Felicia, who has left the swamp to learn magic.",
    "team": {
     "regi": [
-     "Walt Dohrn",
-     "Conrad Vernon"
+     {
+      "id": 118489,
+      "namn": "Walt Dohrn",
+      "bild": "/tGWQRNz8T5VNPZgNU2LafpNt2Jn.jpg"
+     },
+     {
+      "id": 12080,
+      "namn": "Conrad Vernon",
+      "bild": "/2fhutx4eTBE6UR3eIRfYozKsUjk.jpg"
+     }
     ],
     "manus": [
-     "Michael McCullers"
+     {
+      "id": 14172,
+      "namn": "Michael McCullers",
+      "bild": "/qkaPrnl0HtGRXMyLMSA0Na2EsE5.jpg"
+     }
     ],
     "skapare": [],
     "medverkande": [
-     "Mike Myers",
-     "Eddie Murphy",
-     "Cameron Diaz",
-     "Marcello Hernández",
-     "Skyler Gisondo",
-     "Zendaya"
+     {
+      "id": 12073,
+      "namn": "Mike Myers",
+      "bild": "/gjfDl52Kk02MPgUYFjs9bOy33OY.jpg",
+      "roll": "Shrek (voice)"
+     },
+     {
+      "id": 776,
+      "namn": "Eddie Murphy",
+      "bild": "/qgjMfefsKwSYsyCaIX46uyOXIpy.jpg",
+      "roll": "Donkey (voice)"
+     },
+     {
+      "id": 6941,
+      "namn": "Cameron Diaz",
+      "bild": "/tIWUyvmJayu8gtbrzCWC0L3H8kH.jpg",
+      "roll": "Princess Fiona (voice)"
+     },
+     {
+      "id": 3725495,
+      "namn": "Marcello Hernández",
+      "bild": "/1HwInMPGpJ9Ne2eHe1Zirk6IDSN.jpg",
+      "roll": "Fergus (voice)"
+     },
+     {
+      "id": 61263,
+      "namn": "Skyler Gisondo",
+      "bild": "/4oywya1Roukq6FJFuWjU5z61WUg.jpg",
+      "roll": "Farkle (voice)"
+     },
+     {
+      "id": 505710,
+      "namn": "Zendaya",
+      "bild": "/1qup8tSt95HLbcy2c2xrx4iJNxv.jpg",
+      "roll": "Felicia (voice)"
+     }
     ]
    },
    "lank": "https://www.imdb.com/title/tt6113186/"
@@ -432,22 +1008,72 @@
    "oversikt": "Miles Morales är nu fast och på flykt i ett alternativt universum medan han försöker rädda sin familj.",
    "team": {
     "regi": [
-     "Bob Persichetti",
-     "Justin K. Thompson"
+     {
+      "id": 936670,
+      "namn": "Bob Persichetti",
+      "bild": "/jmpNVUvvhJB2X2eOSKpveFnetM8.jpg"
+     },
+     {
+      "id": 1046497,
+      "namn": "Justin K. Thompson",
+      "bild": "/mRMi8Q2fmlfbDYkE7A63gzFtGsZ.jpg"
+     }
     ],
     "manus": [
-     "Christopher Miller",
-     "David Callaham",
-     "Phil Lord"
+     {
+      "id": 155267,
+      "namn": "Christopher Miller",
+      "bild": "/dr2yCgYtmNmO5vzjk9KNbjTpbzO.jpg"
+     },
+     {
+      "id": 57264,
+      "namn": "David Callaham",
+      "bild": "/mbppbv25p2o2W6FAtPbFNSUeGLj.jpg"
+     },
+     {
+      "id": 107446,
+      "namn": "Phil Lord",
+      "bild": "/2MagibFHZxky3FmMubyABUnf4lw.jpg"
+     }
     ],
     "skapare": [],
     "medverkande": [
-     "Shameik Moore",
-     "Hailee Steinfeld",
-     "Oscar Isaac",
-     "Jason Schwartzman",
-     "Jake Johnson",
-     "Issa Rae"
+     {
+      "id": 587506,
+      "namn": "Shameik Moore",
+      "bild": "/ovUKfVOwJ7CadEHaG3NDsfA5xRq.jpg",
+      "roll": "Miles Morales (voice)"
+     },
+     {
+      "id": 130640,
+      "namn": "Hailee Steinfeld",
+      "bild": "/fItdOWdrHNRGGRRD9NFQWtO5L1t.jpg",
+      "roll": "Gwen Stacy (voice)"
+     },
+     {
+      "id": 25072,
+      "namn": "Oscar Isaac",
+      "bild": "/dW5U5yrIIPmMjRThR9KT2xH6nTz.jpg",
+      "roll": "Miguel O'Hara (voice)"
+     },
+     {
+      "id": 17881,
+      "namn": "Jason Schwartzman",
+      "bild": "/gCjMdmW1DiPAClHVl4zHEIffIsE.jpg",
+      "roll": "Spot (voice)"
+     },
+     {
+      "id": 543505,
+      "namn": "Jake Johnson",
+      "bild": "/3UNfW2qZgRkW81neNVfQvaRC92K.jpg",
+      "roll": "Peter B. Parker (voice)"
+     },
+     {
+      "id": 1455336,
+      "namn": "Issa Rae",
+      "bild": "/uFjimuDgBv8kckApr19t8DykxPH.jpg",
+      "roll": "Jessica Drew (voice)"
+     }
     ]
    },
    "lank": "https://www.imdb.com/title/tt16360004/"
@@ -464,19 +1090,57 @@
    "oversikt": "Den Oscarsnominerade filmskaparen Greta Gerwig filmatiserar C.S. Lewis älskade berättelse i detta storslagna äventyr om hur Narnia skapades. Premiär 2027.",
    "team": {
     "regi": [
-     "Greta Gerwig"
+     {
+      "id": 45400,
+      "namn": "Greta Gerwig",
+      "bild": "/dxKAhpkz4XNwmRzMG5QOpXjPZ1N.jpg"
+     }
     ],
     "manus": [
-     "Greta Gerwig"
+     {
+      "id": 45400,
+      "namn": "Greta Gerwig",
+      "bild": "/dxKAhpkz4XNwmRzMG5QOpXjPZ1N.jpg"
+     }
     ],
     "skapare": [],
     "medverkande": [
-     "David McKenna",
-     "Beatrice Campbell",
-     "Daniel Craig",
-     "Carey Mulligan",
-     "Emma Mackey",
-     "Meryl Streep"
+     {
+      "id": 4925207,
+      "namn": "David McKenna",
+      "bild": "/m3iSEe5F8oAQkE0kRN3LTqMTpG.jpg",
+      "roll": "Digory Kirke"
+     },
+     {
+      "id": 5386629,
+      "namn": "Beatrice Campbell",
+      "bild": "/nzUTSc7KSPwnOo7tfRNDiFMWMgN.jpg",
+      "roll": "Polly Plummer"
+     },
+     {
+      "id": 8784,
+      "namn": "Daniel Craig",
+      "bild": "/iFerDZUmC5Fu26i4qI8xnUVEHc7.jpg",
+      "roll": "Andrew Ketterley"
+     },
+     {
+      "id": 36662,
+      "namn": "Carey Mulligan",
+      "bild": "/iwVHhqoz5b62FR0SDpZ7wfsuTBI.jpg",
+      "roll": "Mabel Kirke"
+     },
+     {
+      "id": 2201315,
+      "namn": "Emma Mackey",
+      "bild": "/l4JOGnGOAeZr3BQvAerFyvakrU0.jpg",
+      "roll": "Jadis / The White Witch"
+     },
+     {
+      "id": 5064,
+      "namn": "Meryl Streep",
+      "bild": "/g5cVxQBAQ3AXt3LhdBXtbbN47Uc.jpg",
+      "roll": "Aslan (voice)"
+     }
     ]
    },
    "lank": "https://www.imdb.com/title/tt9077514/"
@@ -493,21 +1157,67 @@
    "oversikt": "After years of maneuvering the canal-ridden, superstitious city of Venice, Italy, a scrappy black cat named Nero begins to question whether he’s lived the right lives. Indebted to Rocco, a ruthless local feline mob boss, Nero finds himself in a quandary and is forced to forge a truly unexpected friendship that may finally lead him to his purpose—unless …",
    "team": {
     "regi": [
-     "Enrico Casarosa"
+     {
+      "id": 930567,
+      "namn": "Enrico Casarosa",
+      "bild": "/1Y5cbZQN7fEZcCNCHUANPNfdVQK.jpg"
+     }
     ],
     "manus": [
-     "Enrico Casarosa",
-     "Tripper Clancy",
-     "Andy Siara"
+     {
+      "id": 930567,
+      "namn": "Enrico Casarosa",
+      "bild": "/1Y5cbZQN7fEZcCNCHUANPNfdVQK.jpg"
+     },
+     {
+      "id": 1727103,
+      "namn": "Tripper Clancy",
+      "bild": ""
+     },
+     {
+      "id": 2475993,
+      "namn": "Andy Siara",
+      "bild": "/pPRk0OxadBiNbGCXHn2pGOhptGf.jpg"
+     }
     ],
     "skapare": [],
     "medverkande": [
-     "Mark Ruffalo",
-     "Laurence Fishburne",
-     "Enrico Casarosa",
-     "Bianca Babaşa",
-     "Sherry Cola",
-     "John Turturro"
+     {
+      "id": 103,
+      "namn": "Mark Ruffalo",
+      "bild": "/5GilHMOt5PAQh6rlUKZzGmaKEI7.jpg",
+      "roll": "Nero (voice)"
+     },
+     {
+      "id": 2975,
+      "namn": "Laurence Fishburne",
+      "bild": "/2GbXERENPpl5MmlqOLlPVaVtifD.jpg",
+      "roll": "Rocco (voice)"
+     },
+     {
+      "id": 930567,
+      "namn": "Enrico Casarosa",
+      "bild": "/1Y5cbZQN7fEZcCNCHUANPNfdVQK.jpg",
+      "roll": "Saverio (voice)"
+     },
+     {
+      "id": 5073900,
+      "namn": "Bianca Babaşa",
+      "bild": "",
+      "roll": "Maja (voice)"
+     },
+     {
+      "id": 2088734,
+      "namn": "Sherry Cola",
+      "bild": "/fO6t05iJo4gqsTkOgPO1jwF4B4t.jpg",
+      "roll": "Regina (voice)"
+     },
+     {
+      "id": 1241,
+      "namn": "John Turturro",
+      "bild": "/6O9W9cJW0kCqMzYeLupV9oH0ftn.jpg",
+      "roll": "Capitano Briganti (voice)"
+     }
     ]
    },
    "lank": "https://www.imdb.com/title/tt26443610/"
@@ -524,19 +1234,57 @@
    "oversikt": "The last player selected in the 1983 NFL draft by the New York Giants, underdog John Tuggle defies expectations on and off the field for head coach Bill Parcells, his newfound love, and his team, proving that remarkable hope and perseverance can transcend even the greatest challenges.",
    "team": {
     "regi": [
-     "Jonathan Levine"
+     {
+      "id": 56661,
+      "namn": "Jonathan Levine",
+      "bild": "/ewlt2zIdsxC8ETftxsU4lKxDMkr.jpg"
+     }
     ],
     "manus": [
-     "Nick Santora"
+     {
+      "id": 78417,
+      "namn": "Nick Santora",
+      "bild": "/iipP9fTQhRuPJHFMhbpMCceBiiu.jpg"
+     }
     ],
     "skapare": [],
     "medverkande": [
-     "David Corenswet",
-     "Isabel May",
-     "Michael Shannon",
-     "David Krumholtz",
-     "Greg Hatton",
-     "Tandi Wright"
+     {
+      "id": 1785590,
+      "namn": "David Corenswet",
+      "bild": "/yoQxpUPt3le9zY4Sab3g2ANy4CE.jpg",
+      "roll": "John Tuggle"
+     },
+     {
+      "id": 1972974,
+      "namn": "Isabel May",
+      "bild": "/RJ4djIbfvUHXCCgniiAi0ebhED.jpg",
+      "roll": "Katie"
+     },
+     {
+      "id": 335,
+      "namn": "Michael Shannon",
+      "bild": "/6mMczfjM8CiS1WuBOgo5Xom1TcR.jpg",
+      "roll": "Bill Parcells"
+     },
+     {
+      "id": 38582,
+      "namn": "David Krumholtz",
+      "bild": "/2vaimzfyPQVxZGHbQS5M3z3tZw0.jpg",
+      "roll": "Whitey Horai"
+     },
+     {
+      "id": 2096500,
+      "namn": "Greg Hatton",
+      "bild": "/j0jioHCWjJJEr41Vr2vHgRRtEMx.jpg",
+      "roll": "Ron Faye"
+     },
+     {
+      "id": 33310,
+      "namn": "Tandi Wright",
+      "bild": "/xLQ9j4pJ46HZhs5jMJ87w9zjv82.jpg",
+      "roll": "Anita Faye"
+     }
     ]
    },
    "lank": "https://www.imdb.com/title/tt30093348/"
@@ -553,18 +1301,50 @@
    "oversikt": "Third installment in the Disney animated franchise. Plot TBA.",
    "team": {
     "regi": [
-     "Jennifer Lee"
+     {
+      "id": 1120694,
+      "namn": "Jennifer Lee",
+      "bild": "/cRxBIe0sa2JcBtczzysV4aFUaEy.jpg"
+     }
     ],
     "manus": [
-     "Jennifer Lee",
-     "Marc Smith"
+     {
+      "id": 1120694,
+      "namn": "Jennifer Lee",
+      "bild": "/cRxBIe0sa2JcBtczzysV4aFUaEy.jpg"
+     },
+     {
+      "id": 1995179,
+      "namn": "Marc Smith",
+      "bild": ""
+     }
     ],
     "skapare": [],
     "medverkande": [
-     "Idina Menzel",
-     "Kristen Bell",
-     "Josh Gad",
-     "Jonathan Groff"
+     {
+      "id": 19394,
+      "namn": "Idina Menzel",
+      "bild": "/eGsyJmAZNV5tUU4RYy2DIRlFVpW.jpg",
+      "roll": "Elsa (voice)"
+     },
+     {
+      "id": 40462,
+      "namn": "Kristen Bell",
+      "bild": "/rP74dJXl7EjinGM0shQtUOlH5s2.jpg",
+      "roll": "Anna (voice)"
+     },
+     {
+      "id": 54415,
+      "namn": "Josh Gad",
+      "bild": "/17iKlfWZBDTAucqjkhRKHr9xjIz.jpg",
+      "roll": "Olaf (voice)"
+     },
+     {
+      "id": 221611,
+      "namn": "Jonathan Groff",
+      "bild": "/3kmnYKAzSc3Lp7iK5pcj97Hx9Cm.jpg",
+      "roll": "Kristoff (voice)"
+     }
     ]
    },
    "lank": "https://www.imdb.com/title/tt26680923/"
@@ -581,19 +1361,57 @@
    "oversikt": "En gång i tiden fångade Julie Miller den ökände seriemördaren Father Sunday. Tretton år senare hittar hon sitt namn skrivet i blodet från en altarpojke, vilket blir början på ett skrämmande mysterium.",
    "team": {
     "regi": [
-     "Mike Flanagan"
+     {
+      "id": 551463,
+      "namn": "Mike Flanagan",
+      "bild": "/sjnAyb7un3eS7THLQQzJBzkv2Yo.jpg"
+     }
     ],
     "manus": [
-     "Mike Flanagan"
+     {
+      "id": 551463,
+      "namn": "Mike Flanagan",
+      "bild": "/sjnAyb7un3eS7THLQQzJBzkv2Yo.jpg"
+     }
     ],
     "skapare": [],
     "medverkande": [
-     "Scarlett Johansson",
-     "Sasha Calle",
-     "Chiwetel Ejiofor",
-     "John Leguizamo",
-     "Laurence Fishburne",
-     "Diane Lane"
+     {
+      "id": 1245,
+      "namn": "Scarlett Johansson",
+      "bild": "/xCr7ahGmwxQEjYNDXR09QfXWgEz.jpg",
+      "roll": "Det. Julie Miller"
+     },
+     {
+      "id": 2542319,
+      "namn": "Sasha Calle",
+      "bild": "/1GOW1cejmE8D8T6PRikYlGmUae0.jpg",
+      "roll": "Det. Gina Restrepo"
+     },
+     {
+      "id": 5294,
+      "namn": "Chiwetel Ejiofor",
+      "bild": "/kq5DDnqqofoRI0t6ddtRlsJnNPT.jpg",
+      "roll": "Father William"
+     },
+     {
+      "id": 5723,
+      "namn": "John Leguizamo",
+      "bild": "/kwYCdxTlDh9zauUCg4mp2XTCQTw.jpg",
+      "roll": "Father Sunday"
+     },
+     {
+      "id": 2975,
+      "namn": "Laurence Fishburne",
+      "bild": "/2GbXERENPpl5MmlqOLlPVaVtifD.jpg",
+      "roll": "Father Nichol"
+     },
+     {
+      "id": 2882,
+      "namn": "Diane Lane",
+      "bild": "/6OfP3vFMuCL51zamFKgb8aS74hs.jpg",
+      "roll": "Mary Miller"
+     }
     ]
    },
    "lank": "https://www.imdb.com/title/tt32492552/"
@@ -610,20 +1428,62 @@
    "oversikt": "I den episka fantasyvärlden Orïsha ger sig en ung kvinna ut på ett uppdrag för att återta den magi som med våld stulits från hennes folk. Hon och hennes bror allierar sig med kungens dotter och son för att kämpa mot hans brutala styre.",
    "team": {
     "regi": [
-     "Gina Prince-Bythewood"
+     {
+      "id": 71947,
+      "namn": "Gina Prince-Bythewood",
+      "bild": "/vXEqrYSSqeAssUanykR3h98KfXz.jpg"
+     }
     ],
     "manus": [
-     "Gina Prince-Bythewood",
-     "Tomi Adeyemi"
+     {
+      "id": 71947,
+      "namn": "Gina Prince-Bythewood",
+      "bild": "/vXEqrYSSqeAssUanykR3h98KfXz.jpg"
+     },
+     {
+      "id": 2380665,
+      "namn": "Tomi Adeyemi",
+      "bild": "/18OHpNOGrFCvoGe4rpY2R622cEd.jpg"
+     }
     ],
     "skapare": [],
     "medverkande": [
-     "Thuso Mbedu",
-     "Damson Idris",
-     "Amandla Stenberg",
-     "Tosin Cole",
-     "Viola Davis",
-     "Cynthia Erivo"
+     {
+      "id": 2286339,
+      "namn": "Thuso Mbedu",
+      "bild": "/pAStLwNMw8Seb0BM4uqrdOvtjK1.jpg",
+      "roll": "Zelie"
+     },
+     {
+      "id": 1837297,
+      "namn": "Damson Idris",
+      "bild": "/y0dcRs4GF6Xx23OxDr1ytc8thlL.jpg",
+      "roll": "Prince Inan"
+     },
+     {
+      "id": 561869,
+      "namn": "Amandla Stenberg",
+      "bild": "/r6aPdJnGV2ZZkg6G55WOCicR39f.jpg",
+      "roll": "Princess Amari"
+     },
+     {
+      "id": 1360152,
+      "namn": "Tosin Cole",
+      "bild": "/8sFFg9Pw2OmAXPr4Lhql8ANzd4e.jpg",
+      "roll": "Tzain"
+     },
+     {
+      "id": 19492,
+      "namn": "Viola Davis",
+      "bild": "/xDssw6vpYNRjsybvMPRE30e0dPN.jpg",
+      "roll": "Mama Agba"
+     },
+     {
+      "id": 1765068,
+      "namn": "Cynthia Erivo",
+      "bild": "/eiFzhLYPkKuud8DIUsganj6K9ip.jpg",
+      "roll": "Admiral Kaea"
+     }
     ]
    },
    "lank": "https://www.imdb.com/title/tt6779038/"
@@ -640,20 +1500,58 @@
    "oversikt": "Two sisters are forced to embark on separate courageous, dangerous paths in a fight for survival and freedom during World War II.",
    "team": {
     "regi": [
-     "Michael Morris"
+     {
+      "id": 1366450,
+      "namn": "Michael Morris",
+      "bild": "/2tvHMQ1OcOUxeAMDQPI4cWGwnRo.jpg"
+     }
     ],
     "manus": [
-     "Dana Stevens",
-     "Ann Peacock"
+     {
+      "id": 11898,
+      "namn": "Dana Stevens",
+      "bild": "/jk8v5NkjlaVDB6cvvuhVtEu87SQ.jpg"
+     },
+     {
+      "id": 5550,
+      "namn": "Ann Peacock",
+      "bild": "/AeQEfmNKyTKr13hlsEFIqOq8cOJ.jpg"
+     }
     ],
     "skapare": [],
     "medverkande": [
-     "Elle Fanning",
-     "Dakota Fanning",
-     "Mark Rylance",
-     "שירה האס",
-     "Edmund Donovan",
-     "Luke Newton"
+     {
+      "id": 18050,
+      "namn": "Elle Fanning",
+      "bild": "/ucC5faqfEYVhoC25M6Hi3znZmab.jpg",
+      "roll": "Isabelle"
+     },
+     {
+      "id": 501,
+      "namn": "Dakota Fanning",
+      "bild": "/hwcO08SVWkelfvgfIa5HsTMxsK8.jpg",
+      "roll": "Vianne"
+     },
+     {
+      "id": 40900,
+      "namn": "Mark Rylance",
+      "bild": "/bztEZRyXrvW3Pg1fexNASXlZrq7.jpg"
+     },
+     {
+      "id": 1394332,
+      "namn": "שירה האס",
+      "bild": "/b8HllH5dudBz3y3zGWFHJdsbPJf.jpg"
+     },
+     {
+      "id": 1508173,
+      "namn": "Edmund Donovan",
+      "bild": "/mkYmDtOtekDmudQN6jUeDGx50Tf.jpg"
+     },
+     {
+      "id": 1794961,
+      "namn": "Luke Newton",
+      "bild": "/vslRejwgDfzxRYa7y8a3aWfpHkL.jpg"
+     }
     ]
    },
    "lank": "https://www.imdb.com/title/tt4540534/"
@@ -670,19 +1568,57 @@
    "oversikt": "After buying a struggling British tabloid in 1969, mogul Rupert Murdoch and editor Larry Lamb band together a group of misfits and visionaries to reshape the image of the news industry as we know it.",
    "team": {
     "regi": [
-     "Danny Boyle"
+     {
+      "id": 2034,
+      "namn": "Danny Boyle",
+      "bild": "/b5qQpFHmgNyvV1t81ou17Jt2fRj.jpg"
+     }
     ],
     "manus": [
-     "James Graham"
+     {
+      "id": 1363417,
+      "namn": "James Graham",
+      "bild": "/AlPqycCS3DD1os2vnHVK553H3ir.jpg"
+     }
     ],
     "skapare": [],
     "medverkande": [
-     "Jack O'Connell",
-     "Guy Pearce",
-     "Claire Foy",
-     "Blake Harrison",
-     "Patrick Kennedy",
-     "Angus Imrie"
+     {
+      "id": 85065,
+      "namn": "Jack O'Connell",
+      "bild": "/nctU4J8TwlX6vrPuxnL8epmDjWW.jpg",
+      "roll": "Larry Lamb"
+     },
+     {
+      "id": 529,
+      "namn": "Guy Pearce",
+      "bild": "/vTqk6Nh3WgqPubkS23eOlMAwmwa.jpg",
+      "roll": "Rupert Murdoch"
+     },
+     {
+      "id": 120932,
+      "namn": "Claire Foy",
+      "bild": "/pI1lOswQWZRhc8TKu0MESulw9uF.jpg",
+      "roll": "Jules Davies"
+     },
+     {
+      "id": 222068,
+      "namn": "Blake Harrison",
+      "bild": "/nySNwcX863hwevtLbJPOdlTLftf.jpg",
+      "roll": "Ray Mills"
+     },
+     {
+      "id": 14432,
+      "namn": "Patrick Kennedy",
+      "bild": "/Aj7lwhi4rYfzP5OZJiem5w72re8.jpg",
+      "roll": "Bernard Shrimsley"
+     },
+     {
+      "id": 1646779,
+      "namn": "Angus Imrie",
+      "bild": "/smM2jI7EbsuiSxQCHlJhnb8FQdj.jpg",
+      "roll": "Beverley Goodway"
+     }
     ]
    },
    "lank": "https://www.imdb.com/title/tt37967547/"
@@ -699,19 +1635,57 @@
    "oversikt": "När den tillbakadragne arkitekten Tate Gordon flyttar till en liten kuststad för att färdigställa sitt senaste projekt möter han en förtrollande ung kvinna som får honom att öppna sig. Samtidigt dras han in i centrum av ett dödligt mysterium som vilar över staden.",
    "team": {
     "regi": [
-     "M. Night Shyamalan"
+     {
+      "id": 11614,
+      "namn": "M. Night Shyamalan",
+      "bild": "/tOhFWjauKvJgjCVLJFnhbBCZuxZ.jpg"
+     }
     ],
     "manus": [
-     "M. Night Shyamalan"
+     {
+      "id": 11614,
+      "namn": "M. Night Shyamalan",
+      "bild": "/tOhFWjauKvJgjCVLJFnhbBCZuxZ.jpg"
+     }
     ],
     "skapare": [],
     "medverkande": [
-     "Jake Gyllenhaal",
-     "Phoebe Dynevor",
-     "Ashley Walters",
-     "Julie Hagerty",
-     "Jay O. Sanders",
-     "Tracy Ifeachor"
+     {
+      "id": 131,
+      "namn": "Jake Gyllenhaal",
+      "bild": "/ct2Gh2sJSxd4yaMrSsqSt1HpIC3.jpg",
+      "roll": "Tate Gordon"
+     },
+     {
+      "id": 1232756,
+      "namn": "Phoebe Dynevor",
+      "bild": "/cviluUTn94TaPy9rlVSkHpgGxRR.jpg",
+      "roll": "Wren"
+     },
+     {
+      "id": 61364,
+      "namn": "Ashley Walters",
+      "bild": "/jSazpnwfMqbIuBGjnB8r0Yb5l7H.jpg",
+      "roll": "Oscar"
+     },
+     {
+      "id": 14415,
+      "namn": "Julie Hagerty",
+      "bild": "/bQZ0bcFNyE4a3GDNfYMmfO7eWMl.jpg",
+      "roll": "Louise"
+     },
+     {
+      "id": 6067,
+      "namn": "Jay O. Sanders",
+      "bild": "/z8btmLryEZlLkBah2XhZFydmty4.jpg",
+      "roll": "Reece"
+     },
+     {
+      "id": 513385,
+      "namn": "Tracy Ifeachor",
+      "bild": "/q29NohhVk5YnslKXXUxbwebkAnf.jpg",
+      "roll": "Theresa"
+     }
     ]
    },
    "lank": "https://www.imdb.com/title/tt35621542/"
@@ -756,24 +1730,70 @@
    "oversikt": "Folkkära hjältar från tre olika världar hamnar på en dödlig kollisionskurs inför ett existentiellt hot utan motstycke.",
    "team": {
     "regi": [
-     "Joe Russo",
-     "Anthony Russo"
+     {
+      "id": 19272,
+      "namn": "Joe Russo",
+      "bild": "/mgfu3w09c3NlG3KQtluw6kwC6ri.jpg"
+     },
+     {
+      "id": 19271,
+      "namn": "Anthony Russo",
+      "bild": "/adZKicRealrYLH3iuXclnqUqX1O.jpg"
+     }
     ],
     "manus": [
-     "Stephen McFeely",
-     "Michael Waldron"
+     {
+      "id": 5552,
+      "namn": "Stephen McFeely",
+      "bild": "/hkn9D5L8TguJUmv8fXy5sHyMEtq.jpg"
+     },
+     {
+      "id": 2094567,
+      "namn": "Michael Waldron",
+      "bild": "/qkvvUM56eHF2FqQvlsXjN6VLwCS.jpg"
+     }
     ],
     "skapare": [],
     "medverkande": [
-     "Robert Downey Jr.",
-     "Chris Evans",
-     "Chris Hemsworth",
-     "Pedro Pascal",
-     "Paul Rudd",
-     "Anthony Mackie"
+     {
+      "id": 3223,
+      "namn": "Robert Downey Jr.",
+      "bild": "/5qHNjhtjMD4YWH3UP0rm4tKwxCL.jpg",
+      "roll": "Victor von Doom  / Doctor Doom"
+     },
+     {
+      "id": 16828,
+      "namn": "Chris Evans",
+      "bild": "/3bOGNsHlrswhyW79uvIHH1V43JI.jpg",
+      "roll": "Steve Rogers"
+     },
+     {
+      "id": 74568,
+      "namn": "Chris Hemsworth",
+      "bild": "/piQGdoIQOF3C1EI5cbYZLAW1gfj.jpg",
+      "roll": "Thor"
+     },
+     {
+      "id": 1253360,
+      "namn": "Pedro Pascal",
+      "bild": "/cuhkTL3MezjArl80MnYl6QJQ4PQ.jpg",
+      "roll": "Reed Richards / Mister Fantastic"
+     },
+     {
+      "id": 22226,
+      "namn": "Paul Rudd",
+      "bild": "/6jtwNOLKy0LdsRAKwZqgYMAfd5n.jpg",
+      "roll": "Scott Lang / Ant-Man"
+     },
+     {
+      "id": 53650,
+      "namn": "Anthony Mackie",
+      "bild": "/vecvTm7SimizluJkyIwBxeLbvRm.jpg",
+      "roll": "Sam Wilson / Captain America"
+     }
     ]
    },
-   "detaljer": "2026-12-04T13:54:49Z",
+   "detaljer": "2026-12-04T13:56:17Z",
    "lank": "https://www.imdb.com/title/tt21357150/"
   },
   {
@@ -794,24 +1814,66 @@
    "oversikt": "The origin story of a young John Rambo during the Vietnam War.",
    "team": {
     "regi": [
-     "Jalmari Helander"
+     {
+      "id": 145228,
+      "namn": "Jalmari Helander",
+      "bild": "/vqmzsl8dQpjiFklM40HGCSRAcis.jpg"
+     }
     ],
     "manus": [
-     "Rory Haines",
-     "Sohrab Noshirvani",
-     "Jalmari Helander"
+     {
+      "id": 2804291,
+      "namn": "Rory Haines",
+      "bild": ""
+     },
+     {
+      "id": 2456703,
+      "namn": "Sohrab Noshirvani",
+      "bild": ""
+     },
+     {
+      "id": 145228,
+      "namn": "Jalmari Helander",
+      "bild": "/vqmzsl8dQpjiFklM40HGCSRAcis.jpg"
+     }
     ],
     "skapare": [],
     "medverkande": [
-     "Noah Centineo",
-     "David Harbour",
-     "Yao",
-     "Jason Tobin",
-     "Quincy Isaiah",
-     "Jefferson White"
+     {
+      "id": 1253353,
+      "namn": "Noah Centineo",
+      "bild": "/p1bcst401RyxfDGykx2iQLI7CV5.jpg",
+      "roll": "John Rambo"
+     },
+     {
+      "id": 35029,
+      "namn": "David Harbour",
+      "bild": "/qMFtMWlYVtFVyBoBhX5IoA5sN5a.jpg",
+      "roll": "Major Trautman"
+     },
+     {
+      "id": 3495960,
+      "namn": "Yao",
+      "bild": "/hRMKy14F6zvDnwM3nRGOCVMTDmQ.jpg"
+     },
+     {
+      "id": 162367,
+      "namn": "Jason Tobin",
+      "bild": "/bXYxZkchxjozc8gPiImMOouG2ZA.jpg"
+     },
+     {
+      "id": 3075864,
+      "namn": "Quincy Isaiah",
+      "bild": "/szlTbGRFRTo0Mx9jtwXGqcGrZhP.jpg"
+     },
+     {
+      "id": 1385813,
+      "namn": "Jefferson White",
+      "bild": "/8QSrhrWpqTBGJN3rfijXCvmOcb5.jpg"
+     }
     ]
    },
-   "detaljer": "2026-12-04T13:54:50Z",
+   "detaljer": "2026-12-04T13:56:17Z",
    "lank": "https://www.imdb.com/title/tt36963968/"
   },
   {
@@ -833,25 +1895,75 @@
    "oversikt": "An upcoming film in Phase Six of the Marvel Cinematic Universe (MCU) and the finale of The Multiverse Saga.",
    "team": {
     "regi": [
-     "Joe Russo",
-     "Anthony Russo"
+     {
+      "id": 19272,
+      "namn": "Joe Russo",
+      "bild": "/mgfu3w09c3NlG3KQtluw6kwC6ri.jpg"
+     },
+     {
+      "id": 19271,
+      "namn": "Anthony Russo",
+      "bild": "/adZKicRealrYLH3iuXclnqUqX1O.jpg"
+     }
     ],
     "manus": [
-     "Stephen McFeely",
-     "Chris McKenna",
-     "Erik Sommers"
+     {
+      "id": 5552,
+      "namn": "Stephen McFeely",
+      "bild": "/hkn9D5L8TguJUmv8fXy5sHyMEtq.jpg"
+     },
+     {
+      "id": 1246890,
+      "namn": "Chris McKenna",
+      "bild": "/2yzbdhnpLdJg8NIh4SWqy6wGbZV.jpg"
+     },
+     {
+      "id": 1350918,
+      "namn": "Erik Sommers",
+      "bild": "/fvg1OA7xdYu7z44HdY5IA9lSqYl.jpg"
+     }
     ],
     "skapare": [],
     "medverkande": [
-     "Robert Downey Jr.",
-     "Pedro Pascal",
-     "Vanessa Kirby",
-     "Ebon Moss-Bachrach",
-     "Joseph Quinn",
-     "Sebastian Stan"
+     {
+      "id": 3223,
+      "namn": "Robert Downey Jr.",
+      "bild": "/5qHNjhtjMD4YWH3UP0rm4tKwxCL.jpg",
+      "roll": "Victor von Doom  / Doctor Doom"
+     },
+     {
+      "id": 1253360,
+      "namn": "Pedro Pascal",
+      "bild": "/cuhkTL3MezjArl80MnYl6QJQ4PQ.jpg",
+      "roll": "Reed Richards / Mister Fantastic"
+     },
+     {
+      "id": 556356,
+      "namn": "Vanessa Kirby",
+      "bild": "/5fbvIkZ02RdcXfZHUUk4cQ9kILK.jpg",
+      "roll": "Sue Storm / Invisible Woman"
+     },
+     {
+      "id": 21042,
+      "namn": "Ebon Moss-Bachrach",
+      "bild": "/xD8GVNayMpiTZxLfahy2DseYcQq.jpg",
+      "roll": "Ben Grimm / The Thing"
+     },
+     {
+      "id": 1597365,
+      "namn": "Joseph Quinn",
+      "bild": "/zshhuioZaH8S5ZKdMcojzWi1ntl.jpg",
+      "roll": "Johnny Storm / Human Torch"
+     },
+     {
+      "id": 60898,
+      "namn": "Sebastian Stan",
+      "bild": "/v20RLWst39klatsqUgSrwHxhwee.jpg",
+      "roll": "Bucky Barnes / Winter Soldier"
+     }
     ]
    },
-   "detaljer": "2026-12-04T13:54:50Z",
+   "detaljer": "2026-12-04T13:56:17Z",
    "lank": "https://www.imdb.com/title/tt21361444/"
   },
   {
@@ -872,22 +1984,57 @@
    "oversikt": "The third installment in the franchise. Plot TBA.",
    "team": {
     "regi": [
-     "Sam Hargrave"
+     {
+      "id": 1120883,
+      "namn": "Sam Hargrave",
+      "bild": "/mq7KgHiyuwFOvxuEg8p0Z30pybY.jpg"
+     }
     ],
     "manus": [
-     "David Weil"
+     {
+      "id": 1424719,
+      "namn": "David Weil",
+      "bild": "/dQt70XZkgvVOZnjtsfFUVipOmzW.jpg"
+     }
     ],
     "skapare": [],
     "medverkande": [
-     "Chris Hemsworth",
-     "Idris Elba",
-     "گلشیفته فراهانی",
-     "Pierce Brosnan",
-     "Don Lee",
-     "Joe Taslim"
+     {
+      "id": 74568,
+      "namn": "Chris Hemsworth",
+      "bild": "/piQGdoIQOF3C1EI5cbYZLAW1gfj.jpg",
+      "roll": "Tyler Rake"
+     },
+     {
+      "id": 17605,
+      "namn": "Idris Elba",
+      "bild": "/be1bVF7qGX91a6c5WeRPs5pKXln.jpg",
+      "roll": "Alcott"
+     },
+     {
+      "id": 229932,
+      "namn": "گلشیفته فراهانی",
+      "bild": "/lbsd2lAIQq4egOUXDIfjhte12vv.jpg",
+      "roll": "Nik Khan"
+     },
+     {
+      "id": 517,
+      "namn": "Pierce Brosnan",
+      "bild": "/dzXVwwJLPwiZeXOnf7YxorqVEEM.jpg"
+     },
+     {
+      "id": 1024395,
+      "namn": "Don Lee",
+      "bild": "/xqnARIEzfyr3BalhFBWHmCusLKH.jpg"
+     },
+     {
+      "id": 592496,
+      "namn": "Joe Taslim",
+      "bild": "/bk2j6Oa8T02KtvpD4qOXXGJe4Vy.jpg"
+     }
     ]
    },
-   "detaljer": "2026-12-04T13:54:50Z",
+   "detaljer": "2026-12-04T13:56:17Z",
    "lank": "https://www.imdb.com/title/tt28103605/"
   },
   {
@@ -908,23 +2055,65 @@
    "oversikt": "När hans unga son försvinner tar en änkling hjälp av sin pappa, en pensionerad polis som grep en seriemördare som nu är kopplad till fallet.",
    "team": {
     "regi": [
-     "James Ashcroft"
+     {
+      "id": 33308,
+      "namn": "James Ashcroft",
+      "bild": "/8L5zCGtinBJWAflYIThDcdbqBw0.jpg"
+     }
     ],
     "manus": [
-     "Ben Jacoby",
-     "Chase Palmer"
+     {
+      "id": 1592196,
+      "namn": "Ben Jacoby",
+      "bild": "/6z0CQMlCZ7LNXhLFkY1ssAoy4U.jpg"
+     },
+     {
+      "id": 1625271,
+      "namn": "Chase Palmer",
+      "bild": "/isMkoOchpxz2zShxmmLONwBbQVr.jpg"
+     }
     ],
     "skapare": [],
     "medverkande": [
-     "Robert De Niro",
-     "Michelle Monaghan",
-     "Adam Scott",
-     "Acston Luca Porto",
-     "Michael Keaton",
-     "Owen Teague"
+     {
+      "id": 380,
+      "namn": "Robert De Niro",
+      "bild": "/cT8htcckIuyI1Lqwt1CvD02ynTh.jpg",
+      "roll": "Peter Willis"
+     },
+     {
+      "id": 11705,
+      "namn": "Michelle Monaghan",
+      "bild": "/z5j4HVHEYf1RR9eiz1QkcxaSExZ.jpg",
+      "roll": "Amanda Beck"
+     },
+     {
+      "id": 36801,
+      "namn": "Adam Scott",
+      "bild": "/6vLiih0N5s7JOYyRgclxbnOMzI9.jpg",
+      "roll": "Tom Kennedy"
+     },
+     {
+      "id": 5374936,
+      "namn": "Acston Luca Porto",
+      "bild": "/ddAq8ZTkBoEbAzVuaseWoVkdLyy.jpg",
+      "roll": "Jake Kennedy"
+     },
+     {
+      "id": 2232,
+      "namn": "Michael Keaton",
+      "bild": "/tYSja1KByFnZ4Hkp3stPqkKHnNL.jpg",
+      "roll": "Frank Carter"
+     },
+     {
+      "id": 1586047,
+      "namn": "Owen Teague",
+      "bild": "/tgCkGE0LIggyjMmgSwHhpZAkfJs.jpg",
+      "roll": "Frank Carter Jr."
+     }
     ]
    },
-   "detaljer": "2026-12-04T13:54:50Z",
+   "detaljer": "2026-12-04T13:56:17Z",
    "lank": "https://www.imdb.com/title/tt11561116/"
   },
   {
@@ -945,23 +2134,65 @@
    "oversikt": "När hennes lugna liv på en fjärran ö slåss i spillror av hennes hämndlystne tidigare kaptens återkomst, måste den skickliga före detta piraten ta itu med sitt blodiga förflutna och släppa fram sina dödliga talanger för att rädda familjen från en skoningslös attack.",
    "team": {
     "regi": [
-     "Frank E. Flowers"
+     {
+      "id": 59703,
+      "namn": "Frank E. Flowers",
+      "bild": "/eguppPFKy8xfEOajWrbHugA0uJ.jpg"
+     }
     ],
     "manus": [
-     "Frank E. Flowers",
-     "Joe Ballarini"
+     {
+      "id": 59703,
+      "namn": "Frank E. Flowers",
+      "bild": "/eguppPFKy8xfEOajWrbHugA0uJ.jpg"
+     },
+     {
+      "id": 450952,
+      "namn": "Joe Ballarini",
+      "bild": "/hQ9zJG84u3zf375gDmV5GTK4VSE.jpg"
+     }
     ],
     "skapare": [],
     "medverkande": [
-     "Priyanka Chopra Jonas",
-     "Karl Urban",
-     "Safia Oakley-Green",
-     "Ismael Cruz Cordova",
-     "Temuera Morrison",
-     "Vedanten Naidoo"
+     {
+      "id": 77234,
+      "namn": "Priyanka Chopra Jonas",
+      "bild": "/hh48u9scic0nITGtzi9b6rJeAtT.jpg",
+      "roll": "Ercell"
+     },
+     {
+      "id": 1372,
+      "namn": "Karl Urban",
+      "bild": "/7Y96dAfg0HcFrcLjlD5eD9N0uj4.jpg",
+      "roll": "Captain Connor"
+     },
+     {
+      "id": 2592839,
+      "namn": "Safia Oakley-Green",
+      "bild": "/k4JrjdSIfwWF1Qd5KHChDfnXpF2.jpg",
+      "roll": "Elizabeth"
+     },
+     {
+      "id": 1100144,
+      "namn": "Ismael Cruz Cordova",
+      "bild": "/oXcrsQGndk60iFkNB8qFnMHlNzL.jpg",
+      "roll": "T.H. Bodden"
+     },
+     {
+      "id": 7242,
+      "namn": "Temuera Morrison",
+      "bild": "/qGGYYjLMfuWmywgVixsu88PIbJn.jpg",
+      "roll": "Quartermaster Lee"
+     },
+     {
+      "id": 3103723,
+      "namn": "Vedanten Naidoo",
+      "bild": "/dyte97wgjc0aXqhgLxA3vz12PTT.jpg",
+      "roll": "Isaac"
+     }
     ]
    },
-   "detaljer": "2026-12-04T13:54:50Z",
+   "detaljer": "2026-12-04T13:56:17Z",
    "lank": "https://www.imdb.com/title/tt14181714/"
   },
   {
@@ -985,20 +2216,62 @@
     "regi": [],
     "manus": [],
     "skapare": [
-     "Josh Appelbaum",
-     "David Weil",
-     "Bryan Oh"
+     {
+      "id": 120015,
+      "namn": "Josh Appelbaum",
+      "bild": "/edCP3fGS25qdednDxSQkGiCimwK.jpg"
+     },
+     {
+      "id": 1424719,
+      "namn": "David Weil",
+      "bild": "/dQt70XZkgvVOZnjtsfFUVipOmzW.jpg"
+     },
+     {
+      "id": 1246852,
+      "namn": "Bryan Oh",
+      "bild": ""
+     }
     ],
     "medverkande": [
-     "Richard Madden",
-     "Priyanka Chopra Jonas",
-     "Ashleigh Cummings",
-     "Roland Møller",
-     "Lesley Manville",
-     "Stanley Tucci"
+     {
+      "id": 512991,
+      "namn": "Richard Madden",
+      "bild": "/9QQFfVZ6PLe3WVmOL56wGNOnbGL.jpg",
+      "roll": "Mason Kane / Kyle Conroy"
+     },
+     {
+      "id": 77234,
+      "namn": "Priyanka Chopra Jonas",
+      "bild": "/hh48u9scic0nITGtzi9b6rJeAtT.jpg",
+      "roll": "Nadia Singh"
+     },
+     {
+      "id": 1255846,
+      "namn": "Ashleigh Cummings",
+      "bild": "/yyU5YaJBJFxE1WfREe5SujJukYW.jpg",
+      "roll": "Abby Conroy"
+     },
+     {
+      "id": 141876,
+      "namn": "Roland Møller",
+      "bild": "/bF7wrJ5mrIhSwyi6ylhyQWj9BoN.jpg",
+      "roll": "Anders Silje / Davik Silje"
+     },
+     {
+      "id": 72305,
+      "namn": "Lesley Manville",
+      "bild": "/tioPlSoypjdME3oMu3g7XmgIIKS.jpg",
+      "roll": "Dahlia Archer"
+     },
+     {
+      "id": 2283,
+      "namn": "Stanley Tucci",
+      "bild": "/q4TanMDI5Rgsvw4SfyNbPBh4URr.jpg",
+      "roll": "Bernard Orlick"
+     }
     ]
    },
-   "detaljer": "2026-12-04T13:54:51Z",
+   "detaljer": "2026-12-04T13:56:17Z",
    "lank": "https://www.imdb.com/title/tt9794044/"
   },
   {
@@ -1019,24 +2292,70 @@
    "oversikt": "Jozef embarks on a journey via a ghostly train to visit his dying father in a remote Galician sanatorium. Upon arrival, he discovers that the sanatorium exists in a realm where time is distorted—his father's death has not yet occurred, as time here lags behind the outside world by an undefined interval. Jozef's experiences become increasingly fragmented …",
    "team": {
     "regi": [
-     "Stephen Quay",
-     "Timothy Quay"
+     {
+      "id": 124237,
+      "namn": "Stephen Quay",
+      "bild": "/rDc4Ev8i0kKc7ohdZZZAlawxDsG.jpg"
+     },
+     {
+      "id": 124238,
+      "namn": "Timothy Quay",
+      "bild": "/q3fAm7MwsT71SQP4PAPtkMHd9OQ.jpg"
+     }
     ],
     "manus": [
-     "Stephen Quay",
-     "Timothy Quay"
+     {
+      "id": 124237,
+      "namn": "Stephen Quay",
+      "bild": "/rDc4Ev8i0kKc7ohdZZZAlawxDsG.jpg"
+     },
+     {
+      "id": 124238,
+      "namn": "Timothy Quay",
+      "bild": "/q3fAm7MwsT71SQP4PAPtkMHd9OQ.jpg"
+     }
     ],
     "skapare": [],
     "medverkande": [
-     "Tadeusz Janiszewski",
-     "Wioletta Kopańska",
-     "Andrzej Kłak",
-     "Leszek Bzdyl",
-     "Robert Martyniak",
-     "Łukasz Łucjan"
+     {
+      "id": 4866738,
+      "namn": "Tadeusz Janiszewski",
+      "bild": "",
+      "roll": "Auctioneer/Narrator (voice)"
+     },
+     {
+      "id": 3489198,
+      "namn": "Wioletta Kopańska",
+      "bild": "/i3kR6zIGlpDMdxY80svfYM9KJGY.jpg",
+      "roll": "Auctioneer's Assistant/Chambermaid/Adela II (voice)"
+     },
+     {
+      "id": 1895818,
+      "namn": "Andrzej Kłak",
+      "bild": "/8YREyAWFOCMu44SCytZftpKkSLB.jpg",
+      "roll": "Jozef/Chimney Swiper (voice)"
+     },
+     {
+      "id": 4869776,
+      "namn": "Leszek Bzdyl",
+      "bild": "",
+      "roll": "Chimney Sweep/Horde (voice)"
+     },
+     {
+      "id": 2239806,
+      "namn": "Robert Martyniak",
+      "bild": "",
+      "roll": "Horde (voice)"
+     },
+     {
+      "id": 3860714,
+      "namn": "Łukasz Łucjan",
+      "bild": "",
+      "roll": "Horde (voice)"
+     }
     ]
    },
-   "detaljer": "2026-12-04T13:31:18Z",
+   "detaljer": "2026-12-04T13:56:17Z",
    "lank": "https://www.imdb.com/title/tt33069917/"
   },
   {
@@ -1059,22 +2378,60 @@
    "oversikt": "I en adaption av Homeros episka epos får vi följa Odysseus, den legendariske kungen av Ithaka, på hans långa och farofyllda resa hem efter det trojanska kriget. Under sin färd ställs han inför gudars nycker, mytologiska monstrum och prövningar som tänjer både hans list och hans mänsklighet till bristningsgränsen.",
    "team": {
     "regi": [
-     "Christopher Nolan"
+     {
+      "id": 525,
+      "namn": "Christopher Nolan",
+      "bild": "/xuAIuYSmsUzKlUMBFGVZaWsY3DZ.jpg"
+     }
     ],
     "manus": [
-     "Christopher Nolan"
+     {
+      "id": 525,
+      "namn": "Christopher Nolan",
+      "bild": "/xuAIuYSmsUzKlUMBFGVZaWsY3DZ.jpg"
+     }
     ],
     "skapare": [],
     "medverkande": [
-     "Matt Damon",
-     "Tom Holland",
-     "Anne Hathaway",
-     "Robert Pattinson",
-     "Himesh Patel",
-     "Charlize Theron"
+     {
+      "id": 1892,
+      "namn": "Matt Damon",
+      "bild": "/aCvBXTAR9B1qRjIRzMBYhhbm1fR.jpg",
+      "roll": "Odysseus"
+     },
+     {
+      "id": 1136406,
+      "namn": "Tom Holland",
+      "bild": "/xKBAaPIa1c7tzZD3Y0MhBLv4hPE.jpg",
+      "roll": "Telemachus"
+     },
+     {
+      "id": 1813,
+      "namn": "Anne Hathaway",
+      "bild": "/s6tflSD20MGz04ZR2R1lZvhmC4Y.jpg",
+      "roll": "Penelope"
+     },
+     {
+      "id": 11288,
+      "namn": "Robert Pattinson",
+      "bild": "/3qZ09UE7lN6AtorfXFRYpEtSY93.jpg",
+      "roll": "Antinous"
+     },
+     {
+      "id": 1227717,
+      "namn": "Himesh Patel",
+      "bild": "/icqsXLmU0FxBGTv63kkA0GcrecO.jpg",
+      "roll": "Eurylochus"
+     },
+     {
+      "id": 6885,
+      "namn": "Charlize Theron",
+      "bild": "/gd7ShD0yt4bsR2STeQ19KQ6hvXL.jpg",
+      "roll": "Calypso"
+     }
     ]
    },
-   "detaljer": "2026-12-04T13:28:47Z",
+   "detaljer": "2026-12-04T13:56:17Z",
    "lank": "https://www.imdb.com/title/tt33764258/"
   },
   {
