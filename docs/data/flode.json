@@ -1,5 +1,5 @@
 {
- "uppdaterad": "2026-12-04T13:57:39Z",
+ "uppdaterad": "2026-12-04T13:58:22Z",
  "storfilmer": [
   {
    "rank": 1,
@@ -1718,9 +1718,441 @@
    "bild": "/piQGdoIQOF3C1EI5cbYZLAW1gfj.jpg",
    "avdelning": "skådespeleri",
    "hittad": true
+  },
+  {
+   "imdb": "tmdb:10297",
+   "tmdb": 10297,
+   "imdb_id": "nm0000190",
+   "namn": "Matthew McConaughey",
+   "bild": "/lCySuYjhXix3FzQdS4oceDDrXKI.jpg",
+   "avdelning": "skådespeleri",
+   "hittad": true
   }
  ],
  "poster": [
+  {
+   "id": "t:tmdb:10297:movie:1497603",
+   "typ": "kommande",
+   "tid": "2026-12-04T13:58:22Z",
+   "person": "tmdb:10297",
+   "titel": "Untitled Mike Hammer Film",
+   "original": "",
+   "media": "film",
+   "roller": [
+    "som Mike Hammer"
+   ],
+   "datum": "",
+   "status": "planerad",
+   "affisch": "",
+   "bakgrund": "",
+   "oversikt": "",
+   "team": {
+    "regi": [
+     {
+      "id": 1281190,
+      "namn": "Nic Pizzolatto",
+      "bild": "/fzBUlNWTyZVsmMBeURqWBk5Gwlo.jpg"
+     }
+    ],
+    "manus": [
+     {
+      "id": 1281190,
+      "namn": "Nic Pizzolatto",
+      "bild": "/fzBUlNWTyZVsmMBeURqWBk5Gwlo.jpg"
+     }
+    ],
+    "skapare": [],
+    "medverkande": [
+     {
+      "id": 10297,
+      "namn": "Matthew McConaughey",
+      "bild": "/lCySuYjhXix3FzQdS4oceDDrXKI.jpg",
+      "roll": "Mike Hammer"
+     }
+    ]
+   },
+   "detaljer": "2026-12-04T13:58:22Z",
+   "lank": "https://www.imdb.com/title/tt2477386/"
+  },
+  {
+   "id": "t:tmdb:10297:movie:1600426",
+   "typ": "kommande",
+   "tid": "2026-12-04T13:58:22Z",
+   "person": "tmdb:10297",
+   "titel": "Positano",
+   "original": "",
+   "media": "film",
+   "roller": [
+    "skådespelare"
+   ],
+   "datum": "",
+   "status": "efterarbete",
+   "affisch": "",
+   "bakgrund": "",
+   "oversikt": "A charming jewel thief gives up the good life to help a mysterious woman as they plot a high-stakes score that’s worth a lot more than just money.",
+   "team": {
+    "regi": [
+     {
+      "id": 1932822,
+      "namn": "Daniel Roher",
+      "bild": "/A8A1kXh8X2yPDJcgBZpE1tV7zu3.jpg"
+     }
+    ],
+    "manus": [
+     {
+      "id": 999440,
+      "namn": "Brian Gatewood",
+      "bild": ""
+     },
+     {
+      "id": 999442,
+      "namn": "Alessandro Tanaka",
+      "bild": ""
+     }
+    ],
+    "skapare": [],
+    "medverkande": [
+     {
+      "id": 10297,
+      "namn": "Matthew McConaughey",
+      "bild": "/lCySuYjhXix3FzQdS4oceDDrXKI.jpg"
+     },
+     {
+      "id": 8691,
+      "namn": "Zoe Saldaña",
+      "bild": "/vQBwmsSOAd0JDaEcZ5p43J9xzsY.jpg"
+     },
+     {
+      "id": 1343865,
+      "namn": "Salvatore Esposito",
+      "bild": "/lvTeMD1NqYmYbaH0jYek2oXaSvR.jpg"
+     },
+     {
+      "id": 3051,
+      "namn": "Toni Collette",
+      "bild": "/lzXRh16qe4HHeBN6tMyw0DHvaMn.jpg"
+     },
+     {
+      "id": 966306,
+      "namn": "Կարեն Կարագուլյան",
+      "bild": "/rxyx8OFgShe0Kolptm5LpbsOUJj.jpg"
+     },
+     {
+      "id": 2508882,
+      "namn": "Michele Savoia",
+      "bild": "/kV24k4gDPpBnpI8aV9yBT2DCTe.jpg"
+     }
+    ]
+   },
+   "detaljer": "2026-12-04T13:58:23Z",
+   "lank": "https://www.imdb.com/title/tt39216807/"
+  },
+  {
+   "id": "t:tmdb:10297:movie:1581417",
+   "typ": "kommande",
+   "tid": "2026-12-04T13:58:22Z",
+   "person": "tmdb:10297",
+   "titel": "The Brigands of Rattlecreek",
+   "original": "",
+   "media": "film",
+   "roller": [
+    "som Abraham Weiss"
+   ],
+   "datum": "",
+   "status": "planerad",
+   "affisch": "/yM6BM5csrKu0J2jkJBiebx3cF0R.jpg",
+   "bakgrund": "",
+   "oversikt": "A sheriff and a doctor seek revenge against a group of bandits who used the cover of a torrential thunderstorm to rob and terrorize the occupants of their small town.",
+   "team": {
+    "regi": [
+     {
+      "id": 10099,
+      "namn": "Park Chan-wook",
+      "bild": "/jsSFCVB7MhuVbSLwTgESiXEiNjt.jpg"
+     }
+    ],
+    "manus": [
+     {
+      "id": 1018106,
+      "namn": "S. Craig Zahler",
+      "bild": "/vomw5TlCtMtKFSsgOtwkit464nd.jpg"
+     },
+     {
+      "id": 10099,
+      "namn": "Park Chan-wook",
+      "bild": "/jsSFCVB7MhuVbSLwTgESiXEiNjt.jpg"
+     }
+    ],
+    "skapare": [],
+    "medverkande": [
+     {
+      "id": 10297,
+      "namn": "Matthew McConaughey",
+      "bild": "/lCySuYjhXix3FzQdS4oceDDrXKI.jpg",
+      "roll": "Abraham Weiss"
+     },
+     {
+      "id": 86654,
+      "namn": "Austin Butler",
+      "bild": "/atdAs4pFGjUQ4m2W8kJYly7N6cC.jpg",
+      "roll": "Billy Lee"
+     },
+     {
+      "id": 1253360,
+      "namn": "Pedro Pascal",
+      "bild": "/cuhkTL3MezjArl80MnYl6QJQ4PQ.jpg",
+      "roll": "Sheriff Pickman"
+     },
+     {
+      "id": 38280,
+      "namn": "Tang Wei",
+      "bild": "/A5eAHtL05a3vDkHKcXJrtQ7Rl7s.jpg"
+     },
+     {
+      "id": 586757,
+      "namn": "Adèle Exarchopoulos",
+      "bild": "/5I98lvcCH7T6KlTp9pqupMXa4Pi.jpg",
+      "roll": "Becky Higginsford"
+     }
+    ]
+   },
+   "detaljer": "2026-12-04T13:58:23Z",
+   "lank": "https://www.imdb.com/title/tt0844469/"
+  },
+  {
+   "id": "t:tmdb:10297:movie:1124142",
+   "typ": "senaste",
+   "tid": "2026-12-04T13:58:22Z",
+   "person": "tmdb:10297",
+   "titel": "The Rivals of Amziah King",
+   "original": "",
+   "media": "film",
+   "roller": [
+    "som Amziah King"
+   ],
+   "datum": "2026-08-13",
+   "status": "släppt",
+   "affisch": "/edjurzIupoqnRvx5NW6itlCIqYJ.jpg",
+   "bakgrund": "/nBSlvQrDX60rmngwcxMeMq33I9m.jpg",
+   "oversikt": "Amziah King är biodlare, musiker och en stöttepelare i sitt samhälle. När hans tidigare fosterdotter Kateri plötsligt återvänder efter många år, får han chansen att återknyta kontakten och bygga ett gemensamt arv. Men honungsbranschen är brutal – och Amziahs rivaler skyr inga medel för att krossa allt han byggt upp.",
+   "team": {
+    "regi": [
+     {
+      "id": 2186238,
+      "namn": "Andrew Patterson",
+      "bild": "/nFIcUqt4uSDKeQU9YvczB8aHND9.jpg"
+     }
+    ],
+    "manus": [
+     {
+      "id": 2186238,
+      "namn": "Andrew Patterson",
+      "bild": "/nFIcUqt4uSDKeQU9YvczB8aHND9.jpg"
+     }
+    ],
+    "skapare": [],
+    "medverkande": [
+     {
+      "id": 10297,
+      "namn": "Matthew McConaughey",
+      "bild": "/lCySuYjhXix3FzQdS4oceDDrXKI.jpg",
+      "roll": "Amziah King"
+     },
+     {
+      "id": 6856,
+      "namn": "Kurt Russell",
+      "bild": "/6g1d98oH4miG4k0ZiZWmF3Dt0bO.jpg",
+      "roll": "Dob McCoy"
+     },
+     {
+      "id": 4769412,
+      "namn": "Angelina LookingGlass",
+      "bild": "/843htm6ZhBNzfTt0LI6Rptqvq26.jpg",
+      "roll": "Kateri"
+     },
+     {
+      "id": 56730,
+      "namn": "Cole Sprouse",
+      "bild": "/mQAXL0rUGwX316d1FBBQmloZzHu.jpg",
+      "roll": "Oat"
+     },
+     {
+      "id": 1475960,
+      "namn": "Scott Shepherd",
+      "bild": "/leLuJUpF6uySDWPS7FwHpObAMs4.jpg",
+      "roll": "Chimmy"
+     },
+     {
+      "id": 1281250,
+      "namn": "Rob Morgan",
+      "bild": "/ps6wR3JZnk6MY9tbtOLORgadqs6.jpg",
+      "roll": "Rippy"
+     }
+    ]
+   },
+   "detaljer": "2026-12-04T13:58:23Z",
+   "lank": "https://www.imdb.com/title/tt27706593/"
+  },
+  {
+   "id": "t:tmdb:10297:movie:1236470",
+   "typ": "senaste",
+   "tid": "2026-12-04T13:58:22Z",
+   "person": "tmdb:10297",
+   "titel": "The Lost Bus",
+   "original": "",
+   "media": "film",
+   "roller": [
+    "som Kevin McKay"
+   ],
+   "datum": "2025-09-19",
+   "status": "släppt",
+   "affisch": "/4IPxzGlE17fJAwUTMul4opMeutA.jpg",
+   "bakgrund": "/wofTDrrNvySkjrv2v34jqpPZAP6.jpg",
+   "oversikt": "En fast besluten far riskerar allt för att rädda en hängiven lärare och hennes elever från en rasande skogsbrand.",
+   "team": {
+    "regi": [
+     {
+      "id": 25598,
+      "namn": "Paul Greengrass",
+      "bild": "/35y15k2QAgLUwXQ9R60DPeftCbB.jpg"
+     }
+    ],
+    "manus": [
+     {
+      "id": 932432,
+      "namn": "Brad Ingelsby",
+      "bild": "/jNFjCenlEO3908lPZXAQLjHavnT.jpg"
+     },
+     {
+      "id": 25598,
+      "namn": "Paul Greengrass",
+      "bild": "/35y15k2QAgLUwXQ9R60DPeftCbB.jpg"
+     }
+    ],
+    "skapare": [],
+    "medverkande": [
+     {
+      "id": 10297,
+      "namn": "Matthew McConaughey",
+      "bild": "/lCySuYjhXix3FzQdS4oceDDrXKI.jpg",
+      "roll": "Kevin McKay"
+     },
+     {
+      "id": 59174,
+      "namn": "America Ferrera",
+      "bild": "/7q9uUWnaIjveX8DTU2lcA7mA3dp.jpg",
+      "roll": "Mary Ludwig"
+     },
+     {
+      "id": 75604,
+      "namn": "Yul Vazquez",
+      "bild": "/chAxqgeJVoRoQukw7zRYgtlo4KI.jpg",
+      "roll": "Chief Martinez"
+     },
+     {
+      "id": 77264,
+      "namn": "Ashlie Atkinson",
+      "bild": "/hM5baaucl7UzeRozzTlTr4fPkw5.jpg",
+      "roll": "Ruby Bishop"
+     },
+     {
+      "id": 2126994,
+      "namn": "Kimberli Flores",
+      "bild": "/n7KNFY1Y76mStkNEiT4QilJASsL.jpg",
+      "roll": "Linda"
+     },
+     {
+      "id": 4923539,
+      "namn": "Levi McConaughey",
+      "bild": "/xx8gjuqVsMnyhXqWdyqACU1WDel.jpg",
+      "roll": "Shaun"
+     }
+    ]
+   },
+   "detaljer": "2026-12-04T13:58:24Z",
+   "lank": "https://www.imdb.com/title/tt21103218/"
+  },
+  {
+   "id": "t:tmdb:10297:tv:250203",
+   "typ": "senaste",
+   "tid": "2026-12-04T13:58:22Z",
+   "person": "tmdb:10297",
+   "titel": "Brothers",
+   "original": "",
+   "media": "serie",
+   "roller": [
+    "som Matthew McConaughey",
+    "exekutiv producent",
+    "berättelse",
+    "skapare"
+   ],
+   "datum": "2026-09-22",
+   "status": "pågående serie",
+   "affisch": "/jD7ZQpDEZzAVReJzkOtmuFoIl2m.jpg",
+   "bakgrund": "/aLE7R8QZPpTiWZS48PS22i2OWbl.jpg",
+   "oversikt": "Hollywoodskådisarna Matthew McConaughey och Woody Harrelson har varit bästa vänner i många år – men en chockerande familjehemlighet tyder på att de kan ha ett ännu närmare band.",
+   "team": {
+    "regi": [],
+    "manus": [],
+    "skapare": [
+     {
+      "id": 10297,
+      "namn": "Matthew McConaughey",
+      "bild": "/lCySuYjhXix3FzQdS4oceDDrXKI.jpg"
+     },
+     {
+      "id": 57755,
+      "namn": "Woody Harrelson",
+      "bild": "/igxYDQBbTEdAqaJxaW6ffqswmUU.jpg"
+     },
+     {
+      "id": 2942584,
+      "namn": "David West Read",
+      "bild": "/plZzKfgycLlWtZVMC8SrpC6IcVI.jpg"
+     }
+    ],
+    "medverkande": [
+     {
+      "id": 10297,
+      "namn": "Matthew McConaughey",
+      "bild": "/lCySuYjhXix3FzQdS4oceDDrXKI.jpg",
+      "roll": "Matthew McConaughey"
+     },
+     {
+      "id": 57755,
+      "namn": "Woody Harrelson",
+      "bild": "/igxYDQBbTEdAqaJxaW6ffqswmUU.jpg",
+      "roll": "Woody Harrelson"
+     },
+     {
+      "id": 76511,
+      "namn": "Natalie Martinez",
+      "bild": "/cFn0OI9c8aypx20hm3XpTqkrMEx.jpg",
+      "roll": "Valentina"
+     },
+     {
+      "id": 1098756,
+      "namn": "Brittany Ishibashi",
+      "bild": "/qIBMA7pQi4wnukwbTIn0YgzVMPn.jpg",
+      "roll": "Joy"
+     },
+     {
+      "id": 6498589,
+      "namn": "Nolan Almeida",
+      "bild": "/iOZRVnGed3F3jOHmCsHJGosli1z.jpg",
+      "roll": "Wyatt"
+     },
+     {
+      "id": 2382764,
+      "namn": "Ella Grace Helton",
+      "bild": "/px2Ixt87atJ82O62XykyV4ZyobE.jpg",
+      "roll": "Clara"
+     }
+    ]
+   },
+   "detaljer": "2026-12-04T13:58:24Z",
+   "lank": "https://www.imdb.com/title/tt6773088/"
+  },
   {
    "id": "t:tmdb:74568:movie:1003596",
    "typ": "kommande",
@@ -3145,6 +3577,36 @@
    "titel": "Christopher Nolan Urges Congress to Pass Hollywood Tax Credit",
    "kalla": "Law Commentary",
    "lank": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPa191OVN1bHNPdTR3UUdMLVFHYnlaRHNIN3lxQ2ptamxhcTZ6Y1JWTEZXQ3REQ0laV2xGNnRQRWF1cTMxVGYtYmdPZ1BJMjlCSWVyTC1kTDcyS29abDFLNHJIMXpfQW9Fa2YxUlBCZ0FLM2ZOT3lsWGx3YUFITXlvTkwzRG9mRDFHMTNuNC1DRzdkWVo2M2c?oc=5",
+   "vikt": 2
+  },
+  {
+   "id": "n:tmdb:10297:matthew mcconaughey praised this leiper s fork sandwich now it s a parade grand ",
+   "typ": "nyhet",
+   "tid": "2026-12-03T17:28:00Z",
+   "person": "tmdb:10297",
+   "titel": "Matthew McConaughey praised this Leiper’s Fork sandwich. Now it’s a parade grand marshal",
+   "kalla": "The Tennessean",
+   "lank": "https://news.google.com/rss/articles/CBMiywFBVV95cUxPUGh5TF9QWm8tVHZhMDFuVkphUG4zcUlHdEliY1VOYWQxbzNRWGRONFVQbkY0cHh0WDJBUjVzbTdicEhqUWVYcHlyWTFrYnNHek9CMWVORVM5X194NkFVVHBUZl9jdHpJRm9jZlRMRHZrNV9DeDVJTmpwOFB3czVJS2VHczRHUUs0eHYwVjM5NU1LZFc2ZzJTU3NqczZza1loVE1tZGJoT1ViTExvbUV2eDJHOXJqNWltTVpEam5WQ3M1aXlaZXE1S3dyaw?oc=5",
+   "vikt": 2
+  },
+  {
+   "id": "n:tmdb:10297:petaluma teen seeks matthew mcconaughey backed teen of year prize to help others",
+   "typ": "nyhet",
+   "tid": "2026-12-01T19:12:03Z",
+   "person": "tmdb:10297",
+   "titel": "Petaluma Teen Seeks Matthew McConaughey-Backed 'Teen Of Year' Prize To Help Others",
+   "kalla": "Patch",
+   "lank": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQMVdMdHgxNlItMnlUMW9kaTc4Z05QVXgwU0VGSUNDT3oycG81ZVBGWnhEY0twaU80enI0NE1VRkRyNEhEOFkwd1ZodE14LTZVWHowb1Q2OHJCcWc5N3RvenE2N1NJV2c2Y2ZnYkp5c19aTVhsbENYS3JyRkNmcmI3QUNhb0d0d1RyX1p6M20zbHMyQ0dRWUJmSHVpLTNITmluOTVZellaRjJISFVJQ0FlcjJ30gHLAUFVX3lxTE9QOWhTNWpqYmwxeEhmSDBZNkwydlREQWc3TXppcVQxa1Y3UTVFMUdsUmI3LWNzQ2lxSXZZbkxoSnBpeWxWWXByck5XcVNWVzNCUkl0ZUNJb3FoSHJZcUpUOWZXMVNyYUp6TlltemZzRkFkekRybWpSdXpBSXA5bkM2RkNOUVNNaFMzelpGUkRIWFl2S191WTdnWXExUnBjV3J2Sjh3aDNXSE41MldKejE5UGZKOTJKR01EcV9HRDdHdWFVaVJKLU9tTURN?oc=5",
+   "vikt": 2
+  },
+  {
+   "id": "n:tmdb:10297:matthew mcconaughey reveals which of his female costars he really had a crush on",
+   "typ": "nyhet",
+   "tid": "2026-12-01T10:38:33Z",
+   "person": "tmdb:10297",
+   "titel": "Matthew McConaughey Reveals Which of His Female Costars He 'Really' Had a Crush On Growing Up",
+   "kalla": "People.com",
+   "lank": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNWFl3ZkhUc3R0NUlEUi1ZUzlkeVlEWHJFVlFFUkFYNVNMMEdYOGtocXFUNXhKN0syZXVENFVnMjVJbnB0UzZmUExsS1hUVk96ZUZXUFpuM3RpOTNZaVJuWlgyd2ZVMGVXQkhPUkNaVXJNNi1mdlozNTc4dUdCd1dSMEpHVkVSUndCVzhVSVpRU1prNnhDQWFHY19LdGtlWW8?oc=5",
    "vikt": 2
   }
  ]
