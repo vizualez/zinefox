@@ -144,6 +144,14 @@ assert hamtade == [], "inga nyhetsanrop inom 8 timmar"
 z.hamta_text = gammal_hamta
 z.NYHETER_TIMMAR = 0
 
+# 3b. Nyhetsfilter: efternamn räcker, men inte med ett annat förnamn framför
+assert z.namn_i_rubrik("Joel Kinnaman kämpar mot barnsexhandel", "Joel Kinnaman")
+assert not z.namn_i_rubrik("Så fick Melinda Kinnaman stöd av systern", "Joel Kinnaman")
+assert z.namn_i_rubrik("Kinnaman's next role revealed", "Joel Kinnaman")
+assert z.namn_i_rubrik("Hollywood star Kinnaman joins thriller", "Joel Kinnaman")
+assert z.namn_i_rubrik("Nolan says The Odyssey was his hardest shoot", "Christopher Nolan")
+assert not z.namn_i_rubrik("Jonathan Nolan on Westworld", "Christopher Nolan")
+
 # 4. Ärenden
 assert z.tolka_arende("Följ nm0000303", "https://www.imdb.com/name/nm0000303/") == ("folj", ["nm0000303"])
 assert z.tolka_arende("Sluta följa nm0000101", "") == ("sluta", ["nm0000101"])
@@ -189,9 +197,20 @@ assert utan["namn"] == "Utan Imdb" and utan["tmdb"] == 404 and utan["hittad"]
 assert "tmdb:404  # Utan Imdb" in open(z.FOLJ_FIL, encoding="utf-8").read()
 assert next(p for p in f5b["personer"] if p["imdb"] == "nm0000303")["tmdb"] == 303
 
+# 5b2. Personer följda via TMDB-id behåller sina kommande titlar mellan körningar (id med kolon i)
+KREDITER[404] = {"cast": [{"media_type": "movie", "id": 40, "title": "Tmdb-film", "release_date": framtid, "character": "X"}],
+                 "crew": [{"media_type": "movie", "id": 41, "title": "Tackfilm", "release_date": framtid, "job": "Thanks",
+                           "department": "Crew", "poster_path": "/t.jpg", "popularity": 50}]}
+tillst = json.load(open(z.TILLSTAND_FIL)); del tillst["personer"]["tmdb:404"]; z.spara_json(z.TILLSTAND_FIL, tillst)
+z.bevaka()
+f5b2 = z.bevaka()
+tmdb_titlar = [x["titel"] for x in f5b2["poster"] if x["person"] == "tmdb:404" and x["typ"] != "nyhet"]
+assert tmdb_titlar == ["Tmdb-film"], tmdb_titlar
+assert z.titel_nyckel({"id": "t:tmdb:404:movie:40"}) == "movie:40"
+
 # 5c. Befintliga poster som nu räknas som brus städas bort, och äldre personer får sina senaste titlar
 tillst = json.load(open(z.TILLSTAND_FIL))
-tillst["personer"]["nm0000202"]["version"] = 1
+tillst["personer"]["nm0000202"]["version"] = 2
 z.spara_json(z.TILLSTAND_FIL, tillst)
 fl = json.load(open(z.FLODE_FIL))
 fl["poster"] = [x for x in fl["poster"] if x.get("typ") != "senaste"]
@@ -201,7 +220,7 @@ z.spara_json(z.FLODE_FIL, fl)
 f5c = z.bevaka()
 assert not any(x["titel"] == "Spöktitel" for x in f5c["poster"]), "titel som inte längre finns på TMDB tas bort"
 assert any(x["typ"] == "senaste" and x["titel"] == "Hennes film" for x in f5c["poster"]), "migrering lägger till senaste"
-assert json.load(open(z.TILLSTAND_FIL))["personer"]["nm0000202"]["version"] == 2
+assert json.load(open(z.TILLSTAND_FIL))["personer"]["nm0000202"]["version"] == 3
 
 # 6. Kommande titlar får nya detaljer en gång i veckan
 STATUS[2] = "Post Production"

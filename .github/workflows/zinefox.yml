@@ -6,7 +6,7 @@ on:
   workflow_dispatch:          # kör för hand från fliken Actions
   push:
     branches: [main]
-    paths: [folj.txt]         # kör direkt när du ändrar följlistan
+    paths: [folj.txt, zinefox.py]   # kör direkt när följlistan eller roboten ändras
   issues:
     types: [opened]           # "Följ …" och "Sluta följa …" från flödessidan
 

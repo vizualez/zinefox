@@ -380,7 +380,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   /* ---------- hjälp ---------- */
   const idag = () => new Date().toLocaleDateString('sv-SE');
   const dagarSedan = iso => (Date.now() - new Date(iso)) / 864e5;
-  const titelNyckel = p => p.id.split(':').slice(2).join(':');
+  const titelNyckel = p => p.id.split(':').slice(-2).join(':');
   const arKommande = p => p.typ !== 'nyhet' && (!p.datum || p.datum >= idag()) && !SLAPPTA.includes(p.status);
   const personer = () => (st.data?.personer || []).filter(p => !st.vantar.sluta[p.imdb]);
   const poster = () => { const ok = new Set(personer().map(p => p.imdb)); return (st.data?.poster || []).filter(p => ok.has(p.person)); };

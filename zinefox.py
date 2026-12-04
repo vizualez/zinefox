@@ -237,6 +237,14 @@ def hitta_tmdb_id(imdb):
     return traffar[0]["id"] if traffar else None
 
 
+SKIPPA_JOBB = {"Thanks", "Special Thanks", "In Memory Of", "Dedicated To", "Songs", "Archival Footage", "Archive Footage"}
+
+
+def titel_nyckel(post):
+    """'movie:123' ur ett post-id som 't:nm0000001:movie:123' eller 't:tmdb:525:movie:123'."""
+    return ":".join(post["id"].split(":")[-2:])
+
+
 def ar_brus(c, avdelning):
     """TMDB fylls på av användare och ibland hamnar en känd person felaktigt på en okänd titel,
     till exempel som fotograf på en studentfilm. Sådana uppdrag utanför personens yrke,
@@ -258,7 +266,7 @@ def samla_titlar(credits, avdelning=""):
                     continue
                 text = f"som {roll}" if roll else "skådespelare"
             else:
-                if ar_brus(c, avdelning):
+                if ar_brus(c, avdelning) or c.get("job") in SKIPPA_JOBB:
                     continue
                 text = JOBB.get(c.get("job"), (c.get("job") or "").lower())
             nyckel = f"{media}:{c['id']}"
@@ -371,7 +379,7 @@ def uppdatera_kommande(poster, idag, nu_dt, max_antal=15):
                 continue
         except ValueError:
             pass
-        _, _, media_kod, tmdb_id = post["id"].split(":", 3)
+        media_kod, tmdb_id = titel_nyckel(post).split(":")
         nyckel = f"{media_kod}:{tmdb_id}"
         try:
             if nyckel not in cache:
@@ -396,8 +404,22 @@ def normalisera(s):
     return re.sub(r"[^a-z0-9åäöéü]+", " ", s.lower()).strip()
 
 
+def namn_i_rubrik(rubrik, namn):
+    """Hela namnet, eller bara efternamnet om det inte står ett annat förnamn framför (Melinda Kinnaman ≠ Joel Kinnaman)."""
+    if namn.lower() in rubrik.lower():
+        return True
+    delar = namn.split()
+    if len(delar) < 2:
+        return False
+    fornamn, efternamn = delar[0].lower(), delar[-1]
+    for m in re.finditer(r"(?:(\S+)\s+)?" + re.escape(efternamn) + r"\b", rubrik, re.I):
+        fore = (m.group(1) or "").strip("\"'“”‘’(«»:")
+        if not fore or not fore[0].isupper() or fore.lower() == fornamn:
+            return True
+    return False
+
+
 def hamta_nyheter(namn):
-    efternamn = namn.split()[-1] if namn.split() else namn
     ut, sedda = [], set()
     for hl, gl, ceid in NYHETSKALLOR:
         q = urllib.parse.quote(f'"{namn}" when:{NYHETER_DAGAR}d')
@@ -415,7 +437,7 @@ def hamta_nyheter(namn):
                 rubrik = rubrik[: -len(kalla) - 3].strip()
             if not rubrik or not lank:
                 continue
-            if namn.lower() not in rubrik.lower() and efternamn.lower() not in rubrik.lower():
+            if not namn_i_rubrik(rubrik, namn):
                 continue
             nyckel = normalisera(rubrik)
             if nyckel in sedda:
@@ -448,6 +470,22 @@ def nyheter_dags(p, nu_dt):
     except ValueError:
         return True
     return nu_dt - d >= timedelta(hours=NYHETER_TIMMAR)
+
+
+def kommande_poster(imdb, titlar, idag, tidpunkt, finns):
+    kommande = sorted([t for t in titlar.values() if ar_kommande(t, idag)], key=lambda t: t["datum"] or "9999")
+    ut = []
+    for t in kommande[:12]:
+        if f"t:{imdb}:{t['media']}:{t['tmdb']}" in finns:
+            continue
+        try:
+            info = titel_detaljer(t["media"], t["tmdb"])
+        except RuntimeError:
+            continue
+        if info["status"] in SLAPPTA:
+            continue
+        ut.append(titelpost(imdb, t, "kommande", tidpunkt, info))
+    return ut
 
 
 def senaste_poster(imdb, titlar, nu_dt, tidpunkt, max_antal=3):
@@ -516,37 +554,35 @@ def bevaka():
         bort = []
         for post in poster:  # datum, affisch och titel kan ändras på TMDB efter hand
             if post.get("person") == imdb and post.get("typ") != "nyhet":
-                t = titlar.get(post["id"].split(":", 2)[2])
+                t = titlar.get(titel_nyckel(post))
                 if not t:
                     bort.append(post["id"])  # borttagen på TMDB eller filtrerad som brus
                 else:
                     post["datum"] = t["datum"] or post.get("datum", "")
                     post["affisch"] = t["affisch"] or post.get("affisch", "")
                     post["titel"] = t["titel"] or post.get("titel", "")
-        if bort and titlar:
+        bort += [x["id"] for x in poster if x.get("person") == imdb and x.get("typ") == "nyhet"
+                 and not namn_i_rubrik(x.get("titel", ""), namn)]
+        if bort and (titlar or all(b.startswith("n:") for b in bort)):
             poster[:] = [x for x in poster if x["id"] not in bort]
             post_id.difference_update(bort)
         print(f"- {namn}: {len(titlar)} titlar, {len(nya)} nya{' (första körningen)' if forsta else ''}")
 
         if forsta:
-            kommande = [t for t in titlar.values() if ar_kommande(t, idag)]
-            kommande.sort(key=lambda t: t["datum"] or "9999")
-            for t in kommande[:12]:
-                info = titel_detaljer(t["media"], t["tmdb"])
-                if info["status"] in ("släppt", "avslutad", "inställd"):
-                    continue
-                post = titelpost(imdb, t, "kommande", tidpunkt, info)
-                if post["id"] not in post_id:
-                    poster.append(post)
-                    post_id.add(post["id"])
+            for post in kommande_poster(imdb, titlar, idag, tidpunkt, post_id):
+                poster.append(post)
+                post_id.add(post["id"])
             p["baslinje"] = tidpunkt
-        if p.get("version", 0) < 2:
+        if p.get("version", 0) < 3:
             # Det senaste personen gjort, så att man direkt ser vad de är aktuella med
-            for post in senaste_poster(imdb, titlar, idag_dt, tidpunkt):
+            nya_poster = senaste_poster(imdb, titlar, idag_dt, tidpunkt)
+            if not forsta:  # äldre personer: se till att kommande titlar finns kvar
+                nya_poster += kommande_poster(imdb, titlar, idag, tidpunkt, post_id)
+            for post in nya_poster:
                 if post["id"] not in post_id:
                     poster.append(post)
                     post_id.add(post["id"])
-            p["version"] = 2
+            p["version"] = 3
         if not forsta:
             for t in nya:
                 if ar_gammal(t, idag_dt):
