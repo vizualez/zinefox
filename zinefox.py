@@ -561,6 +561,7 @@ def bevaka():
                     post["datum"] = t["datum"] or post.get("datum", "")
                     post["affisch"] = t["affisch"] or post.get("affisch", "")
                     post["titel"] = t["titel"] or post.get("titel", "")
+                    post["roller"] = t["roller"][:4] or post.get("roller", [])
         bort += [x["id"] for x in poster if x.get("person") == imdb and x.get("typ") == "nyhet"
                  and not namn_i_rubrik(x.get("titel", ""), namn)]
         if bort and (titlar or all(b.startswith("n:") for b in bort)):
