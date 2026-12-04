@@ -1,5 +1,79 @@
 {
- "uppdaterad": "2026-12-04T12:16:31Z",
- "personer": [],
- "poster": []
+ "uppdaterad": "2026-12-04T13:13:59Z",
+ "personer": [
+  {
+   "imdb": "tmdb:525",
+   "tmdb": 525,
+   "imdb_id": "nm0634240",
+   "namn": "Christopher Nolan",
+   "bild": "/xuAIuYSmsUzKlUMBFGVZaWsY3DZ.jpg",
+   "avdelning": "regi",
+   "hittad": true
+  }
+ ],
+ "poster": [
+  {
+   "id": "t:tmdb:525:movie:1814989",
+   "typ": "kommande",
+   "tid": "2026-12-04T13:13:59Z",
+   "person": "tmdb:525",
+   "titel": "Eksik Taraf (Missing Side)",
+   "original": "",
+   "media": "film",
+   "roller": [
+    "foto"
+   ],
+   "datum": "2027-01-10",
+   "status": "under inspelning",
+   "affisch": "",
+   "bakgrund": "",
+   "oversikt": "Three friends plan to go to a football game together, but a small glitch changes the course of the day. As you move through the city, seemingly ordinary things begin to become unsettling, leaving unanswered questions behind.",
+   "team": {
+    "regi": [
+     "Müslüm Yaman"
+    ],
+    "manus": [
+     "Müslüm Yaman"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Müslüm Yaman",
+     "Muhammet Emin Coşkun",
+     "Melih Buğra Kıraç"
+    ]
+   },
+   "detaljer": "2026-12-04T13:14:00Z",
+   "lank": "https://www.imdb.com/title/tt38265012/"
+  },
+  {
+   "id": "n:tmdb:525:han kommer alltid att finnas med mig christopher nolan hedrar sin bortgångne sam",
+   "typ": "nyhet",
+   "tid": "2026-12-04T09:15:12Z",
+   "person": "tmdb:525",
+   "titel": "“Han kommer alltid att finnas med mig”: Christopher Nolan hedrar sin bortgångne samarbetspartner Michael Caine",
+   "kalla": "Dagens.se",
+   "lank": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxPaTZqUHpSeENvM051Ty1lVjN5QUVqcHR4MXhYdnB3YWZsU2Fzbm52QmNlX0ZfRlhET2I3TVYyT254b0ZfQ3hDWWxWd18wbFRlWHU2MjFZcE9EamFQQzM5dEgzZTdOTUl2MVNJX2hiczNfdEl1R3k2WEVFcm5HT3ZBaEJSQzJTR1hOZEZ4NnRMVEk4dTBFbm1DVVVERU9ubjRTM01jZERSazg2T3QwVm5Md00wbTJqdExfbFVkWDZRWkJkZHUtSHBObG1DY0gtbDVFdU4yeW52UlM1ZGs?oc=5",
+   "vikt": 2
+  },
+  {
+   "id": "n:tmdb:525:gta 6 sales have already surpassed christopher nolan s the odyssey",
+   "typ": "nyhet",
+   "tid": "2026-12-04T00:45:23Z",
+   "person": "tmdb:525",
+   "titel": "‘GTA 6’ Sales Have Already Surpassed Christopher Nolan’s ‘The Odyssey’",
+   "kalla": "IMDb",
+   "lank": "https://news.google.com/rss/articles/CBMic0FVX3lxTE50NHRvNF9ERERpc3BadVIwQ1Q4RFZqaDVRVWg3cDFiS0dBVXh2ck9feWpnWlhPWF9IQTVKR2liWU1zMTdTRjFLRWVmWEJTemZEVUdFaC1Lek9PdHNVV0tJYlJEZE9wRlZ4a2Z1X0paaGtYWlU?oc=5",
+   "vikt": 2
+  },
+  {
+   "id": "n:tmdb:525:christopher nolan urges congress to pass hollywood tax credit",
+   "typ": "nyhet",
+   "tid": "2026-12-04T00:44:00Z",
+   "person": "tmdb:525",
+   "titel": "Christopher Nolan Urges Congress to Pass Hollywood Tax Credit",
+   "kalla": "Law Commentary",
+   "lank": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPa191OVN1bHNPdTR3UUdMLVFHYnlaRHNIN3lxQ2ptamxhcTZ6Y1JWTEZXQ3REQ0laV2xGNnRQRWF1cTMxVGYtYmdPZ1BJMjlCSWVyTC1kTDcyS29abDFLNHJIMXpfQW9Fa2YxUlBCZ0FLM2ZOT3lsWGx3YUFITXlvTkwzRG9mRDFHMTNuNC1DRzdkWVo2M2c?oc=5",
+   "vikt": 2
+  }
+ ]
 }
