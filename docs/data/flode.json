@@ -1,5 +1,5 @@
 {
- "uppdaterad": "2026-12-04T14:11:58Z",
+ "uppdaterad": "2026-12-04T14:16:07Z",
  "storfilmer": [
   {
    "rank": 1,
@@ -1769,9 +1769,423 @@
    "bild": "/xzQYqb4nR8xT7Zdw5itbEL9K3fd.jpg",
    "avdelning": "regi",
    "hittad": true
+  },
+  {
+   "imdb": "tmdb:204",
+   "tmdb": 204,
+   "imdb_id": "nm0000701",
+   "namn": "Kate Winslet",
+   "bild": "/cPRq7uH3PIFcHilP15BrMKunink.jpg",
+   "avdelning": "skådespeleri",
+   "hittad": true
   }
  ],
  "poster": [
+  {
+   "id": "t:tmdb:204:movie:1673868",
+   "typ": "kommande",
+   "tid": "2026-12-04T14:16:07Z",
+   "person": "tmdb:204",
+   "titel": "Charlie vs. the Chocolate Factory",
+   "original": "",
+   "media": "film",
+   "roller": [
+    "som (voice)"
+   ],
+   "datum": "2027-11-05",
+   "status": "under inspelning",
+   "affisch": "/gHa5V7A23CLntW4PwqKeDu66Smf.jpg",
+   "bakgrund": "/r2NV2Td5JpvvDarO7LAhoIs1vAf.jpg",
+   "oversikt": "Years after his famous candy contest, Willy Wonka returns to his factory, where a new wave of \"rotten\" kids is plotting to nab a priceless chocolate bar.",
+   "team": {
+    "regi": [
+     {
+      "id": 89027,
+      "namn": "Jared Stern",
+      "bild": "/zlXrDsxTBXqxhVDW1hDpx7fRYnM.jpg"
+     },
+     {
+      "id": 1400404,
+      "namn": "Elaine Bogan",
+      "bild": "/2Fsh2tKJrJxsoCyDuQQmaZ26a6B.jpg"
+     }
+    ],
+    "manus": [
+     {
+      "id": 55934,
+      "namn": "Taika Waititi",
+      "bild": "/ww6L2ksfJNMbuiIdDuvVKndUHsv.jpg"
+     }
+    ],
+    "skapare": [],
+    "medverkande": [
+     {
+      "id": 1538851,
+      "namn": "Kit Connor",
+      "bild": "/1zx8xbJd8cUmNBertjzSuajCIGx.jpg",
+      "roll": "Charlie Paley (voice)"
+     },
+     {
+      "id": 55934,
+      "namn": "Taika Waititi",
+      "bild": "/ww6L2ksfJNMbuiIdDuvVKndUHsv.jpg",
+      "roll": "Willy Wonka (voice)"
+     },
+     {
+      "id": 1267240,
+      "namn": "Nicola Coughlan",
+      "bild": "/bhbFv73vlUM0hXlDdAGDrBBb40x.jpg",
+      "roll": "(voice)"
+     },
+     {
+      "id": 3327515,
+      "namn": "Charithra Chandran",
+      "bild": "/xLFgJmfXjd2Nnbjx3ZtavReGwjK.jpg",
+      "roll": "(voice)"
+     },
+     {
+      "id": 1346535,
+      "namn": "Samson Kayo",
+      "bild": "/jyGT8cgl6MEANOpRKoHgXaC1yp6.jpg",
+      "roll": "(voice)"
+     },
+     {
+      "id": 1239342,
+      "namn": "Christopher Chung",
+      "bild": "/wV4r6tVjP9Prk2acj7bYTmdtaMF.jpg",
+      "roll": "(voice)"
+     }
+    ]
+   },
+   "trailer": "",
+   "detaljer": "2026-12-04T14:16:09Z",
+   "lank": "https://www.imdb.com/title/tt11998406/"
+  },
+  {
+   "id": "t:tmdb:204:movie:1090869",
+   "typ": "kommande",
+   "tid": "2026-12-04T14:16:07Z",
+   "person": "tmdb:204",
+   "titel": "The Lord of the Rings: The Hunt for Gollum",
+   "original": "",
+   "media": "film",
+   "roller": [
+    "som Marigol"
+   ],
+   "datum": "2027-12-15",
+   "status": "efterarbete",
+   "affisch": "/dZIj0MxV54VLf39RaD4xjzjjLOY.jpg",
+   "bakgrund": "",
+   "oversikt": "Set between The Hobbit and The Lord of the Rings trilogies, Strider and Gandalf search for the corrupted Hobbit Gollum to learn more information about Bilbo Baggins' ring.",
+   "team": {
+    "regi": [
+     {
+      "id": 1333,
+      "namn": "Andy Serkis",
+      "bild": "/eNGqhebQ4cDssjVeNFrKtUvweV5.jpg"
+     }
+    ],
+    "manus": [
+     {
+      "id": 2295305,
+      "namn": "Phoebe Gittins",
+      "bild": "/w5b4ykfmhYzQt5W0m3SKHMU7Bql.jpg"
+     },
+     {
+      "id": 126,
+      "namn": "Fran Walsh",
+      "bild": "/roXPta5fAmGzqdOIvUQbDavZy8Y.jpg"
+     },
+     {
+      "id": 3427109,
+      "namn": "Arty Papageorgiou",
+      "bild": "/5P8thl7hcgMymF1HUgqDvrblU3W.jpg"
+     }
+    ],
+    "skapare": [],
+    "medverkande": [
+     {
+      "id": 1333,
+      "namn": "Andy Serkis",
+      "bild": "/eNGqhebQ4cDssjVeNFrKtUvweV5.jpg",
+      "roll": "Gollum / Sméagol"
+     },
+     {
+      "id": 1327,
+      "namn": "Ian McKellen",
+      "bild": "/5cnnnpnJG6TiYUSS7qgJheUZgnv.jpg",
+      "roll": "Gandalf"
+     },
+     {
+      "id": 204,
+      "namn": "Kate Winslet",
+      "bild": "/cPRq7uH3PIFcHilP15BrMKunink.jpg",
+      "roll": "Marigol"
+     },
+     {
+      "id": 1254583,
+      "namn": "Jamie Dornan",
+      "bild": "/qmTiAm3LII5moykSriVkJCeysKC.jpg",
+      "roll": "Strider"
+     },
+     {
+      "id": 3477880,
+      "namn": "Leo Woodall",
+      "bild": "/aurLg09FobKlhY3fNLg2xyiNBaZ.jpg",
+      "roll": "Halvard"
+     },
+     {
+      "id": 72095,
+      "namn": "Lee Pace",
+      "bild": "/eeTc0d2AX1vFYVxZ6Qw7qZpg4Tz.jpg",
+      "roll": "Thranduil"
+     }
+    ]
+   },
+   "trailer": "",
+   "detaljer": "2026-12-04T14:16:09Z",
+   "lank": "https://www.imdb.com/title/tt32328070/"
+  },
+  {
+   "id": "t:tmdb:204:tv:336597",
+   "typ": "kommande",
+   "tid": "2026-12-04T14:16:07Z",
+   "person": "tmdb:204",
+   "titel": "The Unheard",
+   "original": "",
+   "media": "serie",
+   "roller": [
+    "skådespelare"
+   ],
+   "datum": "",
+   "status": "planerad",
+   "affisch": "",
+   "bakgrund": "",
+   "oversikt": "Two sisters go on the run after an act of revenge goes badly wrong. As they are pursued, the mystery shifts toward what drove them to take such a reckless step in the first place — and whether they ever intended to escape the consequences.",
+   "team": {
+    "regi": [],
+    "manus": [],
+    "skapare": [
+     {
+      "id": 207132,
+      "namn": "Jack Thorne",
+      "bild": "/siVfYSurwcIrplOc0vP3DiJAVN2.jpg"
+     },
+     {
+      "id": 1774363,
+      "namn": "Mounia Akl",
+      "bild": "/nLOTvou6y1ypsojxOCJxzRs8mjm.jpg"
+     }
+    ],
+    "medverkande": [
+     {
+      "id": 204,
+      "namn": "Kate Winslet",
+      "bild": "/cPRq7uH3PIFcHilP15BrMKunink.jpg"
+     },
+     {
+      "id": 76944,
+      "namn": "Maxine Peake",
+      "bild": "/uChlrL5WyeXhvGFaNvbzw1KqMgP.jpg"
+     }
+    ]
+   },
+   "trailer": "",
+   "detaljer": "2026-12-04T14:16:10Z",
+   "lank": "https://www.themoviedb.org/tv/336597"
+  },
+  {
+   "id": "t:tmdb:204:movie:1847688",
+   "typ": "senaste",
+   "tid": "2026-12-04T14:16:07Z",
+   "person": "tmdb:204",
+   "titel": "The Pelicot Trial",
+   "original": "",
+   "media": "film",
+   "roller": [
+    "som Gisèle Pelicot"
+   ],
+   "datum": "2026-11-30",
+   "status": "släppt",
+   "affisch": "/xUIx9A8nVQPSBUCH0Q7rZ34K7eC.jpg",
+   "bakgrund": "",
+   "oversikt": "“Shame has to change sides.” Through these words and her decision to make her trial public, Gisèle Pelicot has become a symbol of resilience and the fight against sexual violence. Milo Rau and Servane Dècle's profoundly affecting piece of documentary theatre, comprised of testimonies and written accounts from the trial, pays tribute to the ordinary woman …",
+   "team": {
+    "regi": [
+     {
+      "id": 6699428,
+      "namn": "Servane Dècle",
+      "bild": ""
+     },
+     {
+      "id": 1683685,
+      "namn": "Milo Rau",
+      "bild": "/eeYyGn8rW9kSTrNPkE9D3MUh8KV.jpg"
+     }
+    ],
+    "manus": [],
+    "skapare": [],
+    "medverkande": [
+     {
+      "id": 109651,
+      "namn": "Adjoa Andoh",
+      "bild": "/4dsLkxU3Vcw1P97JoyGWlbYhV1h.jpg",
+      "roll": "Aurore L"
+     },
+     {
+      "id": 204755,
+      "namn": "Nicole Ansari-Cox",
+      "bild": "/Qa4zWGLkDEjedoHbNlMG0e9giq.jpg",
+      "roll": "Speaker"
+     },
+     {
+      "id": 78329,
+      "namn": "Lorraine Ashbourne",
+      "bild": "/4cOOwDYkKcCf9G6fdGGDyAR4jru.jpg",
+      "roll": "Cilia M"
+     },
+     {
+      "id": 29237,
+      "namn": "Leo Bill",
+      "bild": "/2x0eBDkpaZ4CGrI5H5w006YEoKk.jpg",
+      "roll": "Commissioner / Jérôme V"
+     },
+     {
+      "id": 1248,
+      "namn": "Brian Cox",
+      "bild": "/scSjbFCTRngXlkJRoKptM5kQGw7.jpg",
+      "roll": "Dominique Pelicot"
+     },
+     {
+      "id": 3337950,
+      "namn": "Hugh Cutting",
+      "bild": "",
+      "roll": "Countertenor"
+     }
+    ]
+   },
+   "trailer": "",
+   "detaljer": "2026-12-04T14:16:10Z",
+   "lank": "https://www.imdb.com/title/tt52745352/"
+  },
+  {
+   "id": "t:tmdb:204:movie:1559456",
+   "typ": "senaste",
+   "tid": "2026-12-04T14:16:07Z",
+   "person": "tmdb:204",
+   "titel": "Finding Harmony: A King's Vision",
+   "original": "",
+   "media": "film",
+   "roller": [
+    "som Narrator (voice over)"
+   ],
+   "datum": "2026-02-06",
+   "status": "släppt",
+   "affisch": "/75mMe7VSrwNWwSeOKXdWzI0fkXB.jpg",
+   "bakgrund": "/2YdoKO3LJq8qdPE4DRBhwhAAPwN.jpg",
+   "oversikt": "In an unprecedented portrait of King Charles III, Finding Harmony: A King's Vision provides intimate insight into His Majesty's passionate quest to reunite humanity with nature. Academy Award-winner Kate Winslet narrates this journey through The King's Foundation's vital work.",
+   "team": {
+    "regi": [
+     {
+      "id": 4391528,
+      "namn": "Nicolas Brown",
+      "bild": "/rEzLnSsZVSbY0IS6G9quVJ7j29h.jpg"
+     }
+    ],
+    "manus": [],
+    "skapare": [],
+    "medverkande": [
+     {
+      "id": 204,
+      "namn": "Kate Winslet",
+      "bild": "/cPRq7uH3PIFcHilP15BrMKunink.jpg",
+      "roll": "Narrator (voice over)"
+     },
+     {
+      "id": 174981,
+      "namn": "King Charles III of the United Kingdom",
+      "bild": "/9WlQBs2v4QTbA1SOrlyyPG4MdN9.jpg"
+     }
+    ]
+   },
+   "trailer": "R_jBf5_h7U0",
+   "detaljer": "2026-12-04T14:16:11Z",
+   "lank": "https://www.imdb.com/title/tt38631437/"
+  },
+  {
+   "id": "t:tmdb:204:tv:210249",
+   "typ": "senaste",
+   "tid": "2026-12-04T14:16:07Z",
+   "person": "tmdb:204",
+   "titel": "Digman!",
+   "original": "",
+   "media": "serie",
+   "roller": [
+    "som Dr. Sandra Null (voice)"
+   ],
+   "datum": "2023-03-22",
+   "status": "pågående serie",
+   "affisch": "/yt6yvFBpeWVaqowRqmeXmvU3IsT.jpg",
+   "bakgrund": "/7v2qFq2wwHqZMrV9wphG5aSzI6X.jpg",
+   "oversikt": "Celebrity archaeologist Rip Digman and his team of experts travel dangerous parts of the world to unearth legendary artifacts and grow their reputations as fearless adventurers.",
+   "team": {
+    "regi": [],
+    "manus": [],
+    "skapare": [
+     {
+      "id": 62861,
+      "namn": "Andy Samberg",
+      "bild": "/jMXU5oG3i93SH1yhkpbBGskFiJl.jpg"
+     },
+     {
+      "id": 1386543,
+      "namn": "Neil Campbell",
+      "bild": "/tN7yKrw9Gj23zIbPLopw4JM9dNb.jpg"
+     }
+    ],
+    "medverkande": [
+     {
+      "id": 62861,
+      "namn": "Andy Samberg",
+      "bild": "/jMXU5oG3i93SH1yhkpbBGskFiJl.jpg",
+      "roll": "Rip Digman (voice)"
+     },
+     {
+      "id": 1500059,
+      "namn": "Tim Robinson",
+      "bild": "/tS0CF1hO6sUd6GGdBnz5lkHpeaG.jpg",
+      "roll": "Swooper (voice)"
+     },
+     {
+      "id": 1848810,
+      "namn": "Mitra Jouhari",
+      "bild": "/rc9wRRbMWoANfttKEgICwuBfurr.jpg",
+      "roll": "Saltine (voice)"
+     },
+     {
+      "id": 1102500,
+      "namn": "Dale Soules",
+      "bild": "/d7tNFF8AnYexraYWmpSRFkQNE6n.jpg",
+      "roll": "Agatha (voice)"
+     },
+     {
+      "id": 2037501,
+      "namn": "Guz Khan",
+      "bild": "/pY2ND9eZhUtPuRBZPEoM1BRPZBd.jpg",
+      "roll": "Zane (voice)"
+     },
+     {
+      "id": 1220767,
+      "namn": "Melissa Fumero",
+      "bild": "/mKwnGOzHr0lSIs8BzPGoJhT3F7I.jpg",
+      "roll": "Bella (voice)"
+     }
+    ]
+   },
+   "trailer": "LrhkQD2gn0E",
+   "detaljer": "2026-12-04T14:16:11Z",
+   "lank": "https://www.imdb.com/title/tt22059768/"
+  },
   {
    "id": "t:tmdb:137427:movie:1184696",
    "typ": "kommande",
@@ -3770,6 +4184,26 @@
    "vikt": 0
   },
   {
+   "id": "n:tmdb:204:kate winslet stars in the pelicot trial at london county hall",
+   "typ": "nyhet",
+   "tid": "2026-12-04T07:30:05Z",
+   "person": "tmdb:204",
+   "titel": "Kate Winslet Stars in The Pelicot Trial at London County Hall",
+   "kalla": "Demokratis.co.id",
+   "lank": "https://news.google.com/rss/articles/CBMib0FVX3lxTE9vcmU0bXBUaEg3eEFjbi1tT0I1WWlLV1A3OGxiTHFYZ0xYWWJvLXN2d3A3WjFtVncyOU14c0g2TkNZNVVvY0t0bE5HTld0SU9hXzRKTy0tdjAtVGxHaENLSFRTNndreHA5Y3lkUEVRTQ?oc=5",
+   "vikt": 2
+  },
+  {
+   "id": "n:tmdb:204:idris elba names kate winslet his best on screen kiss",
+   "typ": "nyhet",
+   "tid": "2026-12-04T07:28:21Z",
+   "person": "tmdb:204",
+   "titel": "Idris Elba Names Kate Winslet His Best On Screen Kiss",
+   "kalla": "cwibc.co.id",
+   "lank": "https://news.google.com/rss/articles/CBMiYkFVX3lxTFAycFhGa3FlMFhMQTR5dGk5cmFLak14WTBXbHg3dXdWMGE5SnFrZDVjRkRFZFpjbzB5N1pnenozdWFUUHYyeVoxX0EwT3dGcnJCVXAzQ3hYLUNqSGYwQVZkeklR?oc=5",
+   "vikt": 2
+  },
+  {
    "id": "n:tmdb:525:gta 6 sales have already surpassed christopher nolan s the odyssey",
    "typ": "nyhet",
    "tid": "2026-12-04T00:45:23Z",
@@ -3787,6 +4221,16 @@
    "titel": "Christopher Nolan Urges Congress to Pass Hollywood Tax Credit",
    "kalla": "Law Commentary",
    "lank": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPa191OVN1bHNPdTR3UUdMLVFHYnlaRHNIN3lxQ2ptamxhcTZ6Y1JWTEZXQ3REQ0laV2xGNnRQRWF1cTMxVGYtYmdPZ1BJMjlCSWVyTC1kTDcyS29abDFLNHJIMXpfQW9Fa2YxUlBCZ0FLM2ZOT3lsWGx3YUFITXlvTkwzRG9mRDFHMTNuNC1DRzdkWVo2M2c?oc=5",
+   "vikt": 2
+  },
+  {
+   "id": "n:tmdb:204:idris elba gushes over his lovely on screen kiss with kate winslet a lovely mome",
+   "typ": "nyhet",
+   "tid": "2026-12-03T22:34:12Z",
+   "person": "tmdb:204",
+   "titel": "Idris Elba Gushes Over His ‘Lovely’ On-Screen Kiss With Kate Winslet: ‘A Lovely Moment’",
+   "kalla": "NewsBreak: Local News & Alerts",
+   "lank": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxPMGk3cW1SMlBVVjdyZmhGTzZoODNVMldLUWxxbGVmZEd1VFdXTERKTDVUeHVqNnJKY2pjZDVlV3ZCYnp2WDVRcEdqOGlva2RQeDd2QlhJUEFFWXRrNnBCcHY5N1NlbVY0dHk3ZGEycHNtR3VhWGNBa1ZZSVV3S2hFLXJ3aHl4OWZSMTdMVkhpeXhRc0J1UWFvWlpjdzlKcFpKeU5xNnQtemlaMmhvZ0dQVEl0eWEzY1Q3dWI2anA1Si1IUG4yYnE4bUwxMnk2MHhMMXhTaXE5MXU?oc=5",
    "vikt": 2
   },
   {
