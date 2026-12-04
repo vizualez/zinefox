@@ -1,5 +1,5 @@
 {
- "uppdaterad": "2026-12-04T13:56:17Z",
+ "uppdaterad": "2026-12-04T13:57:39Z",
  "storfilmer": [
   {
    "rank": 1,
@@ -1709,9 +1709,632 @@
    "bild": "/mgfu3w09c3NlG3KQtluw6kwC6ri.jpg",
    "avdelning": "regi",
    "hittad": true
+  },
+  {
+   "imdb": "tmdb:74568",
+   "tmdb": 74568,
+   "imdb_id": "nm1165110",
+   "namn": "Chris Hemsworth",
+   "bild": "/piQGdoIQOF3C1EI5cbYZLAW1gfj.jpg",
+   "avdelning": "skådespeleri",
+   "hittad": true
   }
  ],
  "poster": [
+  {
+   "id": "t:tmdb:74568:movie:1003596",
+   "typ": "kommande",
+   "tid": "2026-12-04T13:57:39Z",
+   "person": "tmdb:74568",
+   "titel": "Avengers: Doomsday",
+   "original": "",
+   "media": "film",
+   "roller": [
+    "som Thor"
+   ],
+   "datum": "2026-12-16",
+   "status": "efterarbete",
+   "affisch": "/sLYCyO58UvBuBtbHTQjPCCgJ4dG.jpg",
+   "bakgrund": "/rObL4of4eFA8yWaN9pRFo9aOVNi.jpg",
+   "oversikt": "Folkkära hjältar från tre olika världar hamnar på en dödlig kollisionskurs inför ett existentiellt hot utan motstycke.",
+   "team": {
+    "regi": [
+     {
+      "id": 19272,
+      "namn": "Joe Russo",
+      "bild": "/mgfu3w09c3NlG3KQtluw6kwC6ri.jpg"
+     },
+     {
+      "id": 19271,
+      "namn": "Anthony Russo",
+      "bild": "/adZKicRealrYLH3iuXclnqUqX1O.jpg"
+     }
+    ],
+    "manus": [
+     {
+      "id": 5552,
+      "namn": "Stephen McFeely",
+      "bild": "/hkn9D5L8TguJUmv8fXy5sHyMEtq.jpg"
+     },
+     {
+      "id": 2094567,
+      "namn": "Michael Waldron",
+      "bild": "/qkvvUM56eHF2FqQvlsXjN6VLwCS.jpg"
+     }
+    ],
+    "skapare": [],
+    "medverkande": [
+     {
+      "id": 3223,
+      "namn": "Robert Downey Jr.",
+      "bild": "/5qHNjhtjMD4YWH3UP0rm4tKwxCL.jpg",
+      "roll": "Victor von Doom  / Doctor Doom"
+     },
+     {
+      "id": 16828,
+      "namn": "Chris Evans",
+      "bild": "/3bOGNsHlrswhyW79uvIHH1V43JI.jpg",
+      "roll": "Steve Rogers"
+     },
+     {
+      "id": 74568,
+      "namn": "Chris Hemsworth",
+      "bild": "/piQGdoIQOF3C1EI5cbYZLAW1gfj.jpg",
+      "roll": "Thor"
+     },
+     {
+      "id": 1253360,
+      "namn": "Pedro Pascal",
+      "bild": "/cuhkTL3MezjArl80MnYl6QJQ4PQ.jpg",
+      "roll": "Reed Richards / Mister Fantastic"
+     },
+     {
+      "id": 22226,
+      "namn": "Paul Rudd",
+      "bild": "/6jtwNOLKy0LdsRAKwZqgYMAfd5n.jpg",
+      "roll": "Scott Lang / Ant-Man"
+     },
+     {
+      "id": 53650,
+      "namn": "Anthony Mackie",
+      "bild": "/vecvTm7SimizluJkyIwBxeLbvRm.jpg",
+      "roll": "Sam Wilson / Captain America"
+     }
+    ]
+   },
+   "detaljer": "2026-12-04T13:57:40Z",
+   "lank": "https://www.imdb.com/title/tt21357150/"
+  },
+  {
+   "id": "t:tmdb:74568:movie:1003598",
+   "typ": "kommande",
+   "tid": "2026-12-04T13:57:39Z",
+   "person": "tmdb:74568",
+   "titel": "Avengers: Secret Wars",
+   "original": "",
+   "media": "film",
+   "roller": [
+    "som Thor"
+   ],
+   "datum": "2027-12-15",
+   "status": "under inspelning",
+   "affisch": "/f0YBuh4hyiAheXhh4JnJWoKi9g5.jpg",
+   "bakgrund": "/rytc6Lf4447C0CDncwFa4gxe0vY.jpg",
+   "oversikt": "An upcoming film in Phase Six of the Marvel Cinematic Universe (MCU) and the finale of The Multiverse Saga.",
+   "team": {
+    "regi": [
+     {
+      "id": 19272,
+      "namn": "Joe Russo",
+      "bild": "/mgfu3w09c3NlG3KQtluw6kwC6ri.jpg"
+     },
+     {
+      "id": 19271,
+      "namn": "Anthony Russo",
+      "bild": "/adZKicRealrYLH3iuXclnqUqX1O.jpg"
+     }
+    ],
+    "manus": [
+     {
+      "id": 5552,
+      "namn": "Stephen McFeely",
+      "bild": "/hkn9D5L8TguJUmv8fXy5sHyMEtq.jpg"
+     },
+     {
+      "id": 1246890,
+      "namn": "Chris McKenna",
+      "bild": "/2yzbdhnpLdJg8NIh4SWqy6wGbZV.jpg"
+     },
+     {
+      "id": 1350918,
+      "namn": "Erik Sommers",
+      "bild": "/fvg1OA7xdYu7z44HdY5IA9lSqYl.jpg"
+     }
+    ],
+    "skapare": [],
+    "medverkande": [
+     {
+      "id": 3223,
+      "namn": "Robert Downey Jr.",
+      "bild": "/5qHNjhtjMD4YWH3UP0rm4tKwxCL.jpg",
+      "roll": "Victor von Doom  / Doctor Doom"
+     },
+     {
+      "id": 1253360,
+      "namn": "Pedro Pascal",
+      "bild": "/cuhkTL3MezjArl80MnYl6QJQ4PQ.jpg",
+      "roll": "Reed Richards / Mister Fantastic"
+     },
+     {
+      "id": 556356,
+      "namn": "Vanessa Kirby",
+      "bild": "/5fbvIkZ02RdcXfZHUUk4cQ9kILK.jpg",
+      "roll": "Sue Storm / Invisible Woman"
+     },
+     {
+      "id": 21042,
+      "namn": "Ebon Moss-Bachrach",
+      "bild": "/xD8GVNayMpiTZxLfahy2DseYcQq.jpg",
+      "roll": "Ben Grimm / The Thing"
+     },
+     {
+      "id": 1597365,
+      "namn": "Joseph Quinn",
+      "bild": "/zshhuioZaH8S5ZKdMcojzWi1ntl.jpg",
+      "roll": "Johnny Storm / Human Torch"
+     },
+     {
+      "id": 60898,
+      "namn": "Sebastian Stan",
+      "bild": "/v20RLWst39klatsqUgSrwHxhwee.jpg",
+      "roll": "Bucky Barnes / Winter Soldier"
+     }
+    ]
+   },
+   "detaljer": "2026-12-04T13:57:40Z",
+   "lank": "https://www.imdb.com/title/tt21361444/"
+  },
+  {
+   "id": "t:tmdb:74568:movie:1141700",
+   "typ": "kommande",
+   "tid": "2026-12-04T13:57:39Z",
+   "person": "tmdb:74568",
+   "titel": "Extraction 3",
+   "original": "",
+   "media": "film",
+   "roller": [
+    "som Tyler Rake",
+    "producent"
+   ],
+   "datum": "",
+   "status": "efterarbete",
+   "affisch": "/ic6Y5i9WeYQuRv3oqPqHbDqnfam.jpg",
+   "bakgrund": "",
+   "oversikt": "The third installment in the franchise. Plot TBA.",
+   "team": {
+    "regi": [
+     {
+      "id": 1120883,
+      "namn": "Sam Hargrave",
+      "bild": "/mq7KgHiyuwFOvxuEg8p0Z30pybY.jpg"
+     }
+    ],
+    "manus": [
+     {
+      "id": 1424719,
+      "namn": "David Weil",
+      "bild": "/dQt70XZkgvVOZnjtsfFUVipOmzW.jpg"
+     }
+    ],
+    "skapare": [],
+    "medverkande": [
+     {
+      "id": 74568,
+      "namn": "Chris Hemsworth",
+      "bild": "/piQGdoIQOF3C1EI5cbYZLAW1gfj.jpg",
+      "roll": "Tyler Rake"
+     },
+     {
+      "id": 17605,
+      "namn": "Idris Elba",
+      "bild": "/be1bVF7qGX91a6c5WeRPs5pKXln.jpg",
+      "roll": "Alcott"
+     },
+     {
+      "id": 229932,
+      "namn": "گلشیفته فراهانی",
+      "bild": "/lbsd2lAIQq4egOUXDIfjhte12vv.jpg",
+      "roll": "Nik Khan"
+     },
+     {
+      "id": 517,
+      "namn": "Pierce Brosnan",
+      "bild": "/dzXVwwJLPwiZeXOnf7YxorqVEEM.jpg"
+     },
+     {
+      "id": 1024395,
+      "namn": "Don Lee",
+      "bild": "/xqnARIEzfyr3BalhFBWHmCusLKH.jpg"
+     },
+     {
+      "id": 592496,
+      "namn": "Joe Taslim",
+      "bild": "/bk2j6Oa8T02KtvpD4qOXXGJe4Vy.jpg"
+     }
+    ]
+   },
+   "detaljer": "2026-12-04T13:57:40Z",
+   "lank": "https://www.imdb.com/title/tt28103605/"
+  },
+  {
+   "id": "t:tmdb:74568:movie:1241567",
+   "typ": "kommande",
+   "tid": "2026-12-04T13:57:39Z",
+   "person": "tmdb:74568",
+   "titel": "Stuntnuts: The Movie",
+   "original": "",
+   "media": "film",
+   "roller": [
+    "som Chris Hemsworth"
+   ],
+   "datum": "",
+   "status": "efterarbete",
+   "affisch": "",
+   "bakgrund": "",
+   "oversikt": "Two gifted stunt performers take jobs on a massive Hollywood blockbuster in a desperate bid to save their community gym. But as the production spirals spectacularly out of control, fueled by increasingly dangerous stunts and the dueling egos of its leading men (Thor star Chris Hemsworth and Oscar winner Sam Rockwell), saving the gym may prove to be the …",
+   "team": {
+    "regi": [
+     {
+      "id": 1205740,
+      "namn": "Damien Walters",
+      "bild": "/sQ72u2WqvUtEvHYDT1iz5KSgSvY.jpg"
+     }
+    ],
+    "manus": [],
+    "skapare": [],
+    "medverkande": [
+     {
+      "id": 1381548,
+      "namn": "Bobby Holland Hanton",
+      "bild": "/qoAkLDUn43DhnyKv5uf0UGXJzpz.jpg"
+     },
+     {
+      "id": 237162,
+      "namn": "Greg Townley",
+      "bild": ""
+     },
+     {
+      "id": 1579305,
+      "namn": "Paul Lowe",
+      "bild": "/f4C36rFMHeflHLehlebCmPxy24w.jpg"
+     },
+     {
+      "id": 1351861,
+      "namn": "大島遥",
+      "bild": "/pU31UumNGh5pxaZISDyyBOTgrpr.jpg"
+     },
+     {
+      "id": 74568,
+      "namn": "Chris Hemsworth",
+      "bild": "/piQGdoIQOF3C1EI5cbYZLAW1gfj.jpg",
+      "roll": "Chris Hemsworth"
+     },
+     {
+      "id": 6807,
+      "namn": "Sam Rockwell",
+      "bild": "/afYhNpLwpa65Yy0Q0g00FNFhzx5.jpg",
+      "roll": "Sam Rockwell"
+     }
+    ]
+   },
+   "detaljer": "2026-12-04T13:57:41Z",
+   "lank": "https://www.imdb.com/title/tt8045758/"
+  },
+  {
+   "id": "t:tmdb:74568:movie:1473270",
+   "typ": "kommande",
+   "tid": "2026-12-04T13:57:39Z",
+   "person": "tmdb:74568",
+   "titel": "Subversion",
+   "original": "",
+   "media": "film",
+   "roller": [
+    "skådespelare"
+   ],
+   "datum": "",
+   "status": "efterarbete",
+   "affisch": "",
+   "bakgrund": "",
+   "oversikt": "A once-promising Naval commander is blackmailed by a cartel-like operation into piloting a dangerous submarine carrying illegal cargo across international waters. Thrust into a high-stakes game of cat and mouse, the man must outmaneuver blockades and navigate perilous threats both in and outside of the submarine.",
+   "team": {
+    "regi": [
+     {
+      "id": 1529110,
+      "namn": "Patrick Vollrath",
+      "bild": "/mfOkoXsYqk0mEKkb6gs4VBjkbbD.jpg"
+     }
+    ],
+    "manus": [
+     {
+      "id": 5406864,
+      "namn": "Andrew Ferguson",
+      "bild": ""
+     }
+    ],
+    "skapare": [],
+    "medverkande": [
+     {
+      "id": 74568,
+      "namn": "Chris Hemsworth",
+      "bild": "/piQGdoIQOF3C1EI5cbYZLAW1gfj.jpg"
+     },
+     {
+      "id": 1016168,
+      "namn": "Lily James",
+      "bild": "/2w8tMEdCxBXB44X05RQDC2Kvbap.jpg"
+     },
+     {
+      "id": 454,
+      "namn": "Michael Peña",
+      "bild": "/afs4PCiwn8LR93a10drULLVeVLo.jpg"
+     },
+     {
+      "id": 76850,
+      "namn": "Simone Kessell",
+      "bild": "/rWZrkFkJVbrLSAxdHRE90it3yGh.jpg"
+     },
+     {
+      "id": 31512,
+      "namn": "Robert John Burke",
+      "bild": "/uWEaY5gypb6cp1bdUYG4uCKw4sK.jpg"
+     },
+     {
+      "id": 1371,
+      "namn": "David Wenham",
+      "bild": "/F7CWSqUE75HtrcdqIQ7UMZ9aTX.jpg"
+     }
+    ]
+   },
+   "detaljer": "2026-12-04T13:57:42Z",
+   "lank": "https://www.imdb.com/title/tt24852292/"
+  },
+  {
+   "id": "t:tmdb:74568:movie:1538228",
+   "typ": "kommande",
+   "tid": "2026-12-04T13:57:39Z",
+   "person": "tmdb:74568",
+   "titel": "Kockroach",
+   "original": "",
+   "media": "film",
+   "roller": [
+    "skådespelare"
+   ],
+   "datum": "",
+   "status": "efterarbete",
+   "affisch": "",
+   "bakgrund": "/2TfVXmrKcCYtYNEJwk16j1Twla0.jpg",
+   "oversikt": "A mysterious stranger takes on New York's criminal underworld, transforming himself into a larger-than-life crime boss in a city where power is everything.",
+   "team": {
+    "regi": [
+     {
+      "id": 11154,
+      "namn": "Matt Ross",
+      "bild": "/qqPMm2lrjajJ1EpJ1jXEayz5oqP.jpg"
+     }
+    ],
+    "manus": [
+     {
+      "id": 142292,
+      "namn": "Jonathan Ames",
+      "bild": "/tIpECo725QqePmbUo7zgfT4x6rm.jpg"
+     }
+    ],
+    "skapare": [],
+    "medverkande": [
+     {
+      "id": 74568,
+      "namn": "Chris Hemsworth",
+      "bild": "/piQGdoIQOF3C1EI5cbYZLAW1gfj.jpg"
+     },
+     {
+      "id": 1303037,
+      "namn": "Taron Egerton",
+      "bild": "/uCaPhyKAQIfEzAWWCYIrO2004CB.jpg"
+     },
+     {
+      "id": 1545693,
+      "namn": "Zazie Beetz",
+      "bild": "/sgxzT54GnvgeMnOZgpQQx9csAdd.jpg"
+     },
+     {
+      "id": 7447,
+      "namn": "Alec Baldwin",
+      "bild": "/hzKy7x574eeUS3wt1R3yvWBRpeR.jpg"
+     },
+     {
+      "id": 1976054,
+      "namn": "Rachel Sennott",
+      "bild": "/zvx8lP4p3gvijQLg235e3xjxrFG.jpg"
+     },
+     {
+      "id": 49271,
+      "namn": "Brian Geraghty",
+      "bild": "/4sqeUc4xYyzQ3Qpl5oxlQBTAAQk.jpg"
+     }
+    ]
+   },
+   "detaljer": "2026-12-04T13:57:42Z",
+   "lank": "https://www.imdb.com/title/tt38072404/"
+  },
+  {
+   "id": "t:tmdb:74568:movie:1703880",
+   "typ": "kommande",
+   "tid": "2026-12-04T13:57:39Z",
+   "person": "tmdb:74568",
+   "titel": "Untitled Tatts Finke Desert Race Feature",
+   "original": "",
+   "media": "film",
+   "roller": [
+    "skådespelare"
+   ],
+   "datum": "",
+   "status": "planerad",
+   "affisch": "",
+   "bakgrund": "",
+   "oversikt": "A narrative feature centered around a two-day epic motorsport race.",
+   "team": {
+    "regi": [],
+    "manus": [
+     {
+      "id": 2103530,
+      "namn": "Ricky Staub",
+      "bild": ""
+     },
+     {
+      "id": 2103532,
+      "namn": "Dan Walser",
+      "bild": ""
+     }
+    ],
+    "skapare": [],
+    "medverkande": [
+     {
+      "id": 74568,
+      "namn": "Chris Hemsworth",
+      "bild": "/piQGdoIQOF3C1EI5cbYZLAW1gfj.jpg"
+     }
+    ]
+   },
+   "detaljer": "2026-12-04T13:57:43Z",
+   "lank": "https://www.themoviedb.org/movie/1703880"
+  },
+  {
+   "id": "t:tmdb:74568:movie:1537638",
+   "typ": "senaste",
+   "tid": "2026-12-04T13:57:39Z",
+   "person": "tmdb:74568",
+   "titel": "Learning to Fly",
+   "original": "",
+   "media": "film",
+   "roller": [
+    "exekutiv producent"
+   ],
+   "datum": "2026-08-21",
+   "status": "släppt",
+   "affisch": "/7xCgsrxJ6u90Febv6D9klhCmgJE.jpg",
+   "bakgrund": "/aMklB9HUmxSXrB57fELEbR06O5s.jpg",
+   "oversikt": "Aisha McAdams, a former competitive runner turned photographer, embarks on a journey to document the triumphs and struggles of famed ultra trailrunners, including Jim Walmsley and Eszter Csillag. Traveling to mythical races—the Western States Endurance Run in the mountains of eastern California, the Ultra-Trail du Mont-Blanc in the French Alps—the film …",
+   "team": {
+    "regi": [
+     {
+      "id": 1581187,
+      "namn": "Max Lowe",
+      "bild": ""
+     }
+    ],
+    "manus": [],
+    "skapare": [],
+    "medverkande": [
+     {
+      "id": 6381716,
+      "namn": "Aisha McAdams",
+      "bild": ""
+     },
+     {
+      "id": 4684895,
+      "namn": "Jim Walmsley",
+      "bild": "/zNYb5SWwmZsNQr9wt5KmpwwBPwo.jpg"
+     },
+     {
+      "id": 6381717,
+      "namn": "Rod Farvard",
+      "bild": ""
+     },
+     {
+      "id": 6381718,
+      "namn": "Eszter Csillag",
+      "bild": ""
+     }
+    ]
+   },
+   "detaljer": "2026-12-04T13:57:43Z",
+   "lank": "https://www.imdb.com/title/tt38066316/"
+  },
+  {
+   "id": "t:tmdb:74568:movie:1171145",
+   "typ": "senaste",
+   "tid": "2026-12-04T13:57:39Z",
+   "person": "tmdb:74568",
+   "titel": "Crime 101",
+   "original": "",
+   "media": "film",
+   "roller": [
+    "som Davis",
+    "producent"
+   ],
+   "datum": "2026-02-11",
+   "status": "släppt",
+   "affisch": "/7yOW9bJJm0afnKvbHaukdPjEDpv.jpg",
+   "bakgrund": "/kKF4gEiBDArhONlCcunHVgBp3bA.jpg",
+   "oversikt": "När en mytomspunnen juvelttjuv planerar sitt sista jobb kolliderar hans värld med en försäkringsmäklare i kris vilket leder till en katt och råtta-lek med en oförsonlig detektiv, där allt står på spel.",
+   "team": {
+    "regi": [
+     {
+      "id": 859754,
+      "namn": "Bart Layton",
+      "bild": "/zAc9d3PUZmgls9Xu0lRF9Etw1Mc.jpg"
+     }
+    ],
+    "manus": [
+     {
+      "id": 859754,
+      "namn": "Bart Layton",
+      "bild": "/zAc9d3PUZmgls9Xu0lRF9Etw1Mc.jpg"
+     }
+    ],
+    "skapare": [],
+    "medverkande": [
+     {
+      "id": 74568,
+      "namn": "Chris Hemsworth",
+      "bild": "/piQGdoIQOF3C1EI5cbYZLAW1gfj.jpg",
+      "roll": "Davis"
+     },
+     {
+      "id": 103,
+      "namn": "Mark Ruffalo",
+      "bild": "/5GilHMOt5PAQh6rlUKZzGmaKEI7.jpg",
+      "roll": "Lou"
+     },
+     {
+      "id": 4587,
+      "namn": "Halle Berry",
+      "bild": "/84HRDZodRCuBSpYGSc3ow8WucI4.jpg",
+      "roll": "Sharon"
+     },
+     {
+      "id": 1290466,
+      "namn": "Barry Keoghan",
+      "bild": "/ngoitknM6hw8fffLywyvjzy6Iti.jpg",
+      "roll": "Ormon"
+     },
+     {
+      "id": 1525043,
+      "namn": "Monica Barbaro",
+      "bild": "/5vwytS9o5t8EINBGOGx677iowQi.jpg",
+      "roll": "Maya"
+     },
+     {
+      "id": 1733,
+      "namn": "Nick Nolte",
+      "bild": "/jpYzFBi6zfn8CHVaXmqgiOTas4V.jpg",
+      "roll": "Money"
+     }
+    ]
+   },
+   "detaljer": "2026-12-04T13:57:43Z",
+   "lank": "https://www.imdb.com/title/tt32430579/"
+  },
   {
    "id": "t:tmdb:19272:movie:1003596",
    "typ": "kommande",
@@ -2275,6 +2898,16 @@
    "lank": "https://www.imdb.com/title/tt9794044/"
   },
   {
+   "id": "n:tmdb:74568:chris hemsworth narrowly avoids being rushed by man in scary moment during inter",
+   "typ": "nyhet",
+   "tid": "2026-12-04T13:38:00Z",
+   "person": "tmdb:74568",
+   "titel": "Chris Hemsworth Narrowly Avoids Being Rushed by Man in Scary Moment During Interview",
+   "kalla": "E! News",
+   "lank": "https://news.google.com/rss/articles/CBMilwFBVV95cUxQODc2SFFxQVdRSWNlZ3FTLXB3X25VOEh1Mk9mUjJtWThKLUNSdzZXc2o1Tl81Rkkwal96RmZVXzdZeGdRS19OMFAxNFlWSjcxMEFDaGZtXzJNV2p4OF9ra2xWZUpWNUVJYkpYTnQxMkdYalNGMlBKaUZ2RjMxZWVWY2pKNE51QmM0enFMNndLa0h5THMzYlBj?oc=5",
+   "vikt": 2
+  },
+  {
    "id": "t:tmdb:525:movie:423881",
    "typ": "senaste",
    "tid": "2026-12-04T13:31:18Z",
@@ -2433,6 +3066,26 @@
    },
    "detaljer": "2026-12-04T13:56:17Z",
    "lank": "https://www.imdb.com/title/tt33764258/"
+  },
+  {
+   "id": "n:tmdb:74568:terrifying moment chris hemsworth is rushed by man during avengers doomsday even",
+   "typ": "nyhet",
+   "tid": "2026-12-04T13:27:00Z",
+   "person": "tmdb:74568",
+   "titel": "Terrifying moment Chris Hemsworth is rushed by man during Avengers: Doomsday event",
+   "kalla": "Metro.co.uk",
+   "lank": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNaVFUdHhaVFo0cndydF9xMnlGNGZkdkg2OVRCRHVHSEZfamdBb0U4bjl2T0ZwRVNGWktsT19JSTRqTFVMZHpsME1VeFRZMDZXUlZpUS1Ja1hfZTREVUpQSkdHbkNjdFgxRG9VWTNVcEczV0hHSU9rZ1A5aHRjWnhYU3hUMGxhaWU1cTR3dW1wSXp2NU1lMkk2VGZmSTAxalpZSExjU3ZtU3ZFZzNFSWfSAbMBQVVfeXFMUGJOVXFFZ3NlWjlsR2ZmX0lzVjZyV1dkTDVVY0N2aF9OcF9LbEg0OTVMTWppOXFmZmlfWXJvUzg2dDhvakVocmcybmFZNGtHM3BCN1hRbnRLMXZoWHNldXhneU1yTzJ3b1YxLW43YUNGLXFfRl91di11c044bVpreEtITDBRSUszNk56VE9qcGRMUGhTTzAwNUxZdTlsRTJhUGtaVkhlS21qeDJmc0FrLXF5dE0?oc=5",
+   "vikt": 2
+  },
+  {
+   "id": "n:tmdb:74568:chris hemsworth attacked at avengers doomsday event",
+   "typ": "nyhet",
+   "tid": "2026-12-04T13:22:20Z",
+   "person": "tmdb:74568",
+   "titel": "Chris Hemsworth Attacked At Avengers: Doomsday Event",
+   "kalla": "ScreenRant",
+   "lank": "https://news.google.com/rss/articles/CBMiekFVX3lxTE9jQkh4SjkxeDFrZWdfamtVMkZUdWVNM3kyTWc3YTlIQlNWV0J2aEJQQnc1RFRuNFo0aVlNUTdkRm95UjdfRnZ0enVKMUluRXVGX2c2d1RQZkNhejVlMWpVZEZOWHc5bm14NlllcktBOW9tOVBiWnhMQ0Jn?oc=5",
+   "vikt": 2
   },
   {
    "id": "n:tmdb:19272:joe russo now recommends just two mcu titles for avengers doomsday",
