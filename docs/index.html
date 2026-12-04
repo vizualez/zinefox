@@ -179,7 +179,8 @@ a.affisch:hover{transform:translateY(-2px)}
 @media (min-width:760px){.film-under{padding:22px 40px 28px}}
 .bara-dator{display:none}
 @media (min-width:760px){.bara-dator{display:block}.bara-mobil{display:none}}
-#nytt-hero:not(:empty),#stor-hero:not(:empty){margin-bottom:8px}
+#nytt-hero:not(:empty),#stor-hero:not(:empty),#kom-hero:not(:empty){margin-bottom:8px}
+#kom-hero:not(:empty){margin-top:16px}
 .kicker{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:2px 0 6px;color:var(--mut)}
 .ny{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
 .ny::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--rav)}
@@ -378,6 +379,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   <section id="v-kommande" hidden>
     <div class="intro"><h1>Kommande</h1><p class="rapport" id="rapport-kommande"></p></div>
     <div class="chips" id="chips-kommande" role="group" aria-label="Film eller serie"></div>
+    <div id="kom-hero"></div>
     <div id="kommande"></div>
   </section>
 
@@ -898,10 +900,18 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     $('chips-kommande').innerHTML = alla.length ? [['alla', 'Allt'], ['film', 'Filmer'], ['serie', 'Serier']].map(([k, t]) => `<button class="chip" type="button" data-kom="${k}" aria-pressed="${st.kom === k}">${t}</button>`).join('') : '';
     const lista = alla.filter(g => st.kom === 'alla' || g.media === st.kom);
     $('rapport-kommande').textContent = alla.length ? plural(lista.length, 'titel', 'titlar') + ' på gång' : '';
+    if (!personer().length || !lista.length) sattHero('kom-hero', '', '');
     if (!personer().length) { $('kommande').innerHTML = tomt('Inget på gång än', 'När du följer någon samlas deras kommande filmer och serier här, sorterade efter premiär.', sokKnapp); return; }
     if (!lista.length) { $('kommande').innerHTML = tomt('Inget på gång', 'Inga kommande titlar just nu.'); return; }
-    const daterade = lista.filter(g => g.datum).sort((a, b) => a.datum.localeCompare(b.datum));
-    const odaterade = lista.filter(g => !g.datum).sort((a, b) => b.tid.localeCompare(a.tid));
+    // Närmaste premiären med bild blir utvald överst, gärna en som har trailer
+    const iOrdning = [...lista].sort((a, b) => (a.datum || '9999').localeCompare(b.datum || '9999'));
+    const medBild = iOrdning.filter(g => g.bakgrund);
+    const utvald = medBild.slice(0, 4).find(g => g.trailer) || medBild[0];
+    const komEtikett = !utvald ? '' : !utvald.datum ? 'På gång' : utvald === iOrdning[0] ? 'Nästa premiär' : 'Kommande premiär';
+    sattHero('kom-hero', utvald ? hero(utvald, komEtikett) : '', utvald ? titelNyckel(utvald) + ':kom:' + st.kom : '');
+    const ovriga = lista.filter(g => g !== utvald);
+    const daterade = ovriga.filter(g => g.datum).sort((a, b) => a.datum.localeCompare(b.datum));
+    const odaterade = ovriga.filter(g => !g.datum).sort((a, b) => b.tid.localeCompare(a.tid));
     let html = '', ar = '', grupp = [];
     const tom = () => { if (grupp.length) html += `<div class="sektion"><p class="sekt-rubrik etikett">${esc(ar)}</p>${grupp.length <= FA ? `<div class="kortgrid bred">${grupp.map(bredKort).join('')}</div>` : `<div class="kortgrid">${grupp.map(kort).join('')}</div>`}</div>`; grupp = []; };
     for (const g of daterade) { const a = g.datum.slice(0, 4); if (a !== ar) { tom(); ar = a; } grupp.push(g); }
@@ -1273,7 +1283,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     else if ('helbio' in d) { st.pdata.heltBio = true; renderPerson(); }
     else if ('hperson' in d) { st.hist.person = d.hperson; st.hist.antal = 50; ritaHistorik(); }
     else if ('histtyp' in d) { st.hist.typ = d.histtyp; st.hist.antal = 50; if (t.tagName === 'A') st.hist.person = ''; ritaHistorik(); }
-    else if ('kom' in d) { st.kom = d.kom; ritaKommande(); }
+    else if ('kom' in d) { st.kom = d.kom; ritaKommande(); styrTrailers(); }
     else if ('stor' in d) { st.stor = d.stor; ritaStorfilmer(); styrTrailers(); }
     else if ('spela' in d) { const el = t.closest('.film'); spelaTrailer(el); el.scrollIntoView({behavior: 'smooth', block: 'nearest'}); }
     else if ('ljud' in d) {
