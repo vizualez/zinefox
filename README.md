@@ -52,7 +52,7 @@ Zinefox är bara öppet för inbjudna. Den som öppnar adressen utan inbjudan se
 
 ## Kryptering
 
-Repot är publikt, men följlistorna, flödet och robotens minne sparas krypterade (AES-GCM). Nyckeln härleds ur TMDB-nyckeln, som både roboten (hemligheten `TMDB_KEY`) och appen har. Roboten publicerar ett fingeravtryck av nyckeln i `docs/data/nyckel.json`, och under *Nycklar* visar appen om den har samma nyckel.
+Repot är publikt, men följlistorna, flödet och robotens minne sparas krypterade (AES-GCM). Nyckeln härleds ur TMDB-nyckeln, som både roboten (hemligheten `TMDB_KEY`) och appen har. Roboten publicerar ett fingeravtryck av nyckeln i `docs/data/nyckel.json`. Under *Nycklar* visar appen om den har samma nyckel.
 
 - `profiler/<id>.krypt`: en följlista per profil
 - `docs/data/flode.krypt`: flödet, packat och krypterat
