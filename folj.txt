@@ -4,7 +4,6 @@
 # https://www.imdb.com/name/nm0898288/
 tmdb:525  # Christopher Nolan
 tmdb:19272  # Joe Russo
-tmdb:74568  # Chris Hemsworth
 tmdb:10297  # Matthew McConaughey
 tmdb:11614  # M. Night Shyamalan
 tmdb:137427  # Denis Villeneuve
