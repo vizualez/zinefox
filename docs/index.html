@@ -361,6 +361,23 @@ h3 a:hover,.hero h2 a:hover{text-decoration:underline;text-decoration-thickness:
 .inbjud{margin-top:22px;padding-top:18px;border-top:1px solid var(--fin)}
 .inbjud h3{font-size:17px;margin-bottom:6px}
 
+/* inloggning: bara för inbjudna */
+body.utloggad>header,body.utloggad>main{display:none}
+.grind{position:fixed;inset:0;z-index:70;overflow-y:auto;background:var(--bg);padding:max(28px,env(safe-area-inset-top)) 20px 40px}
+.grind-ruta{width:min(620px,100%);margin:max(32px,9vh) auto 0}
+.grind-logga{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;letter-spacing:.28em}
+.grind-logga svg{width:30px;height:30px}
+.grind h1{margin:34px 0 0;font-size:clamp(36px,8vw,64px);line-height:1.02;font-weight:800;letter-spacing:-.035em;text-wrap:balance}
+.grind-text{margin:18px 0 0;font-size:17px;line-height:1.6;color:var(--mut);max-width:52ch}
+.grind-lista{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:10px}
+.grind-lista li{display:flex;gap:12px;align-items:baseline;font-size:15.5px}
+.grind-lista li::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--rav);transform:translateY(-2px)}
+.grind-login{margin:36px 0 0;padding:24px;border-radius:18px;background:var(--yta)}
+.grind-login .valj-form{justify-content:flex-start;margin:12px 0 0;max-width:none}
+.grind-login .valj-form input{background:var(--bg)}
+.grind-login .hint{margin:12px 0 0;font-size:14px;color:var(--mut)}
+.grind .valj-tips{margin:18px 0 0;max-width:none}
+
 .tomt{padding:40px 0 16px;max-width:520px}
 .tomt h2{margin:0 0 10px;font-size:26px;line-height:1.15;font-weight:800;letter-spacing:-.02em}
 .tomt p{margin:0 0 22px;color:var(--mut)}
@@ -478,8 +495,30 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       <p class="hint">Skicka länken privat, till exempel i Meddelanden. Den som öppnar den skapar sin egen profil genom att bara skriva sitt namn. Länken innehåller nycklarna, så dela den inte offentligt.</p>
       <div class="knappar" style="margin-top:12px"><button class="knapp ljus" type="button" data-kopiera-inbjudan>Kopiera länken</button><button class="knapp ljus" type="button" data-dela-inbjudan hidden>Dela</button></div>
     </div>
-    <button class="lank dampad" type="button" id="inst-glom" style="margin-top:12px">Glöm nycklarna på den här enheten</button>
+    <button class="lank dampad" type="button" id="inst-glom" style="margin-top:12px">Logga ut på den här enheten</button>
   </form>
+</div>
+<div class="grind" id="grind" hidden role="main" aria-labelledby="grind-rubrik">
+  <div class="grind-ruta">
+    <div class="grind-logga"><svg viewBox="0 0 32 32" aria-hidden="true"><polygon points="2,3 11,10 21,10 30,3 27,18 16,30 5,18" fill="#e8561b"/><polygon points="5,18 16,22.5 27,18 16,30" fill="#fff"/><circle cx="16" cy="27.4" r="1.9" fill="#161616"/><ellipse cx="11.4" cy="15.2" rx="1.3" ry="1.6" fill="#161616"/><ellipse cx="20.6" cy="15.2" rx="1.3" ry="1.6" fill="#161616"/></svg><span>ZINEFOX</span></div>
+    <h1 id="grind-rubrik">Filmbevakning för familjen</h1>
+    <p class="grind-text">Följ skådespelare, regissörer och manusförfattare. Zinefox håller koll på deras nya projekt, kommande premiärer, trailers och nyheter, och samlar allt i ett lugnt flöde.</p>
+    <ul class="grind-lista">
+      <li>Nya projekt så fort de registreras</li>
+      <li>Kommande premiärer med trailers</li>
+      <li>Hela filmografin för varje person</li>
+      <li>Egen profil för var och en i familjen</li>
+    </ul>
+    <div class="grind-login">
+      <p class="etikett" style="margin:0">Endast för inbjudna</p>
+      <form class="valj-form" id="grind-form" novalidate>
+        <input id="grind-lank" type="url" inputmode="url" autocomplete="off" placeholder="Klistra in din inbjudningslänk" aria-label="Inbjudningslänk">
+        <button class="knapp" type="submit">Logga in</button>
+      </form>
+      <p class="hint" id="grind-hint">Du får en inbjudningslänk av den som bjudit in dig. Öppna länken, eller klistra in den här.</p>
+    </div>
+    <div class="valj-tips" id="grind-tips" hidden></div>
+  </div>
 </div>
 <div class="lager valjare" id="profiler" hidden role="dialog" aria-modal="true" aria-labelledby="profil-rubrik">
   <div class="valj-ruta">
@@ -491,7 +530,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       <input id="ny-profil-namn" type="text" maxlength="24" autocomplete="given-name" placeholder="Ditt namn" aria-label="Namn på profilen">
       <button class="knapp" type="submit">Skapa profil</button>
     </form>
-    <form class="valj-form" id="anvand-inbjudan" hidden>
+    <form class="valj-form" id="anvand-inbjudan" hidden novalidate>
       <input id="inbjudan-lank" type="url" inputmode="url" autocomplete="off" placeholder="Klistra in inbjudningslänken" aria-label="Inbjudningslänk">
       <button class="knapp" type="submit">Använd</button>
     </form>
@@ -1422,7 +1461,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     spara('zinefox-inst', inst); stangInst(); toast('Sparat på den här enheten.');
     sokfalt.forEach(s => { if (!s.querySelector('.sokpanel').hidden) s.visa(); });
   });
-  $('inst-glom').addEventListener('click', () => { inst.tmdb = ''; inst.gh = ''; spara('zinefox-inst', inst); $('inst-tmdb').value = ''; $('inst-gh').value = ''; toast('Nycklarna är borttagna från den här enheten.'); });
+  $('inst-glom').addEventListener('click', () => { inst.tmdb = ''; inst.gh = ''; spara('zinefox-inst', inst); $('inst-tmdb').value = ''; $('inst-gh').value = ''; stangInst(); visaGrind(); });
   $('inst').addEventListener('click', e => { if (e.target === $('inst')) stangInst(); });
 
   /* ---------- klick ---------- */
@@ -1489,14 +1528,36 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   });
   $('anvand-inbjudan').addEventListener('submit', e => {
     e.preventDefault();
-    if (lasInbjudan($('inbjudan-lank').value)) { st.inbjuden = true; st.inbjudanFel = false; $('inbjudan-lank').value = ''; toast('Inbjudan klar!'); hamta(); visaProfiler(); }
+    if (lasInbjudan($('inbjudan-lank').value)) { st.inbjuden = true; st.inbjudanFel = false; $('inbjudan-lank').value = ''; toast('Inbjudan klar!'); loggaIn(); visaProfiler(); }
     else toast('Det ser inte ut som en inbjudningslänk från Zinefox.');
   });
   if (navigator.share) $('inst').querySelector('[data-dela-inbjudan]').hidden = false;
   window.addEventListener('hashchange', visaVy);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && st.data) hamta(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && st.data && inst.tmdb && inst.gh) hamta(); });
+  /* ---------- inloggning: bara inbjudna kommer in ---------- */
+  const inloggad = () => Boolean(inst.tmdb && inst.gh);
+  function visaGrind() {
+    document.body.classList.add('utloggad');
+    $('profiler').hidden = true;
+    $('grind').hidden = false;
+    let tips = '';
+    if (iOS && !somApp) tips = '<b>Tips:</b> öppna inbjudningslänken i Safari, tryck sedan på Dela och välj <b>Lägg till på hemskärmen</b>. Första gången du öppnar appen från hemskärmen klistrar du in länken här en gång till.';
+    else if (somApp && iOS) tips = 'Appen på hemskärmen har eget minne. Kopiera inbjudningslänken från meddelandet du fick och klistra in den ovanför.';
+    $('grind-tips').innerHTML = tips;
+    $('grind-tips').hidden = !tips;
+  }
+  function loggaIn() {
+    document.body.classList.remove('utloggad');
+    $('grind').hidden = true;
+    hamta();
+  }
+  $('grind-form').addEventListener('submit', e => {
+    e.preventDefault();
+    if (lasInbjudan($('grind-lank').value)) { st.inbjuden = true; $('grind-lank').value = ''; loggaIn(); }
+    else { $('grind-hint').textContent = 'Det där ser inte ut som en inbjudningslänk från Zinefox. Kopiera hela länken och försök igen.'; $('grind-hint').style.color = 'var(--ink)'; }
+  });
   visaVy();
-  hamta();
+  if (inloggad()) hamta(); else visaGrind();
 }
 </script>
 </body>

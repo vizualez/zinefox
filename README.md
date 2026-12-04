@@ -26,6 +26,12 @@ Den utvalda titeln överst i Nytt och ettan i Storfilmer visas i Netflix-stil: f
 
 Varje titel visar regi, manus och de största rollerna med sina rollfigurer. Alla namn går att trycka på för personsidan och har en egen liten Följ-knapp (+), som blir en bock när du följer personen. Följer du en skådespelare visas regi och manus först, följer du en regissör visas rollistan först. Titlar som är på gång hämtas om en gång i veckan, så att rollista och handling fylls på när projektet växer.
 
+## Inloggning
+
+Sidan är bara för inbjudna. Den som öppnar adressen utan inbjudan möts av en inloggningssida med en kort beskrivning av vad Zinefox är och rutan *Har du en inbjudan?*. Inga flöden, sökningar eller nycklar syns förrän en giltig inbjudningslänk har klistrats in. *Logga ut på den här enheten* längst ner i inställningarna tar bort nycklarna från enheten.
+
+Observera att repot är publikt. Följlistorna i `profiler/` och flödet i `docs/data/` går därför att läsa direkt på GitHub för den som letar. Nycklarna finns aldrig i repot.
+
 ## Familjeprofiler
 
 Zinefox har profiler, ungefär som "Vem tittar?" på Netflix. Varje profil har en egen följlista i mappen `profiler/`, till exempel `profiler/kristian.txt`. Nytt, Kommande, Historik och Följer blir personliga, medan Storfilmer är gemensamt. Roboten hämtar varje person en gång, även om flera profiler följer samma.
@@ -50,7 +56,7 @@ Zinefox har profiler, ungefär som "Vem tittar?" på Netflix. Varje profil har e
 Kugghjulet uppe till höger öppnar inställningarna. Nycklarna sparas bara i webbläsaren på enheten, aldrig i repot.
 
 - **TMDB-nyckel:** behövs för att söka. Samma nyckel som i GitHub.
-- **GitHub-nyckel, valfri:** gör att Följ och Sluta följa sparas direkt med ett tryck. Skapa den på github.com/settings/personal-access-tokens/new, ge den tillgång till bara repot zinefox och sätt Contents till Read and write. Utan den öppnas GitHub med ett färdigt ärende som du skickar, och roboten sköter resten.
+- **GitHub-nyckel:** behövs för att logga in och gör att Följ och Sluta följa sparas direkt med ett tryck. Skapa den på github.com/settings/personal-access-tokens/new, ge den tillgång till bara repot zinefox och sätt Contents till Read and write. Utan den öppnas GitHub med ett färdigt ärende som du skickar, och roboten sköter resten.
 
 ## Följa och sluta följa
 
