@@ -1,5 +1,5 @@
 {
- "uppdaterad": "2026-12-04T13:54:39Z",
+ "uppdaterad": "2026-12-04T13:54:49Z",
  "storfilmer": [
   {
    "rank": 1,
@@ -726,9 +726,281 @@
    "bild": "/xuAIuYSmsUzKlUMBFGVZaWsY3DZ.jpg",
    "avdelning": "regi",
    "hittad": true
+  },
+  {
+   "imdb": "tmdb:19272",
+   "tmdb": 19272,
+   "imdb_id": "nm0751648",
+   "namn": "Joe Russo",
+   "bild": "/mgfu3w09c3NlG3KQtluw6kwC6ri.jpg",
+   "avdelning": "regi",
+   "hittad": true
   }
  ],
  "poster": [
+  {
+   "id": "t:tmdb:19272:movie:1003596",
+   "typ": "kommande",
+   "tid": "2026-12-04T13:54:49Z",
+   "person": "tmdb:19272",
+   "titel": "Avengers: Doomsday",
+   "original": "",
+   "media": "film",
+   "roller": [
+    "regi"
+   ],
+   "datum": "2026-12-16",
+   "status": "efterarbete",
+   "affisch": "/sLYCyO58UvBuBtbHTQjPCCgJ4dG.jpg",
+   "bakgrund": "/rObL4of4eFA8yWaN9pRFo9aOVNi.jpg",
+   "oversikt": "Folkkära hjältar från tre olika världar hamnar på en dödlig kollisionskurs inför ett existentiellt hot utan motstycke.",
+   "team": {
+    "regi": [
+     "Joe Russo",
+     "Anthony Russo"
+    ],
+    "manus": [
+     "Stephen McFeely",
+     "Michael Waldron"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Robert Downey Jr.",
+     "Chris Evans",
+     "Chris Hemsworth",
+     "Pedro Pascal",
+     "Paul Rudd",
+     "Anthony Mackie"
+    ]
+   },
+   "detaljer": "2026-12-04T13:54:49Z",
+   "lank": "https://www.imdb.com/title/tt21357150/"
+  },
+  {
+   "id": "t:tmdb:19272:movie:1150369",
+   "typ": "kommande",
+   "tid": "2026-12-04T13:54:49Z",
+   "person": "tmdb:19272",
+   "titel": "John Rambo",
+   "original": "",
+   "media": "film",
+   "roller": [
+    "exekutiv producent"
+   ],
+   "datum": "2027-06-03",
+   "status": "efterarbete",
+   "affisch": "/nNgeEw5b9cc1UFTEyLhlAQT3UG9.jpg",
+   "bakgrund": "/2VpOfOcSTrMOM1dr1uoVXgJAsuj.jpg",
+   "oversikt": "The origin story of a young John Rambo during the Vietnam War.",
+   "team": {
+    "regi": [
+     "Jalmari Helander"
+    ],
+    "manus": [
+     "Rory Haines",
+     "Sohrab Noshirvani",
+     "Jalmari Helander"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Noah Centineo",
+     "David Harbour",
+     "Yao",
+     "Jason Tobin",
+     "Quincy Isaiah",
+     "Jefferson White"
+    ]
+   },
+   "detaljer": "2026-12-04T13:54:50Z",
+   "lank": "https://www.imdb.com/title/tt36963968/"
+  },
+  {
+   "id": "t:tmdb:19272:movie:1003598",
+   "typ": "kommande",
+   "tid": "2026-12-04T13:54:49Z",
+   "person": "tmdb:19272",
+   "titel": "Avengers: Secret Wars",
+   "original": "",
+   "media": "film",
+   "roller": [
+    "regi",
+    "producent"
+   ],
+   "datum": "2027-12-15",
+   "status": "under inspelning",
+   "affisch": "/f0YBuh4hyiAheXhh4JnJWoKi9g5.jpg",
+   "bakgrund": "/rytc6Lf4447C0CDncwFa4gxe0vY.jpg",
+   "oversikt": "An upcoming film in Phase Six of the Marvel Cinematic Universe (MCU) and the finale of The Multiverse Saga.",
+   "team": {
+    "regi": [
+     "Joe Russo",
+     "Anthony Russo"
+    ],
+    "manus": [
+     "Stephen McFeely",
+     "Chris McKenna",
+     "Erik Sommers"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Robert Downey Jr.",
+     "Pedro Pascal",
+     "Vanessa Kirby",
+     "Ebon Moss-Bachrach",
+     "Joseph Quinn",
+     "Sebastian Stan"
+    ]
+   },
+   "detaljer": "2026-12-04T13:54:50Z",
+   "lank": "https://www.imdb.com/title/tt21361444/"
+  },
+  {
+   "id": "t:tmdb:19272:movie:1141700",
+   "typ": "kommande",
+   "tid": "2026-12-04T13:54:49Z",
+   "person": "tmdb:19272",
+   "titel": "Extraction 3",
+   "original": "",
+   "media": "film",
+   "roller": [
+    "producent"
+   ],
+   "datum": "",
+   "status": "efterarbete",
+   "affisch": "/ic6Y5i9WeYQuRv3oqPqHbDqnfam.jpg",
+   "bakgrund": "",
+   "oversikt": "The third installment in the franchise. Plot TBA.",
+   "team": {
+    "regi": [
+     "Sam Hargrave"
+    ],
+    "manus": [
+     "David Weil"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Chris Hemsworth",
+     "Idris Elba",
+     "گلشیفته فراهانی",
+     "Pierce Brosnan",
+     "Don Lee",
+     "Joe Taslim"
+    ]
+   },
+   "detaljer": "2026-12-04T13:54:50Z",
+   "lank": "https://www.imdb.com/title/tt28103605/"
+  },
+  {
+   "id": "t:tmdb:19272:movie:860508",
+   "typ": "senaste",
+   "tid": "2026-12-04T13:54:49Z",
+   "person": "tmdb:19272",
+   "titel": "The Whisper Man",
+   "original": "",
+   "media": "film",
+   "roller": [
+    "producent"
+   ],
+   "datum": "2026-08-27",
+   "status": "släppt",
+   "affisch": "/ndRs5lADYm0PeVjuOxaMcInY0o2.jpg",
+   "bakgrund": "/uauoVKKCkNA9iWjgJCL8TdSfLf5.jpg",
+   "oversikt": "När hans unga son försvinner tar en änkling hjälp av sin pappa, en pensionerad polis som grep en seriemördare som nu är kopplad till fallet.",
+   "team": {
+    "regi": [
+     "James Ashcroft"
+    ],
+    "manus": [
+     "Ben Jacoby",
+     "Chase Palmer"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Robert De Niro",
+     "Michelle Monaghan",
+     "Adam Scott",
+     "Acston Luca Porto",
+     "Michael Keaton",
+     "Owen Teague"
+    ]
+   },
+   "detaljer": "2026-12-04T13:54:50Z",
+   "lank": "https://www.imdb.com/title/tt11561116/"
+  },
+  {
+   "id": "t:tmdb:19272:movie:799882",
+   "typ": "senaste",
+   "tid": "2026-12-04T13:54:49Z",
+   "person": "tmdb:19272",
+   "titel": "The Bluff",
+   "original": "",
+   "media": "film",
+   "roller": [
+    "producent"
+   ],
+   "datum": "2026-02-17",
+   "status": "släppt",
+   "affisch": "/dl1cA7wdwePc9QU2Rc24EPqlcyJ.jpg",
+   "bakgrund": "/rbFqLPKj6D2JyRh5mOfA7jqX0Qk.jpg",
+   "oversikt": "När hennes lugna liv på en fjärran ö slåss i spillror av hennes hämndlystne tidigare kaptens återkomst, måste den skickliga före detta piraten ta itu med sitt blodiga förflutna och släppa fram sina dödliga talanger för att rädda familjen från en skoningslös attack.",
+   "team": {
+    "regi": [
+     "Frank E. Flowers"
+    ],
+    "manus": [
+     "Frank E. Flowers",
+     "Joe Ballarini"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Priyanka Chopra Jonas",
+     "Karl Urban",
+     "Safia Oakley-Green",
+     "Ismael Cruz Cordova",
+     "Temuera Morrison",
+     "Vedanten Naidoo"
+    ]
+   },
+   "detaljer": "2026-12-04T13:54:50Z",
+   "lank": "https://www.imdb.com/title/tt14181714/"
+  },
+  {
+   "id": "t:tmdb:19272:tv:114922",
+   "typ": "senaste",
+   "tid": "2026-12-04T13:54:49Z",
+   "person": "tmdb:19272",
+   "titel": "Citadel",
+   "original": "",
+   "media": "serie",
+   "roller": [
+    "exekutiv producent",
+    "regi"
+   ],
+   "datum": "2023-04-27",
+   "status": "pågående serie",
+   "affisch": "/5MHtxPEfmN4b0rHzfEZRcm6v9WI.jpg",
+   "bakgrund": "/mce2ZupMnD6fmIT5AcpriP3zNTA.jpg",
+   "oversikt": "För åtta år sedan förstördes Citadel, en oberoende global spionbyrå, av ett nytt syndikat, Manticore. Med sina minnen utplånade undkom elitagenterna Mason Kane och Nadia Sinh knappt med sina liv. Åtta år senare ber Masons tidigare kollega, Bernard Orlick, om hans hjälp för att hindra Manticore från att upprätta en ny världsordning.",
+   "team": {
+    "regi": [],
+    "manus": [],
+    "skapare": [
+     "Josh Appelbaum",
+     "David Weil",
+     "Bryan Oh"
+    ],
+    "medverkande": [
+     "Richard Madden",
+     "Priyanka Chopra Jonas",
+     "Ashleigh Cummings",
+     "Roland Møller",
+     "Lesley Manville",
+     "Stanley Tucci"
+    ]
+   },
+   "detaljer": "2026-12-04T13:54:51Z",
+   "lank": "https://www.imdb.com/title/tt9794044/"
+  },
   {
    "id": "t:tmdb:525:movie:423881",
    "typ": "senaste",
@@ -806,6 +1078,26 @@
    "lank": "https://www.imdb.com/title/tt33764258/"
   },
   {
+   "id": "n:tmdb:19272:joe russo now recommends just two mcu titles for avengers doomsday",
+   "typ": "nyhet",
+   "tid": "2026-12-04T10:54:55Z",
+   "person": "tmdb:19272",
+   "titel": "Joe Russo now recommends just two MCU titles for Avengers: Doomsday",
+   "kalla": "Softonic",
+   "lank": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQTm5uUHpFMk9zd1hGRmQwVDVxcUhpaHRxTUpDYmZJNDVKejVEckFSMnhzZ2dTVGdTLWJmU2FsZFJ0MGd3V3VER2Jod2xUQVZLTUVVbHpZRzlDY1lYSHNqV3VlWEt4TGVFZ3BuYnh2SEpKbm5uQW42WXl0TTBqQzJhZHdEN1pQRS1sYURmWHZ3OEJYNG1rTmRueU9CTUFhX2lV?oc=5",
+   "vikt": 2
+  },
+  {
+   "id": "n:tmdb:19272:joe russo says there are only two mcu projects you actually need to see before a",
+   "typ": "nyhet",
+   "tid": "2026-12-04T09:52:48Z",
+   "person": "tmdb:19272",
+   "titel": "Joe Russo says there are only two MCU projects you actually need to see before Avengers: Doomsday",
+   "kalla": "GamesRadar+",
+   "lank": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxOX1l4clM2MWdnUkdMeHR6d1NxVE5vWHZRTmsxNnpTSEhySFRZa3hET3FqTEREclZmbjcxN0Ntc1otOXVLcUdubWctbmFDLXd3ZU9FZFJXYk03d24ydXA4bndCS1F3c3pCUDVubXRjeDQ0ckVzSTZacWhmMk1tVU55aU10WTUyNTl0dTlweS1VOUdpZ3JjdERvRTNDcDZBYlczdlZjMGxNWlhFaDFJVWNEaWdDUUxjTDVQQkFvT2ZkdU45SV9VZmU4YkFTVzFCVXNXMzF6SlFneUEyMEVlVHotYTB4UGpBUEE?oc=5",
+   "vikt": 2
+  },
+  {
    "id": "n:tmdb:525:han kommer alltid att finnas med mig christopher nolan hedrar sin bortgångne sam",
    "typ": "nyhet",
    "tid": "2026-12-04T09:15:12Z",
@@ -814,6 +1106,16 @@
    "kalla": "Dagens.se",
    "lank": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxPaTZqUHpSeENvM051Ty1lVjN5QUVqcHR4MXhYdnB3YWZsU2Fzbm52QmNlX0ZfRlhET2I3TVYyT254b0ZfQ3hDWWxWd18wbFRlWHU2MjFZcE9EamFQQzM5dEgzZTdOTUl2MVNJX2hiczNfdEl1R3k2WEVFcm5HT3ZBaEJSQzJTR1hOZEZ4NnRMVEk4dTBFbm1DVVVERU9ubjRTM01jZERSazg2T3QwVm5Md00wbTJqdExfbFVkWDZRWkJkZHUtSHBObG1DY0gtbDVFdU4yeW52UlM1ZGs?oc=5",
    "vikt": 2
+  },
+  {
+   "id": "n:tmdb:19272:russo brothers begin filming avengers secret wars at pinewood",
+   "typ": "nyhet",
+   "tid": "2026-12-04T08:34:34Z",
+   "person": "tmdb:19272",
+   "titel": "Russo Brothers Begin Filming Avengers Secret Wars at Pinewood",
+   "kalla": "www.suaralandak.co.id",
+   "lank": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5kWVpJcDRaZjlQTFUtOEJVY213UTZMMUVxRWVrQkNlZ1owVUduYWJZSkVrNTZJRHhXZk92QUxjWmExTmVoeUFHbDBldFlIN3dncmxSUVVMUUxkOVVuQUxXUFA1LWZPcVFkbm9jaWpGLXRFZVdxS1E?oc=5",
+   "vikt": 0
   },
   {
    "id": "n:tmdb:525:gta 6 sales have already surpassed christopher nolan s the odyssey",
