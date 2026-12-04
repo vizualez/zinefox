@@ -65,7 +65,7 @@ Det som syns öppet är koden, filnamnen (profilernas id), loggan och texterna i
 
 ## Familjeprofiler
 
-Zinefox har profiler, ungefär som "Vem tittar?" på Netflix. Varje profil har en egen följlista i mappen `profiler/`, till exempel `profiler/kristian.txt`. Nytt, Kommande, Historik och Följer blir personliga, medan Storfilmer är gemensamt. Roboten hämtar varje person en gång, även om flera profiler följer samma.
+Zinefox har profiler, ungefär som "Vem tittar?" på Netflix. Varje profil har en egen följlista i mappen `profiler/`, till exempel `profiler/kristian.krypt`. Nytt, Kommande, Historik och Följer blir personliga, medan Storfilmer är gemensamt. Roboten hämtar varje person en gång, även om flera profiler följer samma.
 
 **På hemskärmen:** öppna Zinefox i Safari och välj Dela, *Lägg till på hemskärmen*. På iPhone har appen på hemskärmen eget minne, så koden skrivs in en gång i appen. Byt profil med den runda knappen bredvid kugghjulet.
 
