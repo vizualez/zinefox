@@ -12,8 +12,8 @@ import zinefox as z  # noqa: E402
 
 tmp = tempfile.mkdtemp()
 z.FOLJ_FIL = os.path.join(tmp, "folj.txt")
-z.TILLSTAND_FIL = os.path.join(tmp, "data", "tillstand.json")
-z.FLODE_FIL = os.path.join(tmp, "docs", "data", "flode.json")
+z.TILLSTAND_FIL = os.path.join(tmp, "data", "tillstand.krypt")
+z.FLODE_FIL = os.path.join(tmp, "docs", "data", "flode.krypt")
 z.PROFIL_MAPP = os.path.join(tmp, "profiler")  # finns inte än: en enda profil via folj.txt
 os.environ["TMDB_KEY"] = "test"
 os.environ["GITHUB_REPOSITORY"] = "kristian/zinefox"
@@ -187,7 +187,7 @@ assert z.tolka_arende("Följ", "ingen länk") == ("folj", [])
 z.skriv_folj(ta_bort=["nm0000101"])
 f4 = z.bevaka()
 assert all(p["person"] != "nm0000101" for p in f4["poster"]), "borttagen persons poster försvinner"
-assert "nm0000101" not in json.load(open(z.TILLSTAND_FIL))["personer"]
+assert "nm0000101" not in z.las_json(z.TILLSTAND_FIL, None)["personer"]
 
 # 5. Ärende från GitHub, från början till slut
 PERSONER[303] = ("Ny Person", "Acting")
@@ -204,7 +204,7 @@ z.hantera_arende()
 assert "nm0000303" in z.las_folj()
 assert any("Ny Person" in d.get("body", "") for _, _, d in github_anrop), github_anrop
 assert github_anrop[-1] == ("PATCH", "/issues/7", {"state": "closed", "state_reason": "completed"})
-f5 = json.load(open(z.FLODE_FIL))
+f5 = z.las_json(z.FLODE_FIL, None)
 assert any(p["titel"] == "Ny serie" and p["media"] == "serie" for p in f5["poster"])
 serie = next(p for p in f5["poster"] if p["titel"] == "Ny serie")
 assert [x["namn"] for x in serie["team"]["skapare"]] == ["Serieskaparen"]
@@ -227,7 +227,7 @@ assert next(p for p in f5b["personer"] if p["imdb"] == "nm0000303")["tmdb"] == 3
 KREDITER[404] = {"cast": [{"media_type": "movie", "id": 40, "title": "Tmdb-film", "release_date": framtid, "character": "X"}],
                  "crew": [{"media_type": "movie", "id": 41, "title": "Tackfilm", "release_date": framtid, "job": "Thanks",
                            "department": "Crew", "poster_path": "/t.jpg", "popularity": 50}]}
-tillst = json.load(open(z.TILLSTAND_FIL)); del tillst["personer"]["tmdb:404"]; z.spara_json(z.TILLSTAND_FIL, tillst)
+tillst = z.las_json(z.TILLSTAND_FIL, None); del tillst["personer"]["tmdb:404"]; z.spara_json(z.TILLSTAND_FIL, tillst)
 z.bevaka()
 f5b2 = z.bevaka()
 tmdb_titlar = [x["titel"] for x in f5b2["poster"] if x["person"] == "tmdb:404" and x["typ"] != "nyhet"]
@@ -235,10 +235,10 @@ assert tmdb_titlar == ["Tmdb-film"], tmdb_titlar
 assert z.titel_nyckel({"id": "t:tmdb:404:movie:40"}) == "movie:40"
 
 # 5c. Befintliga poster som nu räknas som brus städas bort, och äldre personer får sina senaste titlar
-tillst = json.load(open(z.TILLSTAND_FIL))
+tillst = z.las_json(z.TILLSTAND_FIL, None)
 tillst["personer"]["nm0000202"]["version"] = 2
 z.spara_json(z.TILLSTAND_FIL, tillst)
-fl = json.load(open(z.FLODE_FIL))
+fl = z.las_json(z.FLODE_FIL, None)
 fl["poster"] = [x for x in fl["poster"] if x.get("typ") != "senaste"]
 fl["poster"].append({"id": "t:nm0000202:movie:999", "typ": "kommande", "tid": "2026-01-01T00:00:00Z", "person": "nm0000202",
                      "titel": "Spöktitel", "roller": [], "datum": "", "status": "planerad", "affisch": "", "lank": ""})
@@ -246,10 +246,10 @@ z.spara_json(z.FLODE_FIL, fl)
 f5c = z.bevaka()
 assert not any(x["titel"] == "Spöktitel" for x in f5c["poster"]), "titel som inte längre finns på TMDB tas bort"
 assert any(x["typ"] == "senaste" and x["titel"] == "Hennes film" for x in f5c["poster"]), "migrering lägger till senaste"
-assert json.load(open(z.TILLSTAND_FIL))["personer"]["nm0000202"]["version"] == 3
+assert z.las_json(z.TILLSTAND_FIL, None)["personer"]["nm0000202"]["version"] == 3
 
 # 5d. Poster med gammalt team (bara namn) hämtas om så att alla går att följa
-fl = json.load(open(z.FLODE_FIL))
+fl = z.las_json(z.FLODE_FIL, None)
 gamla = [x for x in fl["poster"] if x.get("typ") != "nyhet"]
 for x in gamla:
     x["team"] = {"regi": ["Bara Namn"], "manus": [], "skapare": [], "medverkande": []}
@@ -260,8 +260,8 @@ assert all(not z.gammalt_team(x) for x in fl["poster"] if x.get("typ") != "nyhet
 # 6. Kommande titlar får nya detaljer en gång i veckan
 STATUS[2] = "Post Production"
 z.bevaka()
-assert next(p for p in json.load(open(z.FLODE_FIL))["poster"] if p.get("titel") == "Ny serie")
-tillstand_poster = json.load(open(z.FLODE_FIL))["poster"]
+assert next(p for p in z.las_json(z.FLODE_FIL, None)["poster"] if p.get("titel") == "Ny serie")
+tillstand_poster = z.las_json(z.FLODE_FIL, None)["poster"]
 for p in tillstand_poster:
     if p.get("typ") != "nyhet":
         p["detaljer"] = "2000-01-01T00:00:00Z"
@@ -285,13 +285,46 @@ prof = {p["id"]: p for p in f7["profiler"]}
 assert set(prof) == {"elsa", "kristian"}, prof
 assert prof["elsa"]["namn"] == "Elsa" and prof["elsa"]["folj"] == ["tmdb:404", "nm0000303"]
 assert {p["imdb"] for p in f7["personer"]} == {"nm0000202", "tmdb:404", "nm0000303"}
-assert "# namn: Elsa" in open(os.path.join(z.PROFIL_MAPP, "elsa.txt"), encoding="utf-8").read()
-assert "Ny Person" in open(os.path.join(z.PROFIL_MAPP, "elsa.txt"), encoding="utf-8").read(), "namn skrivs in i varje profil"
+assert "# namn: Elsa" in z.las_fil(os.path.join(z.PROFIL_MAPP, "elsa.krypt"))
+assert "Ny Person" in z.las_fil(os.path.join(z.PROFIL_MAPP, "elsa.krypt")), "namn skrivs in i varje profil"
 # ärende för en viss profil
 json.dump({"issue": {"number": 9, "title": "Följ nm0000101", "body": "profil: elsa"}}, open(handelse, "w"))
 z.hantera_arende()
-assert "nm0000101" in z.las_lista(os.path.join(z.PROFIL_MAPP, "elsa.txt"))[0]
-assert "nm0000101" not in z.las_lista(os.path.join(z.PROFIL_MAPP, "kristian.txt"))[0]
+assert "nm0000101" in z.las_lista(os.path.join(z.PROFIL_MAPP, "elsa.krypt"))[0]
+assert "nm0000101" not in z.las_lista(os.path.join(z.PROFIL_MAPP, "kristian.krypt"))[0]
+
+# ---------- kryptering ----------
+filer = sorted(os.listdir(z.PROFIL_MAPP))
+assert "kristian.krypt" in filer and "elsa.krypt" in filer and "kristian.txt" not in filer and "elsa.txt" not in filer, filer
+assert "Ogiltig namn.txt" in filer, "ogiltiga filer rörs inte"
+for fil in [os.path.join(z.PROFIL_MAPP, "elsa.krypt"), z.FLODE_FIL, z.TILLSTAND_FIL]:
+    rad = open(fil, encoding="utf-8").read()
+    for hemligt in ["Elsa", "nm0000303", "tmdb:404", "Ny Person", "Hennes film"]:
+        assert hemligt not in rad, (fil, hemligt)
+assert not os.path.exists(z.FLODE_FIL[:-6] + ".json")
+assert json.load(open(os.path.join(os.path.dirname(z.FLODE_FIL), "nyckel.json")))["id"] == __import__("hashlib").sha256(b"zinefox-id:test").hexdigest()[:16]
+# flödet är packat och skrivs inte om när bara tidsstämpeln ändrats
+assert json.load(open(z.FLODE_FIL)).get("gzip") is True
+innan = open(z.FLODE_FIL).read()
+z.spara_json(z.FLODE_FIL, z.las_json(z.FLODE_FIL, None))
+assert open(z.FLODE_FIL).read() == innan, "oförändrat flöde skrivs inte om"
+# gamla klartextfiler läses och ersätts
+gammal = os.path.join(tmp, "migrera", "flode.krypt")
+os.makedirs(os.path.dirname(gammal))
+json.dump({"poster": [{"id": "x"}]}, open(gammal[:-6] + ".json", "w"))
+assert z.las_json(gammal, None) == {"poster": [{"id": "x"}]}
+z.spara_json(gammal, {"poster": []})
+assert os.path.exists(gammal) and not os.path.exists(gammal[:-6] + ".json")
+# fel nyckel stoppar roboten i stället för att skriva över, gamla nyckeln fungerar som reserv
+os.environ["TMDB_KEY"] = "ny-nyckel"
+try:
+    z.las_json(gammal, None)
+    raise AssertionError("fel nyckel ska stoppa")
+except SystemExit:
+    pass
+os.environ["TMDB_KEY_GAMMAL"] = "test"
+assert z.las_json(gammal, None) == {"poster": []}
+os.environ["TMDB_KEY"] = "test"; del os.environ["TMDB_KEY_GAMMAL"]
 
 print("Alla tester gick igenom")
 shutil.rmtree(tmp)

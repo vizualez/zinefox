@@ -11,6 +11,9 @@ Miljövariabler:
   NTFY_SERVER    Valfri, standard https://ntfy.sh
   NOTIS_NYHETER  "ja" för push även om nyhetsartiklar (standard: bara nya projekt)
 """
+import base64
+import gzip
+import hashlib
 import json
 import os
 import re
@@ -25,9 +28,9 @@ from email.utils import parsedate_to_datetime
 
 ROT = os.path.dirname(os.path.abspath(__file__))
 FOLJ_FIL = os.path.join(ROT, "folj.txt")      # används bara om det inte finns några profiler
-PROFIL_MAPP = os.path.join(ROT, "profiler")    # en följlista per profil: profiler/<id>.txt
-TILLSTAND_FIL = os.path.join(ROT, "data", "tillstand.json")
-FLODE_FIL = os.path.join(ROT, "docs", "data", "flode.json")
+PROFIL_MAPP = os.path.join(ROT, "profiler")    # en krypterad följlista per profil: profiler/<id>.krypt
+TILLSTAND_FIL = os.path.join(ROT, "data", "tillstand.krypt")
+FLODE_FIL = os.path.join(ROT, "docs", "data", "flode.krypt")
 
 TMDB = "https://api.themoviedb.org/3"
 SPRAK = "sv-SE"
@@ -100,21 +103,92 @@ def iso(d):
     return d.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+# ---------- kryptering ----------
+# Repot är publikt, så följlistor, flöde och robotens minne sparas krypterade (AES-GCM).
+# Nyckeln härleds ur TMDB-nyckeln, som både roboten (hemlighet i GitHub) och appen har.
+# Byter du TMDB-nyckel: lägg den gamla som hemligheten TMDB_KEY_GAMMAL under en körning.
+
+def datanycklar():
+    ut = []
+    for namn in ("TMDB_KEY", "TMDB_KEY_GAMMAL"):
+        v = os.environ.get(namn, "").strip()
+        if v:
+            ut.append(hashlib.sha256(("zinefox-data:" + v).encode()).digest())
+    if not ut:
+        sys.exit("TMDB_KEY saknas. Lägg in den som hemlighet i GitHub (Settings, Secrets).")
+    return ut
+
+
+def kryptera(data, packa=False):
+    """Packade filer (gzip) håller repot litet, eftersom krypterad data inte går att komprimera i efterhand."""
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    iv = os.urandom(12)
+    ut = AESGCM(datanycklar()[0]).encrypt(iv, gzip.compress(data, mtime=0) if packa else data, None)
+    paket = {"zinefox": 1, "iv": base64.b64encode(iv).decode(), "data": base64.b64encode(ut).decode()}
+    if packa:
+        paket["gzip"] = True
+    return json.dumps(paket) + "\n"
+
+
+def dekryptera(text):
+    from cryptography.exceptions import InvalidTag
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    paket = json.loads(text)
+    iv, data = base64.b64decode(paket["iv"]), base64.b64decode(paket["data"])
+    for nyckel in datanycklar():
+        try:
+            ut = AESGCM(nyckel).decrypt(iv, data, None)
+        except InvalidTag:
+            continue
+        return gzip.decompress(ut) if paket.get("gzip") else ut
+    raise SystemExit("Kunde inte låsa upp krypterad data. Är TMDB_KEY samma som när den sparades?")
+
+
+def klartext_fil(fil):
+    """Den okrypterade föregångaren till en .krypt-fil, till exempel flode.json eller kristian.txt."""
+    bas = fil[:-len(".krypt")]
+    return bas + (".txt" if os.path.basename(os.path.dirname(fil)) == "profiler" else ".json")
+
+
+def las_fil(fil):
+    """Text ur en fil. .krypt-filer låses upp, och finns bara den gamla klartextfilen läses den."""
+    if fil.endswith(".krypt"):
+        if os.path.exists(fil):
+            with open(fil, encoding="utf-8") as f:
+                return dekryptera(f.read()).decode("utf-8")
+        fil = klartext_fil(fil)
+    if not os.path.exists(fil):
+        return None
+    with open(fil, encoding="utf-8") as f:
+        return f.read()
+
+
+def skriv_fil(fil, text, packa=False):
+    os.makedirs(os.path.dirname(fil), exist_ok=True)
+    tmp = fil + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(kryptera(text.encode("utf-8"), packa) if fil.endswith(".krypt") else text)
+    os.replace(tmp, fil)
+    if fil.endswith(".krypt") and os.path.exists(klartext_fil(fil)):
+        os.remove(klartext_fil(fil))
+
+
 def las_json(fil, standard):
     try:
-        with open(fil, encoding="utf-8") as f:
-            return json.load(f)
-    except (FileNotFoundError, json.JSONDecodeError):
+        text = las_fil(fil)
+        return standard if text is None else json.loads(text)
+    except json.JSONDecodeError:
         return standard
 
 
 def spara_json(fil, data):
-    os.makedirs(os.path.dirname(fil), exist_ok=True)
-    tmp = fil + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=1)
-        f.write("\n")
-    os.replace(tmp, fil)
+    if fil.endswith(".krypt"):
+        # Oförändrat innehåll skrivs inte om: varje krypterad version är unik och skulle annars fylla repot
+        if os.path.exists(fil) and not os.path.exists(klartext_fil(fil)) and las_json(fil, None) == data:
+            return
+        skriv_fil(fil, json.dumps(data, ensure_ascii=False) + "\n", packa=True)
+    else:
+        skriv_fil(fil, json.dumps(data, ensure_ascii=False, indent=1) + "\n")
 
 
 def dolj(url):
@@ -169,7 +243,7 @@ def sidans_adress():
 def skicka_notis(rubrik, text, lank=""):
     amne = os.environ.get("NTFY_TOPIC", "").strip()
     if not amne:
-        print(f"  (ingen NTFY_TOPIC, notis ej skickad: {rubrik})")
+        print("  (ingen NTFY_TOPIC, notis ej skickad)")
         return
     server = os.environ.get("NTFY_SERVER", "https://ntfy.sh").rstrip("/")
     meddelande = {"topic": amne, "title": rubrik, "message": text, "tags": ["clapper"]}
@@ -192,10 +266,19 @@ PROFILNAMN = re.compile(r"^\s*#\s*namn:\s*(.+?)\s*$", re.I)
 
 
 def profilfiler():
-    """[(id, fil)] för alla profiler. Utan profilmapp används folj.txt som en enda profil."""
+    """[(id, fil)] för alla profiler. Gamla klartextlistor krypteras först.
+    Utan profilmapp används folj.txt som en enda profil."""
     if os.path.isdir(PROFIL_MAPP):
-        ut = [(f[:-4], os.path.join(PROFIL_MAPP, f)) for f in sorted(os.listdir(PROFIL_MAPP))
-              if f.endswith(".txt") and PROFIL_ID.match(f[:-4])]
+        for f in sorted(os.listdir(PROFIL_MAPP)):
+            if f.endswith(".txt") and PROFIL_ID.match(f[:-4]):
+                gammal, ny = os.path.join(PROFIL_MAPP, f), os.path.join(PROFIL_MAPP, f[:-4] + ".krypt")
+                if os.path.exists(ny):
+                    os.remove(gammal)   # appen har redan sparat den krypterade versionen
+                else:
+                    with open(gammal, encoding="utf-8") as g:
+                        skriv_fil(ny, g.read())
+        ut = [(f[:-6], os.path.join(PROFIL_MAPP, f)) for f in sorted(os.listdir(PROFIL_MAPP))
+              if f.endswith(".krypt") and PROFIL_ID.match(f[:-6])]
         if ut:
             return ut
     return [("standard", FOLJ_FIL)]
@@ -203,17 +286,14 @@ def profilfiler():
 
 def las_lista(fil):
     ids, namn = [], ""
-    if not os.path.exists(fil):
-        return ids, namn
-    with open(fil, encoding="utf-8") as f:
-        for rad in f:
-            m = PROFILNAMN.match(rad)
-            if m:
-                namn = namn or m.group(1)
-                continue
-            nyckel = hitta_id(rad.split("#", 1)[0])
-            if nyckel and nyckel not in ids:
-                ids.append(nyckel)
+    for rad in (las_fil(fil) or "").splitlines():
+        m = PROFILNAMN.match(rad)
+        if m:
+            namn = namn or m.group(1)
+            continue
+        nyckel = hitta_id(rad.split("#", 1)[0])
+        if nyckel and nyckel not in ids:
+            ids.append(nyckel)
     return ids, namn
 
 
@@ -237,10 +317,7 @@ def skriv_folj(lagg_till=(), ta_bort=(), namn=None, fil=None):
     """Lägger till och tar bort personer, och skriver namnet som kommentar på rader som saknar det."""
     namn = namn or {}
     fil = fil or profilfiler()[0][1]
-    rader = []
-    if os.path.exists(fil):
-        with open(fil, encoding="utf-8") as f:
-            rader = f.read().splitlines()
+    rader = (las_fil(fil) or "").splitlines()
     ut, finns = [], set()
     for rad in rader:
         nm = hitta_id(rad.split("#", 1)[0])
@@ -257,8 +334,8 @@ def skriv_folj(lagg_till=(), ta_bort=(), namn=None, fil=None):
             ut.append(rad + (f"  # {namn[nm]}" if namn.get(nm) else ""))
             finns.add(nm)
     text = "\n".join(ut).rstrip("\n") + "\n"
-    with open(fil, "w", encoding="utf-8") as f:
-        f.write(text)
+    if text != "\n".join(rader).rstrip("\n") + "\n" or not fil.endswith(".krypt") or not os.path.exists(fil):
+        skriv_fil(fil, text)
 
 
 # ---------- TMDB ----------
@@ -461,7 +538,7 @@ def uppdatera_kommande(poster, idag, nu_dt, max_antal=40):
                 cache[nyckel] = titel_detaljer(media_kod, tmdb_id)
                 antal += 1
         except RuntimeError as e:
-            print(f"  Kunde inte uppdatera {post.get('titel')}: {e}")
+            print(f"  Kunde inte uppdatera en titel ({type(e).__name__})")
             continue
         info = cache[nyckel]
         for falt in ("status", "oversikt", "bakgrund", "team"):
@@ -503,7 +580,7 @@ def hamta_nyheter(namn):
         try:
             rot = ET.fromstring(hamta_text(url))
         except (RuntimeError, ET.ParseError) as e:
-            print(f"  Nyheter för {namn} ({gl}) gick inte att hämta: {e}")
+            print(f"  Nyheter ({gl}) gick inte att hämta för en person ({type(e).__name__})")
             continue
         for item in rot.iter("item"):
             rubrik = (item.findtext("title") or "").strip()
@@ -685,11 +762,11 @@ def bevaka():
                 if not p["tmdb"]:
                     p["hittad"] = False
                     p.setdefault("namn", imdb)
-                    print(f"- {imdb}: finns inte på TMDB än")
+                    print("- en person finns inte på TMDB än")
                     continue
             data = hamta_person(p["tmdb"])
         except RuntimeError as e:
-            print(f"- {imdb}: {e}")
+            print(f"- en person gick inte att hämta ({type(e).__name__})")
             continue
 
         p.update({"hittad": True, "namn": data.get("name") or p.get("namn") or imdb, "imdb_id": data.get("imdb_id") or "",
@@ -715,7 +792,7 @@ def bevaka():
         if bort and (titlar or all(b.startswith("n:") for b in bort)):
             poster[:] = [x for x in poster if x["id"] not in bort]
             post_id.difference_update(bort)
-        print(f"- {namn}: {len(titlar)} titlar, {len(nya)} nya{' (första körningen)' if forsta else ''}")
+        print(f"- {len(titlar)} titlar, {len(nya)} nya{' (första körningen)' if forsta else ''}")
 
         if forsta:
             for post in kommande_poster(imdb, titlar, idag, tidpunkt, post_id):
@@ -799,6 +876,10 @@ def bevaka():
                       "hittad": personer.get(nm, {}).get("hittad", False)} for nm in folj],
         "poster": poster,
     }
+    # Bara tidsstämpeln ändrad? Behåll den gamla, så skrivs flödet inte om i onödan.
+    tidigare = las_json(FLODE_FIL, None)
+    if tidigare and {k: v for k, v in tidigare.items() if k != "uppdaterad"} == {k: v for k, v in flode.items() if k != "uppdaterad"}:
+        flode["uppdaterad"] = tidigare.get("uppdaterad", flode.get("uppdaterad"))
     spara_json(FLODE_FIL, flode)
     spara_json(TILLSTAND_FIL, tillstand)
     namnen = {nm: personer[nm]["namn"] for nm in folj if personer.get(nm, {}).get("hittad")}
@@ -822,7 +903,7 @@ def skriv_nyckel_id():
     nyckel = os.environ.get("TMDB_KEY", "").strip()
     if not nyckel:
         return
-    fil = os.path.join(ROT, "docs", "data", "nyckel.json")
+    fil = os.path.join(os.path.dirname(FLODE_FIL), "nyckel.json")
     with open(fil, "w", encoding="utf-8") as f:
         json.dump({"id": hashlib.sha256(("zinefox-id:" + nyckel).encode()).hexdigest()[:16]}, f)
 

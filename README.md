@@ -46,10 +46,22 @@ Zinefox är bara öppet för inbjudna. Den som öppnar adressen utan inbjudan se
 
 - **Namn och bild:** under *Din profil* byter var och en namn och laddar upp en profilbild. Bilderna sparas krypterade i `familj/bilder.json`, så de syns inte publikt.
 - **Tema:** Mörkt, Ljust eller Som enheten. Mörkt är förvalt. Valet sparas per profil på enheten.
+- **Pinkod:** varje profil kan låsas med fyra siffror. Det erbjuds direkt när profilen skapas och kan ändras eller tas bort under *Din profil*. Pinkoden behövs när någon byter till en låst profil, till exempel på en surfplatta som familjen delar. Glömmer någon sin pinkod tar admin bort den under *Låsta profiler*. Det är ett enkelt lås mellan familjemedlemmar, inget starkt skydd.
 - **Utseende (admin):** byt logga för mörk och ljus bakgrund. SVG är bäst. Annars PNG med genomskinlig bakgrund, minst 120 pixlar hög, till exempel 600 × 120, högst 1 MB. Laddar du bara upp en används den för båda.
 - **Texter (admin):** rubriken och beskrivningen på startsidan, frågan om kod, hjälptexten, märkningen och texten längst ner, hälsningen när någon kommer in och sms:et med inbjudan. Loggan och texterna sparas öppet i `docs/data/sajt.json`, eftersom startsidan behöver dem. Raden om TMDB går inte att ändra.
 
-Observera att repot är publikt. Profilnamnen och följlistorna i `profiler/` och flödet i `docs/data/` går att läsa direkt på GitHub för den som letar. Nycklar, koder och profilbilder är krypterade.
+## Kryptering
+
+Repot är publikt, men följlistorna, flödet och robotens minne sparas krypterade (AES-GCM). Nyckeln härleds ur TMDB-nyckeln, som både roboten (hemligheten `TMDB_KEY`) och appen har. Roboten publicerar ett fingeravtryck av nyckeln i `docs/data/nyckel.json`, och under *Nycklar* visar appen om den har samma nyckel.
+
+- `profiler/<id>.krypt`: en följlista per profil
+- `docs/data/flode.krypt`: flödet, packat och krypterat
+- `data/tillstand.krypt`: robotens minne
+- `familj/`: inbjudningskoder, profilbilder och pinkoder, krypterade med GitHub-nyckeln
+
+Det som syns öppet är koden, filnamnen (profilernas id), loggan och texterna i `docs/data/sajt.json`. Commit-meddelanden och robotens loggar innehåller inga namn. Äldre versioner från innan krypteringen finns kvar i repots historik.
+
+**Byter du TMDB-nyckel:** lägg först den gamla som hemligheten `TMDB_KEY_GAMMAL` och den nya som `TMDB_KEY`. Kör roboten en gång så krypteras allt om med den nya. Sätt sedan in den nya nyckeln i appen.
 
 ## Familjeprofiler
 
@@ -78,7 +90,7 @@ Kugghjulet uppe till höger öppnar inställningarna. Nycklarna sparas bara i we
 ## Följa och sluta följa
 
 - **Med sökfältet:** sök, tryck Följ. Tryck Följer två gånger för att sluta följa.
-- **Direkt i filen:** redigera din fil i `profiler/`, en rad per person. Det går bra med en IMDb-länk, en TMDB-länk eller `tmdb:123`. Roboten körs automatiskt när filen ändras.
+- **Följlistan** är krypterad och sköts därför via appen. Roboten körs automatiskt när den ändras.
 
 Bara du som äger repot kan lägga till personer via ärenden.
 
@@ -93,7 +105,7 @@ Bara du som äger repot kan lägga till personer via ärenden.
 - Titlar som registreras i efterhand och är äldre än ett år ignoreras, så att du inte får notiser om gamla filmer.
 - Pratshower och framträdanden som sig själv filtreras bort.
 - TMDB fylls på av användarna. Riktigt tidiga projekt kan ibland synas på IMDb innan de finns på TMDB.
-- Repot är publikt, så följlistorna och flödet syns för den som letar upp det. Nycklar, koder och profilbilder är krypterade.
+- Repot är publikt, men följlistor, flöde, koder, profilbilder och pinkoder är krypterade.
 - GitHub pausar schemalagda körningar i publika repon som inte haft någon aktivitet på 60 dagar. Roboten sparar flödet vid varje körning, vilket räknas som aktivitet.
 
 ## Filer
@@ -101,14 +113,16 @@ Bara du som äger repot kan lägga till personer via ärenden.
 | Fil | Vad den gör |
 |---|---|
 | `zinefox.py` | Roboten |
-| `profiler/*.txt` | En följlista per profil, med namnet på första raden |
+| `profiler/*.krypt` | En följlista per profil, krypterad, med namnet på första raden |
 | `familj/inbjudningar.json` | Inbjudningskoder, krypterade |
 | `familj/bilder.json` | Profilbilder, krypterade |
+| `familj/pinkoder.json` | Pinkoder som hashar, krypterade |
+| `docs/data/nyckel.json` | Fingeravtryck av robotens nyckel |
 | `docs/data/sajt.json` | Logga och texter som admin har ändrat |
 | `.github/workflows/zinefox.yml` | När och hur roboten körs |
 | `docs/index.html` | Flödessidan |
-| `docs/data/flode.json` | Flödet som sidan visar, skrivs av roboten |
-| `data/tillstand.json` | Robotens minne av vilka titlar och nyheter den redan sett |
+| `docs/data/flode.krypt` | Flödet som sidan visar, skrivs av roboten |
+| `data/tillstand.krypt` | Robotens minne av vilka titlar och nyheter den redan sett |
 | `tester/test_logik.py` | Test mot simulerad data: `python3 tester/test_logik.py` |
 
 ## Vill någon annan ha en egen?

@@ -375,7 +375,7 @@ body.laddar-text .grind-ruta{opacity:0}
 .grind-login .valj-form{justify-content:flex-start;margin:14px 0 0;max-width:none}
 .grind-login .valj-form input{background:var(--bg)}
 .grind-login .hint{margin:12px 0 0;font-size:14px;color:var(--mut)}
-.grind-login .hint.fel{color:var(--ink);font-weight:600}
+.grind-login .hint.fel,.ruta .hint.fel{color:var(--ink);font-weight:600}
 .kodfalt{text-transform:uppercase;letter-spacing:.14em;font-weight:700;font-variant-numeric:tabular-nums}
 .kodfalt::placeholder{text-transform:none;letter-spacing:.02em;font-weight:500}
 .grind .valj-tips{margin:18px 0 0;max-width:none}
@@ -427,6 +427,14 @@ details[open]>summary::after{content:"\2212"}
 .ruta textarea{width:100%;min-height:96px;padding:12px 14px;font:inherit;font-size:16px;line-height:1.5;color:inherit;border:1px solid var(--fin);background:var(--yta);border-radius:12px;resize:vertical}
 .ruta textarea:focus{outline:none;border-color:var(--ink);background:var(--bg)}
 .texter{margin-top:18px}
+/* pinkod */
+#pin{z-index:60}
+.pinruta{width:min(380px,100%);text-align:center}
+.ruta .pinfalt{display:block;width:210px;margin:20px auto 0;padding-left:.55em;text-align:center;font-size:30px;font-weight:800;letter-spacing:.55em}
+.pinruta .knappar{justify-content:center}
+.pavatar{position:relative}
+.plas{position:absolute;right:-7px;bottom:-7px;width:30px;height:30px;border-radius:50%;background:var(--bg);color:var(--ink);display:grid;place-items:center;box-shadow:var(--skugga)}
+.plas svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .texter label:first-child{margin-top:14px}
 
 .tomt{padding:40px 0 16px;max-width:520px}
@@ -536,6 +544,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       </div>
       <p class="lankar" style="margin:6px 0 0"><button class="lank" type="button" data-byt-bild>Byt bild</button><button class="lank dampad" type="button" data-ta-bort-bild id="ta-bort-bild" hidden>Ta bort bilden</button></p>
       <input type="file" id="bild-fil" accept="image/*" hidden>
+      <p class="lankar" style="margin:0"><button class="lank" type="button" data-pin-satt id="pin-satt">Lägg till pinkod</button><button class="lank dampad" type="button" data-pin-bort id="pin-bort" hidden>Ta bort pinkod</button></p>
     </section>
 
     <section class="inst-del" id="inst-tema">
@@ -553,6 +562,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       </form>
       <div class="ny-kod" id="ny-kod" hidden></div>
       <div id="inbjudningar"></div>
+      <div id="pinlista"></div>
       <p class="hint"><button class="lank" type="button" data-egen-kod>Skapa en kod till din egen telefon</button></p>
     </section>
 
@@ -580,6 +590,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       <summary>Nycklar</summary>
       <form id="inst-form">
         <p class="hint">Nycklarna sparas bara i den här webbläsaren, aldrig på GitHub.</p>
+        <p class="hint" id="nyckel-status" hidden></p>
         <label for="inst-tmdb">TMDB-nyckel</label>
         <input id="inst-tmdb" type="password" autocomplete="off" spellcheck="false" placeholder="Klistra in nyckeln">
         <p class="hint">Behövs för att söka. Samma nyckel som du lagt in i GitHub, den finns under Inställningar och API på themoviedb.org.</p>
@@ -641,6 +652,15 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     <p style="margin-top:22px"><button class="lank dampad" type="button" data-stang-profiler id="stang-profiler">Stäng</button></p>
   </div>
 </div>
+<div class="lager" id="pin" hidden role="dialog" aria-modal="true" aria-labelledby="pin-rubrik">
+  <form class="ruta pinruta" id="pin-form" novalidate>
+    <h2 id="pin-rubrik">Pinkod</h2>
+    <p class="hint" id="pin-text"></p>
+    <input id="pin-falt" class="pinfalt" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="Pinkod, fyra siffror">
+    <p class="hint fel" id="pin-fel" hidden></p>
+    <div class="knappar"><button class="knapp" type="submit" id="pin-ok">Fortsätt</button><button class="knapp ljus" type="button" data-pin-avbryt id="pin-avbryt">Avbryt</button></div>
+  </form>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script>
@@ -670,7 +690,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const inst = Object.assign({tmdb: '', gh: ''}, las('zinefox-inst', {}));
   const st = {data: null, senast: null, nya: new Set(), hist: {typ: 'alla', person: '', antal: 50}, kom: 'alla', stor: 'rank', allaNyheter: false, filter: '',
               vantar: {folj: {}, sluta: {}}, profil: '', inbjuden: false,
-              bilder: las('zinefox-bilder', {}), sajt: Object.assign({loggaLjus: '', loggaMork: '', texter: {}}, las('zinefox-sajt', {}))};
+              bilder: las('zinefox-bilder', {}), pinkoder: las('zinefox-pinkoder', {}), sajt: Object.assign({loggaLjus: '', loggaMork: '', texter: {}}, las('zinefox-sajt', {}))};
   try { st.profil = localStorage.getItem('zinefox-profil') || ''; } catch (e) {}
   const laddaVantar = () => { st.vantar = Object.assign({folj: {}, sluta: {}}, las('zinefox-vantar-' + (st.profil || 'standard'), las('zinefox-vantar', {}))); };
   laddaVantar();
@@ -768,22 +788,17 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const b64dec = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0)));
   const b64enc = s => { let bin = ''; new TextEncoder().encode(s).forEach(b => { bin += String.fromCharCode(b); }); return btoa(bin); };
   let ko = Promise.resolve();
-  function andraFolj(lagg, ta, meddelande) {
+  // Följlistan sparas krypterad i profiler/<id>.krypt. Commit-meddelandena är neutrala, eftersom repot är publikt.
+  function andraFolj(lagg, ta) {
     const jobb = async () => {
-      const fil = (st.data?.profiler || []).length || egnaProfiler().length ? `profiler/${st.profil}.txt` : 'folj.txt';
-      const url = `https://api.github.com/repos/${agare}/${repo}/contents/${fil}`;
-      const h = {Authorization: 'Bearer ' + inst.gh, Accept: 'application/vnd.github+json'};
       for (let forsok = 0; forsok < 2; forsok++) {
-        const r = await fetch(url + '?ref=main&t=' + Date.now(), {headers: h, cache: 'no-store'});
-        if (!r.ok) throw new Error(r.status === 401 || r.status === 403 || r.status === 404 ? 'GitHub-nyckeln saknar behörighet' : 'GitHub svarade ' + r.status);
-        const fil = await r.json();
-        let rader = b64dec(fil.content).replace(/\n+$/, '').split('\n');
+        const {text, sha} = await lasProfilFil(st.profil);
+        let rader = (text || '').replace(/\n+$/, '').split('\n');
         rader = rader.filter(rad => { const k = hittaId(rad.split('#')[0]); return !k || !ta.includes(k); });
         for (const {nyckel, namn} of lagg) if (!rader.some(rad => hittaId(rad.split('#')[0]) === nyckel)) rader.push(`${nyckel}  # ${namn}`);
-        const svar = await fetch(url, {method: 'PUT', headers: {...h, 'Content-Type': 'application/json'},
-          body: JSON.stringify({message: meddelande, content: b64enc(rader.join('\n') + '\n'), sha: fil.sha, branch: 'main'})});
+        const svar = await skrivProfilFil(st.profil, rader.join('\n') + '\n', sha, 'Zinefox: följlista uppdaterad');
         if (svar.ok) return;
-        if (svar.status !== 409) throw new Error('GitHub svarade ' + svar.status);
+        if (svar.status !== 409 && svar.status !== 422) throw new Error(svar.status === 401 || svar.status === 403 ? 'GitHub-nyckeln saknar behörighet' : 'GitHub svarade ' + svar.status);
       }
       throw new Error('Filen ändrades samtidigt, försök igen');
     };
@@ -797,7 +812,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     sparaVantar(); uppdateraAllt();
     if (agare && inst.gh) {
       toast(`Du följer nu ${p.namn}. Projekten dyker upp om någon minut.`);
-      andraFolj([{nyckel: 'tmdb:' + id, namn: p.namn}], [], `Zinefox: följ ${p.namn}`).catch(e => {
+      andraFolj([{nyckel: 'tmdb:' + id, namn: p.namn}], []).catch(e => {
         delete st.vantar.folj[id]; sparaVantar(); uppdateraAllt(); toast('Kunde inte spara: ' + e.message);
       });
     } else if (agare) {
@@ -816,7 +831,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     sparaVantar(); uppdateraAllt();
     if (agare && inst.gh) {
       toast(`Du följer inte längre ${namn}.`);
-      andraFolj([], [nyckel, 'tmdb:' + id], `Zinefox: sluta följa ${namn}`).catch(e => {
+      andraFolj([], [nyckel, 'tmdb:' + id]).catch(e => {
         delete st.vantar.sluta[nyckel]; sparaVantar(); uppdateraAllt(); toast('Kunde inte spara: ' + e.message);
       });
     } else if (agare) {
@@ -1435,15 +1450,23 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   async function hamta() {
     const t = Date.now();
     const kallor = [];
-    // Med GitHub-nyckel hämtas flödet direkt, utan GitHubs mellanlager på upp till fem minuter
-    if (agare && inst.gh) kallor.push({url: `https://api.github.com/repos/${agare}/${repo}/contents/docs/data/flode.json?ref=main&t=${t}`, headers: {Authorization: 'Bearer ' + inst.gh, Accept: 'application/vnd.github.raw+json'}});
-    if (agare) kallor.push({url: `https://raw.githubusercontent.com/${agare}/${repo}/main/docs/data/flode.json?t=${t}`});
-    kallor.push({url: `data/flode.json?t=${t}`});
+    // Med GitHub-nyckel hämtas flödet direkt, utan GitHubs mellanlager på upp till fem minuter.
+    // Flödet är krypterat (flode.krypt). Gamla flode.json läses bara om den krypterade inte finns än.
+    for (const namn of ['flode.krypt', 'flode.json']) {
+      if (agare && inst.gh) kallor.push({url: `https://api.github.com/repos/${agare}/${repo}/contents/docs/data/${namn}?ref=main&t=${t}`, headers: {Authorization: 'Bearer ' + inst.gh, Accept: 'application/vnd.github.raw+json'}});
+      if (agare) kallor.push({url: `https://raw.githubusercontent.com/${agare}/${repo}/main/docs/data/${namn}?t=${t}`});
+      kallor.push({url: `data/${namn}?t=${t}`});
+    }
     for (const {url, headers} of kallor) {
       try {
         const svar = await fetch(url, {cache: 'no-store', headers: headers || {}});
         if (!svar.ok) continue;
-        const data = await svar.json();
+        let data = await svar.json();
+        if (data.zinefox) {
+          try { data = JSON.parse(await oppnaPaket(data)); }
+          catch (e) { st.lasFel = true; break; }
+        }
+        st.lasFel = false;
         st.data = data;
         st.nya = new Set(st.senast ? (data.poster || []).filter(p => p.tid > st.senast && p.typ !== 'kommande' && p.typ !== 'senaste').map(p => p.id) : []);
         try { localStorage.setItem('zinefox-senast', new Date().toISOString().replace(/\.\d+Z$/, 'Z')); } catch (e) {}
@@ -1456,7 +1479,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     }
     st.data = st.data || {personer: [], poster: []};
     uppdateraAllt();
-    $('rapport-nytt').textContent = 'Kunde inte hämta flödet just nu.';
+    $('rapport-nytt').textContent = st.lasFel ? 'Flödet gick inte att låsa upp. TMDB-nyckeln på den här enheten är inte samma som robotens.' : 'Kunde inte hämta flödet just nu.';
   }
 
   /* ---------- Vem tittar?, egna profiler och inbjudan ---------- */
@@ -1512,7 +1535,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     $('profil-rubrik').textContent = st.inbjuden && !valfri ? 'Välkommen till Zinefox' : 'Vem tittar?';
     $('profil-text').textContent = st.inbjuden && !valfri ? 'Skapa din egen profil, eller välj din om du redan har en.' : '';
     $('profilgrid').innerHTML = alla.map(p => `<button class="ptile" type="button" data-valj-profil="${esc(p.id)}" aria-current="${p.id === st.profil}">
-        <span class="pavatar${harBild(p) ? ' bild' : ''}" style="${avatarStil(p)}">${esc((p.namn || '?').slice(0, 1).toUpperCase())}</span>${esc(p.namn)}</button>`).join('') +
+        <span class="pavatar${harBild(p) ? ' bild' : ''}" style="${avatarStil(p)}">${esc((p.namn || '?').slice(0, 1).toUpperCase())}${harPin(p.id) ? `<span class="plas" title="Låst med pinkod">${LAS_SVG}</span>` : ''}</span>${esc(p.namn)}</button>`).join('') +
       (kanSkapa() ? `<button class="ptile" type="button" data-ny-profil><span class="pavatar plus">+</span>Ny profil</button>`
                   : `<button class="ptile" type="button" data-har-inbjudan><span class="pavatar plus">+</span>Har du en inbjudan?</button>`);
     $('ny-profil').hidden = true;
@@ -1538,16 +1561,14 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     namn = namn.trim().replace(/\s+/g, ' ').slice(0, 24);
     if (!namn) return;
     const id = fastId || profilId(namn);
-    const svar = await fetch(`https://api.github.com/repos/${agare}/${repo}/contents/profiler/${id}.txt`, {method: 'PUT',
-      headers: {Authorization: 'Bearer ' + inst.gh, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json'},
-      body: JSON.stringify({message: `Zinefox: ny profil ${namn}`, branch: 'main',
-        content: b64enc(`# namn: ${namn}\n# ${namn}s följlista i Zinefox. En rad per person, sköts enklast via appen.\n`)})});
+    const svar = await skrivProfilFil(id, `# namn: ${namn}\n# ${namn}s följlista i Zinefox. En rad per person, sköts enklast via appen.\n`, null, 'Zinefox: ny profil');
     if (!svar.ok && !(fastId && svar.status === 422)) throw new Error(svar.status === 422 ? 'Profilen finns redan' : 'GitHub svarade ' + svar.status);
     spara('zinefox-nya-profiler', [...egnaProfiler(), {id, namn, tid: Date.now()}]);
     st.inbjuden = false;
     valjProfil(id, true);
     uppdateraAllt();
     toast(txt('valkommen', {namn}));
+    if (svar.ok) { setTimeout(() => visaPin({typ: 'ny', id, forsta: true}), 700); return; }
     setTimeout(() => { const i = sokfalt[0].querySelector('input'); i.focus(); sokfalt[0].visa(); }, 400);
   }
   function lasInbjudan(text) {
@@ -1581,7 +1602,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     $('inst-tmdb').value = inst.tmdb; $('inst-gh').value = inst.gh;
     tillampaTema();
     $('inst').hidden = false;
-    if (admin) { visaInbjudningar(); ritaTexter(); tillampaSajt(); }
+    if (admin) { visaInbjudningar(); ritaPinlista(); ritaTexter(); tillampaSajt(); }
+    if (arAdmin()) kollaNyckel();
   }
   const stangInst = () => { $('inst').hidden = true; };
   $('inst-form').addEventListener('submit', e => {
@@ -1593,6 +1615,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   $('inst-glom').addEventListener('click', () => {
     inst.tmdb = ''; inst.gh = ''; delete inst.gast; spara('zinefox-inst', inst);
     st.bilder = {}; spara('zinefox-bilder', {});
+    st.pinkoder = {}; spara('zinefox-pinkoder', {});
     st.profil = ''; try { localStorage.removeItem('zinefox-profil'); } catch (e) {}
     tillampaTema(); $('inst-tmdb').value = ''; $('inst-gh').value = ''; stangInst(); visaGrind(); });
   $('inst').addEventListener('click', e => { if (e.target === $('inst')) stangInst(); });
@@ -1601,7 +1624,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const fragor = new WeakMap();
   document.addEventListener('click', e => {
     if (!e.target.closest('[data-sok]')) sokfalt.forEach(s => { if (s.dataset.inline === undefined) s.stang(); });
-    const t = e.target.closest('[data-folj],[data-person],[data-hperson],[data-histtyp],[data-kom],[data-fler],[data-allanyheter],[data-oppna-inst],[data-stang-inst],[data-fokus-sok],[data-visa-foljer],[data-personid],[data-histperson],[data-tillbaka],[data-ptyp],[data-helbio],[data-stor],[data-spela],[data-ljud],[data-stang-spelare],[data-oppna-profiler],[data-valj-profil],[data-ny-profil],[data-har-inbjudan],[data-stang-profiler],[data-byt-bild],[data-ta-bort-bild],[data-tema-val],[data-egen-kod],[data-kopiera-kod],[data-dela-kod],[data-ta-bort-inbjudan],[data-byt-logga],[data-aterstall-logga],[data-aterstall-texter]');
+    const t = e.target.closest('[data-folj],[data-person],[data-hperson],[data-histtyp],[data-kom],[data-fler],[data-allanyheter],[data-oppna-inst],[data-stang-inst],[data-fokus-sok],[data-visa-foljer],[data-personid],[data-histperson],[data-tillbaka],[data-ptyp],[data-helbio],[data-stor],[data-spela],[data-ljud],[data-stang-spelare],[data-oppna-profiler],[data-valj-profil],[data-ny-profil],[data-har-inbjudan],[data-stang-profiler],[data-byt-bild],[data-ta-bort-bild],[data-tema-val],[data-egen-kod],[data-kopiera-kod],[data-dela-kod],[data-ta-bort-inbjudan],[data-byt-logga],[data-aterstall-logga],[data-aterstall-texter],[data-pin-satt],[data-pin-bort],[data-pin-bort-for],[data-pin-avbryt]');
     if (!t) return;
     const d = t.dataset;
     if ('folj' in d) {
@@ -1637,7 +1660,14 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     }
     else if ('stangSpelare' in d) { stangSpelare(t.closest('.film')); }
     else if ('oppnaProfiler' in d) { visaProfiler(); }
-    else if ('valjProfil' in d) { st.inbjuden = false; valjProfil(d.valjProfil); }
+    else if ('valjProfil' in d) {
+      if (harPin(d.valjProfil) && d.valjProfil !== st.profil) visaPin({typ: 'las', id: d.valjProfil});
+      else { st.inbjuden = false; valjProfil(d.valjProfil); }
+    }
+    else if ('pinSatt' in d) { visaPin({typ: 'ny', id: st.profil}); }
+    else if ('pinBort' in d) { sparaPin(st.profil, '').then(() => toast('Pinkoden är borttagen.'), err => toast('Kunde inte ta bort pinkoden: ' + err.message)); }
+    else if ('pinBortFor' in d) { sparaPin(d.pinBortFor, '').then(() => toast('Pinkoden är borttagen.'), err => toast('Kunde inte ta bort pinkoden: ' + err.message)); }
+    else if ('pinAvbryt' in d) { stangPin(); }
     else if ('nyProfil' in d) { $('ny-profil').hidden = false; $('anvand-inbjudan').hidden = true; $('ny-profil-namn').focus(); }
     else if ('harInbjudan' in d) { $('anvand-inbjudan').hidden = false; $('inbjudan-lank').focus(); }
     else if ('stangProfiler' in d) { $('profiler').hidden = true; document.body.style.overflow = ''; }
@@ -1669,7 +1699,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     else if ('fokusSok' in d || 'visaFoljer' in d) { const i = sokfalt[0].querySelector('input'); i.focus(); sokfalt[0].visa(); }
   });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && !$('inst').hidden) stangInst();
+    if (e.key === 'Escape' && !$('pin').hidden) stangPin();
+    else if (e.key === 'Escape' && !$('inst').hidden) stangInst();
     else if (e.key === 'Escape' && !$('profiler').hidden && aktivProfil()) { $('profiler').hidden = true; document.body.style.overflow = ''; }
   });
   $('filter').addEventListener('input', e => { st.filter = e.target.value; ritaFoljer(); });
@@ -1855,6 +1886,57 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     }
   }
 
+  /* ---------- robotens krypterade filer: följlistor och flöde ---------- */
+  // Nyckeln härleds ur TMDB-nyckeln, precis som roboten gör med sin hemlighet i GitHub.
+  let dataNyckelMinne = null, dataNyckelKalla = '';
+  async function dataNyckel() {
+    const kalla = String(inst.tmdb || '').trim();
+    if (!dataNyckelMinne || dataNyckelKalla !== kalla) {
+      const h = await crypto.subtle.digest('SHA-256', bytes('zinefox-data:' + kalla));
+      dataNyckelMinne = await crypto.subtle.importKey('raw', h, 'AES-GCM', false, ['encrypt', 'decrypt']);
+      dataNyckelKalla = kalla;
+    }
+    return dataNyckelMinne;
+  }
+  async function oppnaPaket(paket) {
+    const ut = await crypto.subtle.decrypt({name: 'AES-GCM', iv: franB64(paket.iv)}, await dataNyckel(), franB64(paket.data));
+    if (!paket.gzip) return new TextDecoder().decode(ut);
+    return new Response(new Blob([ut]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  }
+  async function packaText(text) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const data = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, await dataNyckel(), bytes(text));
+    return JSON.stringify({zinefox: 1, iv: tillB64(iv), data: tillB64(data)}) + '\n';
+  }
+  // En profils följlista. sha gäller den krypterade filen och är null om bara den gamla .txt-filen finns.
+  async function lasProfilFil(id) {
+    for (const [sti, krypt] of [[`profiler/${id}.krypt`, true], [`profiler/${id}.txt`, false]]) {
+      const r = await fetch(`${ghUrl(sti)}?ref=main&t=${Date.now()}`, {cache: 'no-store', headers: ghHuvud()});
+      if (r.status === 404) continue;
+      if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'GitHub-nyckeln saknar behörighet' : 'GitHub svarade ' + r.status);
+      const d = await r.json(), text = new TextDecoder().decode(franB64(d.content.replace(/\s/g, '')));
+      return krypt ? {text: await oppnaPaket(JSON.parse(text)), sha: d.sha} : {text, sha: null};
+    }
+    return {text: '', sha: null};
+  }
+  async function skrivProfilFil(id, text, sha, meddelande) {
+    return fetch(ghUrl(`profiler/${id}.krypt`), {method: 'PUT', headers: ghHuvud({'Content-Type': 'application/json'}),
+      body: JSON.stringify({message: meddelande, branch: 'main', content: b64enc(await packaText(text)), ...(sha ? {sha} : {})})});
+  }
+  // Har appen samma TMDB-nyckel som roboten? Roboten publicerar ett fingeravtryck, aldrig nyckeln.
+  async function kollaNyckel() {
+    const el = $('nyckel-status');
+    try {
+      const {json} = await lasRepoFil('docs/data/nyckel.json');
+      if (!json?.id || !inst.tmdb) { el.hidden = true; return; }
+      const h = await crypto.subtle.digest('SHA-256', bytes('zinefox-id:' + String(inst.tmdb).trim()));
+      const ok = [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16) === json.id;
+      el.textContent = ok ? 'TMDB-nyckeln är samma som robotens.' : 'TMDB-nyckeln här är inte samma som robotens i GitHub. Flödet och följlistorna går inte att låsa upp förrän de är lika.';
+      el.classList.toggle('fel', !ok); el.hidden = false;
+      if (!ok) $('inst-nycklar').open = true;
+    } catch (e) { el.hidden = true; }
+  }
+
   /* ---------- personliga inbjudningskoder ---------- */
   const arAdmin = () => !inst.gast;
   async function skapaInbjudan(namn, profil, admin) {
@@ -1947,6 +2029,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     el.setAttribute('style', avatarStil(p));
     el.textContent = (p.namn || '?').slice(0, 1).toUpperCase();
     $('ta-bort-bild').hidden = !harBild(p);
+    $('pin-satt').textContent = harPin(p.id) ? 'Byt pinkod' : 'Lägg till pinkod';
+    $('pin-bort').hidden = !harPin(p.id);
   }
   async function laddaBilder() {
     if (!agare || !inst.gh) return;
@@ -1990,14 +2074,11 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const p = aktivProfil();
     nytt = String(nytt || '').trim().replace(/\s+/g, ' ').slice(0, 24);
     if (!p || !nytt || nytt === p.namn) return false;
-    const svar = await fetch(`${ghUrl(`profiler/${p.id}.txt`)}?ref=main&t=${Date.now()}`, {cache: 'no-store', headers: ghHuvud()});
-    if (!svar.ok) throw new Error('GitHub svarade ' + svar.status);
-    const fil = await svar.json();
-    const rader = new TextDecoder().decode(franB64(fil.content.replace(/\s/g, ''))).split('\n');
+    const {text, sha} = await lasProfilFil(p.id);
+    const rader = (text || '').split('\n');
     const i = rader.findIndex(r => /^\s*#\s*namn:/i.test(r));
     if (i >= 0) rader[i] = `# namn: ${nytt}`; else rader.unshift(`# namn: ${nytt}`);
-    const put = await fetch(ghUrl(`profiler/${p.id}.txt`), {method: 'PUT', headers: ghHuvud({'Content-Type': 'application/json'}),
-      body: JSON.stringify({message: 'Zinefox: nytt profilnamn', branch: 'main', sha: fil.sha, content: b64enc(rader.join('\n'))})});
+    const put = await skrivProfilFil(p.id, rader.join('\n'), sha, 'Zinefox: nytt profilnamn');
     if (!put.ok) throw new Error('GitHub svarade ' + put.status);
     spara('zinefox-namnbyten', {...las('zinefox-namnbyten', {}), [p.id]: {namn: nytt, tid: Date.now()}});
     visaProfilknapp(); ritaMinProfil(); uppdateraAllt();
@@ -2008,6 +2089,83 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const knapp = e.target.querySelector('button'); knapp.disabled = true;
     bytNamn($('profil-namn').value).then(andrat => { if (andrat) toast('Namnet är sparat.'); }, err => toast('Kunde inte spara namnet: ' + err.message))
       .finally(() => { knapp.disabled = false; });
+  });
+
+  /* ---------- pinkod per profil ---------- */
+  // Ett enkelt lås mot att någon i familjen råkar öppna fel profil. Pinkoderna sparas som hashar,
+  // krypterade med familjens nyckel i familj/pinkoder.json. Den som är admin kan ta bort en glömd pinkod.
+  const PINKODER = 'familj/pinkoder.json';
+  const LAS_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>';
+  function harPin(id) { return Boolean(st.pinkoder && st.pinkoder[id]); }
+  async function pinHash(pin, salt) { return tillB64(await crypto.subtle.digest('SHA-256', bytes(salt + ':' + pin))); }
+  async function laddaPinkoder() {
+    if (!agare || !inst.gh) return;
+    try {
+      const {json} = await lasRepoFil(PINKODER);
+      st.pinkoder = json?.paket ? await dekryptera(await familjNyckel(), json.paket) : {};
+      spara('zinefox-pinkoder', st.pinkoder);
+      if (!$('profiler').hidden) visaProfiler();
+      if (!$('inst').hidden) { ritaMinProfil(); ritaPinlista(); }
+    } catch (e) { /* försöker igen nästa gång */ }
+  }
+  async function sparaPin(id, pin) {
+    const fam = await familjNyckel();
+    const ny = await andraRepoFil(PINKODER, async fil => {
+      const alla = fil?.paket ? await dekryptera(fam, fil.paket) : {};
+      if (pin) { const salt = tillB64(crypto.getRandomValues(new Uint8Array(12))); alla[id] = {salt, hash: await pinHash(pin, salt)}; }
+      else delete alla[id];
+      return {paket: await kryptera(fam, alla)};
+    }, 'Zinefox: pinkod');
+    st.pinkoder = await dekryptera(fam, ny.paket);
+    spara('zinefox-pinkoder', st.pinkoder);
+    ritaMinProfil(); ritaPinlista();
+    if (!$('profiler').hidden) visaProfiler();
+  }
+  function ritaPinlista() {
+    const lasta = profiler().filter(p => harPin(p.id) && p.id !== st.profil);
+    $('pinlista').innerHTML = lasta.length ? `<p class="etikett" style="margin:20px 0 4px">Låsta profiler</p><ul class="kodlista">${lasta.map(p => `<li><b>${esc(p.namn)}</b>
+      <button class="lank dampad" type="button" data-pin-bort-for="${esc(p.id)}">Ta bort pinkod</button></li>`).join('')}</ul>` : '';
+  }
+  let pinLage = null;
+  function visaPin(lage) {
+    pinLage = lage;
+    const namn = profiler().find(p => p.id === lage.id)?.namn || '';
+    const typ = lage.typ;
+    $('pin-rubrik').textContent = typ === 'las' ? `Pinkod för ${namn}` : typ === 'bekrafta' ? 'Skriv pinkoden igen' : 'Lås din profil med en pinkod';
+    $('pin-text').textContent = typ === 'las' ? 'Glömt den? Be den som är admin att ta bort pinkoden.'
+      : typ === 'bekrafta' ? 'Samma fyra siffror en gång till.'
+      : 'Välj fyra siffror. Pinkoden behövs när någon byter till din profil, till exempel på en surfplatta som ni delar. Du kan ändra den under kugghjulet.';
+    $('pin-ok').textContent = typ === 'las' ? 'Fortsätt' : typ === 'bekrafta' ? 'Spara' : 'Nästa';
+    $('pin-avbryt').textContent = typ === 'las' ? 'Avbryt' : 'Inte nu';
+    $('pin-fel').hidden = true;
+    $('pin-falt').value = '';
+    $('pin').hidden = false;
+    setTimeout(() => $('pin-falt').focus(), 50);
+  }
+  function stangPin() { $('pin').hidden = true; pinLage = null; }
+  function pinFel(text) { $('pin-fel').textContent = text; $('pin-fel').hidden = false; $('pin-falt').value = ''; $('pin-falt').focus(); }
+  $('pin-falt').addEventListener('input', e => {
+    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4);
+    if (e.target.value.length === 4 && pinLage?.typ === 'las') $('pin-form').requestSubmit();
+  });
+  $('pin-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const pin = $('pin-falt').value, l = pinLage;
+    if (!l) return;
+    if (!/^\d{4}$/.test(pin)) return pinFel('Fyra siffror, tack.');
+    if (l.typ === 'las') {
+      const k = st.pinkoder[l.id];
+      if (k && await pinHash(pin, k.salt) !== k.hash) return pinFel('Fel pinkod. Försök igen.');
+      stangPin(); st.inbjuden = false; valjProfil(l.id);
+    } else if (l.typ === 'ny') {
+      visaPin({...l, typ: 'bekrafta', forst: pin});
+    } else {
+      if (pin !== l.forst) { visaPin({...l, typ: 'ny'}); return pinFel('Siffrorna var inte samma. Börja om.'); }
+      const knapp = $('pin-ok'); knapp.disabled = true; knapp.textContent = 'Sparar…';
+      try { await sparaPin(l.id, pin); stangPin(); toast('Klart, profilen är låst med pinkod.'); }
+      catch (err) { pinFel('Kunde inte spara: ' + err.message); }
+      finally { knapp.disabled = false; if (pinLage) knapp.textContent = 'Spara'; }
+    }
   });
 
   /* ---------- startsidan: bara inbjudna kommer in ---------- */
@@ -2025,6 +2183,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     $('grind').hidden = true;
     hamta();
     laddaBilder();
+    laddaPinkoder();
   }
   async function grindKod(varde) {
     const knapp = $('grind-form').querySelector('button'), hint = $('grind-hint');
@@ -2059,7 +2218,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   hamtaSajt();
   visaVy();
   if (kodFranLank) { visaGrind(); $('grind-kod').value = kodVisa(kodRen(kodFranLank)); grindKod(kodFranLank); }
-  else if (inloggad()) { hamta(); laddaBilder(); }
+  else if (inloggad()) { hamta(); laddaBilder(); laddaPinkoder(); }
   else visaGrind();
 }
 </script>
