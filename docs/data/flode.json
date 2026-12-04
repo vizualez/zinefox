@@ -1,5 +1,5 @@
 {
- "uppdaterad": "2026-12-04T13:45:03Z",
+ "uppdaterad": "2026-12-04T13:48:14Z",
  "storfilmer": [
   {
    "rank": 1,
@@ -64,31 +64,6 @@
   },
   {
    "rank": 3,
-   "tmdb": 1584720,
-   "titel": "Recep İvedik 8: Veresiye",
-   "original": "",
-   "datum": "2026-12-11",
-   "svensk_premiar": false,
-   "affisch": "/mpdCEMQwFn9Oq5sjix5EMc4mZQf.jpg",
-   "bakgrund": "/pmJmyFilPESnOxnrsx7hoHGdlix.jpg",
-   "oversikt": "Nurullah’s coffeehouse is on the verge of closing under mounting unpaid tabs. When Recep learns that one of its biggest debtors, Hulusi, was fired and denied his retirement payment, he decides to step in. Taking Hulusi’s place, Recep becomes a security guard for the first time. His new job soon leads him into a string of funny, unexpected, and …",
-   "team": {
-    "regi": [
-     "Togan Gökbakar"
-    ],
-    "manus": [
-     "Şahan Gökbakar"
-    ],
-    "skapare": [],
-    "medverkande": [
-     "Şahan Gökbakar",
-     "Nurullah Çelebi"
-    ]
-   },
-   "lank": "https://www.imdb.com/title/tt38950598/"
-  },
-  {
-   "rank": 4,
    "tmdb": 1417668,
    "titel": "Star Wars: Starfighter",
    "original": "",
@@ -117,7 +92,7 @@
    "lank": "https://www.imdb.com/title/tt28069611/"
   },
   {
-   "rank": 5,
+   "rank": 4,
    "tmdb": 1260649,
    "titel": "Jumanji: Open World",
    "original": "",
@@ -148,7 +123,7 @@
    "lank": "https://www.imdb.com/title/tt26735127/"
   },
   {
-   "rank": 6,
+   "rank": 5,
    "tmdb": 1300926,
    "titel": "The Angry Birds Movie 3",
    "original": "",
@@ -177,37 +152,7 @@
    "lank": "https://www.imdb.com/title/tt32557122/"
   },
   {
-   "rank": 7,
-   "tmdb": 953295,
-   "titel": "Voltron",
-   "original": "",
-   "datum": "2027-05-05",
-   "svensk_premiar": false,
-   "affisch": "/sqa4vVRMicrWhD1leBNP5QPKvvb.jpg",
-   "bakgrund": "/pWpmvDKqNbc98U3sb1dGwekwb6G.jpg",
-   "oversikt": "A young man from Earth is whisked across the galaxy and discovers he is destined to help save the universe from galactic domination. Joining four guardians to pilot gigantic robotic Lions, he must learn to trust, to lead, and to open his heart-for only when five fight as one can they form VOLTRON, Defender of the Universe.",
-   "team": {
-    "regi": [
-     "Rawson Marshall Thurber"
-    ],
-    "manus": [
-     "Rawson Marshall Thurber",
-     "Ellen Shanman"
-    ],
-    "skapare": [],
-    "medverkande": [
-     "Daniel Quinn-Toye",
-     "Sterling K. Brown",
-     "Alba Baptista",
-     "Rita Ora",
-     "Henry Cavill",
-     "John Harlan Kim"
-    ]
-   },
-   "lank": "https://www.imdb.com/title/tt0472429/"
-  },
-  {
-   "rank": 8,
+   "rank": 6,
    "tmdb": 1384758,
    "titel": "Ice Age: Kokpunkten",
    "original": "Ice Age: Boiling Point",
@@ -238,7 +183,7 @@
    "lank": "https://www.imdb.com/title/tt34512981/"
   },
   {
-   "rank": 9,
+   "rank": 7,
    "tmdb": 1421903,
    "titel": "Werwulf",
    "original": "",
@@ -268,7 +213,7 @@
    "lank": "https://www.imdb.com/title/tt35514120/"
   },
   {
-   "rank": 10,
+   "rank": 8,
    "tmdb": 701244,
    "titel": "The Take",
    "original": "",
@@ -297,7 +242,7 @@
    "lank": "https://www.imdb.com/title/tt12455636/"
   },
   {
-   "rank": 11,
+   "rank": 9,
    "tmdb": 1379537,
    "titel": "The Gallerist",
    "original": "",
@@ -327,7 +272,7 @@
    "lank": "https://www.imdb.com/title/tt34382912/"
   },
   {
-   "rank": 12,
+   "rank": 10,
    "tmdb": 1492198,
    "titel": "Artificial",
    "original": "",
@@ -356,37 +301,7 @@
    "lank": "https://www.imdb.com/title/tt37171180/"
   },
   {
-   "rank": 13,
-   "tmdb": 1600653,
-   "titel": "The 12 Dates of Christmas",
-   "original": "",
-   "datum": "2026-12-31",
-   "svensk_premiar": false,
-   "affisch": "/w82vKEoYNZ9SxYxvccxO85CnZKE.jpg",
-   "bakgrund": "/uRVWQyHPmkyKmjjkPQRO0Q475II.jpg",
-   "oversikt": "Christina Walker, a successful shop owner who has devoted her energy to her career at the expense of her dating life, goes on 12 dates in the 12 weeks leading up to Christmas hoping to find Mr. Right.",
-   "team": {
-    "regi": [
-     "David Lipper"
-    ],
-    "manus": [
-     "David Lipper",
-     "Seth Howard"
-    ],
-    "skapare": [],
-    "medverkande": [
-     "Lucy Hale",
-     "Ian Harding",
-     "Greer Grammer",
-     "Paul Ben-Victor",
-     "Kahyun Kim",
-     "Penelope Ann Miller"
-    ]
-   },
-   "lank": "https://www.imdb.com/title/tt39219651/"
-  },
-  {
-   "rank": 14,
+   "rank": 11,
    "tmdb": 1401586,
    "titel": "Sonic the Hedgehog 4",
    "original": "",
@@ -417,7 +332,7 @@
    "lank": "https://www.imdb.com/title/tt16744566/"
   },
   {
-   "rank": 15,
+   "rank": 12,
    "tmdb": 1391239,
    "titel": "The Debut",
    "original": "",
@@ -446,7 +361,7 @@
    "lank": "https://www.imdb.com/title/tt34718200/"
   },
   {
-   "rank": 16,
+   "rank": 13,
    "tmdb": 1440769,
    "titel": "The Beekeeper 2",
    "original": "",
@@ -476,7 +391,7 @@
    "lank": "https://www.imdb.com/title/tt35935357/"
   },
   {
-   "rank": 17,
+   "rank": 14,
    "tmdb": 421892,
    "titel": "Shrek 5",
    "original": "",
@@ -506,7 +421,7 @@
    "lank": "https://www.imdb.com/title/tt6113186/"
   },
   {
-   "rank": 18,
+   "rank": 15,
    "tmdb": 911916,
    "titel": "Spider-Man: Beyond the Spider-Verse",
    "original": "",
@@ -538,38 +453,7 @@
    "lank": "https://www.imdb.com/title/tt16360004/"
   },
   {
-   "rank": 19,
-   "tmdb": 1145110,
-   "titel": "किंग",
-   "original": "",
-   "datum": "2026-12-24",
-   "svensk_premiar": false,
-   "affisch": "/Aq5J3pzesN7WJLIzEkWD2b4FqV9.jpg",
-   "bakgrund": "/mjiDUz5idO9LrJC40JphKmSqjfF.jpg",
-   "oversikt": "Mentor and disciple embark on a perilous journey, pushing their survival skills to the limit against overwhelming odds and unforgiving environments.",
-   "team": {
-    "regi": [
-     "Siddharth Anand"
-    ],
-    "manus": [
-     "Sujoy Ghosh",
-     "Sagar Pandya",
-     "Suresh Nair"
-    ],
-    "skapare": [],
-    "medverkande": [
-     "शाहरुख़ ख़ान",
-     "Suhana Khan",
-     "Deepika Padukone",
-     "Abhishek Bachchan",
-     "Jackie Shroff",
-     "रानी मुखर्जी"
-    ]
-   },
-   "lank": "https://www.imdb.com/title/tt28228084/"
-  },
-  {
-   "rank": 20,
+   "rank": 16,
    "tmdb": 1147572,
    "titel": "Narnia: Min morbror trollkarlen",
    "original": "Narnia: The Magician's Nephew",
@@ -598,7 +482,7 @@
    "lank": "https://www.imdb.com/title/tt9077514/"
   },
   {
-   "rank": 21,
+   "rank": 17,
    "tmdb": 1497464,
    "titel": "Gatto",
    "original": "",
@@ -629,7 +513,7 @@
    "lank": "https://www.imdb.com/title/tt26443610/"
   },
   {
-   "rank": 22,
+   "rank": 18,
    "tmdb": 1372443,
    "titel": "Mr. Irrelevant",
    "original": "",
@@ -658,7 +542,7 @@
    "lank": "https://www.imdb.com/title/tt30093348/"
   },
   {
-   "rank": 23,
+   "rank": 19,
    "tmdb": 1024604,
    "titel": "Frost III",
    "original": "Frozen III",
@@ -686,33 +570,151 @@
    "lank": "https://www.imdb.com/title/tt26680923/"
   },
   {
-   "rank": 24,
-   "tmdb": 1519780,
-   "titel": "Diary of a Wimpy Kid Christmas: The Getaway",
+   "rank": 20,
+   "tmdb": 1297467,
+   "titel": "The Exorcist: Martyrs",
    "original": "",
-   "datum": "2026-12-04",
+   "datum": "2027-03-10",
    "svensk_premiar": false,
-   "affisch": "/aHHIMSaXLnHZlWW15cZx9bBc0kq.jpg",
-   "bakgrund": "/11duoXZ23yJPBSUdfyhK7FtZKlD.jpg",
-   "oversikt": "With the stress of the holidays fast approaching, the Heffley family—to Greg's dismay—makes a last-minute decision to escape to an all-inclusive island resort for some much-needed rest and relaxation. As hilarious hijinks ensue, the Heffleys soon discover that paradise may not be everything it's cracked up to be.",
+   "affisch": "/nituVk6sSSyOk1Q3SWjs5DmefVU.jpg",
+   "bakgrund": "/zdc2FBYjzHhkF1aFzHEjMPw1Ctj.jpg",
+   "oversikt": "En gång i tiden fångade Julie Miller den ökände seriemördaren Father Sunday. Tretton år senare hittar hon sitt namn skrivet i blodet från en altarpojke, vilket blir början på ett skrämmande mysterium.",
    "team": {
     "regi": [
-     "Matt Danner"
+     "Mike Flanagan"
     ],
     "manus": [
-     "Jeff Kinney"
+     "Mike Flanagan"
     ],
     "skapare": [],
     "medverkande": [
-     "Jacob Isaac Peterson",
-     "Chris Diamantopoulos",
-     "Erica Cerra",
-     "Hunter Dillon",
-     "Jude Zarzaur",
-     "Ellis Myers"
+     "Scarlett Johansson",
+     "Sasha Calle",
+     "Chiwetel Ejiofor",
+     "John Leguizamo",
+     "Laurence Fishburne",
+     "Diane Lane"
     ]
    },
-   "lank": "https://www.imdb.com/title/tt48503221/"
+   "lank": "https://www.imdb.com/title/tt32492552/"
+  },
+  {
+   "rank": 21,
+   "tmdb": 621304,
+   "titel": "Children of Blood and Bone",
+   "original": "",
+   "datum": "2027-01-15",
+   "svensk_premiar": true,
+   "affisch": "/qxUPu92DF5Bo6jcCDhnMTHFPEEc.jpg",
+   "bakgrund": "/iJHHwaFZumvMLx96apZPNhhIb1A.jpg",
+   "oversikt": "I den episka fantasyvärlden Orïsha ger sig en ung kvinna ut på ett uppdrag för att återta den magi som med våld stulits från hennes folk. Hon och hennes bror allierar sig med kungens dotter och son för att kämpa mot hans brutala styre.",
+   "team": {
+    "regi": [
+     "Gina Prince-Bythewood"
+    ],
+    "manus": [
+     "Gina Prince-Bythewood",
+     "Tomi Adeyemi"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Thuso Mbedu",
+     "Damson Idris",
+     "Amandla Stenberg",
+     "Tosin Cole",
+     "Viola Davis",
+     "Cynthia Erivo"
+    ]
+   },
+   "lank": "https://www.imdb.com/title/tt6779038/"
+  },
+  {
+   "rank": 22,
+   "tmdb": 458896,
+   "titel": "The Nightingale",
+   "original": "",
+   "datum": "2027-03-17",
+   "svensk_premiar": false,
+   "affisch": "/b6CN8AAjev9ud7z9DXCKk0ipAsm.jpg",
+   "bakgrund": "/q7MGYSDVZ0WB1Z1Cx5X8jtUbwza.jpg",
+   "oversikt": "Two sisters are forced to embark on separate courageous, dangerous paths in a fight for survival and freedom during World War II.",
+   "team": {
+    "regi": [
+     "Michael Morris"
+    ],
+    "manus": [
+     "Dana Stevens",
+     "Ann Peacock"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Elle Fanning",
+     "Dakota Fanning",
+     "Mark Rylance",
+     "שירה האס",
+     "Edmund Donovan",
+     "Luke Newton"
+    ]
+   },
+   "lank": "https://www.imdb.com/title/tt4540534/"
+  },
+  {
+   "rank": 23,
+   "tmdb": 1532610,
+   "titel": "Ink",
+   "original": "",
+   "datum": "2026-12-10",
+   "svensk_premiar": false,
+   "affisch": "/aZECpoGsveEXtxogaz0GMiyVB6n.jpg",
+   "bakgrund": "/sWtM1GfbjMkcvpj2riGW8QxlTr.jpg",
+   "oversikt": "After buying a struggling British tabloid in 1969, mogul Rupert Murdoch and editor Larry Lamb band together a group of misfits and visionaries to reshape the image of the news industry as we know it.",
+   "team": {
+    "regi": [
+     "Danny Boyle"
+    ],
+    "manus": [
+     "James Graham"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Jack O'Connell",
+     "Guy Pearce",
+     "Claire Foy",
+     "Blake Harrison",
+     "Patrick Kennedy",
+     "Angus Imrie"
+    ]
+   },
+   "lank": "https://www.imdb.com/title/tt37967547/"
+  },
+  {
+   "rank": 24,
+   "tmdb": 1425859,
+   "titel": "Remain",
+   "original": "",
+   "datum": "2027-02-03",
+   "svensk_premiar": false,
+   "affisch": "/5hPNq5h2y8Ux6nPBRMEwZ8npVTp.jpg",
+   "bakgrund": "/v7kL3an4ornAOWOxZucZilfTDbR.jpg",
+   "oversikt": "När den tillbakadragne arkitekten Tate Gordon flyttar till en liten kuststad för att färdigställa sitt senaste projekt möter han en förtrollande ung kvinna som får honom att öppna sig. Samtidigt dras han in i centrum av ett dödligt mysterium som vilar över staden.",
+   "team": {
+    "regi": [
+     "M. Night Shyamalan"
+    ],
+    "manus": [
+     "M. Night Shyamalan"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Jake Gyllenhaal",
+     "Phoebe Dynevor",
+     "Ashley Walters",
+     "Julie Hagerty",
+     "Jay O. Sanders",
+     "Tracy Ifeachor"
+    ]
+   },
+   "lank": "https://www.imdb.com/title/tt35621542/"
   }
  ],
  "personer": [
