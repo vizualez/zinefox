@@ -1,5 +1,5 @@
 {
- "uppdaterad": "2026-12-04T13:58:22Z",
+ "uppdaterad": "2026-12-04T14:03:09Z",
  "storfilmer": [
   {
    "rank": 1,
@@ -1727,9 +1727,54 @@
    "bild": "/lCySuYjhXix3FzQdS4oceDDrXKI.jpg",
    "avdelning": "skådespeleri",
    "hittad": true
+  },
+  {
+   "imdb": "tmdb:11614",
+   "tmdb": 11614,
+   "imdb_id": "nm0796117",
+   "namn": "M. Night Shyamalan",
+   "bild": "/tOhFWjauKvJgjCVLJFnhbBCZuxZ.jpg",
+   "avdelning": "regi",
+   "hittad": true
   }
  ],
  "poster": [
+  {
+   "id": "t:tmdb:11614:tv:302942",
+   "typ": "kommande",
+   "tid": "2026-12-04T14:03:09Z",
+   "person": "tmdb:11614",
+   "titel": "Magic 8 Ball",
+   "original": "",
+   "media": "serie",
+   "roller": [
+    "regi"
+   ],
+   "datum": "",
+   "status": "under inspelning",
+   "affisch": "",
+   "bakgrund": "",
+   "oversikt": "A mysterious Magic 8 Ball leads a group of people into a dark web of supernatural events, where their deepest fears and cultural beliefs collide with an unseen force.",
+   "team": {
+    "regi": [],
+    "manus": [],
+    "skapare": [
+     {
+      "id": 1224030,
+      "namn": "Brad Falchuk",
+      "bild": "/kVMTpVi2I9UhlcJdBUWcq744Lgg.jpg"
+     },
+     {
+      "id": 11614,
+      "namn": "M. Night Shyamalan",
+      "bild": "/tOhFWjauKvJgjCVLJFnhbBCZuxZ.jpg"
+     }
+    ],
+    "medverkande": []
+   },
+   "detaljer": "2026-12-04T14:03:10Z",
+   "lank": "https://www.imdb.com/title/tt38673476/"
+  },
   {
    "id": "t:tmdb:10297:movie:1497603",
    "typ": "kommande",
@@ -3590,6 +3635,16 @@
    "vikt": 2
   },
   {
+   "id": "n:tmdb:11614:m night shyamalan s sci fi movie after earth finds new streaming audience on pri",
+   "typ": "nyhet",
+   "tid": "2026-12-02T02:30:33Z",
+   "person": "tmdb:11614",
+   "titel": "M. Night Shyamalan’s Sci-Fi Movie ‘After Earth’ Finds New Streaming Audience on Prime Video in November 2026",
+   "kalla": "Speaks Media",
+   "lank": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxPTTh5ckdGVGpGcmtyY216VUZBckhERHlYa3B3Z3l4VlZRYXJ4LTl0R3VJT3FNTkVfaGxKRzh6d1FncFZld0NIcnR6NkljcU8ycG9ob0Z1bW9kb19rUEloOUZuMGVhamZheS14WlRSd1VmcFRCOWk1VUg0WjJwLUIzZFFVUm40M1dieU5iMjNKSnNfM3M2VlQzenpxOGtISlQxalBxVUYtNzgyalZ3MEhXSFJTa1F2LXBrUVBxTm9QTm1sMVo4S2tfV3NpR2N1QV9CTUJDeF9qdw?oc=5",
+   "vikt": 2
+  },
+  {
    "id": "n:tmdb:10297:petaluma teen seeks matthew mcconaughey backed teen of year prize to help others",
    "typ": "nyhet",
    "tid": "2026-12-01T19:12:03Z",
@@ -3608,6 +3663,26 @@
    "kalla": "People.com",
    "lank": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNWFl3ZkhUc3R0NUlEUi1ZUzlkeVlEWHJFVlFFUkFYNVNMMEdYOGtocXFUNXhKN0syZXVENFVnMjVJbnB0UzZmUExsS1hUVk96ZUZXUFpuM3RpOTNZaVJuWlgyd2ZVMGVXQkhPUkNaVXJNNi1mdlozNTc4dUdCd1dSMEpHVkVSUndCVzhVSVpRU1prNnhDQWFHY19LdGtlWW8?oc=5",
    "vikt": 2
+  },
+  {
+   "id": "n:tmdb:11614:shyamalan reveals remain filmmaking process and launches youtube series",
+   "typ": "nyhet",
+   "tid": "2026-12-01T03:26:03Z",
+   "person": "tmdb:11614",
+   "titel": "Shyamalan Reveals Remain Filmmaking Process and Launches YouTube Series",
+   "kalla": "cwibc.co.id",
+   "lank": "https://news.google.com/rss/articles/CBMic0FVX3lxTE1yUXlENE5HOXlkT1BZd3BBVDl5dEJubXJJeElMc0d4bGtDSGM0MUhaV2ZoUm9aMFJiMjB0VF9pcDZQSXdFR0d6LUpSa1hFTDRNbjE3eDQ3MUt1ZVF2RUdEazh1cnNkWDIwRzFBMmp3R0lHclU?oc=5",
+   "vikt": 0
+  },
+  {
+   "id": "n:tmdb:11614:shyamalan reveals remain filmmaking process behind new trailer",
+   "typ": "nyhet",
+   "tid": "2026-12-01T03:17:03Z",
+   "person": "tmdb:11614",
+   "titel": "Shyamalan Reveals Remain Filmmaking Process Behind New Trailer",
+   "kalla": "Demokratis.co.id",
+   "lank": "https://news.google.com/rss/articles/CBMie0FVX3lxTE5DYnZ0QjU5X3BnNXV3bVoxWXVPZmhZWWp6MElJRFF2a015Unc3ejFVcW1McG5mam5MTmk3X0xvSFF2ZEZxLUNNTWF3U3BzZzVjLTBCV3FzNkExdDNEeDB1NjN4MXJsOXBUTVlDZnpjd2JmQXdZd1dVcHJsbw?oc=5",
+   "vikt": 0
   }
  ]
 }
