@@ -32,7 +32,7 @@ Varje titel visar regi, manus och de största rollerna. Följer du en skådespel
 
 ## Följa och sluta följa
 
-- **På flödessidan:** fliken *Följ ny*. Klistra in en IMDb-länk och tryck Följ. GitHub öppnas med ett färdigt ärende som du skickar. Roboten lägger till personen, svarar i ärendet och stänger det.
+- **På flödessidan:** fliken *Följer*, fältet *Följ någon ny*. Klistra in en IMDb-länk och tryck Följ. GitHub öppnas med ett färdigt ärende som du skickar. Roboten lägger till personen, svarar i ärendet och stänger det.
 - **Sluta följa:** fliken *Följer*, sedan *Sluta följa* under personen.
 - **Direkt i filen:** redigera `folj.txt`, en IMDb-länk per rad. Roboten körs automatiskt när filen ändras.
 
