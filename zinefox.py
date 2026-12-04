@@ -810,8 +810,21 @@ def bevaka():
     else:
         for rubrik, text, lank in notiser:
             skicka_notis(rubrik, text, lank)
+    skriv_nyckel_id()
     print(f"Klart: {len(notiser)} notiser, {len(flode['poster'])} poster i flödet")
     return flode
+
+
+def skriv_nyckel_id():
+    """Ett fingeravtryck av TMDB-nyckeln, så att appen kan se att den har samma nyckel som roboten.
+    Avtrycket är en hash och avslöjar inte nyckeln."""
+    import hashlib
+    nyckel = os.environ.get("TMDB_KEY", "").strip()
+    if not nyckel:
+        return
+    fil = os.path.join(ROT, "docs", "data", "nyckel.json")
+    with open(fil, "w", encoding="utf-8") as f:
+        json.dump({"id": hashlib.sha256(("zinefox-id:" + nyckel).encode()).hexdigest()[:16]}, f)
 
 
 # ---------- GitHub-ärenden ----------
