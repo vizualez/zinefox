@@ -292,18 +292,41 @@ def unika(namn, max_antal):
     return ut[:max_antal]
 
 
+def personer_ur(lista, max_antal, med_roll=False):
+    """Unika personer med TMDB-id, namn, porträtt och (för skådespelare) rollfigur, så att de går att följa direkt."""
+    ut, sett = [], set()
+    for c in lista:
+        if not c.get("name") or c.get("id") in sett:
+            continue
+        sett.add(c.get("id"))
+        p = {"id": c.get("id"), "namn": c["name"], "bild": c.get("profile_path") or ""}
+        if med_roll:
+            roll = (c.get("character") or "").strip()
+            if roll and not SJALV.match(roll):
+                p["roll"] = roll
+        ut.append(p)
+        if len(ut) >= max_antal:
+            break
+    return ut
+
+
 def samla_team(d):
     """Vilka som står bakom och medverkar i en titel: regi, manus, skapare och de största rollerna."""
     credits = d.get("credits") or {}
     crew = credits.get("crew") or []
     cast = sorted(credits.get("cast") or [], key=lambda c: c.get("order", 999))
     return {
-        "regi": unika([c.get("name") for c in crew if c.get("job") == "Director"], 3),
-        "manus": unika([c.get("name") for c in crew if c.get("job") in ("Screenplay", "Writer", "Teleplay")]
-                       or [c.get("name") for c in crew if c.get("job") in ("Story", "Novel")], 3),
-        "skapare": unika([c.get("name") for c in d.get("created_by") or []], 3),
-        "medverkande": unika([c.get("name") for c in cast], 6),
+        "regi": personer_ur([c for c in crew if c.get("job") == "Director"], 3),
+        "manus": personer_ur([c for c in crew if c.get("job") in ("Screenplay", "Writer", "Teleplay")]
+                             or [c for c in crew if c.get("job") in ("Story", "Novel")], 3),
+        "skapare": personer_ur(d.get("created_by") or [], 3),
+        "medverkande": personer_ur(cast, 6, med_roll=True),
     }
+
+
+def gammalt_team(post):
+    team = post.get("team") or {}
+    return any(isinstance(x, str) for lista in team.values() for x in lista) or not team
 
 
 def titel_detaljer(media, tmdb_id):
@@ -367,15 +390,18 @@ def lank_for(media_kod, tmdb_id, imdb_titel):
     return f"https://www.themoviedb.org/{media_kod}/{tmdb_id}"
 
 
-def uppdatera_kommande(poster, idag, nu_dt, max_antal=15):
+def uppdatera_kommande(poster, idag, nu_dt, max_antal=40):
     """Projekt i tidigt skede får rollista, regi och handling efter hand. Hämta om detaljerna en gång i veckan."""
     cache, antal = {}, 0
     for post in sorted(poster, key=lambda x: x.get("detaljer") or ""):
-        if antal >= max_antal or not ar_kommande_post(post, idag):
+        if antal >= max_antal or post.get("typ") == "nyhet":
+            continue
+        uppgradera = gammalt_team(post)  # äldre poster saknar id och rollfigurer
+        if not uppgradera and not ar_kommande_post(post, idag):
             continue
         try:
             senast = datetime.strptime(post.get("detaljer") or "", "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
-            if nu_dt - senast < timedelta(days=7):
+            if nu_dt - senast < timedelta(days=7) and not uppgradera:
                 continue
         except ValueError:
             pass
@@ -698,6 +724,8 @@ def bevaka():
         gammal = not stor or not stor_tid or idag_dt - datetime.strptime(stor_tid, "%Y-%m-%dT%H:%M:%SZ").replace(
             tzinfo=timezone.utc) >= timedelta(hours=STORFILMER_TIMMAR)
     except ValueError:
+        gammal = True
+    if stor and any(gammalt_team(f) for f in stor):
         gammal = True
     if gammal and os.environ.get("TMDB_KEY"):
         try:

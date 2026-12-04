@@ -22,7 +22,7 @@ Sökfältet högst upp är navet. Skriv ett namn eller en titel så kommer förs
 
 Tryck på ett namn, i flödet, i sökningen eller under Följer, så öppnas personens sida med porträtt, bakgrund och hela filmografin år för år. Den hämtas direkt från TMDB och fungerar även för personer du inte följer.
 
-Varje titel visar regi, manus och de största rollerna. Följer du en skådespelare visas regi och manus först, följer du en regissör visas rollistan först. Titlar som är på gång hämtas om en gång i veckan, så att rollista och handling fylls på när projektet växer.
+Varje titel visar regi, manus och de största rollerna med sina rollfigurer. Alla namn går att trycka på för personsidan och har en egen liten Följ-knapp (+), som blir en bock när du följer personen. Följer du en skådespelare visas regi och manus först, följer du en regissör visas rollistan först. Titlar som är på gång hämtas om en gång i veckan, så att rollista och handling fylls på när projektet växer.
 
 ## Installation
 

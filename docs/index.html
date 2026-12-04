@@ -163,8 +163,19 @@ h3 a:hover,.hero h2 a:hover{text-decoration:underline;text-decoration-thickness:
 .hero .team{font-size:15.5px;margin-top:16px;padding-top:14px;border-top:1px solid var(--fin)}
 .kort .team{margin-top:6px;font-size:13px}
 .kort .team div{display:block}
-.kort .team dt,.kort .team dd{display:inline}
-.kort .team dt{font-size:9.5px;margin-right:8px}
+.kort .team dt{display:block;font-size:9.5px;margin:6px 0 2px}
+.kort .team dd{display:block}
+.tchips{display:flex;flex-wrap:wrap;gap:4px 16px}
+.tlista{display:grid;gap:2px}
+.tp{display:inline-flex;align-items:center;gap:8px}
+.tlista .tp{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+.team .namn{font-weight:600}
+.troll{color:var(--mut);margin-left:6px}
+.kort .troll{display:block;margin-left:0;font-size:12px;line-height:1.35}
+.fknapp.liten{flex:none;min-width:30px;min-height:30px;height:30px;padding:0 9px;font-size:14px;line-height:1;border-color:var(--fin);background:transparent;color:var(--ink)}
+.fknapp.liten[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fknapp.liten[aria-pressed=true]::before{content:none}
+.fknapp.liten.fraga{font-size:12.5px;background:transparent;color:var(--ink);border-color:var(--ink)}
 
 /* snart-rad */
 .rad-scroll{display:grid;grid-auto-flow:column;grid-auto-columns:132px;gap:18px;overflow-x:auto;padding:14px 2px 8px;scroll-snap-type:x mandatory;scrollbar-width:none}
@@ -279,7 +290,7 @@ h3 a:hover,.hero h2 a:hover{text-decoration:underline;text-decoration-thickness:
 .tomt h2{margin:0 0 10px;font-size:26px;line-height:1.15;font-weight:800;letter-spacing:-.02em}
 .tomt p{margin:0 0 22px;color:var(--mut)}
 footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-size:12.5px;line-height:1.6;color:var(--mut)}
-@media (max-width:600px){.post .oversikt{-webkit-line-clamp:2}}
+@media (max-width:600px){.post .oversikt{-webkit-line-clamp:2}.tlista .troll{display:block;margin-left:0;font-size:13.5px;line-height:1.35}.team div{grid-template-columns:62px minmax(0,1fr);gap:10px}}
 @media (max-width:420px){.post{grid-template-columns:64px minmax(0,1fr);gap:15px}h3{font-size:18px}.hero-text{padding:18px 18px 22px}.foljare{grid-template-columns:minmax(0,1fr)}.foljare li{grid-template-columns:52px minmax(0,1fr) auto;gap:12px}.foljare .ring{width:52px;height:52px}}
 @media (prefers-reduced-motion:no-preference){main>section:not([hidden]){animation:in .35s ease-out both}.sokpanel:not(.inline){animation:in .18s ease-out both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 </style>
@@ -547,16 +558,17 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       toast('Skicka ärendet på GitHub så tas ' + namn + ' bort.');
     }
   }
-  function foljKnapp(p) {
-    const s = foljStatus(p.id);
-    const pa = s !== 'nej';
-    return `<button class="fknapp" type="button" data-folj="${esc(p.id)}" data-namn="${esc(p.namn)}" data-bild="${esc(p.bild || '')}" data-avd="${esc(p.avd || '')}" aria-pressed="${pa}">${pa ? 'Följer' : 'Följ'}</button>`;
+  const knappText = (pa, liten) => liten ? (pa ? '✓' : '+') : (pa ? 'Följer' : 'Följ');
+  function foljKnapp(p, liten) {
+    const pa = foljStatus(p.id) !== 'nej';
+    return `<button class="fknapp${liten ? ' liten' : ''}" type="button" data-folj="${esc(p.id)}" data-namn="${esc(p.namn)}" data-bild="${esc(p.bild || '')}" data-avd="${esc(p.avd || '')}" aria-pressed="${pa}"${liten ? ` aria-label="${pa ? 'Följer' : 'Följ'} ${esc(p.namn)}" title="${pa ? 'Du följer' : 'Följ'} ${esc(p.namn)}"` : ''}>${knappText(pa, liten)}</button>`;
   }
   function uppdateraKnappar() {
     document.querySelectorAll('[data-folj]').forEach(b => {
       if (b.classList.contains('fraga')) return;
-      const pa = foljStatus(b.dataset.folj) !== 'nej';
-      b.setAttribute('aria-pressed', pa); b.textContent = pa ? 'Följer' : 'Följ';
+      const pa = foljStatus(b.dataset.folj) !== 'nej', liten = b.classList.contains('liten');
+      b.setAttribute('aria-pressed', pa); b.textContent = knappText(pa, liten);
+      if (liten) { b.setAttribute('aria-label', (pa ? 'Följer ' : 'Följ ') + b.dataset.namn); b.title = (pa ? 'Du följer ' : 'Följ ') + b.dataset.namn; }
     });
   }
 
@@ -668,24 +680,34 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const metaText = g => [g.media, datumText(g.datum), g.status].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(' · ');
   const kicker = (ny, text) => `<p class="kicker etikett">${ny ? '<span class="ny">Ny</span>' : ''}<span>${esc(text)}</span></p>`;
   const ARSKADIS = r => r.startsWith('som ') || r === 'skådespelare';
+  /* Regi, manus och rollista: varje namn leder till personsidan och har en egen följ-knapp */
+  const tnorm = x => typeof x === 'string' ? {namn: x} : x;
+  function tperson(x, visaRoll) {
+    const p = tnorm(x);
+    const namn = p.id ? `<button class="namn" type="button" data-personid="${esc(p.id)}">${esc(p.namn)}</button>` : `<span class="namn" style="cursor:default">${esc(p.namn)}</span>`;
+    const roll = visaRoll && p.roll ? `<span class="troll">som ${esc(p.roll)}</span>` : '';
+    return `<span class="tp"><span>${namn}${roll}</span>${p.id ? foljKnapp({id: p.id, namn: p.namn, bild: p.bild || '', avd: ''}, true) : ''}</span>`;
+  }
+  function teamRad(etikett, lista, opt = {}) {
+    const utan = opt.utan || new Set();
+    const l = (lista || []).map(tnorm).filter(x => !utan.has('id:' + x.id) && !utan.has('n:' + x.namn)).slice(0, opt.antal || 6);
+    if (!l.length) return '';
+    const inner = opt.rader ? `<span class="tlista">${l.map(x => tperson(x, true)).join('')}</span>` : `<span class="tchips">${l.map(x => tperson(x, false)).join('')}</span>`;
+    return `<div${opt.liten ? ' class="liten"' : ''}><dt class="etikett">${etikett}</dt><dd>${inner}</dd></div>`;
+  }
   function teamHtml(g, lage) {
     const t = g.team || {};
-    const egna = new Set(g.folk.map(f => person(f.person).namn));
+    const utan = new Set(g.folk.flatMap(f => { const p = person(f.person); return ['n:' + p.namn, 'id:' + p.tmdb]; }));
     const skadis = g.folk.some(f => f.roller.some(ARSKADIS));
-    const rad = (etikett, namn, liten) => {
-      const n = (namn || []).filter(x => !egna.has(x));
-      return n.length ? `<div${liten ? ' class="liten"' : ''}><dt class="etikett">${etikett}</dt><dd>${esc(n.join(', '))}</dd></div>` : '';
-    };
-    const skapare = rad('Skapad av', t.skapare);
-    const med = (t.medverkande || []).slice(0, lage === 'stor' ? 6 : 4);
+    const antal = lage === 'stor' ? 6 : 4;
     let html;
     if (lage === 'kort') {
-      html = skadis ? (t.regi?.length ? rad('Regi', t.regi.slice(0, 2), true) : rad('Skapad av', (t.skapare || []).slice(0, 2), true))
-                    : rad('Med', (t.medverkande || []).slice(0, 2), true);
+      html = skadis ? (t.regi?.length ? teamRad('Regi', t.regi, {utan, antal: 2}) : teamRad('Skapad av', t.skapare, {utan, antal: 2}))
+                    : teamRad('Med', t.medverkande, {utan, antal: 2, rader: true});
     } else if (skadis) {
-      html = rad('Regi', t.regi) + skapare + rad('Manus', t.manus) + rad('Med', med, true);
+      html = teamRad('Regi', t.regi, {utan}) + teamRad('Skapad av', t.skapare, {utan}) + teamRad('Manus', t.manus, {utan}) + teamRad('Med', t.medverkande, {utan, antal, rader: true});
     } else {
-      html = rad('Med', med) + (g.folk.some(f => f.roller.includes('regi')) ? '' : rad('Regi', t.regi)) + skapare + rad('Manus', t.manus, true);
+      html = teamRad('Med', t.medverkande, {utan, antal, rader: true}) + teamRad('Regi', t.regi, {utan}) + teamRad('Skapad av', t.skapare, {utan}) + teamRad('Manus', t.manus, {utan, liten: true});
     }
     return html ? `<dl class="team">${html}</dl>` : '';
   }
@@ -809,12 +831,11 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   function storFoljda(f) {
     const t = f.team || {};
     const namn = new Set(personer().map(p => p.namn));
-    return [...new Set([...(t.regi || []), ...(t.skapare || []), ...(t.manus || []), ...(t.medverkande || [])])].filter(n => namn.has(n));
+    return [...new Set([...(t.regi || []), ...(t.skapare || []), ...(t.manus || []), ...(t.medverkande || [])].map(x => tnorm(x).namn))].filter(n => namn.has(n));
   }
   function storTeam(f, stor) {
     const t = f.team || {};
-    const rad = (etikett, lista, liten) => lista?.length ? `<div${liten ? ' class="liten"' : ''}><dt class="etikett">${etikett}</dt><dd>${esc(lista.join(', '))}</dd></div>` : '';
-    return `<dl class="team">${rad('Regi', (t.regi || []).slice(0, 2), !stor)}${stor ? rad('Manus', t.manus) : ''}${rad('Med', (t.medverkande || []).slice(0, stor ? 6 : 2), true)}</dl>`;
+    return `<dl class="team">${teamRad('Regi', t.regi, {antal: 2})}${stor ? teamRad('Manus', t.manus, {antal: 3}) : ''}${teamRad('Med', t.medverkande, {antal: stor ? 6 : 2, rader: true})}</dl>`;
   }
   function storKort(f, visaRank) {
     const foljda = storFoljda(f);
@@ -1018,10 +1039,14 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
 
   async function hamta() {
     const t = Date.now();
-    const kallor = agare ? [`https://raw.githubusercontent.com/${agare}/${repo}/main/docs/data/flode.json?t=${t}`, `data/flode.json?t=${t}`] : [`data/flode.json?t=${t}`];
-    for (const url of kallor) {
+    const kallor = [];
+    // Med GitHub-nyckel hämtas flödet direkt, utan GitHubs mellanlager på upp till fem minuter
+    if (agare && inst.gh) kallor.push({url: `https://api.github.com/repos/${agare}/${repo}/contents/docs/data/flode.json?ref=main&t=${t}`, headers: {Authorization: 'Bearer ' + inst.gh, Accept: 'application/vnd.github.raw+json'}});
+    if (agare) kallor.push({url: `https://raw.githubusercontent.com/${agare}/${repo}/main/docs/data/flode.json?t=${t}`});
+    kallor.push({url: `data/flode.json?t=${t}`});
+    for (const {url, headers} of kallor) {
       try {
-        const svar = await fetch(url, {cache: 'no-store'});
+        const svar = await fetch(url, {cache: 'no-store', headers: headers || {}});
         if (!svar.ok) continue;
         const data = await svar.json();
         st.data = data;

@@ -70,12 +70,13 @@ def falsk_tmdb(sokvag, **param):
                 "release_dates": {"results": [{"iso_3166_1": "US", "release_dates": [{"type": 3, "release_date": framtid + "T00:00:00.000Z"}]},
                                               {"iso_3166_1": "SE", "release_dates": [{"type": 3, "release_date": svensk + "T00:00:00.000Z"}]}]}
                 if "release_dates" in param.get("append_to_response", "") else {},
-                "created_by": [{"name": "Serieskaparen"}] if delar[0] == "tv" else [],
-                "credits": {"cast": [{"name": "Biroll B", "order": 2}, {"name": "Huvudroll A", "order": 0},
-                                     {"name": "Testa Skådis", "order": 1}],
-                            "crew": [{"job": "Director", "name": "Testa Regissör"},
-                                     {"job": "Screenplay", "name": "Manus M"},
-                                     {"job": "Writer", "name": "Manus M"}]}}
+                "created_by": [{"id": 77, "name": "Serieskaparen"}] if delar[0] == "tv" else [],
+                "credits": {"cast": [{"id": 3, "name": "Biroll B", "order": 2, "character": "Grannen"},
+                                     {"id": 1, "name": "Huvudroll A", "order": 0, "character": "Hjälten"},
+                                     {"id": 202, "name": "Testa Skådis", "order": 1, "character": "Herself"}],
+                            "crew": [{"id": 101, "job": "Director", "name": "Testa Regissör"},
+                                     {"id": 9, "job": "Screenplay", "name": "Manus M"},
+                                     {"id": 9, "job": "Writer", "name": "Manus M"}]}}
     raise AssertionError(sokvag)
 
 
@@ -110,7 +111,7 @@ assert ("senaste", "Hennes film") in typer, "det senaste personen gjort visas di
 stor = f1["storfilmer"]
 assert [f["titel"] for f in stor] == ["Storfilm 0", "Storfilm 1", "Storfilm 3", "Storfilm 4", "Storfilm 6", "Storfilm 7"], [f["titel"] for f in stor]
 assert stor[0]["rank"] == 1 and stor[0]["datum"] == svensk and stor[0]["svensk_premiar"], stor[0]
-assert stor[0]["team"]["regi"] == ["Testa Regissör"]
+assert [x["namn"] for x in stor[0]["team"]["regi"]] == ["Testa Regissör"]
 assert sum(1 for typ, _ in typer if typ == "nyhet") == 2, "två relevanta nyheter, en irrelevant bortfiltrerad"
 assert notiser == [], "inga notiser vid första körningen"
 kommande = next(p for p in f1["poster"] if p["titel"] == "Kommande film")
@@ -118,8 +119,11 @@ assert kommande["roller"] == ["regi", "manus"], kommande["roller"]
 assert kommande["status"] == "under inspelning"
 assert kommande["oversikt"] == "Engelsk text om 2", "faller tillbaka på engelsk text"
 assert kommande["lank"] == "https://www.imdb.com/title/tt0000002/"
-assert kommande["team"] == {"regi": ["Testa Regissör"], "manus": ["Manus M"], "skapare": [],
-                            "medverkande": ["Huvudroll A", "Testa Skådis", "Biroll B"]}, kommande["team"]
+namn_i = lambda lista: [x["namn"] for x in lista]
+assert namn_i(kommande["team"]["regi"]) == ["Testa Regissör"] and namn_i(kommande["team"]["manus"]) == ["Manus M"]
+assert namn_i(kommande["team"]["medverkande"]) == ["Huvudroll A", "Testa Skådis", "Biroll B"], kommande["team"]
+assert kommande["team"]["medverkande"][0] == {"id": 1, "namn": "Huvudroll A", "bild": "", "roll": "Hjälten"}, kommande["team"]["medverkande"][0]
+assert kommande["team"]["regi"][0]["id"] == 101
 assert kommande["bakgrund"] == "/b2.jpg"
 ej_hittad = next(p for p in f1["personer"] if p["imdb"] == "nm0000999")
 assert ej_hittad["hittad"] is False
@@ -196,7 +200,7 @@ assert github_anrop[-1] == ("PATCH", "/issues/7", {"state": "closed", "state_rea
 f5 = json.load(open(z.FLODE_FIL))
 assert any(p["titel"] == "Ny serie" and p["media"] == "serie" for p in f5["poster"])
 serie = next(p for p in f5["poster"] if p["titel"] == "Ny serie")
-assert serie["team"]["skapare"] == ["Serieskaparen"]
+assert [x["namn"] for x in serie["team"]["skapare"]] == ["Serieskaparen"]
 
 # 5b. TMDB-id och TMDB-länkar fungerar som alternativ till IMDb
 assert z.hitta_id("tmdb:4242  # Någon") == "tmdb:4242"
@@ -236,6 +240,15 @@ f5c = z.bevaka()
 assert not any(x["titel"] == "Spöktitel" for x in f5c["poster"]), "titel som inte längre finns på TMDB tas bort"
 assert any(x["typ"] == "senaste" and x["titel"] == "Hennes film" for x in f5c["poster"]), "migrering lägger till senaste"
 assert json.load(open(z.TILLSTAND_FIL))["personer"]["nm0000202"]["version"] == 3
+
+# 5d. Poster med gammalt team (bara namn) hämtas om så att alla går att följa
+fl = json.load(open(z.FLODE_FIL))
+gamla = [x for x in fl["poster"] if x.get("typ") != "nyhet"]
+for x in gamla:
+    x["team"] = {"regi": ["Bara Namn"], "manus": [], "skapare": [], "medverkande": []}
+z.spara_json(z.FLODE_FIL, fl)
+z.uppdatera_kommande(fl["poster"], idag.strftime("%Y-%m-%d"), idag)
+assert all(not z.gammalt_team(x) for x in fl["poster"] if x.get("typ") != "nyhet")
 
 # 6. Kommande titlar får nya detaljer en gång i veckan
 STATUS[2] = "Post Production"
