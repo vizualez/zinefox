@@ -1,9 +1,0 @@
-# Zinefox följer personerna nedan. En rad per person: IMDb-länk, TMDB-länk eller tmdb:123.
-# Enklast är att söka och trycka Följ i appen, men du kan också skriva här direkt.
-# Exempel (ta bort # i början av raden för att börja följa):
-# https://www.imdb.com/name/nm0898288/
-tmdb:525  # Christopher Nolan
-tmdb:10297  # Matthew McConaughey
-tmdb:11614  # M. Night Shyamalan
-tmdb:137427  # Denis Villeneuve
-tmdb:204  # Kate Winslet

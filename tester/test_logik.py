@@ -14,6 +14,7 @@ tmp = tempfile.mkdtemp()
 z.FOLJ_FIL = os.path.join(tmp, "folj.txt")
 z.TILLSTAND_FIL = os.path.join(tmp, "data", "tillstand.json")
 z.FLODE_FIL = os.path.join(tmp, "docs", "data", "flode.json")
+z.PROFIL_MAPP = os.path.join(tmp, "profiler")  # finns inte än: en enda profil via folj.txt
 os.environ["TMDB_KEY"] = "test"
 os.environ["GITHUB_REPOSITORY"] = "kristian/zinefox"
 
@@ -269,6 +270,28 @@ anrop.clear()
 z.uppdatera_kommande(tillstand_poster, idag.strftime("%Y-%m-%d"), idag)
 assert any(a.startswith("/tv/30") for a in anrop), anrop
 z.uppdatera_kommande(tillstand_poster, idag.strftime("%Y-%m-%d"), idag)
+
+# 7. Profiler: varje profil har sin lista, roboten bevakar alla personer en gång
+os.makedirs(z.PROFIL_MAPP)
+with open(os.path.join(z.PROFIL_MAPP, "kristian.txt"), "w", encoding="utf-8") as f:
+    f.write("# namn: Kristian\nnm0000202\ntmdb:404\n")
+with open(os.path.join(z.PROFIL_MAPP, "elsa.txt"), "w", encoding="utf-8") as f:
+    f.write("# namn: Elsa\ntmdb:404\nnm0000303\n")
+with open(os.path.join(z.PROFIL_MAPP, "Ogiltig namn.txt"), "w", encoding="utf-8") as f:
+    f.write("nm0000101\n")
+assert z.las_folj() == ["tmdb:404", "nm0000303", "nm0000202"], z.las_folj()
+f7 = z.bevaka()
+prof = {p["id"]: p for p in f7["profiler"]}
+assert set(prof) == {"elsa", "kristian"}, prof
+assert prof["elsa"]["namn"] == "Elsa" and prof["elsa"]["folj"] == ["tmdb:404", "nm0000303"]
+assert {p["imdb"] for p in f7["personer"]} == {"nm0000202", "tmdb:404", "nm0000303"}
+assert "# namn: Elsa" in open(os.path.join(z.PROFIL_MAPP, "elsa.txt"), encoding="utf-8").read()
+assert "Ny Person" in open(os.path.join(z.PROFIL_MAPP, "elsa.txt"), encoding="utf-8").read(), "namn skrivs in i varje profil"
+# ärende för en viss profil
+json.dump({"issue": {"number": 9, "title": "Följ nm0000101", "body": "profil: elsa"}}, open(handelse, "w"))
+z.hantera_arende()
+assert "nm0000101" in z.las_lista(os.path.join(z.PROFIL_MAPP, "elsa.txt"))[0]
+assert "nm0000101" not in z.las_lista(os.path.join(z.PROFIL_MAPP, "kristian.txt"))[0]
 
 print("Alla tester gick igenom")
 shutil.rmtree(tmp)

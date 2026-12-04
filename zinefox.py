@@ -24,7 +24,8 @@ from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 
 ROT = os.path.dirname(os.path.abspath(__file__))
-FOLJ_FIL = os.path.join(ROT, "folj.txt")
+FOLJ_FIL = os.path.join(ROT, "folj.txt")      # används bara om det inte finns några profiler
+PROFIL_MAPP = os.path.join(ROT, "profiler")    # en följlista per profil: profiler/<id>.txt
 TILLSTAND_FIL = os.path.join(ROT, "data", "tillstand.json")
 FLODE_FIL = os.path.join(ROT, "docs", "data", "flode.json")
 
@@ -186,24 +187,59 @@ def skicka_notis(rubrik, text, lank=""):
 
 # ---------- följlistan ----------
 
-def las_folj():
-    ids = []
-    if not os.path.exists(FOLJ_FIL):
-        return ids
-    with open(FOLJ_FIL, encoding="utf-8") as f:
+PROFIL_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,30}$")
+PROFILNAMN = re.compile(r"^\s*#\s*namn:\s*(.+?)\s*$", re.I)
+
+
+def profilfiler():
+    """[(id, fil)] för alla profiler. Utan profilmapp används folj.txt som en enda profil."""
+    if os.path.isdir(PROFIL_MAPP):
+        ut = [(f[:-4], os.path.join(PROFIL_MAPP, f)) for f in sorted(os.listdir(PROFIL_MAPP))
+              if f.endswith(".txt") and PROFIL_ID.match(f[:-4])]
+        if ut:
+            return ut
+    return [("standard", FOLJ_FIL)]
+
+
+def las_lista(fil):
+    ids, namn = [], ""
+    if not os.path.exists(fil):
+        return ids, namn
+    with open(fil, encoding="utf-8") as f:
         for rad in f:
+            m = PROFILNAMN.match(rad)
+            if m:
+                namn = namn or m.group(1)
+                continue
             nyckel = hitta_id(rad.split("#", 1)[0])
             if nyckel and nyckel not in ids:
                 ids.append(nyckel)
+    return ids, namn
+
+
+def las_profiler():
+    ut = []
+    for pid, fil in profilfiler():
+        ids, namn = las_lista(fil)
+        ut.append({"id": pid, "namn": namn or pid.capitalize(), "folj": ids, "fil": fil})
+    return ut
+
+
+def las_folj():
+    """Alla personer som någon profil följer. Varje person bevakas bara en gång."""
+    ids = []
+    for p in las_profiler():
+        ids += [k for k in p["folj"] if k not in ids]
     return ids
 
 
-def skriv_folj(lagg_till=(), ta_bort=(), namn=None):
+def skriv_folj(lagg_till=(), ta_bort=(), namn=None, fil=None):
     """Lägger till och tar bort personer, och skriver namnet som kommentar på rader som saknar det."""
     namn = namn or {}
+    fil = fil or profilfiler()[0][1]
     rader = []
-    if os.path.exists(FOLJ_FIL):
-        with open(FOLJ_FIL, encoding="utf-8") as f:
+    if os.path.exists(fil):
+        with open(fil, encoding="utf-8") as f:
             rader = f.read().splitlines()
     ut, finns = [], set()
     for rad in rader:
@@ -221,7 +257,7 @@ def skriv_folj(lagg_till=(), ta_bort=(), namn=None):
             ut.append(rad + (f"  # {namn[nm]}" if namn.get(nm) else ""))
             finns.add(nm)
     text = "\n".join(ut).rstrip("\n") + "\n"
-    with open(FOLJ_FIL, "w", encoding="utf-8") as f:
+    with open(fil, "w", encoding="utf-8") as f:
         f.write(text)
 
 
@@ -755,6 +791,7 @@ def bevaka():
     flode = {
         "uppdaterad": tidpunkt,
         "storfilmer": stor,
+        "profiler": [{"id": pr["id"], "namn": pr["namn"], "folj": pr["folj"]} for pr in las_profiler()],
         "personer": [{"imdb": nm, "tmdb": personer.get(nm, {}).get("tmdb"), "imdb_id": personer.get(nm, {}).get("imdb_id") or (nm if nm.startswith("nm") else ""),
                       "namn": personer.get(nm, {}).get("namn", nm),
                       "bild": personer.get(nm, {}).get("bild", ""),
@@ -764,8 +801,9 @@ def bevaka():
     }
     spara_json(FLODE_FIL, flode)
     spara_json(TILLSTAND_FIL, tillstand)
-    skriv_folj(namn={nm: personer[nm]["namn"] for nm in folj
-                     if personer.get(nm, {}).get("hittad")})
+    namnen = {nm: personer[nm]["namn"] for nm in folj if personer.get(nm, {}).get("hittad")}
+    for prof in las_profiler():
+        skriv_folj(namn=namnen, fil=prof["fil"])
 
     if len(notiser) > MAX_NOTISER_STYCKVIS:
         skicka_notis(f"{len(notiser)} nya projekt", "; ".join(n[0] for n in notiser[:8]), sidans_adress())
@@ -817,10 +855,13 @@ def hantera_arende():
         github("POST", f"/issues/{nummer}/comments", {"body": "Jag hittade ingen IMDb-länk (nm…) i ärendet. "
                                                                 "Klistra in länken till personens IMDb-sida och försök igen."})
         return
+    profiler = las_profiler()
+    m = re.search(r"profil:\s*([a-z0-9-]+)", arende.get("body") or "", re.I)
+    profil = next((p for p in profiler if m and p["id"] == m.group(1).lower()), profiler[0])
     if atgard == "folj":
-        skriv_folj(lagg_till=ids)
+        skriv_folj(lagg_till=ids, fil=profil["fil"])
     else:
-        skriv_folj(ta_bort=ids)
+        skriv_folj(ta_bort=ids, fil=profil["fil"])
     flode = bevaka()
     namn = {p["imdb"]: p["namn"] for p in flode["personer"]}
     if atgard == "folj":

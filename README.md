@@ -26,6 +26,14 @@ Den utvalda titeln överst i Nytt och ettan i Storfilmer visas i Netflix-stil: f
 
 Varje titel visar regi, manus och de största rollerna med sina rollfigurer. Alla namn går att trycka på för personsidan och har en egen liten Följ-knapp (+), som blir en bock när du följer personen. Följer du en skådespelare visas regi och manus först, följer du en regissör visas rollistan först. Titlar som är på gång hämtas om en gång i veckan, så att rollista och handling fylls på när projektet växer.
 
+## Familjeprofiler
+
+Zinefox har profiler, ungefär som "Vem tittar?" på Netflix. Varje profil har en egen följlista i mappen `profiler/`, till exempel `profiler/kristian.txt`. Nytt, Kommande, Historik och Följer blir personliga, medan Storfilmer är gemensamt. Roboten hämtar varje person en gång, även om flera profiler följer samma.
+
+**Bjud in någon:** kugghjulet, *Bjud in familjen*, *Kopiera länken* eller *Dela*. Skicka länken privat. Den som öppnar den skriver bara sitt namn för att skapa sin profil och behöver aldrig se några nycklar. Länken innehåller nycklarna, så dela den inte offentligt. Vill du stänga av alla inbjudningar skapar du en ny GitHub-nyckel och tar bort den gamla.
+
+**På hemskärmen:** öppna appen i Safari och välj Dela, *Lägg till på hemskärmen*. På iPhone har appen på hemskärmen eget minne, så inbjudningslänken klistras in en gång i appen (rutan *Har du en inbjudan?*). Byt profil med den runda knappen bredvid kugghjulet.
+
 ## Installation
 
 1. **TMDB-nyckel.** Skapa ett konto på themoviedb.org. Gå till Inställningar, API och ansök om en nyckel för utvecklare (icke-kommersiellt bruk). Kopiera *API Key* eller *API Read Access Token*, båda fungerar.
@@ -47,7 +55,7 @@ Kugghjulet uppe till höger öppnar inställningarna. Nycklarna sparas bara i we
 ## Följa och sluta följa
 
 - **Med sökfältet:** sök, tryck Följ. Tryck Följer två gånger för att sluta följa.
-- **Direkt i filen:** redigera `folj.txt`, en rad per person. Det går bra med en IMDb-länk, en TMDB-länk eller `tmdb:123`. Roboten körs automatiskt när filen ändras.
+- **Direkt i filen:** redigera din fil i `profiler/`, en rad per person. Det går bra med en IMDb-länk, en TMDB-länk eller `tmdb:123`. Roboten körs automatiskt när filen ändras.
 
 Bara du som äger repot kan lägga till personer via ärenden.
 
@@ -70,7 +78,7 @@ Bara du som äger repot kan lägga till personer via ärenden.
 | Fil | Vad den gör |
 |---|---|
 | `zinefox.py` | Roboten |
-| `folj.txt` | Personerna du följer |
+| `profiler/*.txt` | En följlista per profil, med namnet på första raden |
 | `.github/workflows/zinefox.yml` | När och hur roboten körs |
 | `docs/index.html` | Flödessidan |
 | `docs/data/flode.json` | Flödet som sidan visar, skrivs av roboten |

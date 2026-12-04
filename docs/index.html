@@ -10,6 +10,7 @@
 <link rel="icon" href="ikon-192.png">
 <link rel="apple-touch-icon" href="ikon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Zinefox">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -40,7 +41,9 @@ img{display:block}
 .rad1{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"logga . inst" "sok sok sok";align-items:center;gap:0 16px;padding-bottom:12px}
 .logga{grid-area:logga;display:flex;align-items:center;gap:9px;min-height:56px;text-decoration:none;font-size:13px;font-weight:800;letter-spacing:.28em}
 .logga svg{width:24px;height:24px}
-.ikon{grid-area:inst;display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;border:0;border-radius:50%;background:none;cursor:pointer;color:var(--mut)}
+.ikoner{grid-area:inst;display:flex;align-items:center;gap:6px}
+.profilknapp{width:36px;height:36px;border-radius:50%;border:0;background:var(--ton,#3a3746);color:#fff;font-weight:800;font-size:15px;cursor:pointer;display:grid;place-items:center}
+.ikon{display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;border:0;border-radius:50%;background:none;cursor:pointer;color:var(--mut)}
 .ikon:hover{background:var(--yta);color:var(--ink)}
 .ikon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .topp .sok{grid-area:sok}
@@ -337,6 +340,27 @@ h3 a:hover,.hero h2 a:hover{text-decoration:underline;text-decoration-thickness:
 .frad .ar{font-size:13px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
 @media (max-width:420px){.phuvud{grid-template-columns:84px minmax(0,1fr);gap:16px}.phuvud .ring{width:84px;height:84px}}
 
+/* profiler: Vem tittar? */
+.valjare{background:var(--bg);align-items:start;overflow-y:auto}
+.valj-ruta{width:min(720px,100%);margin:max(48px,8vh) auto 40px;text-align:center}
+.valj-ruta>svg{width:42px;height:42px}
+.valj-ruta h2{margin:14px 0 6px;font-size:clamp(30px,6vw,44px);font-weight:800;letter-spacing:-.03em}
+.valj-ruta>.rapport{max-width:46ch;margin:0 auto}
+.profilgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:26px 22px;margin:34px 0 10px}
+.ptile{width:112px;border:0;background:none;padding:0;cursor:pointer;color:var(--mut);font-weight:700;font-size:15px}
+.ptile:hover,.ptile[aria-current=true]{color:var(--ink)}
+.pavatar{display:grid;place-items:center;width:104px;height:104px;margin:0 auto 10px;border-radius:24px;background:linear-gradient(160deg,var(--ton) 0%,color-mix(in srgb,var(--ton) 55%,#000) 100%);color:#fff;font-size:42px;font-weight:800;transition:transform .2s,box-shadow .2s}
+.ptile:hover .pavatar,.ptile:focus-visible .pavatar{transform:translateY(-3px);box-shadow:0 0 0 3px var(--ink)}
+.ptile[aria-current=true] .pavatar{box-shadow:0 0 0 3px var(--rav)}
+.pavatar.plus{background:var(--yta);color:var(--ink);border:2px dashed var(--fin);font-weight:500}
+.valj-form{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:22px auto 0;max-width:460px}
+.valj-form input{flex:1 1 220px;min-height:52px;padding:0 16px;font-size:16px;border:1px solid var(--fin);background:var(--yta);border-radius:12px}
+.valj-form input:focus{outline:none;border-color:var(--ink);background:var(--bg)}
+.valj-tips{max-width:460px;margin:26px auto 0;padding:16px 18px;border-radius:14px;background:var(--yta);text-align:left;font-size:14px;color:var(--mut)}
+.valj-tips b{color:var(--ink)}
+.inbjud{margin-top:22px;padding-top:18px;border-top:1px solid var(--fin)}
+.inbjud h3{font-size:17px;margin-bottom:6px}
+
 .tomt{padding:40px 0 16px;max-width:520px}
 .tomt h2{margin:0 0 10px;font-size:26px;line-height:1.15;font-weight:800;letter-spacing:-.02em}
 .tomt p{margin:0 0 22px;color:var(--mut)}
@@ -365,7 +389,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       <input type="search" placeholder="Sök person eller titel" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Sök person eller titel" aria-autocomplete="list" aria-expanded="false">
       <div class="sokpanel" hidden></div>
     </div>
-    <button class="ikon" type="button" data-oppna-inst aria-label="Inställningar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    <div class="ikoner"><button class="profilknapp" type="button" data-oppna-profiler aria-label="Byt profil" id="profilknapp" hidden></button>
+    <button class="ikon" type="button" data-oppna-inst aria-label="Inställningar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
   </div>
 </header>
 
@@ -448,8 +473,31 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       <button class="knapp" type="submit">Spara</button>
       <button class="knapp ljus" type="button" data-stang-inst>Stäng</button>
     </div>
+    <div class="inbjud" id="inbjud" hidden>
+      <h3>Bjud in familjen</h3>
+      <p class="hint">Skicka länken privat, till exempel i Meddelanden. Den som öppnar den skapar sin egen profil genom att bara skriva sitt namn. Länken innehåller nycklarna, så dela den inte offentligt.</p>
+      <div class="knappar" style="margin-top:12px"><button class="knapp ljus" type="button" data-kopiera-inbjudan>Kopiera länken</button><button class="knapp ljus" type="button" data-dela-inbjudan hidden>Dela</button></div>
+    </div>
     <button class="lank dampad" type="button" id="inst-glom" style="margin-top:12px">Glöm nycklarna på den här enheten</button>
   </form>
+</div>
+<div class="lager valjare" id="profiler" hidden role="dialog" aria-modal="true" aria-labelledby="profil-rubrik">
+  <div class="valj-ruta">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><polygon points="2,3 11,10 21,10 30,3 27,18 16,30 5,18" fill="#e8561b"/><polygon points="5,18 16,22.5 27,18 16,30" fill="#fff"/><circle cx="16" cy="27.4" r="1.9" fill="#161616"/><ellipse cx="11.4" cy="15.2" rx="1.3" ry="1.6" fill="#161616"/><ellipse cx="20.6" cy="15.2" rx="1.3" ry="1.6" fill="#161616"/></svg>
+    <h2 id="profil-rubrik">Vem tittar?</h2>
+    <p class="rapport" id="profil-text"></p>
+    <div class="profilgrid" id="profilgrid"></div>
+    <form class="valj-form" id="ny-profil" hidden>
+      <input id="ny-profil-namn" type="text" maxlength="24" autocomplete="given-name" placeholder="Ditt namn" aria-label="Namn på profilen">
+      <button class="knapp" type="submit">Skapa profil</button>
+    </form>
+    <form class="valj-form" id="anvand-inbjudan" hidden>
+      <input id="inbjudan-lank" type="url" inputmode="url" autocomplete="off" placeholder="Klistra in inbjudningslänken" aria-label="Inbjudningslänk">
+      <button class="knapp" type="submit">Använd</button>
+    </form>
+    <div class="valj-tips" id="hemskarm-tips" hidden></div>
+    <p style="margin-top:22px"><button class="lank dampad" type="button" data-stang-profiler id="stang-profiler">Stäng</button></p>
+  </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
@@ -479,7 +527,10 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
 
   const inst = Object.assign({tmdb: '', gh: ''}, las('zinefox-inst', {}));
   const st = {data: null, senast: null, nya: new Set(), hist: {typ: 'alla', person: '', antal: 50}, kom: 'alla', stor: 'rank', allaNyheter: false, filter: '',
-              vantar: Object.assign({folj: {}, sluta: {}}, las('zinefox-vantar', {}))};
+              vantar: {folj: {}, sluta: {}}, profil: '', inbjuden: false};
+  try { st.profil = localStorage.getItem('zinefox-profil') || ''; } catch (e) {}
+  const laddaVantar = () => { st.vantar = Object.assign({folj: {}, sluta: {}}, las('zinefox-vantar-' + (st.profil || 'standard'), las('zinefox-vantar', {}))); };
+  laddaVantar();
   try { st.senast = localStorage.getItem('zinefox-senast'); } catch (e) {}
 
   /* ---------- hjälp ---------- */
@@ -487,7 +538,22 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const dagarSedan = iso => (Date.now() - new Date(iso)) / 864e5;
   const titelNyckel = p => p.id.split(':').slice(-2).join(':');
   const arKommande = p => p.typ !== 'nyhet' && (!p.datum || p.datum >= idag()) && !SLAPPTA.includes(p.status);
-  const personer = () => (st.data?.personer || []).filter(p => !st.vantar.sluta[p.imdb]);
+  /* ---------- profiler ---------- */
+  const egnaProfiler = () => las('zinefox-nya-profiler', []);
+  function profiler() {
+    const fran = st.data?.profiler || [];
+    const ids = new Set(fran.map(p => p.id));
+    return [...fran, ...egnaProfiler().filter(p => !ids.has(p.id)).map(p => ({...p, folj: [], ny: true}))];
+  }
+  const aktivProfil = () => profiler().find(p => p.id === st.profil);
+  // Personer som den aktiva profilen följer. Gammal data utan profiler: alla.
+  function minaAlla() {
+    const alla = st.data?.personer || [];
+    if (!(st.data?.profiler || []).length && !egnaProfiler().length) return alla;
+    const folj = new Set(aktivProfil()?.folj || []);
+    return alla.filter(p => folj.has(p.imdb));
+  }
+  const personer = () => minaAlla().filter(p => !st.vantar.sluta[p.imdb]);
   const poster = () => { const ok = new Set(personer().map(p => p.imdb)); return (st.data?.poster || []).filter(p => ok.has(p.person)); };
   const person = nm => (st.data?.personer || []).find(p => p.imdb === nm) || {imdb: nm, namn: nm};
   const plural = (n, en, fler) => `${n} ${n === 1 ? en : fler}`;
@@ -540,17 +606,17 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   /* ---------- följa: status, sparande och GitHub ---------- */
   function foljStatus(id) {
     id = String(id);
-    const p = (st.data?.personer || []).find(x => String(x.tmdb) === id);
+    const p = minaAlla().find(x => String(x.tmdb) === id);
     if (p && !st.vantar.sluta[p.imdb]) return 'foljer';
     if (st.vantar.folj[id]) return 'vantar';
     return 'nej';
   }
-  const nyckelFor = id => ((st.data?.personer || []).find(x => String(x.tmdb) === String(id)) || {}).imdb || 'tmdb:' + id;
-  const sparaVantar = () => spara('zinefox-vantar', st.vantar);
+  const nyckelFor = id => (minaAlla().find(x => String(x.tmdb) === String(id)) || {}).imdb || 'tmdb:' + id;
+  const sparaVantar = () => spara('zinefox-vantar-' + (st.profil || 'standard'), st.vantar);
   function stadaVantar() {
     const nu = Date.now(), sex = 6 * 3600e3;
-    for (const [id, v] of Object.entries(st.vantar.folj)) if ((st.data?.personer || []).some(p => String(p.tmdb) === id) || nu - v.tid > sex) delete st.vantar.folj[id];
-    for (const [k, t] of Object.entries(st.vantar.sluta)) if (!(st.data?.personer || []).some(p => p.imdb === k) || nu - t > sex) delete st.vantar.sluta[k];
+    for (const [id, v] of Object.entries(st.vantar.folj)) if (minaAlla().some(p => String(p.tmdb) === id) || nu - v.tid > sex) delete st.vantar.folj[id];
+    for (const [k, t] of Object.entries(st.vantar.sluta)) if (!minaAlla().some(p => p.imdb === k) || nu - t > sex) delete st.vantar.sluta[k];
     sparaVantar();
   }
   const hittaId = rad => { const m = rad.match(NM); if (m) return m[0]; const t = rad.match(/\btmdb:(\d+)\b|themoviedb\.org\/person\/(\d+)/); return t ? 'tmdb:' + (t[1] || t[2]) : null; };
@@ -559,7 +625,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   let ko = Promise.resolve();
   function andraFolj(lagg, ta, meddelande) {
     const jobb = async () => {
-      const url = `https://api.github.com/repos/${agare}/${repo}/contents/folj.txt`;
+      const fil = (st.data?.profiler || []).length || egnaProfiler().length ? `profiler/${st.profil}.txt` : 'folj.txt';
+      const url = `https://api.github.com/repos/${agare}/${repo}/contents/${fil}`;
       const h = {Authorization: 'Bearer ' + inst.gh, Accept: 'application/vnd.github+json'};
       for (let forsok = 0; forsok < 2; forsok++) {
         const r = await fetch(url + '?ref=main&t=' + Date.now(), {headers: h, cache: 'no-store'});
@@ -589,7 +656,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
         delete st.vantar.folj[id]; sparaVantar(); uppdateraAllt(); toast('Kunde inte spara: ' + e.message);
       });
     } else if (agare) {
-      window.open(arende('Följ tmdb:' + id, `${p.namn}\nhttps://www.themoviedb.org/person/${id}\n\nSkicka bara in, Zinefox sköter resten.`), '_blank', 'noopener');
+      window.open(arende('Följ tmdb:' + id, `${p.namn}\nhttps://www.themoviedb.org/person/${id}\nprofil: ${st.profil}\n\nSkicka bara in, Zinefox sköter resten.`), '_blank', 'noopener');
       toast('Skicka ärendet på GitHub så läggs ' + p.namn + ' till. Med en GitHub-nyckel under kugghjulet slipper du det steget.');
     } else {
       toast('Att följa fungerar när sidan ligger på GitHub Pages.');
@@ -598,7 +665,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   function slutaFolja(id, namn) {
     id = String(id);
     const nyckel = nyckelFor(id);
-    const bara = st.vantar.folj[id] && !(st.data?.personer || []).some(p => String(p.tmdb) === id);
+    const bara = st.vantar.folj[id] && !minaAlla().some(p => String(p.tmdb) === id);
     delete st.vantar.folj[id];
     if (!bara) st.vantar.sluta[nyckel] = Date.now();
     sparaVantar(); uppdateraAllt();
@@ -608,7 +675,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
         delete st.vantar.sluta[nyckel]; sparaVantar(); uppdateraAllt(); toast('Kunde inte spara: ' + e.message);
       });
     } else if (agare) {
-      window.open(arende('Sluta följa ' + nyckel, namn), '_blank', 'noopener');
+      window.open(arende('Sluta följa ' + nyckel, `${namn}\nprofil: ${st.profil}`), '_blank', 'noopener');
       toast('Skicka ärendet på GitHub så tas ' + namn + ' bort.');
     }
   }
@@ -637,7 +704,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     return r.json();
   }
   function personRad(p, sub) {
-    const folj = (st.data?.personer || []).find(x => String(x.tmdb) === String(p.id));
+    const folj = minaAlla().find(x => String(x.tmdb) === String(p.id));
     return `<div class="srad"><span class="sbild">${portratt({bild: p.bild, namn: p.namn})}</span>
       <div><button class="snamn" type="button" ${folj ? `data-person="${esc(folj.imdb)}"` : `data-personid="${esc(p.id)}"`}>${esc(p.namn)}</button><span class="ssub">${esc(sub || '')}</span></div>
       ${foljKnapp(p)}</div>`;
@@ -1157,7 +1224,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const gamla = lista.filter(t => !arKom(t)).sort((a, b) => b.datum.localeCompare(a.datum));
     const filmer = alla.filter(t => t.media === 'movie').length, serier = alla.length - filmer;
     const fodd = d.birthday ? 'född ' + d.birthday.slice(0, 4) + (d.place_of_birth ? ' i ' + d.place_of_birth.split(',').slice(-1)[0].trim() : '') : '';
-    const foljd = (st.data?.personer || []).find(p => String(p.tmdb) === String(d.id));
+    const foljd = minaAlla().find(p => String(p.tmdb) === String(d.id));
     const rad = t => {
       const lank = `https://www.themoviedb.org/${t.media}/${t.id}`;
       const bild = t.affisch ? `<img src="${BILD}w92${esc(t.affisch)}" alt="" loading="lazy">` : FILM;
@@ -1195,6 +1262,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     styrTrailers();
   }
   function uppdateraAllt() {
+    visaProfilknapp();
     rita();
     if (!$('v-person').hidden && st.pdata) renderPerson();
     uppdateraKnappar();
@@ -1234,6 +1302,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
         st.data = data;
         st.nya = new Set(st.senast ? (data.poster || []).filter(p => p.tid > st.senast && p.typ !== 'kommande' && p.typ !== 'senaste').map(p => p.id) : []);
         try { localStorage.setItem('zinefox-senast', new Date().toISOString().replace(/\.\d+Z$/, 'Z')); } catch (e) {}
+        rensaEgnaProfiler();
+        if (!profilKlar()) { visaProfiler(); }
         stadaVantar();
         uppdateraAllt();
         return;
@@ -1244,9 +1314,107 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     $('rapport-nytt').textContent = 'Kunde inte hämta flödet just nu.';
   }
 
+  /* ---------- Vem tittar?, egna profiler och inbjudan ---------- */
+  const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const somApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const harProfiler = () => (st.data?.profiler || []).length > 0 || egnaProfiler().length > 0;
+  function rensaEgnaProfiler() {
+    const fran = new Set((st.data?.profiler || []).map(p => p.id));
+    const kvar = egnaProfiler().filter(p => !fran.has(p.id) && Date.now() - (p.tid || 0) < 864e5);
+    spara('zinefox-nya-profiler', kvar);
+  }
+  // Har vi en giltig profil? En ensam profil väljs automatiskt, utom när någon just kommit via en inbjudan.
+  function profilKlar() {
+    if (!harProfiler()) return true;
+    if (aktivProfil()) return true;
+    const alla = profiler();
+    if (alla.length === 1 && !st.inbjuden) { valjProfil(alla[0].id, true); return true; }
+    return false;
+  }
+  function valjProfil(id, tyst) {
+    st.profil = id;
+    try { localStorage.setItem('zinefox-profil', id); } catch (e) {}
+    laddaVantar();
+    st.hist.person = '';
+    $('profiler').hidden = true;
+    document.body.style.overflow = '';
+    visaProfilknapp();
+    if (!tyst) { uppdateraAllt(); toast('Hej ' + (aktivProfil()?.namn || '') + '!'); }
+  }
+  function visaProfilknapp() {
+    const p = aktivProfil(), b = $('profilknapp');
+    b.hidden = !p || profiler().length < 2 && !inst.gh;
+    if (p) { b.textContent = (p.namn || '?').slice(0, 1).toUpperCase(); b.style.setProperty('--ton', ton(p.namn)); b.setAttribute('aria-label', 'Profil: ' + p.namn + '. Byt profil'); }
+  }
+  const kanSkapa = () => Boolean(agare && inst.gh && inst.tmdb);
+  function visaProfiler() {
+    const alla = profiler();
+    const valfri = Boolean(aktivProfil());
+    $('profil-rubrik').textContent = st.inbjuden && !valfri ? 'Välkommen till Zinefox' : 'Vem tittar?';
+    $('profil-text').textContent = st.inbjuden && !valfri ? 'Skapa din egen profil, eller välj din om du redan har en.' : '';
+    $('profilgrid').innerHTML = alla.map(p => `<button class="ptile" type="button" data-valj-profil="${esc(p.id)}" aria-current="${p.id === st.profil}">
+        <span class="pavatar" style="--ton:${ton(p.namn)}">${esc((p.namn || '?').slice(0, 1).toUpperCase())}</span>${esc(p.namn)}</button>`).join('') +
+      (kanSkapa() ? `<button class="ptile" type="button" data-ny-profil><span class="pavatar plus">+</span>Ny profil</button>`
+                  : `<button class="ptile" type="button" data-har-inbjudan><span class="pavatar plus">+</span>Har du en inbjudan?</button>`);
+    $('ny-profil').hidden = true;
+    $('anvand-inbjudan').hidden = kanSkapa() || !(somApp || st.inbjudanFel);
+    $('stang-profiler').hidden = !valfri;
+    // Tips om hemskärmen. På iPhone har appen på hemskärmen eget minne, så inbjudan klistras in där en gång.
+    let tips = '';
+    if (!somApp && iOS) tips = `<b>Lägg Zinefox på hemskärmen:</b> tryck på Dela-knappen i Safari och välj <b>Lägg till på hemskärmen</b>.${st.inbjuden ? ' Öppna sedan appen och klistra in samma inbjudningslänk en gång.' : ''}`;
+    else if (!somApp && matchMedia('(pointer: coarse)').matches) tips = '<b>Tips:</b> lägg Zinefox på hemskärmen via webbläsarens meny, så öppnas den som en app utan adressfält.';
+    $('hemskarm-tips').innerHTML = tips;
+    $('hemskarm-tips').hidden = !tips;
+    $('profiler').hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+  function profilId(namn) {
+    let bas = namn.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24) || 'profil';
+    const tagna = new Set(profiler().map(p => p.id));
+    let id = bas, n = 2;
+    while (tagna.has(id)) id = `${bas}-${n++}`;
+    return id;
+  }
+  async function skapaProfil(namn) {
+    namn = namn.trim().replace(/\s+/g, ' ').slice(0, 24);
+    if (!namn) return;
+    const id = profilId(namn);
+    const svar = await fetch(`https://api.github.com/repos/${agare}/${repo}/contents/profiler/${id}.txt`, {method: 'PUT',
+      headers: {Authorization: 'Bearer ' + inst.gh, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json'},
+      body: JSON.stringify({message: `Zinefox: ny profil ${namn}`, branch: 'main',
+        content: b64enc(`# namn: ${namn}\n# ${namn}s följlista i Zinefox. En rad per person, sköts enklast via appen.\n`)})});
+    if (!svar.ok) throw new Error(svar.status === 422 ? 'Profilen finns redan' : 'GitHub svarade ' + svar.status);
+    spara('zinefox-nya-profiler', [...egnaProfiler(), {id, namn, tid: Date.now()}]);
+    st.inbjuden = false;
+    valjProfil(id, true);
+    uppdateraAllt();
+    toast(`Välkommen ${namn}! Sök efter någon att följa.`);
+    setTimeout(() => { const i = sokfalt[0].querySelector('input'); i.focus(); sokfalt[0].visa(); }, 400);
+  }
+  function inbjudningslank() {
+    const data = btoa(JSON.stringify({t: inst.tmdb, g: inst.gh})).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    return `${location.origin}${location.pathname}#inbjudan=${data}`;
+  }
+  function lasInbjudan(text) {
+    const m = String(text || '').match(/inbjudan=([A-Za-z0-9_-]+)/);
+    if (!m) return false;
+    try {
+      const d = JSON.parse(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')));
+      if (!d.t || !d.g) return false;
+      inst.tmdb = d.t; inst.gh = d.g;
+      spara('zinefox-inst', inst);
+      return true;
+    } catch (e) { return false; }
+  }
+  // Öppnades sidan via en inbjudningslänk? Spara nycklarna och ta bort dem ur adressfältet direkt.
+  if (location.hash.startsWith('#inbjudan=')) {
+    if (lasInbjudan(location.hash)) st.inbjuden = true; else st.inbjudanFel = true;
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+
   /* ---------- inställningar ---------- */
   if (agare) $('skapa-gh').href = 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({name: 'Zinefox', description: 'Följ och sluta följa från Zinefox', target_name: agare, expires_in: '365', contents: 'write'});
-  function oppnaInst() { $('inst-tmdb').value = inst.tmdb; $('inst-gh').value = inst.gh; $('inst').hidden = false; setTimeout(() => $(inst.tmdb ? 'inst-gh' : 'inst-tmdb').focus(), 50); }
+  function oppnaInst() { $('inbjud').hidden = !kanSkapa(); $('inst-tmdb').value = inst.tmdb; $('inst-gh').value = inst.gh; $('inst').hidden = false; setTimeout(() => $(inst.tmdb ? 'inst-gh' : 'inst-tmdb').focus(), 50); }
   const stangInst = () => { $('inst').hidden = true; };
   $('inst-form').addEventListener('submit', e => {
     e.preventDefault();
@@ -1261,7 +1429,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const fragor = new WeakMap();
   document.addEventListener('click', e => {
     if (!e.target.closest('[data-sok]')) sokfalt.forEach(s => { if (s.dataset.inline === undefined) s.stang(); });
-    const t = e.target.closest('[data-folj],[data-person],[data-hperson],[data-histtyp],[data-kom],[data-fler],[data-allanyheter],[data-oppna-inst],[data-stang-inst],[data-fokus-sok],[data-visa-foljer],[data-personid],[data-histperson],[data-tillbaka],[data-ptyp],[data-helbio],[data-stor],[data-spela],[data-ljud],[data-stang-spelare]');
+    const t = e.target.closest('[data-folj],[data-person],[data-hperson],[data-histtyp],[data-kom],[data-fler],[data-allanyheter],[data-oppna-inst],[data-stang-inst],[data-fokus-sok],[data-visa-foljer],[data-personid],[data-histperson],[data-tillbaka],[data-ptyp],[data-helbio],[data-stor],[data-spela],[data-ljud],[data-stang-spelare],[data-oppna-profiler],[data-valj-profil],[data-ny-profil],[data-har-inbjudan],[data-stang-profiler],[data-kopiera-inbjudan],[data-dela-inbjudan]');
     if (!t) return;
     const d = t.dataset;
     if ('folj' in d) {
@@ -1296,14 +1464,35 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       visaLjud(el);
     }
     else if ('stangSpelare' in d) { stangSpelare(t.closest('.film')); }
+    else if ('oppnaProfiler' in d) { visaProfiler(); }
+    else if ('valjProfil' in d) { st.inbjuden = false; valjProfil(d.valjProfil); }
+    else if ('nyProfil' in d) { $('ny-profil').hidden = false; $('anvand-inbjudan').hidden = true; $('ny-profil-namn').focus(); }
+    else if ('harInbjudan' in d) { $('anvand-inbjudan').hidden = false; $('inbjudan-lank').focus(); }
+    else if ('stangProfiler' in d) { $('profiler').hidden = true; document.body.style.overflow = ''; }
+    else if ('kopieraInbjudan' in d) { navigator.clipboard.writeText(inbjudningslank()).then(() => toast('Länken är kopierad. Skicka den privat.'), () => toast('Kunde inte kopiera, försök med Dela.')); }
+    else if ('delaInbjudan' in d) { navigator.share({title: 'Zinefox', text: 'Här är din inbjudan till Zinefox. Öppna länken och skriv ditt namn.', url: inbjudningslank()}).catch(() => {}); }
     else if ('fler' in d) { st.hist.antal += 50; ritaHistorik(); }
     else if ('allanyheter' in d) { st.allaNyheter = true; ritaNytt(); }
     else if ('oppnaInst' in d) { oppnaInst(); }
     else if ('stangInst' in d) { stangInst(); }
     else if ('fokusSok' in d || 'visaFoljer' in d) { const i = sokfalt[0].querySelector('input'); i.focus(); sokfalt[0].visa(); }
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('inst').hidden) stangInst(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !$('inst').hidden) stangInst();
+    else if (e.key === 'Escape' && !$('profiler').hidden && aktivProfil()) { $('profiler').hidden = true; document.body.style.overflow = ''; }
+  });
   $('filter').addEventListener('input', e => { st.filter = e.target.value; ritaFoljer(); });
+  $('ny-profil').addEventListener('submit', e => {
+    e.preventDefault();
+    const knapp = e.target.querySelector('button'); knapp.disabled = true; knapp.textContent = 'Skapar…';
+    skapaProfil($('ny-profil-namn').value).catch(err => toast('Kunde inte skapa profilen: ' + err.message)).finally(() => { knapp.disabled = false; knapp.textContent = 'Skapa profil'; });
+  });
+  $('anvand-inbjudan').addEventListener('submit', e => {
+    e.preventDefault();
+    if (lasInbjudan($('inbjudan-lank').value)) { st.inbjuden = true; st.inbjudanFel = false; $('inbjudan-lank').value = ''; toast('Inbjudan klar!'); hamta(); visaProfiler(); }
+    else toast('Det ser inte ut som en inbjudningslänk från Zinefox.');
+  });
+  if (navigator.share) $('inst').querySelector('[data-dela-inbjudan]').hidden = false;
   window.addEventListener('hashchange', visaVy);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && st.data) hamta(); });
   visaVy();
