@@ -1,5 +1,5 @@
 {
- "uppdaterad": "2026-12-04T13:28:47Z",
+ "uppdaterad": "2026-12-04T13:31:18Z",
  "personer": [
   {
    "imdb": "tmdb:525",
@@ -21,6 +21,145 @@
   }
  ],
  "poster": [
+  {
+   "id": "t:tmdb:92404:movie:1825599",
+   "typ": "kommande",
+   "tid": "2026-12-04T13:31:18Z",
+   "person": "tmdb:92404",
+   "titel": "The Cell",
+   "original": "",
+   "media": "film",
+   "roller": [
+    "som Ryan Weaver"
+   ],
+   "datum": "",
+   "status": "planerad",
+   "affisch": "",
+   "bakgrund": "",
+   "oversikt": "Investigative journalist Ryan Weaver prepares to expose a powerful pharmaceutical company when he wakes up imprisoned inside a secret medical testing facility. Told he is dangerously ill, Ryan discovers that patients are being isolated, drugged and subjected to disturbing experiments — and that his captors appear more interested in studying him than …",
+   "team": {
+    "regi": [
+     "Adam Cooper"
+    ],
+    "manus": [
+     "Ben Zazove",
+     "Evan Turner"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Joel Kinnaman"
+    ]
+   },
+   "detaljer": "2026-12-04T13:31:19Z",
+   "lank": "https://www.imdb.com/title/tt51042500/"
+  },
+  {
+   "id": "t:tmdb:92404:tv:300508",
+   "typ": "kommande",
+   "tid": "2026-12-04T13:31:18Z",
+   "person": "tmdb:92404",
+   "titel": "Bishop",
+   "original": "",
+   "media": "serie",
+   "roller": [
+    "som Bishop Graves"
+   ],
+   "datum": "",
+   "status": "planerad",
+   "affisch": "",
+   "bakgrund": "",
+   "oversikt": "Homicide detective Bishop Graves puts all of his skills to the test in the hunt for an elusive killer targeting San Francisco's moneyed class. As this increasingly audacious killer develops a devoted following among the city's powerless, Bishop becomes convinced these murders connect back to SF's most powerful man, his own father, Lincoln Graves",
+   "team": {
+    "regi": [],
+    "manus": [],
+    "skapare": [
+     "Little Marvin",
+     "Tony Saltzman"
+    ],
+    "medverkande": [
+     "Joel Kinnaman",
+     "John Malkovich",
+     "Jennifer Jason Leigh",
+     "Jordana Brewster",
+     "Harry Treadaway",
+     "Xavier Samuel"
+    ]
+   },
+   "detaljer": "2026-12-04T13:31:19Z",
+   "lank": "https://www.imdb.com/title/tt38266508/"
+  },
+  {
+   "id": "t:tmdb:92404:tv:288051",
+   "typ": "kommande",
+   "tid": "2026-12-04T13:31:18Z",
+   "person": "tmdb:92404",
+   "titel": "The Husbands",
+   "original": "",
+   "media": "serie",
+   "roller": [
+    "som Michael"
+   ],
+   "datum": "",
+   "status": "planerad",
+   "affisch": "",
+   "bakgrund": "",
+   "oversikt": "When Lauren returns home to her flat in London late one night, she is greeted at the door by her husband, Michael. There's only one problem — she's never seen this man before in her life. As Lauren tries to puzzle out how she could be married to someone she can't remember meeting, Michael goes to the attic to change a lightbulb and abruptly disappears. …",
+   "team": {
+    "regi": [],
+    "manus": [
+     "Holly Gramazio"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Juno Temple",
+     "Bob Morley",
+     "Joel Kinnaman",
+     "Daniel Ings",
+     "Fehinti Balogun",
+     "Joe Alwyn"
+    ]
+   },
+   "detaljer": "2026-12-04T13:31:19Z",
+   "lank": "https://www.imdb.com/title/tt36413610/"
+  },
+  {
+   "id": "t:tmdb:525:movie:423881",
+   "typ": "senaste",
+   "tid": "2026-12-04T13:31:18Z",
+   "person": "tmdb:525",
+   "titel": "Sanatorium pod Klepsydrą",
+   "original": "",
+   "media": "film",
+   "roller": [
+    "exekutiv producent"
+   ],
+   "datum": "2025-04-11",
+   "status": "släppt",
+   "affisch": "/44M6v9UsKfQ6nxCkSF0yvu0zgqf.jpg",
+   "bakgrund": "/9XAC1KlUFlEfwtPA3VVhTQqJs3o.jpg",
+   "oversikt": "Jozef embarks on a journey via a ghostly train to visit his dying father in a remote Galician sanatorium. Upon arrival, he discovers that the sanatorium exists in a realm where time is distorted—his father's death has not yet occurred, as time here lags behind the outside world by an undefined interval. Jozef's experiences become increasingly fragmented …",
+   "team": {
+    "regi": [
+     "Stephen Quay",
+     "Timothy Quay"
+    ],
+    "manus": [
+     "Stephen Quay",
+     "Timothy Quay"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Tadeusz Janiszewski",
+     "Wioletta Kopańska",
+     "Andrzej Kłak",
+     "Leszek Bzdyl",
+     "Robert Martyniak",
+     "Łukasz Łucjan"
+    ]
+   },
+   "detaljer": "2026-12-04T13:31:18Z",
+   "lank": "https://www.imdb.com/title/tt33069917/"
+  },
   {
    "id": "t:tmdb:525:movie:1368337",
    "typ": "senaste",
@@ -59,43 +198,6 @@
    },
    "detaljer": "2026-12-04T13:28:47Z",
    "lank": "https://www.imdb.com/title/tt33764258/"
-  },
-  {
-   "id": "t:tmdb:525:movie:1066313",
-   "typ": "senaste",
-   "tid": "2026-12-04T13:28:47Z",
-   "person": "tmdb:525",
-   "titel": "Setan Alas!",
-   "original": "",
-   "media": "film",
-   "roller": [
-    "thanks"
-   ],
-   "datum": "2026-03-05",
-   "status": "släppt",
-   "affisch": "/iqr2HSY0NC3U0x5t9M5RRAnmr3i.jpg",
-   "bakgrund": "/s6k2vuYatYbrwnoPH26eQc7ErqY.jpg",
-   "oversikt": "5 student. An old villa. Old well. Forbidden room. Dark secret of the past. A seemingly omnipotent evil. Survival is the key. Let the battle of wits begins...",
-   "team": {
-    "regi": [
-     "Yusron Fuadi"
-    ],
-    "manus": [
-     "Yusron Fuadi",
-     "Anindita Suryarasmi"
-    ],
-    "skapare": [],
-    "medverkande": [
-     "Anastasia Herzigova",
-     "Winner Wijaya",
-     "Putri Anggie",
-     "Adhin Abdul Hakim",
-     "Ernanta Kusuma",
-     "Haydar Salishz"
-    ]
-   },
-   "detaljer": "2026-12-04T13:28:47Z",
-   "lank": "https://www.imdb.com/title/tt29941083/"
   },
   {
    "id": "t:tmdb:92404:movie:1185344",
@@ -251,16 +353,6 @@
    "kalla": "TV4 Nyheterna",
    "lank": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQZVNHN1htejF4UEh5ZVIxV0VUWW9qeEo1TXlxS19XbUdiYURlZ0tKZWJMZ0xRdkl0c2t4OW45R01jY1JhQjBpcHJuajlOQUxWWHR2cTVrN21DaTduc3hlTGZFeXdFX0FSVXhkTUp4SUZjbk13SFBXVGpwWTdHbFRWUnFkZUF4ajlRREZYdkVxdEdhZG1NcWpkMThB?oc=5",
    "vikt": 2
-  },
-  {
-   "id": "n:tmdb:92404:så fick melinda kinnaman stöd av systern i modus",
-   "typ": "nyhet",
-   "tid": "2026-12-02T04:23:47Z",
-   "person": "tmdb:92404",
-   "titel": "Så fick Melinda Kinnaman stöd av systern i Modus",
-   "kalla": "TV4 Nyheterna",
-   "lank": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNeFZtNmRoN1hqakgxMlhCbzkxQ193NWpxUVdyUUhldEd2Q0ladVdkYWJGdVdicmJOWDAwMklxbm9PVzkxQTZvX091UXBpMDIzMURsa05KRTNhZ1dqUXAzcHI4Z2EwMnpseUZvMjExVmNBRW5rNkU1d1pJM0lFdkVqajJJcllvRXltRU1NWDVSS2hlRWptNnZjRlhGeU5iRjBJYnc?oc=5",
-   "vikt": 0
   }
  ]
 }
