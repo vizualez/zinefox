@@ -531,7 +531,7 @@ def hamta_storfilmer(nu_dt):
     fran = nu_dt.strftime("%Y-%m-%d")
     till = (nu_dt + timedelta(days=365)).strftime("%Y-%m-%d")
     traffar, sett = [], set()
-    for sida in (1, 2):
+    for sida in (1, 2, 3):
         svar = tmdb("/discover/movie", language=SPRAK, sort_by="popularity.desc", include_adult="false",
                     include_video="false", page=sida, with_release_type="2|3",
                     **{"primary_release_date.gte": fran, "primary_release_date.lte": till})
@@ -540,7 +540,9 @@ def hamta_storfilmer(nu_dt):
                 sett.add(r["id"])
                 traffar.append(r)
     ut = []
-    for rank, r in enumerate(traffar[:ANTAL_STORFILMER], 1):
+    for r in traffar:
+        if len(ut) >= ANTAL_STORFILMER:
+            break
         try:
             d = tmdb(f"/movie/{r['id']}", language=SPRAK, append_to_response="external_ids,credits,release_dates")
         except RuntimeError as e:
@@ -554,12 +556,17 @@ def hamta_storfilmer(nu_dt):
                 pass
         if len(oversikt) > 360:
             oversikt = oversikt[:357].rsplit(" ", 1)[0] + " …"
+        # Storfilm = går på bio i Sverige eller USA, inte bara populär på en hemmamarknad
+        bio = {land.get("iso_3166_1") for land in (d.get("release_dates") or {}).get("results") or []
+               if any(x.get("type") in (2, 3) for x in land.get("release_dates") or [])}
+        if not bio & {"SE", "US"}:
+            continue
         datum, svensk = svensk_premiar(d)
         imdb = d.get("imdb_id") or (d.get("external_ids") or {}).get("imdb_id") or ""
         titel = d.get("title") or r.get("title") or ""
         original = d.get("original_title") or ""
         ut.append({
-            "rank": rank,
+            "rank": len(ut) + 1,
             "tmdb": r["id"],
             "titel": titel,
             "original": original if original != titel else "",

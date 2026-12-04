@@ -108,7 +108,7 @@ assert not any(t == "Studentfilm" for _, t in typer), "brus: fotojobb utan affis
 assert ("kommande", "Stor film") in typer, "produktion med affisch räknas"
 assert ("senaste", "Hennes film") in typer, "det senaste personen gjort visas direkt"
 stor = f1["storfilmer"]
-assert [f["titel"] for f in stor] == ["Storfilm 0", "Storfilm 1", "Storfilm 3", "Storfilm 4"], [f["titel"] for f in stor]
+assert [f["titel"] for f in stor] == ["Storfilm 0", "Storfilm 1", "Storfilm 3", "Storfilm 4", "Storfilm 6", "Storfilm 7"], [f["titel"] for f in stor]
 assert stor[0]["rank"] == 1 and stor[0]["datum"] == svensk and stor[0]["svensk_premiar"], stor[0]
 assert stor[0]["team"]["regi"] == ["Testa Regissör"]
 assert sum(1 for typ, _ in typer if typ == "nyhet") == 2, "två relevanta nyheter, en irrelevant bortfiltrerad"
