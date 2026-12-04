@@ -18,27 +18,44 @@ Flödessidan har fyra flikar:
 - **Historik:** allt som har hänt, dag för dag, med filter per person och typ.
 - **Följer:** alla du följer, med ett eget sökfält för att lägga till fler.
 
-Sökfältet högst upp är navet. Skriv ett namn eller en titel så kommer förslag från TMDB. Personer har en Följ-knapp till höger, och den som du redan följer är markerad med Följer. Tryck på Följer två gånger för att sluta följa. Söker du på en titel kan du fälla ut den och se regi, manus och de största rollerna, och följa dem direkt.
+Sökfältet högst upp är navet. Skriv ett namn eller en titel så kommer förslag från TMDB. Personer har en Följ-knapp till höger. Den som du redan följer är markerad med Följer. Tryck på Följer två gånger för att sluta följa. Söker du på en titel kan du fälla ut den och se regi, manus och de största rollerna. Du kan följa dem direkt.
 
 Tryck på ett namn, i flödet, i sökningen eller under Följer, så öppnas personens sida med porträtt, bakgrund och hela filmografin år för år. Den hämtas direkt från TMDB och fungerar även för personer du inte följer.
 
-Den utvalda titeln överst i Nytt och ettan i Storfilmer visas i Netflix-stil: först scenbilden, sedan tonar en tyst trailer från YouTube in bakom titeln. Ljudknappen uppe till höger slår på ljudet, och Spela trailer öppnar den som en vanlig spelare med kontroller. Trailern pausas när du byter flik, och den startar inte av sig själv om enheten är inställd på reducerad rörelse eller datasparläge. Titlar utan affisch får en typografisk affisch med titel, status och år.
+Den utvalda titeln överst i Nytt och ettan i Storfilmer visas i Netflix-stil: först scenbilden, sedan tonar en tyst trailer från YouTube in bakom titeln. Ljudknappen uppe till höger slår på ljudet. Spela trailer öppnar den som en vanlig spelare med kontroller. Trailern pausas när du byter flik. Den startar inte av sig själv om enheten är inställd på reducerad rörelse eller datasparläge. Titlar utan affisch får en typografisk affisch med titel, status och år.
 
 Varje titel visar regi, manus och de största rollerna med sina rollfigurer. Alla namn går att trycka på för personsidan och har en egen liten Följ-knapp (+), som blir en bock när du följer personen. Följer du en skådespelare visas regi och manus först, följer du en regissör visas rollistan först. Titlar som är på gång hämtas om en gång i veckan, så att rollista och handling fylls på när projektet växer.
 
-## Inloggning
+## Startsidan och inloggning
 
-Sidan är bara för inbjudna. Den som öppnar adressen utan inbjudan möts av en inloggningssida med en kort beskrivning av vad Zinefox är och rutan *Har du en inbjudan?*. Inga flöden, sökningar eller nycklar syns förrän en giltig inbjudningslänk har klistrats in. *Logga ut på den här enheten* längst ner i inställningarna tar bort nycklarna från enheten.
+Zinefox är bara öppet för inbjudna. Den som öppnar adressen utan inbjudan ser loggan, en kort beskrivning, frågan *Har du en inbjudningskod?* och en rad om att det är en tidig version. Inga flöden, sökningar eller nycklar syns förrän en giltig kod har skrivits in.
 
-Observera att repot är publikt. Följlistorna i `profiler/` och flödet i `docs/data/` går därför att läsa direkt på GitHub för den som letar. Nycklarna finns aldrig i repot.
+**Bjud in någon:** kugghjulet, *Bjud in*. Skriv namnet och gärna mobilnumret och tryck *Skapa inbjudan*. Zinefox skapar en personlig kod, till exempel `7K2P9-QXM4H`. Den läggs i ett färdigt sms tillsammans med en länk. Numret sparas inte. Den inbjudna skriver in koden eller trycker på länken och hamnar direkt på sin egen profil. Samma kod fungerar på fler enheter och i hemskärmsappen.
+
+**Aktiva koder** listas under Bjud in. *Ta bort* gör att koden slutar fungera, men den som redan är inloggad förblir det. Vill du stänga ute alla skapar du en ny GitHub-nyckel och tar bort den gamla.
+
+**Din egen telefon:** *Skapa en kod till din egen telefon* ger en kod som loggar in dig som admin.
+
+**Admin och gäster:** den som har loggat in med nycklarna eller med en egen kod är admin och ser Bjud in, Utseende och Nycklar. Inbjudna ser bara sin profil och temat.
+
+**Så skyddas nycklarna:** koderna sparas krypterade i `familj/inbjudningar.json`. Bara rätt kod låser upp nycklarna (PBKDF2 och AES-GCM). Listan med namn och koder är krypterad med GitHub-nyckeln, som bara inloggade har.
+
+*Logga ut på den här enheten* längst ner i inställningarna tar bort nycklarna från enheten.
+
+## Profil, tema och utseende
+
+- **Namn och bild:** under *Din profil* byter var och en namn och laddar upp en profilbild. Bilderna sparas krypterade i `familj/bilder.json`, så de syns inte publikt.
+- **Tema:** Mörkt, Ljust eller Som enheten. Mörkt är förvalt. Valet sparas per profil på enheten.
+- **Utseende (admin):** byt logga för mörk och ljus bakgrund. SVG är bäst. Annars PNG med genomskinlig bakgrund, minst 120 pixlar hög, till exempel 600 × 120, högst 1 MB. Laddar du bara upp en används den för båda.
+- **Texter (admin):** rubriken och beskrivningen på startsidan, frågan om kod, hjälptexten, märkningen och texten längst ner, hälsningen när någon kommer in och sms:et med inbjudan. Loggan och texterna sparas öppet i `docs/data/sajt.json`, eftersom startsidan behöver dem. Raden om TMDB går inte att ändra.
+
+Observera att repot är publikt. Profilnamnen och följlistorna i `profiler/` och flödet i `docs/data/` går att läsa direkt på GitHub för den som letar. Nycklar, koder och profilbilder är krypterade.
 
 ## Familjeprofiler
 
 Zinefox har profiler, ungefär som "Vem tittar?" på Netflix. Varje profil har en egen följlista i mappen `profiler/`, till exempel `profiler/kristian.txt`. Nytt, Kommande, Historik och Följer blir personliga, medan Storfilmer är gemensamt. Roboten hämtar varje person en gång, även om flera profiler följer samma.
 
-**Bjud in någon:** kugghjulet, *Bjud in familjen*, *Kopiera länken* eller *Dela*. Skicka länken privat. Den som öppnar den skriver bara sitt namn för att skapa sin profil och behöver aldrig se några nycklar. Länken innehåller nycklarna, så dela den inte offentligt. Vill du stänga av alla inbjudningar skapar du en ny GitHub-nyckel och tar bort den gamla.
-
-**På hemskärmen:** öppna appen i Safari och välj Dela, *Lägg till på hemskärmen*. På iPhone har appen på hemskärmen eget minne, så inbjudningslänken klistras in en gång i appen (rutan *Har du en inbjudan?*). Byt profil med den runda knappen bredvid kugghjulet.
+**På hemskärmen:** öppna Zinefox i Safari och välj Dela, *Lägg till på hemskärmen*. På iPhone har appen på hemskärmen eget minne, så koden skrivs in en gång i appen. Byt profil med den runda knappen bredvid kugghjulet.
 
 ## Installation
 
@@ -56,7 +73,7 @@ Zinefox har profiler, ungefär som "Vem tittar?" på Netflix. Varje profil har e
 Kugghjulet uppe till höger öppnar inställningarna. Nycklarna sparas bara i webbläsaren på enheten, aldrig i repot.
 
 - **TMDB-nyckel:** behövs för att söka. Samma nyckel som i GitHub.
-- **GitHub-nyckel:** behövs för att logga in och gör att Följ och Sluta följa sparas direkt med ett tryck. Skapa den på github.com/settings/personal-access-tokens/new, ge den tillgång till bara repot zinefox och sätt Contents till Read and write. Utan den öppnas GitHub med ett färdigt ärende som du skickar, och roboten sköter resten.
+- **GitHub-nyckel:** behövs för att logga in, för inbjudningar och för profilbilder. Den gör också att Följ och Sluta följa sparas direkt med ett tryck. Skapa den på github.com/settings/personal-access-tokens/new, ge den tillgång till bara repot zinefox och sätt Contents till Read and write. Utan den öppnas GitHub med ett färdigt ärende som du skickar. Roboten sköter resten.
 
 ## Följa och sluta följa
 
@@ -76,7 +93,7 @@ Bara du som äger repot kan lägga till personer via ärenden.
 - Titlar som registreras i efterhand och är äldre än ett år ignoreras, så att du inte får notiser om gamla filmer.
 - Pratshower och framträdanden som sig själv filtreras bort.
 - TMDB fylls på av användarna. Riktigt tidiga projekt kan ibland synas på IMDb innan de finns på TMDB.
-- Repot är publikt, så följlistan och flödet syns för den som letar upp det. Nycklarna ligger som hemligheter och syns inte.
+- Repot är publikt, så följlistorna och flödet syns för den som letar upp det. Nycklar, koder och profilbilder är krypterade.
 - GitHub pausar schemalagda körningar i publika repon som inte haft någon aktivitet på 60 dagar. Roboten sparar flödet vid varje körning, vilket räknas som aktivitet.
 
 ## Filer
@@ -85,6 +102,9 @@ Bara du som äger repot kan lägga till personer via ärenden.
 |---|---|
 | `zinefox.py` | Roboten |
 | `profiler/*.txt` | En följlista per profil, med namnet på första raden |
+| `familj/inbjudningar.json` | Inbjudningskoder, krypterade |
+| `familj/bilder.json` | Profilbilder, krypterade |
+| `docs/data/sajt.json` | Logga och texter som admin har ändrat |
 | `.github/workflows/zinefox.yml` | När och hur roboten körs |
 | `docs/index.html` | Flödessidan |
 | `docs/data/flode.json` | Flödet som sidan visar, skrivs av roboten |
