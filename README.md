@@ -20,6 +20,8 @@ Flödessidan har fyra flikar:
 
 Sökfältet högst upp är navet. Skriv ett namn eller en titel så kommer förslag från TMDB. Personer har en Följ-knapp till höger, och den som du redan följer är markerad med Följer. Tryck på Följer två gånger för att sluta följa. Söker du på en titel kan du fälla ut den och se regi, manus och de största rollerna, och följa dem direkt.
 
+Tryck på ett namn, i flödet, i sökningen eller under Följer, så öppnas personens sida med porträtt, bakgrund och hela filmografin år för år. Den hämtas direkt från TMDB och fungerar även för personer du inte följer.
+
 Varje titel visar regi, manus och de största rollerna. Följer du en skådespelare visas regi och manus först, följer du en regissör visas rollistan först. Titlar som är på gång hämtas om en gång i veckan, så att rollista och handling fylls på när projektet växer.
 
 ## Installation
