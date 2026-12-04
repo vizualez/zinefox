@@ -8,3 +8,4 @@ tmdb:74568  # Chris Hemsworth
 tmdb:10297  # Matthew McConaughey
 tmdb:11614  # M. Night Shyamalan
 tmdb:137427  # Denis Villeneuve
+tmdb:204  # Kate Winslet
