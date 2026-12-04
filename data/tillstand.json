@@ -235,7 +235,8 @@
    "bild": "/xuAIuYSmsUzKlUMBFGVZaWsY3DZ.jpg",
    "avdelning": "Directing",
    "baslinje": "2026-12-04T13:13:59Z",
-   "nyheter_hamtade": "2026-12-04T13:13:59Z"
+   "nyheter_hamtade": "2026-12-04T13:13:59Z",
+   "version": 2
   },
   "tmdb:92404": {
    "titlar": [
@@ -317,7 +318,8 @@
    "bild": "/c4TTWy1WntzDxpgIe8kbODjWOfD.jpg",
    "avdelning": "Acting",
    "baslinje": "2026-12-04T13:25:28Z",
-   "nyheter_hamtade": "2026-12-04T13:25:28Z"
+   "nyheter_hamtade": "2026-12-04T13:25:28Z",
+   "version": 2
   }
  }
 }

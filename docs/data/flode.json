@@ -1,5 +1,5 @@
 {
- "uppdaterad": "2026-12-04T13:25:28Z",
+ "uppdaterad": "2026-12-04T13:28:47Z",
  "personer": [
   {
    "imdb": "tmdb:525",
@@ -22,138 +22,185 @@
  ],
  "poster": [
   {
-   "id": "t:tmdb:92404:movie:1825599",
-   "typ": "kommande",
-   "tid": "2026-12-04T13:25:28Z",
-   "person": "tmdb:92404",
-   "titel": "The Cell",
+   "id": "t:tmdb:525:movie:1368337",
+   "typ": "senaste",
+   "tid": "2026-12-04T13:28:47Z",
+   "person": "tmdb:525",
+   "titel": "The Odyssey",
    "original": "",
    "media": "film",
    "roller": [
-    "som Ryan Weaver"
+    "regi",
+    "manus",
+    "producent",
+    "songs"
    ],
-   "datum": "",
-   "status": "planerad",
-   "affisch": "",
-   "bakgrund": "",
-   "oversikt": "Investigative journalist Ryan Weaver prepares to expose a powerful pharmaceutical company when he wakes up imprisoned inside a secret medical testing facility. Told he is dangerously ill, Ryan discovers that patients are being isolated, drugged and subjected to disturbing experiments — and that his captors appear more interested in studying him than …",
+   "datum": "2026-07-15",
+   "status": "släppt",
+   "affisch": "/nZYHmMgWZpQcTJwFk8iVTNFkLou.jpg",
+   "bakgrund": "/c7btGYblBnfAaw713WvFM0Kimc7.jpg",
+   "oversikt": "I en adaption av Homeros episka epos får vi följa Odysseus, den legendariske kungen av Ithaka, på hans långa och farofyllda resa hem efter det trojanska kriget. Under sin färd ställs han inför gudars nycker, mytologiska monstrum och prövningar som tänjer både hans list och hans mänsklighet till bristningsgränsen.",
    "team": {
     "regi": [
-     "Adam Cooper"
+     "Christopher Nolan"
     ],
     "manus": [
-     "Ben Zazove",
-     "Evan Turner"
+     "Christopher Nolan"
     ],
     "skapare": [],
     "medverkande": [
+     "Matt Damon",
+     "Tom Holland",
+     "Anne Hathaway",
+     "Robert Pattinson",
+     "Himesh Patel",
+     "Charlize Theron"
+    ]
+   },
+   "detaljer": "2026-12-04T13:28:47Z",
+   "lank": "https://www.imdb.com/title/tt33764258/"
+  },
+  {
+   "id": "t:tmdb:525:movie:1066313",
+   "typ": "senaste",
+   "tid": "2026-12-04T13:28:47Z",
+   "person": "tmdb:525",
+   "titel": "Setan Alas!",
+   "original": "",
+   "media": "film",
+   "roller": [
+    "thanks"
+   ],
+   "datum": "2026-03-05",
+   "status": "släppt",
+   "affisch": "/iqr2HSY0NC3U0x5t9M5RRAnmr3i.jpg",
+   "bakgrund": "/s6k2vuYatYbrwnoPH26eQc7ErqY.jpg",
+   "oversikt": "5 student. An old villa. Old well. Forbidden room. Dark secret of the past. A seemingly omnipotent evil. Survival is the key. Let the battle of wits begins...",
+   "team": {
+    "regi": [
+     "Yusron Fuadi"
+    ],
+    "manus": [
+     "Yusron Fuadi",
+     "Anindita Suryarasmi"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Anastasia Herzigova",
+     "Winner Wijaya",
+     "Putri Anggie",
+     "Adhin Abdul Hakim",
+     "Ernanta Kusuma",
+     "Haydar Salishz"
+    ]
+   },
+   "detaljer": "2026-12-04T13:28:47Z",
+   "lank": "https://www.imdb.com/title/tt29941083/"
+  },
+  {
+   "id": "t:tmdb:92404:movie:1185344",
+   "typ": "senaste",
+   "tid": "2026-12-04T13:28:47Z",
+   "person": "tmdb:92404",
+   "titel": "The Beast",
+   "original": "",
+   "media": "film",
+   "roller": [
+    "som Agent Taft"
+   ],
+   "datum": "2026-10-08",
+   "status": "släppt",
+   "affisch": "/ocg5JfJP19fodcv5uQUApkmZMdI.jpg",
+   "bakgrund": "/r5RYEmZzm1Z6imS7XfiKPnMlyc7.jpg",
+   "oversikt": "When a militia of unidentified hostiles coordinates a coup against the United States, the president must fight back by utilizing the highly classified offensive capabilities of his armored limousine, nicknamed The Beast.",
+   "team": {
+    "regi": [
+     "Renny Harlin"
+    ],
+    "manus": [
+     "Umair Aleem"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Samuel L. Jackson",
+     "Joel Kinnaman",
+     "Guy Burnet",
+     "Eoin Macken",
+     "LaTanya Richardson Jackson",
+     "Ken Myles"
+    ]
+   },
+   "detaljer": "2026-12-04T13:28:48Z",
+   "lank": "https://www.imdb.com/title/tt29256561/"
+  },
+  {
+   "id": "t:tmdb:92404:movie:1242501",
+   "typ": "senaste",
+   "tid": "2026-12-04T13:28:47Z",
+   "person": "tmdb:92404",
+   "titel": "Icefall",
+   "original": "",
+   "media": "film",
+   "roller": [
+    "som Harlan"
+   ],
+   "datum": "2025-10-16",
+   "status": "släppt",
+   "affisch": "/5Byv6nznAb2Izd0gHpODOXnuSbo.jpg",
+   "bakgrund": "/gQimJqYMKCkwHIo8wwYKhmnCfBr.jpg",
+   "oversikt": "En ung ursprungsamerikansk naturvårdare griper en ökänd tjuvjägare – men upptäcker snart att fången bär på en livsfarlig hemlighet: han vet var ett flygplan med miljontals dollar ombord har störtat i en frusen sjö.  När hänsynslösa kriminella och korrumperade poliser får reda på var tjuvjägaren befinner sig, tvingas de två fienderna samarbeta. …",
+   "team": {
+    "regi": [
+     "Stefan Ruzowitzky"
+    ],
+    "manus": [
+     "George Mahaffey",
+     "Steve Isles"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Joel Kinnaman",
+     "Cara Jade Myers",
+     "Danny Huston",
+     "Graham Greene",
+     "Martin Sensmeier",
+     "Oliver Trevena"
+    ]
+   },
+   "detaljer": "2026-12-04T13:28:48Z",
+   "lank": "https://www.imdb.com/title/tt29780866/"
+  },
+  {
+   "id": "t:tmdb:92404:tv:249597",
+   "typ": "senaste",
+   "tid": "2026-12-04T13:28:47Z",
+   "person": "tmdb:92404",
+   "titel": "Harry Hole",
+   "original": "",
+   "media": "serie",
+   "roller": [
+    "som Tom Waaler"
+   ],
+   "datum": "2026-03-26",
+   "status": "pågående serie",
+   "affisch": "/xIQKtBSUJhlz2Jl9TsXEI0iZMgu.jpg",
+   "bakgrund": "/e9HhOb3o22t89lnpN511GzZE0Fp.jpg",
+   "oversikt": "När en rad rituella mord drabbar Oslo måste en skicklig kommissarie hantera korruption och sina egna demoner och lägga ett svårlöst pussel av ledtrådar för att fånga mördaren.",
+   "team": {
+    "regi": [],
+    "manus": [
+     "Jo Nesbø"
+    ],
+    "skapare": [
+     "Jo Nesbø"
+    ],
+    "medverkande": [
+     "Tobias Santelmann",
      "Joel Kinnaman"
     ]
    },
-   "detaljer": "2026-12-04T13:25:29Z",
-   "lank": "https://www.imdb.com/title/tt51042500/"
-  },
-  {
-   "id": "t:tmdb:92404:tv:300508",
-   "typ": "kommande",
-   "tid": "2026-12-04T13:25:28Z",
-   "person": "tmdb:92404",
-   "titel": "Bishop",
-   "original": "",
-   "media": "serie",
-   "roller": [
-    "som Bishop Graves"
-   ],
-   "datum": "",
-   "status": "planerad",
-   "affisch": "",
-   "bakgrund": "",
-   "oversikt": "Homicide detective Bishop Graves puts all of his skills to the test in the hunt for an elusive killer targeting San Francisco's moneyed class. As this increasingly audacious killer develops a devoted following among the city's powerless, Bishop becomes convinced these murders connect back to SF's most powerful man, his own father, Lincoln Graves",
-   "team": {
-    "regi": [],
-    "manus": [],
-    "skapare": [
-     "Little Marvin",
-     "Tony Saltzman"
-    ],
-    "medverkande": [
-     "Joel Kinnaman",
-     "John Malkovich",
-     "Jennifer Jason Leigh",
-     "Jordana Brewster",
-     "Harry Treadaway",
-     "Xavier Samuel"
-    ]
-   },
-   "detaljer": "2026-12-04T13:25:29Z",
-   "lank": "https://www.imdb.com/title/tt38266508/"
-  },
-  {
-   "id": "t:tmdb:92404:tv:288051",
-   "typ": "kommande",
-   "tid": "2026-12-04T13:25:28Z",
-   "person": "tmdb:92404",
-   "titel": "The Husbands",
-   "original": "",
-   "media": "serie",
-   "roller": [
-    "som Michael"
-   ],
-   "datum": "",
-   "status": "planerad",
-   "affisch": "",
-   "bakgrund": "",
-   "oversikt": "When Lauren returns home to her flat in London late one night, she is greeted at the door by her husband, Michael. There's only one problem — she's never seen this man before in her life. As Lauren tries to puzzle out how she could be married to someone she can't remember meeting, Michael goes to the attic to change a lightbulb and abruptly disappears. …",
-   "team": {
-    "regi": [],
-    "manus": [
-     "Holly Gramazio"
-    ],
-    "skapare": [],
-    "medverkande": [
-     "Juno Temple",
-     "Bob Morley",
-     "Joel Kinnaman",
-     "Daniel Ings",
-     "Fehinti Balogun",
-     "Joe Alwyn"
-    ]
-   },
-   "detaljer": "2026-12-04T13:25:30Z",
-   "lank": "https://www.imdb.com/title/tt36413610/"
-  },
-  {
-   "id": "t:tmdb:525:movie:1814989",
-   "typ": "kommande",
-   "tid": "2026-12-04T13:13:59Z",
-   "person": "tmdb:525",
-   "titel": "Eksik Taraf (Missing Side)",
-   "original": "",
-   "media": "film",
-   "roller": [
-    "foto"
-   ],
-   "datum": "2027-01-10",
-   "status": "under inspelning",
-   "affisch": "",
-   "bakgrund": "",
-   "oversikt": "Three friends plan to go to a football game together, but a small glitch changes the course of the day. As you move through the city, seemingly ordinary things begin to become unsettling, leaving unanswered questions behind.",
-   "team": {
-    "regi": [
-     "Müslüm Yaman"
-    ],
-    "manus": [
-     "Müslüm Yaman"
-    ],
-    "skapare": [],
-    "medverkande": [
-     "Müslüm Yaman",
-     "Muhammet Emin Coşkun",
-     "Melih Buğra Kıraç"
-    ]
-   },
-   "detaljer": "2026-12-04T13:14:00Z",
-   "lank": "https://www.imdb.com/title/tt38265012/"
+   "detaljer": "2026-12-04T13:28:49Z",
+   "lank": "https://www.imdb.com/title/tt31810018/"
   },
   {
    "id": "n:tmdb:525:han kommer alltid att finnas med mig christopher nolan hedrar sin bortgångne sam",
