@@ -55,7 +55,14 @@ def falsk_tmdb(sokvag, **param):
     if delar[0] in ("movie", "tv"):
         tid = int(delar[1])
         return {"status": STATUS.get(tid, "Planned"), "imdb_id": f"tt{tid:07d}",
-                "overview": "" if param.get("language") == "sv-SE" else f"Engelsk text om {tid}"}
+                "overview": "" if param.get("language") == "sv-SE" else f"Engelsk text om {tid}",
+                "backdrop_path": f"/b{tid}.jpg",
+                "created_by": [{"name": "Serieskaparen"}] if delar[0] == "tv" else [],
+                "credits": {"cast": [{"name": "Biroll B", "order": 2}, {"name": "Huvudroll A", "order": 0},
+                                     {"name": "Testa Skådis", "order": 1}],
+                            "crew": [{"job": "Director", "name": "Testa Regissör"},
+                                     {"job": "Screenplay", "name": "Manus M"},
+                                     {"job": "Writer", "name": "Manus M"}]}}
     raise AssertionError(sokvag)
 
 
@@ -73,6 +80,7 @@ z.tmdb = falsk_tmdb
 z.hamta_text = lambda url: NYHETS_RSS if "Sk%C3%A5dis" in url else "<rss><channel></channel></rss>"
 z.skicka_notis = lambda r, t, l="": notiser.append((r, t, l))
 z.time.sleep = lambda s: None
+z.NYHETER_TIMMAR = 0
 
 # 1. Första körningen: baslinje, kommande projekt i flödet, inga notiser
 with open(z.FOLJ_FIL, "w", encoding="utf-8") as f:
@@ -90,12 +98,19 @@ assert kommande["roller"] == ["regi", "manus"], kommande["roller"]
 assert kommande["status"] == "under inspelning"
 assert kommande["oversikt"] == "Engelsk text om 2", "faller tillbaka på engelsk text"
 assert kommande["lank"] == "https://www.imdb.com/title/tt0000002/"
+assert kommande["team"] == {"regi": ["Testa Regissör"], "manus": ["Manus M"], "skapare": [],
+                            "medverkande": ["Huvudroll A", "Testa Skådis", "Biroll B"]}, kommande["team"]
+assert kommande["bakgrund"] == "/b2.jpg"
 ej_hittad = next(p for p in f1["personer"] if p["imdb"] == "nm0000999")
 assert ej_hittad["hittad"] is False
 folj_text = open(z.FOLJ_FIL, encoding="utf-8").read()
 assert "# Testa Regissör" in folj_text and "nm0000202  # Testa Skådis" in folj_text, folj_text
 
-# 2. Andra körningen: ett nytt projekt och en efterregistrerad gammal titel
+# 2. Andra körningen: ett nytt projekt, en efterregistrerad gammal titel och ett ändrat premiärdatum
+nytt_datum = (idag + timedelta(days=300)).strftime("%Y-%m-%d")
+for c in KREDITER[101]["crew"]:
+    if c["id"] == 2:
+        c["release_date"] = nytt_datum
 KREDITER[202]["cast"].append({"media_type": "movie", "id": 20, "title": "Nytt projekt", "release_date": "",
                               "character": "Huvudroll"})
 KREDITER[202]["cast"].append({"media_type": "movie", "id": 21, "title": "Gammal biroll", "release_date": gammalt,
@@ -106,11 +121,21 @@ assert len(notiser) == 1 and notiser[0][0] == "Testa Skådis: Nytt projekt", not
 assert "som Huvudroll" in notiser[0][1] and "planerad" in notiser[0][1]
 assert not any(p["titel"] == "Gammal biroll" for p in f2["poster"])
 assert sum(1 for p in f2["poster"] if p["typ"] == "nyhet") == 2, "samma nyheter läggs inte till igen"
+assert next(p for p in f2["poster"] if p["titel"] == "Kommande film")["datum"] == nytt_datum, "datum uppdateras"
+assert all("vikt" in p for p in f2["poster"] if p["typ"] == "nyhet")
+assert next(p for p in f2["poster"] if p["titel"].startswith("Testa Skådis cast"))["vikt"] == 3
 
-# 3. Tredje körningen utan förändring: inget nytt
+# 3. Tredje körningen utan förändring: inget nytt, och nyheter hämtas inte oftare än var 8:e timme
 notiser.clear()
+z.NYHETER_TIMMAR = 8
+hamtade = []
+gammal_hamta = z.hamta_text
+z.hamta_text = lambda url: hamtade.append(url) or gammal_hamta(url)
 z.bevaka()
 assert notiser == []
+assert hamtade == [], "inga nyhetsanrop inom 8 timmar"
+z.hamta_text = gammal_hamta
+z.NYHETER_TIMMAR = 0
 
 # 4. Ärenden
 assert z.tolka_arende("Följ nm0000303", "https://www.imdb.com/name/nm0000303/") == ("folj", ["nm0000303"])
@@ -140,6 +165,22 @@ assert any("Ny Person" in d.get("body", "") for _, _, d in github_anrop), github
 assert github_anrop[-1] == ("PATCH", "/issues/7", {"state": "closed", "state_reason": "completed"})
 f5 = json.load(open(z.FLODE_FIL))
 assert any(p["titel"] == "Ny serie" and p["media"] == "serie" for p in f5["poster"])
+serie = next(p for p in f5["poster"] if p["titel"] == "Ny serie")
+assert serie["team"]["skapare"] == ["Serieskaparen"]
+
+# 6. Kommande titlar får nya detaljer en gång i veckan
+STATUS[2] = "Post Production"
+z.bevaka()
+assert next(p for p in json.load(open(z.FLODE_FIL))["poster"] if p.get("titel") == "Ny serie")
+tillstand_poster = json.load(open(z.FLODE_FIL))["poster"]
+for p in tillstand_poster:
+    if p.get("typ") != "nyhet":
+        p["detaljer"] = "2000-01-01T00:00:00Z"
+z.spara_json(z.FLODE_FIL, {"uppdaterad": "", "personer": [], "poster": tillstand_poster})
+anrop.clear()
+z.uppdatera_kommande(tillstand_poster, idag.strftime("%Y-%m-%d"), idag)
+assert any(a.startswith("/tv/30") for a in anrop), anrop
+z.uppdatera_kommande(tillstand_poster, idag.strftime("%Y-%m-%d"), idag)
 
 print("Alla tester gick igenom")
 shutil.rmtree(tmp)

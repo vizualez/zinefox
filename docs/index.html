@@ -10,6 +10,7 @@
 <link rel="icon" href="ikon-192.png">
 <link rel="apple-touch-icon" href="ikon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Zinefox">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,144 +18,265 @@
 <style>
 /* VOICE: lugn, personlig och stilren, i samma anda som vizualez.se
    IDEA: en fotografisk portfolio där folket bakom filmerna får samma ro som ett eget arbete
-   PICTURE: affischer och porträtt i full färg, stora och tydliga, flödet är bilden
-   COLOUR and TYPE: vitt, nästan svart och gråtoner, rävorange bara i märket; Manrope; spärrade versaler som etiketter
-   LAYOUT: en luftig spalt, minimal meny, avsnitt som inleds med spärrade etiketter och tunna linjer */
-:root{--bg:#ffffff;--ink:#161616;--mut:#6b6b6b;--fin:#ebebea;--yta:#f4f4f2;--glas:rgba(255,255,255,.86);--rav:#e8561b;--skugga:0 1px 2px rgba(0,0,0,.06),0 10px 28px rgba(0,0,0,.10)}
-@media (prefers-color-scheme:dark){:root{--bg:#0f0f0f;--ink:#f2f2f0;--mut:#9d9d99;--fin:#242423;--yta:#1a1a19;--glas:rgba(15,15,15,.86);--rav:#ff7436;--skugga:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.5)}}
+   PICTURE: en utvald titel med stor bild överst, affischer i full färg, porträtt som runda bilder
+   COLOUR and TYPE: vitt, nästan svart och gråtoner, rävorange bara i märket och som ny-prick; Manrope; spärrade versaler som etiketter
+   LAYOUT: fyra flikar (Nytt, Kommande, Historik, Följer); flikrad nertill på mobil, uppe på stor skärm; två spalter från 1000px */
+:root{--bg:#ffffff;--ink:#161616;--mut:#6b6b6b;--fin:#ebebea;--yta:#f4f4f2;--glas:rgba(255,255,255,.88);--rav:#e8561b;--skugga:0 1px 2px rgba(0,0,0,.06),0 10px 28px rgba(0,0,0,.10);--nav:72px}
+@media (prefers-color-scheme:dark){:root{--bg:#0f0f0f;--ink:#f2f2f0;--mut:#9d9d99;--fin:#242423;--yta:#1a1a19;--glas:rgba(15,15,15,.88);--rav:#ff7436;--skugga:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.5)}}
 *{box-sizing:border-box;min-width:0}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,-apple-system,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom);-webkit-font-smoothing:antialiased}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 24px)}
 a{color:inherit}
 button,input{font:inherit;color:inherit}
-.sida{max-width:760px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left))}
-.etikett{font-size:11.5px;line-height:1.4;font-weight:700;letter-spacing:.3em;text-transform:uppercase}
-.topp{position:sticky;top:0;z-index:5;background:var(--glas);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--fin);padding-top:env(safe-area-inset-top)}
-.rad1{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
-.logga{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:14px;font-weight:800;letter-spacing:.32em}
-.logga svg{width:26px;height:26px;flex:none}
-.flikar{display:flex;gap:18px}
-.flikar a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-size:14px;font-weight:600;color:var(--mut);position:relative}
-.flikar a[aria-current=page]{color:var(--ink)}
-.flikar a[aria-current=page]::after{content:"";position:absolute;left:0;right:0;bottom:8px;height:2px;background:var(--ink);border-radius:1px}
-#antal{margin-left:.25em;font-weight:500}
+img{display:block}
+[hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
-.intro{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin:34px 0 14px}
-.intro h1{margin:0;font-size:clamp(30px,7vw,40px);line-height:1.08;font-weight:800;letter-spacing:-.025em;text-wrap:balance}
+.sida{max-width:1180px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left))}
+.etikett{font-size:11.5px;line-height:1.4;font-weight:700;letter-spacing:.3em;text-transform:uppercase}
+.mut{color:var(--mut)}
+
+/* sidhuvud och flikar */
+.topp{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--fin);padding-top:env(safe-area-inset-top)}
+.rad1{display:flex;align-items:center;gap:24px;min-height:60px}
+.logga{display:flex;align-items:center;gap:9px;text-decoration:none;font-size:13px;font-weight:800;letter-spacing:.28em;flex:none}
+.logga svg{width:24px;height:24px}
+.uppd{margin-left:auto;border:0;background:none;padding:0;min-height:44px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer;white-space:nowrap}
+.flikar{position:fixed;z-index:10;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--glas);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-top:1px solid var(--fin);padding-bottom:env(safe-area-inset-bottom)}
+.flikar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:var(--nav);text-decoration:none;font-size:11.5px;font-weight:700;color:var(--mut);position:relative}
+.flikar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.flikar a[aria-current=page]{color:var(--ink)}
+.flikar .prick{position:absolute;top:14px;left:calc(50% + 10px);width:7px;height:7px;border-radius:50%;background:var(--rav)}
+@media (min-width:760px){
+  body{padding-bottom:40px}
+  .topp{background:var(--glas);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}
+  .flikar{position:static;display:flex;gap:26px;background:none;border:0;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .flikar a{flex-direction:row;height:60px;font-size:14px;font-weight:600;gap:0}
+  .flikar a svg{display:none}
+  .flikar a[aria-current=page]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ink)}
+  .flikar .prick{position:static;margin:0 0 0 6px}
+}
+
+/* rubriker och sektioner */
+.intro{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 18px;margin:32px 0 22px}
+.intro h1{margin:0;font-size:clamp(30px,6vw,44px);line-height:1.06;font-weight:800;letter-spacing:-.03em}
 .rapport{margin:0;font-size:14px;color:var(--mut)}
 .rapport b{color:var(--ink);font-weight:700}
-.uppd{border:0;background:none;padding:0;min-height:44px;font-size:14px;font-weight:600;color:var(--mut);cursor:pointer;text-decoration:underline;text-decoration-color:var(--fin);text-underline-offset:4px}
-.personrad{display:flex;gap:14px;overflow-x:auto;padding:12px 2px 14px;margin:0 -2px;scrollbar-width:none}
-.personrad::-webkit-scrollbar,.chips::-webkit-scrollbar{display:none}
+.sektion{margin:44px 0 0}
+.sekt-rubrik{display:flex;align-items:center;gap:16px;margin:0 0 6px;color:var(--mut)}
+.sekt-rubrik::after{content:"";flex:1;height:1px;background:var(--fin)}
+.sekt-rubrik a{order:2;font-size:13px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink);text-decoration:none;white-space:nowrap}
+.sekt-rubrik a:hover{text-decoration:underline;text-underline-offset:3px}
+.nytt-grid{display:grid;gap:0 56px}
+@media (min-width:600px){.hero-bild{aspect-ratio:2.2/1}}
+@media (min-width:1000px){.nytt-grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.nytt-grid aside>.sektion:first-child{margin-top:0}}
+
+/* utvald */
+.hero{border-radius:16px;overflow:hidden;background:var(--yta)}
+.hero-bild{display:block;aspect-ratio:16/9;background:var(--fin)}
+.hero-bild img{width:100%;height:100%;object-fit:cover}
+.hero-text{padding:20px 22px 24px}
+.hero.affischlage{display:grid;grid-template-columns:clamp(104px,28%,170px) minmax(0,1fr);gap:22px;padding:20px;align-items:start}
+.hero.affischlage .hero-text{padding:4px 0 0}
+.hero h2{margin:8px 0 0;font-size:clamp(24px,4.4vw,34px);line-height:1.12;font-weight:800;letter-spacing:-.025em;text-wrap:balance}
+.hero h2 a{text-decoration:none}
+.hero .oversikt{-webkit-line-clamp:4}
+
+/* listposter */
+.post{display:grid;grid-template-columns:72px minmax(0,1fr);gap:18px;padding:20px 0;align-items:start}
+.post+.post{border-top:1px solid var(--fin)}
+.post.nyhet{grid-template-columns:40px minmax(0,1fr);gap:14px}
+.affisch{display:block;width:100%;aspect-ratio:2/3;border-radius:6px;background:var(--yta);box-shadow:var(--skugga);overflow:hidden;transition:transform .25s ease}
+a.affisch:hover{transform:translateY(-2px)}
+.affisch img{width:100%;height:100%;object-fit:cover}
+.affisch.tom{display:grid;place-items:center;box-shadow:none;border:1px solid var(--fin);color:var(--mut)}
+.affisch.tom svg{width:26px;height:26px;opacity:.5}
+.kicker{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:2px 0 6px;color:var(--mut)}
+.ny{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+.ny::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--rav)}
+h3{margin:0;font-size:19px;line-height:1.28;font-weight:800;letter-spacing:-.012em;text-wrap:balance}
+h3 a{text-decoration:none}
+h3 a:hover,.hero h2 a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.post.nyhet h3,.ngrupp h3{font-size:16.5px;font-weight:700;line-height:1.38;letter-spacing:-.005em}
+.orig{display:block;font-size:14px;font-weight:500;color:var(--mut);margin-top:3px;letter-spacing:0}
+.vem{margin:7px 0 0;font-size:15px;line-height:1.5}
+.namn{border:0;background:none;padding:0;font-weight:700;cursor:pointer;color:var(--ink);text-align:left}
+.namn:hover{text-decoration:underline;text-underline-offset:3px}
+.meta{margin:4px 0 0;font-size:14px;color:var(--mut)}
+.meta span{white-space:nowrap}
+.oversikt{margin:10px 0 0;font-size:15px;line-height:1.6;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:64ch}
+
+/* team: regi, manus och medverkande */
+.team{display:grid;gap:3px;margin:12px 0 0;font-size:14.5px;line-height:1.5}
+.team div{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:baseline}
+.team dt{color:var(--mut);font-size:10px}
+.team dd{margin:0}
+.team .liten{font-size:13.5px;color:var(--mut)}
+.hero .team{font-size:15.5px;margin-top:16px;padding-top:14px;border-top:1px solid var(--fin)}
+.kort .team{margin-top:6px;font-size:13px}
+.kort .team div{display:block}
+.kort .team dt,.kort .team dd{display:inline}
+.kort .team dt{font-size:9.5px;margin-right:8px}
+
+/* snart-rad */
+.rad-scroll{display:grid;grid-auto-flow:column;grid-auto-columns:132px;gap:18px;overflow-x:auto;padding:14px 2px 8px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.rad-scroll::-webkit-scrollbar{display:none}
+.rad-scroll .kort{scroll-snap-align:start}
+
+/* nyheter per person */
+.ngrupp{padding:18px 0}
+.ngrupp+.ngrupp{border-top:1px solid var(--fin)}
+.ngrupp-topp{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.ngrupp-topp .mini{width:36px;height:36px;flex:none}
+.ngrupp-topp .antal{display:block;font-size:13px;color:var(--mut);line-height:1.3}
+.ngrupp details{margin-top:8px}
+.ngrupp summary{display:inline-flex;align-items:center;min-height:40px;cursor:pointer;font-size:14px;font-weight:700;list-style:none}
+.ngrupp summary::-webkit-details-marker{display:none}
+.ngrupp summary::after{content:"";width:7px;height:7px;margin-left:10px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+.ngrupp details[open] summary::after{transform:rotate(225deg) translateY(-1px)}
+.ngrupp ul{list-style:none;margin:4px 0 0;padding:0 0 0 14px;border-left:2px solid var(--fin)}
+.ngrupp li{padding:8px 0}
+.ngrupp li a{font-weight:600;text-decoration:none;font-size:15px;line-height:1.4}
+.ngrupp li a:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* kort och kalender */
+.kortgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:30px 20px;padding:16px 0 8px}
+@media (min-width:760px){.kortgrid{grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:36px 26px}}
+.kort .affisch{margin-bottom:12px}
+.kort .datum{margin:0 0 4px;color:var(--mut);font-size:10.5px}
+.kort h3{font-size:16px;line-height:1.3}
+.kort .vem{font-size:13.5px;margin-top:4px;color:var(--mut)}
+
+/* reglage */
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px;margin:0 0 6px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--yta);font-weight:600;font-size:14px;cursor:pointer;color:var(--mut)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mer{display:flex;justify-content:center;margin:26px 0 0}
+.knapp{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 26px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none;font-size:15px;cursor:pointer;transition:opacity .2s;white-space:nowrap}
+.knapp:hover{opacity:.85}
+.knapp.ljus{background:var(--yta);color:var(--ink)}
+.knapp[aria-disabled=true]{opacity:.25;pointer-events:none}
+
+/* historik med personlista */
+.hist{display:grid;gap:0 56px}
+.personer{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:none}
+.personer::-webkit-scrollbar{display:none}
 .pers{flex:none;width:68px;border:0;background:none;padding:0;cursor:pointer;text-align:center;font-size:12px;line-height:1.3;color:var(--mut);font-weight:600}
 .ring{display:block;width:60px;height:60px;margin:0 auto 7px;border-radius:50%;padding:3px;box-shadow:0 0 0 1px var(--fin)}
 .pers[aria-pressed=true]{color:var(--ink)}
 .pers[aria-pressed=true] .ring{box-shadow:0 0 0 2px var(--ink)}
-.port{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;background:var(--yta)}
-.port.tom{display:grid;place-items:center;font-size:15px;font-weight:800;letter-spacing:.04em;color:var(--mut)}
-.chips{display:flex;gap:8px;margin:2px 0 6px;overflow-x:auto;scrollbar-width:none;padding:2px}
-.chip{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--yta);font-weight:600;font-size:14px;cursor:pointer;color:var(--mut)}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.dag{display:flex;align-items:center;gap:16px;margin:40px 0 4px;color:var(--mut)}
-.dag::after{content:"";flex:1;height:1px;background:var(--fin)}
-.post{display:grid;grid-template-columns:96px minmax(0,1fr);gap:20px;padding:22px 0;align-items:start}
-.post+.post{border-top:1px solid var(--fin)}
-.post.nyhet{grid-template-columns:44px minmax(0,1fr);gap:16px}
-.affisch{display:block;width:96px;aspect-ratio:2/3;border-radius:6px;background:var(--yta);box-shadow:var(--skugga);overflow:hidden;transition:transform .25s ease}
-.affisch:hover{transform:translateY(-2px)}
-.affisch img{width:100%;height:100%;object-fit:cover;display:block}
-.affisch.tom{display:grid;place-items:center;text-decoration:none;box-shadow:none;border:1px solid var(--fin)}
-.affisch.tom svg{width:28px;height:28px;opacity:.35}
-.mini{display:block;width:44px;height:44px}
-.kicker{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:2px 0 8px;color:var(--mut)}
-.ny{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
-.ny::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--rav)}
-.post h3{margin:0;font-size:21px;line-height:1.25;font-weight:800;letter-spacing:-.015em;text-wrap:balance}
-.post.nyhet h3{font-size:17px;font-weight:700;line-height:1.35;letter-spacing:-.005em}
-.post h3 a{text-decoration:none}
-.post h3 a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
-.orig{display:block;font-size:14px;font-weight:500;color:var(--mut);margin-top:3px;letter-spacing:0}
-.vem{margin:8px 0 0;font-size:15px}
-.namn{border:0;background:none;padding:0;font-weight:700;cursor:pointer}
-.namn:hover{text-decoration:underline;text-underline-offset:3px}
-.meta{margin:4px 0 0;font-size:14px;color:var(--mut)}
-.meta span{white-space:nowrap}
-.oversikt{margin:10px 0 0;font-size:15px;line-height:1.6;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:62ch}
-.tomt{padding:56px 0 24px}
-.tomt h2{margin:0 0 10px;font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.02em}
-.tomt p{margin:0 0 22px;color:var(--mut);max-width:46ch}
-.knapp{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 26px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none;font-size:15px;cursor:pointer;transition:opacity .2s}
-.knapp:hover{opacity:.85}
-.knapp[aria-disabled=true]{opacity:.25;pointer-events:none}
-.foljare{list-style:none;margin:8px 0 0;padding:0}
-.foljare li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:18px;align-items:center;padding:18px 0}
-.foljare li+li{border-top:1px solid var(--fin)}
-.foljare .ring{width:72px;height:72px;margin:0}
-.foljare h3{margin:0;font-size:19px;font-weight:800;letter-spacing:-.01em}
-.foljare p{margin:2px 0 0;font-size:14px;color:var(--mut)}
-.lankar{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:2px}
-.lank{display:inline-flex;align-items:center;min-height:40px;border:0;background:none;padding:0;font-size:14px;font-weight:700;cursor:pointer;text-decoration:underline;text-decoration-color:var(--fin);text-underline-offset:4px}
-.lank.dampad{color:var(--mut);font-weight:600}
-.form{margin:4px 0 8px}
-.form label{display:block;font-weight:700;font-size:15px;margin:26px 0 8px}
-.form input{width:100%;min-height:54px;padding:0 16px;font-size:16px;border:1px solid var(--fin);background:var(--yta);border-radius:12px;transition:border-color .2s,background .2s}
-.form input:focus{outline:none;border-color:var(--ink);background:var(--bg)}
-.hint{min-height:24px;margin:10px 0 18px;font-size:14px;color:var(--mut)}
+.port{width:100%;height:100%;border-radius:50%;object-fit:cover;background:var(--yta)}
+.port.tom{display:grid;place-items:center;font-size:14px;font-weight:800;letter-spacing:.04em;color:var(--mut)}
+.mini{display:block;width:40px;height:40px}
+@media (min-width:1000px){
+  .hist{grid-template-columns:230px minmax(0,1fr)}
+  .hist-sida{position:sticky;top:84px;align-self:start;max-height:calc(100vh - 100px);overflow-y:auto;scrollbar-width:thin}
+  .personer{flex-direction:column;gap:2px;overflow:visible;padding:8px 0}
+  .pers{width:auto;display:flex;align-items:center;gap:12px;text-align:left;font-size:14px;padding:5px 8px;border-radius:10px;min-height:44px}
+  .pers:hover{background:var(--yta)}
+  .pers .ring{width:34px;height:34px;margin:0;padding:2px;flex:none}
+  .pers[aria-pressed=true]{background:var(--yta)}
+  .pers[aria-pressed=true] .ring{box-shadow:0 0 0 1px var(--ink)}
+  .pers .port.tom{font-size:10px}
+}
+
+/* följer */
+.foljform{display:grid;gap:10px;max-width:640px}
+.foljrad{display:flex;gap:10px}
+.foljform input,.sok{flex:1;width:100%;min-height:52px;padding:0 16px;font-size:16px;border:1px solid var(--fin);background:var(--yta);border-radius:12px;transition:border-color .2s,background .2s}
+.sok{max-width:640px;margin:10px 0 4px}
+.foljform input:focus,.sok:focus{outline:none;border-color:var(--ink);background:var(--bg)}
+.hint{min-height:22px;margin:0;font-size:14px;color:var(--mut)}
 .hint.fel{color:var(--ink);font-weight:600}
-.steg{margin:40px 0 0;padding:0;list-style:none;counter-reset:s}
-.steg li{counter-increment:s;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--fin);color:var(--mut);font-size:15px}
-.steg li::before{content:"0" counter(s);font-size:12px;font-weight:700;letter-spacing:.2em;color:var(--ink);padding-top:3px}
-footer{margin:64px 0 32px;padding-top:18px;border-top:1px solid var(--fin);font-size:12.5px;line-height:1.6;color:var(--mut)}
-@media (max-width:460px){.logga{font-size:13px;letter-spacing:.22em;gap:8px}.logga svg{width:22px;height:22px}.flikar{gap:16px}.post{grid-template-columns:80px minmax(0,1fr);gap:16px}.affisch{width:80px}.post h3{font-size:19px}}
-@media (prefers-reduced-motion:no-preference){#lista .post{animation:in .45s ease-out both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+.foljare{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 40px}
+.foljare li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--fin)}
+.foljare .ring{width:64px;height:64px;margin:0}
+.foljare h3{font-size:17px}
+.foljare p{margin:1px 0 0;font-size:13.5px;color:var(--mut)}
+.lankar{display:flex;flex-wrap:wrap;gap:0 16px}
+.lank{display:inline-flex;align-items:center;min-height:40px;border:0;background:none;padding:0;font-size:13.5px;font-weight:700;cursor:pointer;text-decoration:underline;text-decoration-color:var(--fin);text-underline-offset:4px}
+.lank.dampad{color:var(--mut);font-weight:600}
+.steg-ruta summary{list-style:none}
+.steg-ruta summary::-webkit-details-marker{display:none}
+.steg{margin:8px 0 0;padding:0;list-style:none;counter-reset:s;max-width:640px}
+.steg li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;padding:9px 0;color:var(--mut);font-size:14px}
+.steg li::before{content:"0" counter(s);font-size:11px;font-weight:700;letter-spacing:.2em;color:var(--ink);padding-top:3px}
+
+.tomt{padding:40px 0 16px;max-width:520px}
+.tomt h2{margin:0 0 10px;font-size:26px;line-height:1.15;font-weight:800;letter-spacing:-.02em}
+.tomt p{margin:0 0 22px;color:var(--mut)}
+footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-size:12.5px;line-height:1.6;color:var(--mut)}
+@media (max-width:600px){.post .oversikt{-webkit-line-clamp:2}}
+@media (max-width:420px){.post{grid-template-columns:64px minmax(0,1fr);gap:15px}h3{font-size:18px}.hero-text{padding:18px 18px 22px}.foljare{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:no-preference){main>section:not([hidden]){animation:in .35s ease-out both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 </style>
 </head>
 <body>
 <header class="topp">
   <div class="sida rad1">
-    <a class="logga" href="#flode" aria-label="Zinefox, till flödet">
+    <a class="logga" href="#nytt" aria-label="Zinefox, till Nytt">
       <svg viewBox="0 0 32 32" aria-hidden="true"><polygon points="2,3 11,10 21,10 30,3 27,18 16,30 5,18" fill="#e8561b"/><polygon points="5,18 16,22.5 27,18 16,30" fill="#fff"/><circle cx="16" cy="27.4" r="1.9" fill="#161616"/><ellipse cx="11.4" cy="15.2" rx="1.3" ry="1.6" fill="#161616"/><ellipse cx="20.6" cy="15.2" rx="1.3" ry="1.6" fill="#161616"/></svg>
       <span>ZINEFOX</span>
     </a>
     <nav class="flikar" aria-label="Vyer">
-      <a href="#flode" id="f-flode">Flöde</a>
-      <a href="#foljer" id="f-foljer">Följer<span id="antal"></span></a>
-      <a href="#folj" id="f-folj">Följ ny</a>
+      <a href="#nytt" id="f-nytt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.1 5.4L19.5 10l-5.4 2.1L12 17.5l-2.1-5.4L4.5 10l5.4-1.6z"/><path d="M18.5 16.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>Nytt<span class="prick" id="prick" hidden></span></a>
+      <a href="#kommande" id="f-kommande"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Kommande</a>
+      <a href="#historik" id="f-historik"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Historik</a>
+      <a href="#foljer" id="f-foljer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/></svg>Följer</a>
     </nav>
+    <button class="uppd" id="uppd" type="button" title="Hämta flödet igen">Hämtar…</button>
   </div>
 </header>
 
 <main class="sida">
-  <section id="v-flode">
-    <div class="intro">
-      <h1>Senaste</h1>
-      <p class="rapport"><span id="rapport"></span> <button class="uppd" id="uppd" type="button">Hämtar…</button></p>
+  <section id="v-nytt">
+    <div class="intro"><h1>Nytt</h1><p class="rapport" id="rapport-nytt"></p></div>
+    <div id="nytt"><p class="rapport">Hämtar flödet…</p></div>
+  </section>
+
+  <section id="v-kommande" hidden>
+    <div class="intro"><h1>Kommande</h1><p class="rapport" id="rapport-kommande"></p></div>
+    <div class="chips" id="chips-kommande" role="group" aria-label="Film eller serie"></div>
+    <div id="kommande"></div>
+  </section>
+
+  <section id="v-historik" hidden>
+    <div class="intro"><h1>Historik</h1><p class="rapport" id="rapport-historik"></p></div>
+    <div class="hist">
+      <div class="hist-sida">
+        <p class="etikett mut" style="margin:0">Personer</p>
+        <div class="personer" id="personer" role="group" aria-label="Visa en person"></div>
+      </div>
+      <div>
+        <div class="chips" id="chips-historik" role="group" aria-label="Typ av inlägg"></div>
+        <div id="historik"></div>
+      </div>
     </div>
-    <p class="etikett" style="margin:0;color:var(--mut)">Personer</p>
-    <div class="personrad" id="personrad" role="group" aria-label="Visa en person"></div>
-    <div class="chips" id="chips" role="group" aria-label="Typ av inlägg"></div>
-    <div id="lista"><p class="rapport">Hämtar flödet…</p></div>
   </section>
 
   <section id="v-foljer" hidden>
-    <div class="intro"><h1>Följer</h1></div>
-    <ul class="foljare" id="foljare"></ul>
-  </section>
-
-  <section id="v-folj" hidden>
-    <div class="intro"><h1>Följ någon ny</h1></div>
-    <form class="form" id="form">
-      <p class="rapport">Skådespelare, regissörer, manusförfattare, fotografer. Alla som har en sida på IMDb.</p>
-      <label for="imdb">Länk till personens IMDb-sida</label>
-      <input id="imdb" type="url" inputmode="url" autocomplete="off" placeholder="https://www.imdb.com/name/nm0898288/">
+    <div class="intro"><h1>Följer</h1><p class="rapport" id="rapport-foljer"></p></div>
+    <form class="foljform" id="form">
+      <label class="etikett mut" for="imdb">Följ någon ny</label>
+      <div class="foljrad">
+        <input id="imdb" type="url" inputmode="url" autocomplete="off" placeholder="Klistra in en IMDb-länk">
+        <a class="knapp" id="foljknapp" href="#" aria-disabled="true" target="_blank" rel="noopener">Följ</a>
+      </div>
       <p class="hint" id="hint" aria-live="polite"></p>
-      <a class="knapp" id="foljknapp" href="#" aria-disabled="true" target="_blank" rel="noopener">Följ</a>
     </form>
-    <ol class="steg">
-      <li>Öppna personen i IMDb-appen eller på imdb.com och kopiera länken.</li>
-      <li>Klistra in den här och tryck Följ. GitHub öppnas med ett färdigt ärende.</li>
-      <li>Skicka ärendet. Roboten lägger till personen och svarar inom någon minut, sedan dyker kommande projekt upp i flödet.</li>
-    </ol>
+    <details class="steg-ruta">
+      <summary class="lank">Så fungerar det</summary>
+      <ol class="steg">
+        <li>Öppna personen i IMDb-appen eller på imdb.com och kopiera länken.</li>
+        <li>Klistra in den här och tryck Följ. GitHub öppnas med ett färdigt ärende.</li>
+        <li>Skicka ärendet. Roboten lägger till personen inom någon minut, och kommande projekt dyker upp under Kommande.</li>
+      </ol>
+    </details>
+    <div class="sektion">
+      <p class="sekt-rubrik etikett"><span id="foljer-rubrik">Du följer</span></p>
+      <input class="sok" id="sok" type="search" placeholder="Sök bland dem du följer" autocomplete="off" hidden>
+      <ul class="foljare" id="foljare"></ul>
+    </div>
   </section>
 
   <footer>
@@ -166,10 +288,13 @@ footer{margin:64px 0 32px;padding-top:18px;border-top:1px solid var(--fin);font-
 {
   const BILD = 'https://image.tmdb.org/t/p/';
   const NM = /\bnm\d{5,10}\b/;
+  const SLAPPTA = ['släppt', 'avslutad', 'inställd'];
+  const VYER = ['nytt', 'kommande', 'historik', 'foljer'];
+  const ALIAS = {flode: 'nytt', folj: 'foljer'};
+  const KICKER = {projekt: 'Nytt projekt', kommande: 'Kommande', nyhet: 'Nyhet'};
+  const FILM = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 9h18M3 15h18M8 5v4M16 5v4M8 15v4M16 15v4" stroke="currentColor" stroke-width="1.6"/></svg>';
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const TYPER = [['alla','Allt'],['projekt','Projekt'],['kommande','Kommande'],['nyhet','Nyheter']];
-  const KICKER = {projekt:'Nytt projekt', kommande:'Kommande', nyhet:'Nyhet'};
 
   let agare = '', repo = '';
   if (location.hostname.endsWith('.github.io')) {
@@ -180,114 +305,245 @@ footer{margin:64px 0 32px;padding-top:18px;border-top:1px solid var(--fin);font-
     ? `https://github.com/${agare}/${repo}/issues/new?title=${encodeURIComponent(titel)}&body=${encodeURIComponent(text)}`
     : '';
 
-  const st = {data: null, typ: 'alla', person: '', senast: null, nya: new Set()};
+  const st = {data: null, senast: null, nya: new Set(), hist: {typ: 'alla', person: '', antal: 50}, kom: 'alla', allaNyheter: false, sok: ''};
   try { st.senast = localStorage.getItem('zinefox-senast'); } catch (e) {}
 
-  const lokalDag = iso => new Date(iso).toLocaleDateString('sv-SE');
+  /* ---------- hjälp ---------- */
+  const idag = () => new Date().toLocaleDateString('sv-SE');
+  const dagarSedan = iso => (Date.now() - new Date(iso)) / 864e5;
+  const titelNyckel = p => p.id.split(':').slice(2).join(':');
+  const arKommande = p => p.typ !== 'nyhet' && (!p.datum || p.datum >= idag()) && !SLAPPTA.includes(p.status);
+  const poster = () => st.data?.poster || [];
+  const personer = () => st.data?.personer || [];
+  const person = nm => personer().find(p => p.imdb === nm) || {imdb: nm, namn: nm};
+  const plural = (n, en, fler) => `${n} ${n === 1 ? en : fler}`;
+
   function dagRubrik(iso) {
-    const d = new Date(iso), idag = new Date();
-    const igar = new Date(); igar.setDate(idag.getDate() - 1);
-    if (lokalDag(iso) === idag.toLocaleDateString('sv-SE')) return 'Idag';
-    if (lokalDag(iso) === igar.toLocaleDateString('sv-SE')) return 'Igår';
-    const opt = {weekday:'long', day:'numeric', month:'long'};
-    if (d.getFullYear() !== idag.getFullYear()) opt.year = 'numeric';
+    const d = new Date(iso), nu = new Date(), igar = new Date();
+    igar.setDate(nu.getDate() - 1);
+    const dag = d.toLocaleDateString('sv-SE');
+    if (dag === nu.toLocaleDateString('sv-SE')) return 'Idag';
+    if (dag === igar.toLocaleDateString('sv-SE')) return 'Igår';
+    const opt = {weekday: 'long', day: 'numeric', month: 'long'};
+    if (d.getFullYear() !== nu.getFullYear()) opt.year = 'numeric';
     return d.toLocaleDateString('sv-SE', opt);
   }
   function sedan(iso) {
     const s = (Date.now() - new Date(iso)) / 1000;
-    const rtf = new Intl.RelativeTimeFormat('sv', {numeric:'auto'});
+    const rtf = new Intl.RelativeTimeFormat('sv', {numeric: 'auto'});
     if (s < 3600) return rtf.format(-Math.max(1, Math.round(s / 60)), 'minute');
     if (s < 86400) return rtf.format(-Math.round(s / 3600), 'hour');
     return rtf.format(-Math.round(s / 86400), 'day');
   }
-  function datumText(datum) {
+  function datumText(datum, kort) {
     if (!datum) return '';
     const d = new Date(datum + 'T12:00:00');
     if (isNaN(d)) return datum;
-    const txt = d.toLocaleDateString('sv-SE', {day:'numeric', month:'short', year:'numeric'});
+    if (kort) return d.toLocaleDateString('sv-SE', {day: 'numeric', month: 'long'});
+    const txt = d.toLocaleDateString('sv-SE', {day: 'numeric', month: 'short', year: 'numeric'});
     return d > new Date() ? 'premiär ' + txt : txt;
   }
-  const person = nm => (st.data?.personer || []).find(p => p.imdb === nm) || {imdb: nm, namn: nm};
-  function portratt(p, klass = '') {
-    if (p.bild) return `<img class="port ${klass}" src="${BILD}w185${esc(p.bild)}" alt="" loading="lazy">`;
-    const init = !p.namn || NM.test(p.namn) ? '?' : p.namn.split(' ').map(x => x[0]).join('').slice(0, 2);
-    return `<span class="port tom ${klass}">${esc(init)}</span>`;
+  function gruppera(lista) {
+    const m = new Map();
+    for (const p of lista) {
+      const k = titelNyckel(p);
+      let g = m.get(k);
+      if (!g) { g = {...p, folk: [], ny: false}; m.set(k, g); }
+      g.folk.push({person: p.person, roller: p.roller || []});
+      if (st.nya.has(p.id)) g.ny = true;
+      if (p.tid > g.tid) g.tid = p.tid;
+      for (const f of ['bakgrund', 'affisch', 'oversikt', 'status', 'team']) if (!g[f] && p[f]) g[f] = p[f];
+    }
+    return [...m.values()];
   }
 
-  function titelPost(p) {
-    const vem = person(p.person);
-    const meta = [p.media, datumText(p.datum), p.status].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(' · ');
-    const affisch = p.affisch
-      ? `<a class="affisch" href="${esc(p.lank)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${BILD}w185${esc(p.affisch)}" alt="" loading="lazy"></a>`
-      : `<a class="affisch tom" href="${esc(p.lank)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 9h18M3 15h18M8 5v4M16 5v4M8 15v4M16 15v4" stroke="currentColor" stroke-width="1.6"/></svg></a>`;
-    const ny = st.nya.has(p.id);
-    return `<article class="post">${affisch}<div>
-      <p class="kicker etikett">${ny ? '<span class="ny">Ny</span>' : ''}<span>${KICKER[p.typ] || ''}</span></p>
-      <h3><a href="${esc(p.lank)}" target="_blank" rel="noopener">${esc(p.titel)}</a>${p.original ? `<span class="orig">${esc(p.original)}</span>` : ''}</h3>
-      <p class="vem"><button class="namn" type="button" data-person="${esc(vem.imdb)}">${esc(vem.namn)}</button>${p.roller?.length ? ', ' + esc(p.roller.join(', ')) : ''}</p>
-      ${meta ? `<p class="meta">${meta}</p>` : ''}
-      ${p.oversikt ? `<p class="oversikt">${esc(p.oversikt)}</p>` : ''}
+  /* ---------- byggstenar ---------- */
+  function portratt(p) {
+    if (p.bild) return `<img class="port" src="${BILD}w185${esc(p.bild)}" alt="" loading="lazy">`;
+    const init = !p.namn || NM.test(p.namn) ? '?' : p.namn.split(' ').map(x => x[0]).join('').slice(0, 2);
+    return `<span class="port tom">${esc(init)}</span>`;
+  }
+  function affisch(p, storlek = 'w342') {
+    return p.affisch
+      ? `<a class="affisch" href="${esc(p.lank)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${BILD}${storlek}${esc(p.affisch)}" alt="" loading="lazy"></a>`
+      : `<a class="affisch tom" href="${esc(p.lank)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">${FILM}</a>`;
+  }
+  const namnKnapp = nm => `<button class="namn" type="button" data-person="${esc(nm)}">${esc(person(nm).namn)}</button>`;
+  const folkText = g => g.folk.map(f => namnKnapp(f.person) + (f.roller.length ? ', ' + esc(f.roller.join(', ')) : '')).join(' · ');
+  const metaText = g => [g.media, datumText(g.datum), g.status].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(' · ');
+  const kicker = (ny, text) => `<p class="kicker etikett">${ny ? '<span class="ny">Ny</span>' : ''}<span>${esc(text)}</span></p>`;
+  const ARSKADIS = r => r.startsWith('som ') || r === 'skådespelare';
+  function teamHtml(g, lage) {
+    const t = g.team || {};
+    const egna = new Set(g.folk.map(f => person(f.person).namn));
+    const skadis = g.folk.some(f => f.roller.some(ARSKADIS));
+    const rad = (etikett, namn, liten) => {
+      const n = (namn || []).filter(x => !egna.has(x));
+      return n.length ? `<div${liten ? ' class="liten"' : ''}><dt class="etikett">${etikett}</dt><dd>${esc(n.join(', '))}</dd></div>` : '';
+    };
+    const skapare = rad('Skapad av', t.skapare);
+    let html;
+    if (lage === 'kort') {
+      html = skadis ? (t.regi?.length ? rad('Regi', t.regi.slice(0, 2), true) : rad('Skapad av', (t.skapare || []).slice(0, 2), true))
+                    : rad('Med', (t.medverkande || []).slice(0, 2), true);
+    } else if (skadis) {
+      html = rad('Regi', t.regi) + skapare + rad('Manus', t.manus) + rad('Med', (t.medverkande || []).slice(0, lage === 'stor' ? 6 : 4), true);
+    } else {
+      html = rad('Med', (t.medverkande || []).slice(0, lage === 'stor' ? 6 : 4)) + (g.folk.some(f => f.roller.includes('regi')) ? '' : rad('Regi', t.regi)) + skapare + rad('Manus', t.manus, true);
+    }
+    return html ? `<dl class="team">${html}</dl>` : '';
+  }
+  const titelRubrik = g => `<a href="${esc(g.lank)}" target="_blank" rel="noopener">${esc(g.titel)}</a>${g.original ? `<span class="orig">${esc(g.original)}</span>` : ''}`;
+
+  function titelPost(g) {
+    return `<article class="post">${affisch(g, 'w185')}<div>
+      ${kicker(g.ny, KICKER[g.typ] || '')}
+      <h3>${titelRubrik(g)}</h3>
+      <p class="vem">${folkText(g)}</p>
+      ${metaText(g) ? `<p class="meta">${metaText(g)}</p>` : ''}
+      ${g.oversikt ? `<p class="oversikt">${esc(g.oversikt)}</p>` : ''}
+      ${teamHtml(g)}
     </div></article>`;
   }
   function nyhetPost(p) {
     const vem = person(p.person);
-    const ny = st.nya.has(p.id);
     return `<article class="post nyhet"><span class="mini">${portratt(vem)}</span><div>
-      <p class="kicker etikett">${ny ? '<span class="ny">Ny</span>' : ''}<span>Nyhet</span></p>
+      ${kicker(st.nya.has(p.id), 'Nyhet')}
       <h3><a href="${esc(p.lank)}" target="_blank" rel="noopener">${esc(p.titel)}</a></h3>
-      <p class="meta"><button class="namn" type="button" data-person="${esc(vem.imdb)}" style="color:var(--ink)">${esc(vem.namn)}</button>${p.kalla ? ' · ' + esc(p.kalla) : ''} · <span>${esc(sedan(p.tid))}</span></p>
+      <p class="meta">${namnKnapp(p.person)}${p.kalla ? ' · ' + esc(p.kalla) : ''} · <span>${esc(sedan(p.tid))}</span></p>
     </div></article>`;
   }
-
-  function ritaFlode() {
-    const d = st.data;
-    const personer = d.personer || [];
-    $('antal').textContent = personer.length ? String(personer.length) : '';
-    if (!personer.length) {
-      $('rapport').textContent = '';
-      $('personrad').innerHTML = $('chips').innerHTML = '';
-      $('lista').innerHTML = `<div class="tomt"><h2>Du följer ingen än</h2><p>Lägg till en skådespelare eller regissör med en länk från IMDb, så samlar Zinefox deras nya projekt och nyheter här.</p><a class="knapp" href="#folj">Följ någon</a></div>`;
-      return;
+  function kort(g) {
+    const datum = g.datum ? datumText(g.datum, true) : (g.status || 'datum ej satt');
+    return `<article class="kort">${affisch(g)}
+      <p class="datum etikett">${g.ny ? '<span class="ny">Ny</span> ' : ''}${esc(datum)}</p>
+      <h3>${titelRubrik(g)}</h3>
+      <p class="vem">${folkText(g)}</p>
+      ${teamHtml(g, 'kort')}
+    </article>`;
+  }
+  function hero(g, etikett) {
+    const text = `<div class="hero-text">
+      ${kicker(g.ny, etikett)}
+      <h2>${titelRubrik(g)}</h2>
+      <p class="vem">${folkText(g)}</p>
+      ${metaText(g) ? `<p class="meta">${metaText(g)}</p>` : ''}
+      ${g.oversikt ? `<p class="oversikt">${esc(g.oversikt)}</p>` : ''}
+      ${teamHtml(g, 'stor')}
+    </div>`;
+    if (g.bakgrund) {
+      return `<article class="hero"><a class="hero-bild" href="${esc(g.lank)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+        <img src="${BILD}w780${esc(g.bakgrund)}" srcset="${BILD}w780${esc(g.bakgrund)} 780w, ${BILD}w1280${esc(g.bakgrund)} 1280w" sizes="(min-width:1000px) 680px, 100vw" alt=""></a>${text}</article>`;
     }
+    return `<article class="hero affischlage">${affisch(g)}${text}</article>`;
+  }
+  const tomt = (rubrik, text, knapp) => `<div class="tomt"><h2>${rubrik}</h2><p>${text}</p>${knapp || ''}</div>`;
+  const foljKnapp = '<a class="knapp" href="#foljer">Följ någon</a>';
+
+  /* ---------- vyer ---------- */
+  function ritaNytt() {
+    const n = personer().length;
     const antalNya = st.nya.size;
-    $('rapport').innerHTML = `Följer <b>${personer.length}</b> ${personer.length === 1 ? 'person' : 'personer'}` +
-      (antalNya ? ` · <b>${antalNya} ${antalNya === 1 ? 'nytt' : 'nya'}</b> sedan senast` : '') + ' ·';
-    $('personrad').innerHTML = `<button class="pers" type="button" data-person="" aria-pressed="${!st.person}"><span class="ring"><span class="port tom" style="font-size:12px">ALLA</span></span>Alla</button>` +
-      personer.map(p => `<button class="pers" type="button" data-person="${esc(p.imdb)}" aria-pressed="${st.person === p.imdb}"><span class="ring">${portratt(p)}</span>${esc(p.namn)}</button>`).join('');
-    $('chips').innerHTML = TYPER.map(([k, t]) => `<button class="chip" type="button" data-typ="${k}" aria-pressed="${st.typ === k}">${t}</button>`).join('');
+    $('rapport-nytt').innerHTML = n ? `Följer <b>${n}</b> ${n === 1 ? 'person' : 'personer'}` + (antalNya ? ` · <b>${antalNya} ${antalNya === 1 ? 'nytt' : 'nya'}</b> sedan senast` : '') : '';
+    if (!n) { $('nytt').innerHTML = tomt('Du följer ingen än', 'Lägg till skådespelare, regissörer och andra från IMDb, så samlar Zinefox deras nya projekt och nyheter här.', foljKnapp); return; }
 
-    const poster = (d.poster || []).filter(p => (st.typ === 'alla' || p.typ === st.typ) && (!st.person || p.person === st.person));
-    if (!poster.length) {
-      const vem = st.person ? person(st.person).namn : '';
-      $('lista').innerHTML = `<div class="tomt"><h2>Inget här än</h2><p>${vem ? esc(vem) + ' har inget i den här vyn ännu.' : 'Inget i den här vyn ännu.'} Roboten kollar var fjärde timme och lägger till nya projekt och nyheter när de dyker upp.</p></div>`;
-      return;
+    const titlar = gruppera(poster().filter(p => p.typ !== 'nyhet'));
+    const nyaTitlar = titlar.filter(g => dagarSedan(g.tid) <= 30).sort((a, b) => b.tid.localeCompare(a.tid));
+    const kommande = titlar.filter(g => arKommande(g) && g.datum).sort((a, b) => a.datum.localeCompare(b.datum));
+    let utvald = nyaTitlar.find(g => g.bakgrund || g.affisch) || nyaTitlar[0];
+    let utvaldEtikett = utvald ? (KICKER[utvald.typ] || 'Nytt projekt') : '';
+    if (!utvald && kommande.length) { utvald = kommande[0]; utvaldEtikett = 'Nästa premiär'; }
+    const ovriga = nyaTitlar.filter(g => g !== utvald);
+    const snart = kommande.filter(g => g !== utvald).slice(0, 8);
+
+    const nyheter = poster().filter(p => p.typ === 'nyhet' && dagarSedan(p.tid) <= 7);
+    const perPerson = new Map();
+    for (const p of nyheter) { if (!perPerson.has(p.person)) perPerson.set(p.person, []); perPerson.get(p.person).push(p); }
+    const grupper = [...perPerson.entries()].map(([nm, lista]) => {
+      lista.sort((a, b) => b.tid.localeCompare(a.tid));
+      const topp = [...lista].sort((a, b) => (b.vikt || 0) - (a.vikt || 0) || b.tid.localeCompare(a.tid))[0];
+      return {nm, lista, topp, tid: lista[0].tid, ny: lista.some(p => st.nya.has(p.id))};
+    }).sort((a, b) => b.tid.localeCompare(a.tid));
+    const visade = st.allaNyheter ? grupper : grupper.slice(0, 8);
+
+    let main = '', aside = '';
+    if (utvald) main += hero(utvald, utvaldEtikett);
+    if (ovriga.length) {
+      main += `<div class="sektion"><p class="sekt-rubrik etikett">Nya projekt <a href="#historik" data-histtyp="projekt">Alla</a></p>${ovriga.slice(0, 6).map(titelPost).join('')}</div>`;
     }
+    if (snart.length) {
+      main += `<div class="sektion"><p class="sekt-rubrik etikett">Snart <a href="#kommande">Hela kalendern</a></p><div class="rad-scroll">${snart.map(kort).join('')}</div></div>`;
+    }
+    if (grupper.length) {
+      aside += `<div class="sektion"><p class="sekt-rubrik etikett">I nyheterna <a href="#historik" data-histtyp="nyhet">Alla</a></p>` + visade.map(g => {
+        const resten = g.lista.filter(p => p !== g.topp);
+        return `<article class="ngrupp">
+          <div class="ngrupp-topp"><span class="mini">${portratt(person(g.nm))}</span><div>${namnKnapp(g.nm)}<span class="antal">${g.ny ? '<span class="ny">ny</span> · ' : ''}${plural(g.lista.length, 'rubrik', 'rubriker')} senaste veckan</span></div></div>
+          <h3><a href="${esc(g.topp.lank)}" target="_blank" rel="noopener">${esc(g.topp.titel)}</a></h3>
+          <p class="meta">${g.topp.kalla ? esc(g.topp.kalla) + ' · ' : ''}<span>${esc(sedan(g.topp.tid))}</span></p>
+          ${resten.length ? `<details><summary>${plural(resten.length, 'rubrik', 'rubriker')} till</summary><ul>${resten.map(p => `<li><a href="${esc(p.lank)}" target="_blank" rel="noopener">${esc(p.titel)}</a><p class="meta">${p.kalla ? esc(p.kalla) + ' · ' : ''}<span>${esc(sedan(p.tid))}</span></p></li>`).join('')}</ul></details>` : ''}
+        </article>`;
+      }).join('') + (grupper.length > visade.length ? `<div class="mer"><button class="knapp ljus" type="button" data-allanyheter>Visa alla ${grupper.length} personer</button></div>` : '') + '</div>';
+    }
+    if (!main && !aside) { $('nytt').innerHTML = tomt('Lugnt just nu', 'Inga nya projekt eller nyheter de senaste dagarna. Roboten kollar var fjärde timme.', '<a class="knapp ljus" href="#historik">Se historiken</a>'); return; }
+    $('nytt').innerHTML = `<div class="nytt-grid"><div>${main || tomt('Inga nya projekt', 'Inget nytt senaste månaden. Nyheterna hittar du här intill.')}</div><aside>${aside}</aside></div>`;
+  }
+
+  function ritaKommande() {
+    const alla = gruppera(poster().filter(arKommande));
+    $('chips-kommande').innerHTML = alla.length ? [['alla', 'Allt'], ['film', 'Filmer'], ['serie', 'Serier']].map(([k, t]) => `<button class="chip" type="button" data-kom="${k}" aria-pressed="${st.kom === k}">${t}</button>`).join('') : '';
+    const lista = alla.filter(g => st.kom === 'alla' || g.media === st.kom);
+    $('rapport-kommande').textContent = alla.length ? plural(lista.length, 'titel', 'titlar') + ' på gång' : '';
+    if (!personer().length) { $('kommande').innerHTML = tomt('Inget på gång än', 'När du följer någon samlas deras kommande filmer och serier här, sorterade efter premiär.', foljKnapp); return; }
+    if (!lista.length) { $('kommande').innerHTML = tomt('Inget på gång', 'Inga kommande titlar just nu.'); return; }
+    const daterade = lista.filter(g => g.datum).sort((a, b) => a.datum.localeCompare(b.datum));
+    const odaterade = lista.filter(g => !g.datum).sort((a, b) => b.tid.localeCompare(a.tid));
+    let html = '', man = '', grupp = [];
+    const tom = () => { if (grupp.length) html += `<div class="sektion"><p class="sekt-rubrik etikett">${esc(man)}</p><div class="kortgrid">${grupp.map(kort).join('')}</div></div>`; grupp = []; };
+    for (const g of daterade) {
+      const m = g.datum.slice(0, 4);
+      if (m !== man) { tom(); man = m; }
+      grupp.push(g);
+    }
+    tom();
+    if (odaterade.length) { man = 'Datum inte satt'; grupp = odaterade; tom(); }
+    $('kommande').innerHTML = html;
+  }
+
+  function ritaHistorik() {
+    const h = st.hist;
+    $('personer').innerHTML = personer().length ? `<button class="pers" type="button" data-hperson="" aria-pressed="${!h.person}"><span class="ring"><span class="port tom">ALLA</span></span>Alla</button>` +
+      personer().map(p => `<button class="pers" type="button" data-hperson="${esc(p.imdb)}" aria-pressed="${h.person === p.imdb}"><span class="ring">${portratt(p)}</span>${esc(p.namn)}</button>`).join('') : '';
+    $('chips-historik').innerHTML = [['alla', 'Allt'], ['projekt', 'Projekt'], ['nyhet', 'Nyheter']].map(([k, t]) => `<button class="chip" type="button" data-histtyp="${k}" aria-pressed="${h.typ === k}">${t}</button>`).join('');
+    const lista = poster().filter(p => (h.typ === 'alla' || (h.typ === 'nyhet' ? p.typ === 'nyhet' : p.typ !== 'nyhet')) && (!h.person || p.person === h.person));
+    $('rapport-historik').textContent = (h.person ? person(h.person).namn + ' · ' : '') + plural(lista.length, 'inlägg', 'inlägg');
+    if (!lista.length) { $('historik').innerHTML = tomt('Inget här än', 'Roboten kollar var fjärde timme och fyller på när något händer.', personer().length ? '' : foljKnapp); return; }
     let html = '', dag = '';
-    for (const p of poster) {
+    for (const p of lista.slice(0, h.antal)) {
       const r = dagRubrik(p.tid);
-      if (r !== dag) { html += `<h2 class="dag etikett">${esc(r)}</h2>`; dag = r; }
-      html += p.typ === 'nyhet' ? nyhetPost(p) : titelPost(p);
+      if (r !== dag) { html += `<p class="sekt-rubrik etikett" style="margin-top:${dag ? 36 : 8}px">${esc(r)}</p>`; dag = r; }
+      html += p.typ === 'nyhet' ? nyhetPost(p) : titelPost({...p, folk: [{person: p.person, roller: p.roller || []}], ny: st.nya.has(p.id)});
     }
-    $('lista').innerHTML = html;
+    if (lista.length > h.antal) html += `<div class="mer"><button class="knapp ljus" type="button" data-fler>Visa fler</button></div>`;
+    $('historik').innerHTML = html;
   }
 
   function ritaFoljer() {
-    const personer = st.data?.personer || [];
-    const poster = st.data?.poster || [];
-    if (!personer.length) {
-      $('foljare').innerHTML = `<li style="display:block"><div class="tomt"><h2>Ingen här än</h2><p>När du följer någon hamnar de i den här listan.</p><a class="knapp" href="#folj">Följ någon</a></div></li>`;
-      return;
-    }
-    $('foljare').innerHTML = personer.map(p => {
-      const egna = poster.filter(x => x.person === p.imdb);
-      const titlar = egna.filter(x => x.typ !== 'nyhet').length, nyheter = egna.length - titlar;
-      const info = p.hittad === false ? 'Finns inte på TMDB än, roboten fortsätter leta'
-        : [p.avdelning, `${titlar} projekt`, `${nyheter} ${nyheter === 1 ? 'nyhet' : 'nyheter'}`].filter(Boolean).join(' · ');
+    const alla = personer();
+    $('rapport-foljer').textContent = alla.length ? plural(alla.length, 'person', 'personer') : '';
+    $('foljer-rubrik').textContent = alla.length ? 'Du följer' : 'Du följer ingen än';
+    $('sok').hidden = alla.length < 12;
+    const q = st.sok.trim().toLowerCase();
+    const lista = q ? alla.filter(p => (p.namn || '').toLowerCase().includes(q)) : alla;
+    $('foljare').innerHTML = lista.map(p => {
+      const egna = poster().filter(x => x.person === p.imdb);
+      const kom = egna.filter(arKommande).length, nyh = egna.filter(x => x.typ === 'nyhet').length;
+      const info = p.hittad === false ? 'Finns inte på TMDB än, roboten fortsätter leta' : [p.avdelning, `${kom} kommande`, plural(nyh, 'nyhet', 'nyheter')].filter(Boolean).join(' · ');
       const sluta = arende(`Sluta följa ${p.imdb}`, `${p.namn}\nhttps://www.imdb.com/name/${p.imdb}/`);
       return `<li><span class="ring">${portratt(p)}</span><div>
         <h3>${esc(p.namn)}</h3><p>${esc(info)}</p>
         <div class="lankar">
-          <button class="lank" type="button" data-visa="${esc(p.imdb)}">Visa i flödet</button>
+          <button class="lank" type="button" data-person="${esc(p.imdb)}">Historik</button>
           <a class="lank" href="https://www.imdb.com/name/${esc(p.imdb)}/" target="_blank" rel="noopener">IMDb</a>
           ${sluta ? `<a class="lank dampad" href="${esc(sluta)}" target="_blank" rel="noopener">Sluta följa</a>` : ''}
         </div></div></li>`;
@@ -296,13 +552,15 @@ footer{margin:64px 0 32px;padding-top:18px;border-top:1px solid var(--fin);font-
 
   function rita() {
     if (!st.data) return;
-    ritaFlode();
-    ritaFoljer();
+    $('prick').hidden = !st.nya.size;
+    ritaNytt(); ritaKommande(); ritaHistorik(); ritaFoljer();
   }
 
   function visaVy() {
-    const vy = ['flode', 'foljer', 'folj'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'flode';
-    for (const v of ['flode', 'foljer', 'folj']) {
+    let vy = location.hash.slice(1);
+    vy = ALIAS[vy] || vy;
+    if (!VYER.includes(vy)) vy = 'nytt';
+    for (const v of VYER) {
       $('v-' + v).hidden = v !== vy;
       if (v === vy) $('f-' + v).setAttribute('aria-current', 'page'); else $('f-' + v).removeAttribute('aria-current');
     }
@@ -328,37 +586,38 @@ footer{margin:64px 0 32px;padding-top:18px;border-top:1px solid var(--fin);font-
     }
     st.data = st.data || {personer: [], poster: []};
     $('uppd').textContent = 'Försök igen';
-    if (!(st.data.personer || []).length) {
-      $('lista').innerHTML = `<div class="tomt"><h2>Inget flöde än</h2><p>Flödet skapas första gången roboten har kört. Följ någon, eller starta roboten under Actions på GitHub.</p><a class="knapp" href="#folj">Följ någon</a></div>`;
-    }
+    rita();
   }
 
   function kollaInmatning() {
     const v = $('imdb').value.trim();
     const m = v.match(NM);
-    const knapp = $('foljknapp');
     let hint = '', fel = false, lank = '';
     if (!v) hint = '';
     else if (!m) { hint = 'Hittar inget nm-nummer i länken. Öppna personen på imdb.com och kopiera adressen därifrån.'; fel = true; }
-    else if ((st.data?.personer || []).some(p => p.imdb === m[0])) { hint = 'Du följer redan ' + person(m[0]).namn + '.'; fel = true; }
+    else if (personer().some(p => p.imdb === m[0])) { hint = 'Du följer redan ' + person(m[0]).namn + '.'; fel = true; }
     else if (!agare) { hint = 'Hittade ' + m[0] + '. Följ-knappen fungerar när sidan ligger på GitHub Pages.'; fel = true; }
     else { hint = 'Hittade ' + m[0] + '. GitHub öppnas, skicka ärendet där.'; lank = arende('Följ ' + m[0], `https://www.imdb.com/name/${m[0]}/\n\nSkicka bara in, Zinefox sköter resten.`); }
     $('hint').textContent = hint;
     $('hint').classList.toggle('fel', fel);
-    knapp.href = lank || '#';
-    knapp.setAttribute('aria-disabled', lank ? 'false' : 'true');
+    $('foljknapp').href = lank || '#';
+    $('foljknapp').setAttribute('aria-disabled', lank ? 'false' : 'true');
   }
 
   document.addEventListener('click', e => {
-    const pers = e.target.closest('[data-person]');
-    const typ = e.target.closest('[data-typ]');
-    const visa = e.target.closest('[data-visa]');
-    if (pers) { st.person = pers.dataset.person === st.person && pers.classList.contains('namn') ? '' : pers.dataset.person; if (location.hash !== '#flode' && location.hash) location.hash = 'flode'; ritaFlode(); window.scrollTo({top: 0}); }
-    else if (typ) { st.typ = typ.dataset.typ; ritaFlode(); }
-    else if (visa) { st.person = visa.dataset.visa; st.typ = 'alla'; location.hash = 'flode'; ritaFlode(); }
+    const t = e.target.closest('[data-person],[data-hperson],[data-histtyp],[data-kom],[data-fler],[data-allanyheter]');
+    if (!t) return;
+    const d = t.dataset;
+    if ('person' in d) { st.hist.person = d.person; st.hist.typ = 'alla'; st.hist.antal = 50; ritaHistorik(); if (location.hash !== '#historik') location.hash = 'historik'; else window.scrollTo(0, 0); }
+    else if ('hperson' in d) { st.hist.person = d.hperson; st.hist.antal = 50; ritaHistorik(); }
+    else if ('histtyp' in d) { st.hist.typ = d.histtyp; st.hist.antal = 50; if (t.tagName === 'A') st.hist.person = ''; ritaHistorik(); }
+    else if ('kom' in d) { st.kom = d.kom; ritaKommande(); }
+    else if ('fler' in d) { st.hist.antal += 50; ritaHistorik(); }
+    else if ('allanyheter' in d) { st.allaNyheter = true; ritaNytt(); }
   });
   $('uppd').addEventListener('click', hamta);
   $('imdb').addEventListener('input', kollaInmatning);
+  $('sok').addEventListener('input', e => { st.sok = e.target.value; ritaFoljer(); });
   $('form').addEventListener('submit', e => { e.preventDefault(); if ($('foljknapp').getAttribute('aria-disabled') === 'false') $('foljknapp').click(); });
   $('foljknapp').addEventListener('click', () => { setTimeout(() => { $('imdb').value = ''; kollaInmatning(); }, 400); });
   window.addEventListener('hashchange', visaVy);

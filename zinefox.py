@@ -32,11 +32,18 @@ TMDB = "https://api.themoviedb.org/3"
 SPRAK = "sv-SE"
 NYHETSKALLOR = [("en-US", "US", "US:en"), ("sv", "SE", "SE:sv")]
 NYHETER_DAGAR = 14
-MAX_NYHETER_PER_KORNING = 4
-MAX_POSTER = 400
+MAX_NYHETER_PER_KORNING = 3
+NYHETER_TIMMAR = 8          # hämta nyheter om en person högst så här ofta
+MAX_TITLAR = 600            # kommande titlar sparas alltid, utöver detta tak
+MAX_NYHETSPOSTER = 250
 MAX_KANDA_NYHETER = 300
 GAMMAL_DAGAR = 365          # titlar äldre än så räknas som efterregistrering, ingen notis
 MAX_NOTISER_STYCKVIS = 5    # fler än så blir en samlad notis
+SLAPPTA = ("släppt", "avslutad", "inställd")
+KANDA_KALLOR = {"variety", "deadline", "the hollywood reporter", "indiewire", "screen daily", "screendaily",
+                "collider", "empire", "the guardian", "the new york times", "vulture", "little white lies",
+                "sight and sound", "bfi", "svt", "svt nyheter", "dagens nyheter", "dn", "svenska dagbladet",
+                "svd", "nöjesguiden", "moviezine", "cineuropa", "the wrap", "thewrap", "ign", "rolling stone"}
 
 NM = re.compile(r"\bnm\d{5,10}\b")
 PRATSHOWER = {10763, 10764, 10767}  # nyheter, dokusåpa, pratshow
@@ -240,8 +247,30 @@ def samla_titlar(credits):
     return titlar
 
 
+def unika(namn, max_antal):
+    ut = []
+    for n in namn:
+        if n and n not in ut:
+            ut.append(n)
+    return ut[:max_antal]
+
+
+def samla_team(d):
+    """Vilka som står bakom och medverkar i en titel: regi, manus, skapare och de största rollerna."""
+    credits = d.get("credits") or {}
+    crew = credits.get("crew") or []
+    cast = sorted(credits.get("cast") or [], key=lambda c: c.get("order", 999))
+    return {
+        "regi": unika([c.get("name") for c in crew if c.get("job") == "Director"], 3),
+        "manus": unika([c.get("name") for c in crew if c.get("job") in ("Screenplay", "Writer", "Teleplay")]
+                       or [c.get("name") for c in crew if c.get("job") in ("Story", "Novel")], 3),
+        "skapare": unika([c.get("name") for c in d.get("created_by") or []], 3),
+        "medverkande": unika([c.get("name") for c in cast], 6),
+    }
+
+
 def titel_detaljer(media, tmdb_id):
-    d = tmdb(f"/{media}/{tmdb_id}", language=SPRAK, append_to_response="external_ids")
+    d = tmdb(f"/{media}/{tmdb_id}", language=SPRAK, append_to_response="external_ids,credits")
     imdb = d.get("imdb_id") or (d.get("external_ids") or {}).get("imdb_id") or ""
     oversikt = (d.get("overview") or "").strip()
     if not oversikt:
@@ -252,7 +281,7 @@ def titel_detaljer(media, tmdb_id):
     if len(oversikt) > 360:
         oversikt = oversikt[:357].rsplit(" ", 1)[0] + " …"
     return {"status": STATUS.get(d.get("status"), (d.get("status") or "").lower()), "imdb": imdb,
-            "oversikt": oversikt}
+            "oversikt": oversikt, "bakgrund": d.get("backdrop_path") or "", "team": samla_team(d)}
 
 
 def ar_kommande(t, idag):
@@ -287,9 +316,49 @@ def titelpost(imdb, t, typ, tid, info):
         "datum": t["datum"],
         "status": info.get("status", ""),
         "affisch": t["affisch"],
+        "bakgrund": info.get("bakgrund", ""),
         "oversikt": info.get("oversikt", ""),
+        "team": info.get("team", {}),
+        "detaljer": iso(nu()),
         "lank": lank,
     }
+
+
+def lank_for(media_kod, tmdb_id, imdb_titel):
+    if imdb_titel:
+        return f"https://www.imdb.com/title/{imdb_titel}/"
+    return f"https://www.themoviedb.org/{media_kod}/{tmdb_id}"
+
+
+def uppdatera_kommande(poster, idag, nu_dt, max_antal=15):
+    """Projekt i tidigt skede får rollista, regi och handling efter hand. Hämta om detaljerna en gång i veckan."""
+    cache, antal = {}, 0
+    for post in sorted(poster, key=lambda x: x.get("detaljer") or ""):
+        if antal >= max_antal or not ar_kommande_post(post, idag):
+            continue
+        try:
+            senast = datetime.strptime(post.get("detaljer") or "", "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+            if nu_dt - senast < timedelta(days=7):
+                continue
+        except ValueError:
+            pass
+        _, _, media_kod, tmdb_id = post["id"].split(":", 3)
+        nyckel = f"{media_kod}:{tmdb_id}"
+        try:
+            if nyckel not in cache:
+                cache[nyckel] = titel_detaljer(media_kod, tmdb_id)
+                antal += 1
+        except RuntimeError as e:
+            print(f"  Kunde inte uppdatera {post.get('titel')}: {e}")
+            continue
+        info = cache[nyckel]
+        for falt in ("status", "oversikt", "bakgrund", "team"):
+            if info.get(falt):
+                post[falt] = info[falt]
+        post["lank"] = lank_for(media_kod, tmdb_id, info.get("imdb"))
+        post["detaljer"] = iso(nu_dt)
+    if antal:
+        print(f"Uppdaterade detaljer för {antal} kommande titlar")
 
 
 # ---------- nyheter ----------
@@ -327,13 +396,30 @@ def hamta_nyheter(namn):
                 tid = iso(parsedate_to_datetime(item.findtext("pubDate") or ""))
             except (TypeError, ValueError):
                 tid = iso(nu())
+            vikt = (2 if namn.lower() in rubrik.lower() else 0) + (1 if kalla.lower() in KANDA_KALLOR else 0)
             ut.append({"guid": (item.findtext("guid") or lank).strip(), "nyckel": nyckel,
-                       "rubrik": rubrik, "lank": lank, "kalla": kalla, "tid": tid})
+                       "rubrik": rubrik, "lank": lank, "kalla": kalla, "tid": tid, "vikt": vikt})
     ut.sort(key=lambda n: n["tid"], reverse=True)
     return ut
 
 
 # ---------- huvudflödet ----------
+
+def ar_kommande_post(post, idag):
+    return post.get("typ") != "nyhet" and (not post.get("datum") or post["datum"] >= idag) \
+        and post.get("status") not in SLAPPTA
+
+
+def nyheter_dags(p, nu_dt):
+    senast = p.get("nyheter_hamtade")
+    if not senast:
+        return True
+    try:
+        d = datetime.strptime(senast, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    except ValueError:
+        return True
+    return nu_dt - d >= timedelta(hours=NYHETER_TIMMAR)
+
 
 def bevaka():
     folj = las_folj()
@@ -373,6 +459,13 @@ def bevaka():
         kanda = set(p.get("titlar") or [])
         forsta = not p.get("baslinje")
         nya = [titlar[k] for k in titlar if k not in kanda]
+        for post in poster:  # datum, affisch och titel kan ändras på TMDB efter hand
+            if post.get("person") == imdb and post.get("typ") != "nyhet":
+                t = titlar.get(post["id"].split(":", 2)[2])
+                if t:
+                    post["datum"] = t["datum"] or post.get("datum", "")
+                    post["affisch"] = t["affisch"] or post.get("affisch", "")
+                    post["titel"] = t["titel"] or post.get("titel", "")
         print(f"- {namn}: {len(titlar)} titlar, {len(nya)} nya{' (första körningen)' if forsta else ''}")
 
         if forsta:
@@ -401,12 +494,15 @@ def bevaka():
                 notiser.append((f"{namn}: {post['titel']}", detalj, post["lank"]))
         p["titlar"] = sorted(kanda | set(titlar))
 
+        if not nyheter_dags(p, idag_dt):
+            continue
+        p["nyheter_hamtade"] = tidpunkt
         kanda_nyheter = p.get("nyheter") or []
         sedda = set(kanda_nyheter)
         nya_nyheter = [n for n in hamta_nyheter(namn) if n["guid"] not in sedda and n["nyckel"] not in sedda]
         for n in nya_nyheter[: (3 if forsta else MAX_NYHETER_PER_KORNING)]:
             post = {"id": "n:" + imdb + ":" + n["nyckel"][:80], "typ": "nyhet", "tid": n["tid"], "person": imdb,
-                    "titel": n["rubrik"], "kalla": n["kalla"], "lank": n["lank"]}
+                    "titel": n["rubrik"], "kalla": n["kalla"], "lank": n["lank"], "vikt": n["vikt"]}
             if post["id"] not in post_id:
                 poster.append(post)
                 post_id.add(post["id"])
@@ -415,6 +511,12 @@ def bevaka():
         p["nyheter"] = ([n["guid"] for n in nya_nyheter] + [n["nyckel"] for n in nya_nyheter]
                         + kanda_nyheter)[:MAX_KANDA_NYHETER]
 
+    uppdatera_kommande(poster, idag, idag_dt)
+    poster.sort(key=lambda x: x["tid"], reverse=True)
+    kommande = [x for x in poster if ar_kommande_post(x, idag)]
+    ovriga_titlar = [x for x in poster if x.get("typ") != "nyhet" and not ar_kommande_post(x, idag)]
+    nyheter = [x for x in poster if x.get("typ") == "nyhet"]
+    poster = kommande + ovriga_titlar[:max(0, MAX_TITLAR - len(kommande))] + nyheter[:MAX_NYHETSPOSTER]
     poster.sort(key=lambda x: x["tid"], reverse=True)
     flode = {
         "uppdaterad": tidpunkt,
@@ -422,7 +524,7 @@ def bevaka():
                       "bild": personer.get(nm, {}).get("bild", ""),
                       "avdelning": AVDELNING.get(personer.get(nm, {}).get("avdelning", ""), ""),
                       "hittad": personer.get(nm, {}).get("hittad", False)} for nm in folj],
-        "poster": poster[:MAX_POSTER],
+        "poster": poster,
     }
     spara_json(FLODE_FIL, flode)
     spara_json(TILLSTAND_FIL, tillstand)

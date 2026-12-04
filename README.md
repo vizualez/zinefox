@@ -10,6 +10,15 @@ Följ skådespelare, regissörer och andra filmarbetare. Zinefox kollar var fjä
 - Nyheter hämtas från Google Nyheter och visas i flödet.
 - Flödessidan ligger på GitHub Pages: `https://DITT-ANVÄNDARNAMN.github.io/zinefox/`
 
+Flödessidan har fyra flikar:
+
+- **Nytt:** en utvald titel överst, nya projekt senaste månaden, premiärer som är nära och nyheter grupperade per person.
+- **Kommande:** alla filmer och serier som är på gång, sorterade efter premiär.
+- **Historik:** allt som har hänt, dag för dag, med filter per person och typ.
+- **Följer:** dem du följer och fältet för att följa någon ny.
+
+Varje titel visar regi, manus och de största rollerna. Följer du en skådespelare visas regi och manus först, följer du en regissör visas rollistan först. Titlar som är på gång hämtas om en gång i veckan, så att rollista och handling fylls på när projektet växer.
+
 ## Installation
 
 1. **TMDB-nyckel.** Skapa ett konto på themoviedb.org. Gå till Inställningar, API och ansök om en nyckel för utvecklare (icke-kommersiellt bruk). Kopiera *API Key* eller *API Read Access Token*, båda fungerar.
