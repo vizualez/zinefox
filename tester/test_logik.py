@@ -1,0 +1,145 @@
+"""Kör roboten mot simulerad TMDB- och nyhetsdata. Ingen nätverkstrafik."""
+import json
+import os
+import shutil
+import sys
+import tempfile
+from datetime import datetime, timedelta, timezone
+
+HAR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HAR))
+import zinefox as z  # noqa: E402
+
+tmp = tempfile.mkdtemp()
+z.FOLJ_FIL = os.path.join(tmp, "folj.txt")
+z.TILLSTAND_FIL = os.path.join(tmp, "data", "tillstand.json")
+z.FLODE_FIL = os.path.join(tmp, "docs", "data", "flode.json")
+os.environ["TMDB_KEY"] = "test"
+os.environ["GITHUB_REPOSITORY"] = "kristian/zinefox"
+
+idag = datetime.now(timezone.utc)
+framtid = (idag + timedelta(days=200)).strftime("%Y-%m-%d")
+nyligen = (idag - timedelta(days=20)).strftime("%Y-%m-%d")
+gammalt = (idag - timedelta(days=4000)).strftime("%Y-%m-%d")
+
+KREDITER = {
+    101: {"cast": [], "crew": [
+        {"media_type": "movie", "id": 1, "title": "Gammal film", "release_date": gammalt, "job": "Director"},
+        {"media_type": "movie", "id": 2, "title": "Kommande film", "release_date": framtid, "job": "Director"},
+        {"media_type": "movie", "id": 2, "title": "Kommande film", "release_date": framtid, "job": "Screenplay"},
+        {"media_type": "tv", "id": 3, "name": "Pratshow", "first_air_date": gammalt, "job": "Producer"},
+    ]},
+    202: {"cast": [
+        {"media_type": "movie", "id": 10, "title": "Hennes film", "release_date": nyligen, "character": "Anna"},
+        {"media_type": "tv", "id": 11, "name": "Kvällsshowen", "character": "", "genre_ids": [10767]},
+        {"media_type": "movie", "id": 12, "title": "Dokumentär", "release_date": nyligen, "character": "Herself"},
+    ], "crew": []},
+}
+PERSONER = {101: ("Testa Regissör", "Directing"), 202: ("Testa Skådis", "Acting")}
+FIND = {"nm0000101": 101, "nm0000202": 202}
+STATUS = {1: "Released", 2: "In Production", 3: "Ended", 10: "Released", 20: "Planned", 21: "Released"}
+anrop = []
+
+
+def falsk_tmdb(sokvag, **param):
+    anrop.append(sokvag)
+    delar = sokvag.strip("/").split("/")
+    if delar[0] == "find":
+        pid = FIND.get(delar[1])
+        return {"person_results": [{"id": pid}] if pid else []}
+    if delar[0] == "person":
+        pid = int(delar[1])
+        namn, avd = PERSONER[pid]
+        return {"name": namn, "known_for_department": avd, "profile_path": f"/p{pid}.jpg",
+                "combined_credits": KREDITER[pid]}
+    if delar[0] in ("movie", "tv"):
+        tid = int(delar[1])
+        return {"status": STATUS.get(tid, "Planned"), "imdb_id": f"tt{tid:07d}",
+                "overview": "" if param.get("language") == "sv-SE" else f"Engelsk text om {tid}"}
+    raise AssertionError(sokvag)
+
+
+NYHETS_RSS = """<?xml version="1.0"?><rss><channel>
+<item><title>Testa Skådis cast in new thriller - Variety</title><link>https://ex.com/a</link><guid>a</guid>
+<pubDate>{d}</pubDate><source>Variety</source></item>
+<item><title>Skådis talks about her career - Deadline</title><link>https://ex.com/b</link><guid>b</guid>
+<pubDate>{d}</pubDate><source>Deadline</source></item>
+<item><title>Something unrelated - Blog</title><link>https://ex.com/c</link><guid>c</guid>
+<pubDate>{d}</pubDate><source>Blog</source></item>
+</channel></rss>""".format(d=idag.strftime("%a, %d %b %Y %H:%M:%S GMT"))
+notiser = []
+
+z.tmdb = falsk_tmdb
+z.hamta_text = lambda url: NYHETS_RSS if "Sk%C3%A5dis" in url else "<rss><channel></channel></rss>"
+z.skicka_notis = lambda r, t, l="": notiser.append((r, t, l))
+z.time.sleep = lambda s: None
+
+# 1. Första körningen: baslinje, kommande projekt i flödet, inga notiser
+with open(z.FOLJ_FIL, "w", encoding="utf-8") as f:
+    f.write("# kommentar\nhttps://www.imdb.com/name/nm0000101/?ref_=x\nnm0000202\nnm0000999\n")
+f1 = z.bevaka()
+typer = [(p["typ"], p["titel"]) for p in f1["poster"]]
+print("Körning 1:", typer)
+assert ("kommande", "Kommande film") in typer
+assert not any(t == "Gammal film" for _, t in typer)
+assert not any(t in ("Kvällsshowen", "Dokumentär") for _, t in typer)
+assert sum(1 for typ, _ in typer if typ == "nyhet") == 2, "två relevanta nyheter, en irrelevant bortfiltrerad"
+assert notiser == [], "inga notiser vid första körningen"
+kommande = next(p for p in f1["poster"] if p["titel"] == "Kommande film")
+assert kommande["roller"] == ["regi", "manus"], kommande["roller"]
+assert kommande["status"] == "under inspelning"
+assert kommande["oversikt"] == "Engelsk text om 2", "faller tillbaka på engelsk text"
+assert kommande["lank"] == "https://www.imdb.com/title/tt0000002/"
+ej_hittad = next(p for p in f1["personer"] if p["imdb"] == "nm0000999")
+assert ej_hittad["hittad"] is False
+folj_text = open(z.FOLJ_FIL, encoding="utf-8").read()
+assert "# Testa Regissör" in folj_text and "nm0000202  # Testa Skådis" in folj_text, folj_text
+
+# 2. Andra körningen: ett nytt projekt och en efterregistrerad gammal titel
+KREDITER[202]["cast"].append({"media_type": "movie", "id": 20, "title": "Nytt projekt", "release_date": "",
+                              "character": "Huvudroll"})
+KREDITER[202]["cast"].append({"media_type": "movie", "id": 21, "title": "Gammal biroll", "release_date": gammalt,
+                              "character": "Servitris"})
+f2 = z.bevaka()
+print("Körning 2 notiser:", notiser)
+assert len(notiser) == 1 and notiser[0][0] == "Testa Skådis: Nytt projekt", notiser
+assert "som Huvudroll" in notiser[0][1] and "planerad" in notiser[0][1]
+assert not any(p["titel"] == "Gammal biroll" for p in f2["poster"])
+assert sum(1 for p in f2["poster"] if p["typ"] == "nyhet") == 2, "samma nyheter läggs inte till igen"
+
+# 3. Tredje körningen utan förändring: inget nytt
+notiser.clear()
+z.bevaka()
+assert notiser == []
+
+# 4. Ärenden
+assert z.tolka_arende("Följ nm0000303", "https://www.imdb.com/name/nm0000303/") == ("folj", ["nm0000303"])
+assert z.tolka_arende("Sluta följa nm0000101", "") == ("sluta", ["nm0000101"])
+assert z.tolka_arende("Bugg i sidan", "nm0000101") == (None, [])
+assert z.tolka_arende("Följ", "ingen länk") == ("folj", [])
+
+z.skriv_folj(ta_bort=["nm0000101"])
+f4 = z.bevaka()
+assert all(p["person"] != "nm0000101" for p in f4["poster"]), "borttagen persons poster försvinner"
+assert "nm0000101" not in json.load(open(z.TILLSTAND_FIL))["personer"]
+
+# 5. Ärende från GitHub, från början till slut
+PERSONER[303] = ("Ny Person", "Acting")
+KREDITER[303] = {"cast": [{"media_type": "tv", "id": 30, "name": "Ny serie", "first_air_date": framtid,
+                           "character": "Kim"}], "crew": []}
+FIND["nm0000303"] = 303
+github_anrop = []
+z.github = lambda metod, sokvag, data: github_anrop.append((metod, sokvag, data))
+handelse = os.path.join(tmp, "event.json")
+json.dump({"issue": {"number": 7, "title": "Följ nm0000303", "body": "https://www.imdb.com/name/nm0000303/"}},
+          open(handelse, "w"))
+os.environ["GITHUB_EVENT_PATH"] = handelse
+z.hantera_arende()
+assert "nm0000303" in z.las_folj()
+assert any("Ny Person" in d.get("body", "") for _, _, d in github_anrop), github_anrop
+assert github_anrop[-1] == ("PATCH", "/issues/7", {"state": "closed", "state_reason": "completed"})
+f5 = json.load(open(z.FLODE_FIL))
+assert any(p["titel"] == "Ny serie" and p["media"] == "serie" for p in f5["poster"])
+
+print("Alla tester gick igenom")
+shutil.rmtree(tmp)

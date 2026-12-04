@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zinefox</title>
+<meta name="theme-color" content="#e8561b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikon-192.png">
+<link rel="apple-touch-icon" href="ikon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zinefox">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ett handgjort fanzine om folket bakom filmerna, rakt och lite kaxigt
+   IDEA: ett fotokopierat zine där varje nytt projekt är ett urklipp
+   PICTURE: själva flödet, affischer som urklipp med rävorange skugga, porträtt i svartvit kopia
+   COLOUR and TYPE: papper och svart bläck, rävorange som enda accent; Anton för rubriker, Archivo för text
+   LAYOUT: en smal spalt som en zinesida, personer överst, dagar som avsnitt */
+:root{--bg:#fafaf7;--ink:#121212;--mut:#5d5c57;--fin:#dddbd3;--rav:#e8561b;--ravtext:#b8400f;--ravbg:#ffe6d9;--kort:#ffffff}
+@media (prefers-color-scheme:dark){:root{--bg:#131312;--ink:#f1efe9;--mut:#a3a19a;--fin:#2d2c2a;--rav:#ff7436;--ravtext:#ff8a55;--ravbg:#3b1c0e;--kort:#1b1b1a}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+.sida{max-width:720px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-left))}
+.topp{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:max(10px,env(safe-area-inset-top));border-bottom:3px solid var(--ink)}
+.rad1{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:6px}
+.logga{display:flex;align-items:center;gap:10px;text-decoration:none;font:44px/1 Anton,Impact,sans-serif;letter-spacing:.01em}
+.logga svg{width:40px;height:40px;flex:none}
+.uppd{border:0;background:none;padding:10px 0 10px 10px;min-height:44px;color:var(--mut);font-size:13px;text-align:right;cursor:pointer}
+.uppd:focus-visible,.flikar a:focus-visible,.chip:focus-visible,.pers:focus-visible,.knapp:focus-visible,input:focus-visible,.lank:focus-visible{outline:3px solid var(--rav);outline-offset:2px}
+.flikar{display:flex;gap:22px;margin-top:6px}
+#antal{margin-left:.3em}
+.flikar a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:700;color:var(--mut);border-bottom:4px solid transparent;margin-bottom:-3px}
+.flikar a[aria-current=page]{color:var(--ink);border-color:var(--rav)}
+.rapport{margin:18px 0 6px;font-size:15px;color:var(--mut)}
+.rapport b{color:var(--ink)}
+.personrad{display:flex;gap:12px;overflow-x:auto;padding:10px 2px 12px;scrollbar-width:none}
+.personrad::-webkit-scrollbar{display:none}
+.pers{flex:none;width:66px;border:0;background:none;padding:0;cursor:pointer;text-align:center;font-size:12px;line-height:1.25;color:var(--mut)}
+.pers .ring{display:block;width:58px;height:58px;margin:0 auto 6px;border-radius:50%;border:3px solid transparent;padding:2px}
+.pers[aria-pressed=true]{color:var(--ink);font-weight:700}
+.pers[aria-pressed=true] .ring{border-color:var(--rav)}
+.port{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;filter:grayscale(1) contrast(1.25);background:var(--fin)}
+.port.tom{display:grid;place-items:center;font:20px/1 Anton,sans-serif;color:var(--ink)}
+.chips{display:flex;gap:8px;margin:4px 0 8px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:2px solid var(--ink);background:none;font-weight:700;font-size:14px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.dag{font:30px/1.1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.01em;margin:30px 0 4px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.post{position:relative;display:grid;grid-template-columns:76px minmax(0,1fr);gap:16px;padding:18px 0;border-bottom:1px solid var(--fin)}
+.post.nyhet{grid-template-columns:44px minmax(0,1fr)}
+.affisch{display:block;width:76px;aspect-ratio:2/3;background:var(--fin);box-shadow:5px 5px 0 var(--rav);overflow:hidden}
+.affisch img{width:100%;height:100%;object-fit:cover;display:block}
+.affisch.tom{text-decoration:none;display:grid;place-items:center;font:28px/1 Anton,sans-serif;color:var(--mut)}
+.mini{width:44px;height:44px}
+.kicker{margin:0 0 4px;font-size:13px;font-weight:700;color:var(--ravtext)}
+.post h3{margin:0;font-size:21px;line-height:1.2;font-weight:800;text-wrap:balance}
+.post.nyhet h3{font-size:17px;font-weight:700;line-height:1.3}
+.post h3 a{text-decoration:none}
+.post h3 a:hover{text-decoration:underline;text-decoration-color:var(--rav);text-decoration-thickness:2px}
+.orig{display:block;font-size:14px;font-weight:500;color:var(--mut);margin-top:2px}
+.vem{margin:6px 0 0;font-size:15px}
+.namn{border:0;background:none;padding:0;font-weight:700;cursor:pointer;text-decoration:underline;text-decoration-color:var(--fin);text-underline-offset:3px}
+.meta{margin:4px 0 0;font-size:14px;color:var(--mut)}
+.meta span{white-space:nowrap}
+.oversikt{margin:8px 0 0;font-size:15px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.stampel{position:absolute;top:14px;right:0;transform:rotate(5deg);background:var(--rav);color:#fff;font:15px/1 Anton,sans-serif;letter-spacing:.04em;padding:5px 8px 4px}
+.post.ar-ny h3{padding-right:46px}
+.tomt{padding:48px 0;text-align:left}
+.tomt h2{font:34px/1.05 Anton,Impact,sans-serif;text-transform:uppercase;margin:0 0 10px}
+.tomt p{margin:0 0 18px;color:var(--mut);max-width:46ch}
+.knapp{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:800;text-decoration:none;font-size:16px;cursor:pointer;box-shadow:4px 4px 0 var(--rav)}
+.knapp[aria-disabled=true]{opacity:.35;pointer-events:none;box-shadow:none}
+.foljare{list-style:none;margin:16px 0 0;padding:0}
+.foljare li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--fin)}
+.foljare .ring{width:64px;height:64px}
+.foljare h3{margin:0;font-size:19px;font-weight:800}
+.foljare p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.lankar{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:4px}
+.lank{display:inline-flex;align-items:center;min-height:40px;border:0;background:none;padding:0;font-size:14px;font-weight:700;cursor:pointer;text-decoration:underline;text-decoration-color:var(--rav);text-underline-offset:3px}
+.lank.dampad{color:var(--mut);text-decoration-color:var(--fin)}
+.form{margin:26px 0 8px}
+.form h2{font:40px/1.05 Anton,Impact,sans-serif;text-transform:uppercase;margin:0 0 8px}
+.form label{display:block;font-weight:700;margin:22px 0 8px}
+.form input{width:100%;min-height:52px;padding:0 14px;font-size:16px;border:2px solid var(--ink);background:var(--kort);border-radius:0}
+.hint{min-height:24px;margin:8px 0 16px;font-size:14px;color:var(--mut)}
+.hint.fel{color:var(--ravtext);font-weight:700}
+.steg{margin:30px 0 0;padding:0;list-style:none;counter-reset:s}
+.steg li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--fin);color:var(--mut)}
+.steg li::before{content:counter(s);font:26px/1 Anton,sans-serif;color:var(--rav)}
+footer{margin:48px 0 28px;padding-top:14px;border-top:2px solid var(--ink);font-size:13px;color:var(--mut)}
+@media (max-width:420px){.logga{font-size:36px}.logga svg{width:34px;height:34px}.post{grid-template-columns:64px minmax(0,1fr);gap:14px}.affisch{width:64px}.post h3{font-size:19px}}
+@media (prefers-reduced-motion:no-preference){.post.ar-ny{animation:in .5s ease-out both}@keyframes in{from{opacity:0;transform:translateY(8px)}}}
+</style>
+</head>
+<body>
+<header class="topp">
+  <div class="sida">
+    <div class="rad1">
+      <a class="logga" href="#flode" aria-label="Zinefox, till flödet">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><polygon points="2,3 11,10 21,10 30,3 27,18 16,30 5,18" fill="#e8561b"/><polygon points="5,18 16,22.5 27,18 16,30" fill="#fff"/><circle cx="16" cy="27.4" r="1.9" fill="#121212"/><ellipse cx="11.4" cy="15.2" rx="1.3" ry="1.6" fill="#121212"/><ellipse cx="20.6" cy="15.2" rx="1.3" ry="1.6" fill="#121212"/></svg>
+        ZINEFOX
+      </a>
+      <button class="uppd" id="uppd" type="button">Hämtar…</button>
+    </div>
+    <nav class="flikar" aria-label="Vyer">
+      <a href="#flode" id="f-flode">Flöde</a>
+      <a href="#foljer" id="f-foljer">Följer <span id="antal"></span></a>
+      <a href="#folj" id="f-folj">Följ ny</a>
+    </nav>
+  </div>
+</header>
+
+<main class="sida">
+  <section id="v-flode">
+    <p class="rapport" id="rapport"></p>
+    <div class="personrad" id="personrad" role="group" aria-label="Visa en person"></div>
+    <div class="chips" id="chips" role="group" aria-label="Typ av inlägg"></div>
+    <div id="lista"><p class="rapport">Hämtar flödet…</p></div>
+  </section>
+
+  <section id="v-foljer" hidden>
+    <ul class="foljare" id="foljare"></ul>
+  </section>
+
+  <section id="v-folj" hidden>
+    <form class="form" id="form">
+      <h2>Följ någon ny</h2>
+      <p class="hint" style="margin:0">Skådespelare, regissörer, manusförfattare, fotografer. Alla som har en sida på IMDb.</p>
+      <label for="imdb">Länk till personens IMDb-sida</label>
+      <input id="imdb" type="url" inputmode="url" autocomplete="off" placeholder="https://www.imdb.com/name/nm0898288/">
+      <p class="hint" id="hint" aria-live="polite"></p>
+      <a class="knapp" id="foljknapp" href="#" aria-disabled="true" target="_blank" rel="noopener">Följ</a>
+    </form>
+    <ol class="steg">
+      <li>Öppna personen i IMDb-appen eller på imdb.com och kopiera länken.</li>
+      <li>Klistra in den här och tryck Följ. GitHub öppnas med ett färdigt ärende.</li>
+      <li>Skicka ärendet. Roboten lägger till personen och svarar inom någon minut, sedan dyker kommande projekt upp i flödet.</li>
+    </ol>
+  </section>
+
+  <footer>
+    Den här sidan använder TMDB:s API men är inte godkänd eller certifierad av TMDB. Projektdata från themoviedb.org, nyheter via Google Nyheter, personsidor på IMDb.
+  </footer>
+</main>
+
+<script>
+{
+  const BILD = 'https://image.tmdb.org/t/p/';
+  const NM = /\bnm\d{5,10}\b/;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const TYPER = [['alla','Allt'],['projekt','Projekt'],['kommande','Kommande'],['nyhet','Nyheter']];
+  const KICKER = {projekt:'Nytt projekt', kommande:'Kommande', nyhet:'Nyhet'};
+
+  let agare = '', repo = '';
+  if (location.hostname.endsWith('.github.io')) {
+    agare = location.hostname.split('.')[0];
+    repo = location.pathname.split('/').filter(Boolean)[0] || location.hostname;
+  }
+  const arende = (titel, text) => agare
+    ? `https://github.com/${agare}/${repo}/issues/new?title=${encodeURIComponent(titel)}&body=${encodeURIComponent(text)}`
+    : '';
+
+  const st = {data: null, typ: 'alla', person: '', senast: null, nya: new Set()};
+  try { st.senast = localStorage.getItem('zinefox-senast'); } catch (e) {}
+
+  const lokalDag = iso => new Date(iso).toLocaleDateString('sv-SE');
+  function dagRubrik(iso) {
+    const d = new Date(iso), idag = new Date();
+    const igar = new Date(); igar.setDate(idag.getDate() - 1);
+    if (lokalDag(iso) === idag.toLocaleDateString('sv-SE')) return 'Idag';
+    if (lokalDag(iso) === igar.toLocaleDateString('sv-SE')) return 'Igår';
+    const opt = {weekday:'long', day:'numeric', month:'long'};
+    if (d.getFullYear() !== idag.getFullYear()) opt.year = 'numeric';
+    return d.toLocaleDateString('sv-SE', opt);
+  }
+  function sedan(iso) {
+    const s = (Date.now() - new Date(iso)) / 1000;
+    const rtf = new Intl.RelativeTimeFormat('sv', {numeric:'auto'});
+    if (s < 3600) return rtf.format(-Math.max(1, Math.round(s / 60)), 'minute');
+    if (s < 86400) return rtf.format(-Math.round(s / 3600), 'hour');
+    return rtf.format(-Math.round(s / 86400), 'day');
+  }
+  function datumText(datum) {
+    if (!datum) return '';
+    const d = new Date(datum + 'T12:00:00');
+    if (isNaN(d)) return datum;
+    const txt = d.toLocaleDateString('sv-SE', {day:'numeric', month:'short', year:'numeric'});
+    return d > new Date() ? 'premiär ' + txt : txt;
+  }
+  const person = nm => (st.data?.personer || []).find(p => p.imdb === nm) || {imdb: nm, namn: nm};
+  function portratt(p, klass = '') {
+    if (p.bild) return `<img class="port ${klass}" src="${BILD}w185${esc(p.bild)}" alt="" loading="lazy">`;
+    const init = !p.namn || NM.test(p.namn) ? '?' : p.namn.split(' ').map(x => x[0]).join('').slice(0, 2);
+    return `<span class="port tom ${klass}">${esc(init)}</span>`;
+  }
+
+  function titelPost(p) {
+    const vem = person(p.person);
+    const meta = [p.media, datumText(p.datum), p.status].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(' · ');
+    const affisch = p.affisch
+      ? `<a class="affisch" href="${esc(p.lank)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${BILD}w185${esc(p.affisch)}" alt="" loading="lazy"></a>`
+      : `<a class="affisch tom" href="${esc(p.lank)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">?</a>`;
+    const ny = st.nya.has(p.id);
+    return `<article class="post${ny ? ' ar-ny' : ''}">${affisch}<div>
+      <p class="kicker">${KICKER[p.typ] || ''}</p>
+      <h3><a href="${esc(p.lank)}" target="_blank" rel="noopener">${esc(p.titel)}</a>${p.original ? `<span class="orig">${esc(p.original)}</span>` : ''}</h3>
+      <p class="vem"><button class="namn" type="button" data-person="${esc(vem.imdb)}">${esc(vem.namn)}</button>${p.roller?.length ? ', ' + esc(p.roller.join(', ')) : ''}</p>
+      ${meta ? `<p class="meta">${meta}</p>` : ''}
+      ${p.oversikt ? `<p class="oversikt">${esc(p.oversikt)}</p>` : ''}
+    </div>${ny ? '<span class="stampel">NY</span>' : ''}</article>`;
+  }
+  function nyhetPost(p) {
+    const vem = person(p.person);
+    const ny = st.nya.has(p.id);
+    return `<article class="post nyhet${ny ? ' ar-ny' : ''}"><span class="mini">${portratt(vem)}</span><div>
+      <p class="kicker">Nyhet${p.kalla ? ' · ' + esc(p.kalla) : ''} · ${esc(sedan(p.tid))}</p>
+      <h3><a href="${esc(p.lank)}" target="_blank" rel="noopener">${esc(p.titel)}</a></h3>
+      <p class="vem"><button class="namn" type="button" data-person="${esc(vem.imdb)}">${esc(vem.namn)}</button></p>
+    </div>${ny ? '<span class="stampel">NY</span>' : ''}</article>`;
+  }
+
+  function ritaFlode() {
+    const d = st.data;
+    const personer = d.personer || [];
+    $('antal').textContent = personer.length ? `(${personer.length})` : '';
+    if (!personer.length) {
+      $('rapport').textContent = '';
+      $('personrad').innerHTML = $('chips').innerHTML = '';
+      $('lista').innerHTML = `<div class="tomt"><h2>Du följer ingen än</h2><p>Lägg till en skådespelare eller regissör med en länk från IMDb, så samlar Zinefox deras nya projekt och nyheter här.</p><a class="knapp" href="#folj">Följ någon</a></div>`;
+      return;
+    }
+    const antalNya = st.nya.size;
+    $('rapport').innerHTML = `Följer <b>${personer.length}</b> ${personer.length === 1 ? 'person' : 'personer'}` +
+      (antalNya ? ` · <b>${antalNya} ${antalNya === 1 ? 'nytt' : 'nya'}</b> sedan senast` : '');
+    $('personrad').innerHTML = `<button class="pers" type="button" data-person="" aria-pressed="${!st.person}"><span class="ring"><span class="port tom" style="font-size:15px">ALLA</span></span>Alla</button>` +
+      personer.map(p => `<button class="pers" type="button" data-person="${esc(p.imdb)}" aria-pressed="${st.person === p.imdb}"><span class="ring">${portratt(p)}</span>${esc(p.namn)}</button>`).join('');
+    $('chips').innerHTML = TYPER.map(([k, t]) => `<button class="chip" type="button" data-typ="${k}" aria-pressed="${st.typ === k}">${t}</button>`).join('');
+
+    const poster = (d.poster || []).filter(p => (st.typ === 'alla' || p.typ === st.typ) && (!st.person || p.person === st.person));
+    if (!poster.length) {
+      const vem = st.person ? person(st.person).namn : '';
+      $('lista').innerHTML = `<div class="tomt"><h2>Inget här än</h2><p>${vem ? esc(vem) + ' har inget i den här vyn ännu.' : 'Inget i den här vyn ännu.'} Roboten kollar var fjärde timme och lägger till nya projekt och nyheter när de dyker upp.</p></div>`;
+      return;
+    }
+    let html = '', dag = '';
+    for (const p of poster) {
+      const r = dagRubrik(p.tid);
+      if (r !== dag) { html += `<h2 class="dag">${esc(r)}</h2>`; dag = r; }
+      html += p.typ === 'nyhet' ? nyhetPost(p) : titelPost(p);
+    }
+    $('lista').innerHTML = html;
+  }
+
+  function ritaFoljer() {
+    const personer = st.data?.personer || [];
+    const poster = st.data?.poster || [];
+    if (!personer.length) {
+      $('foljare').innerHTML = `<li style="display:block"><div class="tomt"><h2>Ingen här än</h2><p>När du följer någon hamnar de i den här listan.</p><a class="knapp" href="#folj">Följ någon</a></div></li>`;
+      return;
+    }
+    $('foljare').innerHTML = personer.map(p => {
+      const egna = poster.filter(x => x.person === p.imdb);
+      const titlar = egna.filter(x => x.typ !== 'nyhet').length, nyheter = egna.length - titlar;
+      const info = p.hittad === false ? 'Finns inte på TMDB än, roboten fortsätter leta'
+        : [p.avdelning, `${titlar} projekt`, `${nyheter} ${nyheter === 1 ? 'nyhet' : 'nyheter'}`].filter(Boolean).join(' · ');
+      const sluta = arende(`Sluta följa ${p.imdb}`, `${p.namn}\nhttps://www.imdb.com/name/${p.imdb}/`);
+      return `<li><span class="ring">${portratt(p)}</span><div>
+        <h3>${esc(p.namn)}</h3><p>${esc(info)}</p>
+        <div class="lankar">
+          <button class="lank" type="button" data-visa="${esc(p.imdb)}">Visa i flödet</button>
+          <a class="lank" href="https://www.imdb.com/name/${esc(p.imdb)}/" target="_blank" rel="noopener">IMDb</a>
+          ${sluta ? `<a class="lank dampad" href="${esc(sluta)}" target="_blank" rel="noopener">Sluta följa</a>` : ''}
+        </div></div></li>`;
+    }).join('');
+  }
+
+  function rita() {
+    if (!st.data) return;
+    ritaFlode();
+    ritaFoljer();
+  }
+
+  function visaVy() {
+    const vy = ['flode', 'foljer', 'folj'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'flode';
+    for (const v of ['flode', 'foljer', 'folj']) {
+      $('v-' + v).hidden = v !== vy;
+      if (v === vy) $('f-' + v).setAttribute('aria-current', 'page'); else $('f-' + v).removeAttribute('aria-current');
+    }
+    window.scrollTo(0, 0);
+  }
+
+  async function hamta() {
+    $('uppd').textContent = 'Hämtar…';
+    const t = Date.now();
+    const kallor = agare ? [`https://raw.githubusercontent.com/${agare}/${repo}/main/docs/data/flode.json?t=${t}`, `data/flode.json?t=${t}`] : [`data/flode.json?t=${t}`];
+    for (const url of kallor) {
+      try {
+        const svar = await fetch(url, {cache: 'no-store'});
+        if (!svar.ok) continue;
+        const data = await svar.json();
+        st.data = data;
+        st.nya = new Set(st.senast ? (data.poster || []).filter(p => p.tid > st.senast && p.typ !== 'kommande').map(p => p.id) : []);
+        try { localStorage.setItem('zinefox-senast', new Date().toISOString().replace(/\.\d+Z$/, 'Z')); } catch (e) {}
+        $('uppd').textContent = data.uppdaterad ? 'Kollat ' + sedan(data.uppdaterad) : 'Uppdatera';
+        rita();
+        return;
+      } catch (e) { /* prova nästa källa */ }
+    }
+    st.data = st.data || {personer: [], poster: []};
+    $('uppd').textContent = 'Försök igen';
+    if (!(st.data.personer || []).length) {
+      $('lista').innerHTML = `<div class="tomt"><h2>Inget flöde än</h2><p>Flödet skapas första gången roboten har kört. Följ någon, eller starta roboten under Actions på GitHub.</p><a class="knapp" href="#folj">Följ någon</a></div>`;
+    }
+  }
+
+  function kollaInmatning() {
+    const v = $('imdb').value.trim();
+    const m = v.match(NM);
+    const knapp = $('foljknapp');
+    let hint = '', fel = false, lank = '';
+    if (!v) hint = '';
+    else if (!m) { hint = 'Hittar inget nm-nummer i länken. Öppna personen på imdb.com och kopiera adressen därifrån.'; fel = true; }
+    else if ((st.data?.personer || []).some(p => p.imdb === m[0])) { hint = 'Du följer redan ' + person(m[0]).namn + '.'; fel = true; }
+    else if (!agare) { hint = 'Hittade ' + m[0] + '. Följ-knappen fungerar när sidan ligger på GitHub Pages.'; fel = true; }
+    else { hint = 'Hittade ' + m[0] + '. GitHub öppnas, skicka ärendet där.'; lank = arende('Följ ' + m[0], `https://www.imdb.com/name/${m[0]}/\n\nSkicka bara in, Zinefox sköter resten.`); }
+    $('hint').textContent = hint;
+    $('hint').classList.toggle('fel', fel);
+    knapp.href = lank || '#';
+    knapp.setAttribute('aria-disabled', lank ? 'false' : 'true');
+  }
+
+  document.addEventListener('click', e => {
+    const pers = e.target.closest('[data-person]');
+    const typ = e.target.closest('[data-typ]');
+    const visa = e.target.closest('[data-visa]');
+    if (pers) { st.person = pers.dataset.person === st.person && pers.classList.contains('namn') ? '' : pers.dataset.person; if (location.hash !== '#flode' && location.hash) location.hash = 'flode'; ritaFlode(); window.scrollTo({top: 0}); }
+    else if (typ) { st.typ = typ.dataset.typ; ritaFlode(); }
+    else if (visa) { st.person = visa.dataset.visa; st.typ = 'alla'; location.hash = 'flode'; ritaFlode(); }
+  });
+  $('uppd').addEventListener('click', hamta);
+  $('imdb').addEventListener('input', kollaInmatning);
+  $('form').addEventListener('submit', e => { e.preventDefault(); if ($('foljknapp').getAttribute('aria-disabled') === 'false') $('foljknapp').click(); });
+  $('foljknapp').addEventListener('click', () => { setTimeout(() => { $('imdb').value = ''; kollaInmatning(); }, 400); });
+  window.addEventListener('hashchange', visaVy);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && st.data) hamta(); });
+  visaVy();
+  hamta();
+}
+</script>
+</body>
+</html>

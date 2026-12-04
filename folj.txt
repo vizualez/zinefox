@@ -1,0 +1,4 @@
+# Zinefox följer personerna nedan. En IMDb-länk per rad.
+# Enklast är att använda Följ-fliken på flödessidan, men du kan också skriva här direkt.
+# Exempel (ta bort # i början av raden för att börja följa):
+# https://www.imdb.com/name/nm0898288/

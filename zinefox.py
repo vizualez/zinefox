@@ -1,0 +1,513 @@
+#!/usr/bin/env python3
+"""Zinefox: bevakar personer från IMDb och samlar deras nya projekt och nyheter.
+
+Kommandon:
+  python3 zinefox.py bevaka   Kolla alla i folj.txt, uppdatera flödet, skicka notiser
+  python3 zinefox.py issue    Hantera ett "Följ"/"Sluta följa"-ärende från GitHub, sedan bevaka
+
+Miljövariabler:
+  TMDB_KEY       API-nyckel (v3) eller läsnyckel (v4) från themoviedb.org. Krävs.
+  NTFY_TOPIC     Ditt hemliga ntfy-ämne för pushnotiser. Utan den skickas inga notiser.
+  NTFY_SERVER    Valfri, standard https://ntfy.sh
+  NOTIS_NYHETER  "ja" för push även om nyhetsartiklar (standard: bara nya projekt)
+"""
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+
+ROT = os.path.dirname(os.path.abspath(__file__))
+FOLJ_FIL = os.path.join(ROT, "folj.txt")
+TILLSTAND_FIL = os.path.join(ROT, "data", "tillstand.json")
+FLODE_FIL = os.path.join(ROT, "docs", "data", "flode.json")
+
+TMDB = "https://api.themoviedb.org/3"
+SPRAK = "sv-SE"
+NYHETSKALLOR = [("en-US", "US", "US:en"), ("sv", "SE", "SE:sv")]
+NYHETER_DAGAR = 14
+MAX_NYHETER_PER_KORNING = 4
+MAX_POSTER = 400
+MAX_KANDA_NYHETER = 300
+GAMMAL_DAGAR = 365          # titlar äldre än så räknas som efterregistrering, ingen notis
+MAX_NOTISER_STYCKVIS = 5    # fler än så blir en samlad notis
+
+NM = re.compile(r"\bnm\d{5,10}\b")
+PRATSHOWER = {10763, 10764, 10767}  # nyheter, dokusåpa, pratshow
+SJALV = re.compile(r"^(self|himself|herself|themselves|sig själv)\b", re.I)
+
+JOBB = {
+    "Director": "regi", "Co-Director": "medregi", "Screenplay": "manus", "Writer": "manus",
+    "Teleplay": "manus", "Story": "berättelse", "Novel": "förlaga", "Characters": "rollfigurer",
+    "Creator": "skapare", "Producer": "producent", "Executive Producer": "exekutiv producent",
+    "Co-Producer": "medproducent", "Director of Photography": "foto", "Editor": "klippning",
+    "Original Music Composer": "musik", "Music": "musik", "Casting": "rollsättning",
+    "Production Design": "scenografi", "Costume Design": "kostym", "Showrunner": "showrunner",
+}
+STATUS = {
+    "Rumored": "ryktas", "Planned": "planerad", "In Production": "under inspelning",
+    "Post Production": "efterarbete", "Released": "släppt", "Canceled": "inställd",
+    "Returning Series": "pågående serie", "Ended": "avslutad", "Pilot": "pilot",
+}
+AVDELNING = {
+    "Acting": "skådespeleri", "Directing": "regi", "Writing": "manus", "Production": "produktion",
+    "Camera": "foto", "Editing": "klippning", "Sound": "ljud", "Art": "scenografi",
+    "Costume & Make-Up": "kostym och mask", "Crew": "filmteam", "Visual Effects": "visuella effekter",
+    "Lighting": "ljus", "Creator": "skapare",
+}
+
+
+# ---------- hjälpfunktioner ----------
+
+def nu():
+    return datetime.now(timezone.utc)
+
+
+def iso(d):
+    return d.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def las_json(fil, standard):
+    try:
+        with open(fil, encoding="utf-8") as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return standard
+
+
+def spara_json(fil, data):
+    os.makedirs(os.path.dirname(fil), exist_ok=True)
+    tmp = fil + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=1)
+        f.write("\n")
+    os.replace(tmp, fil)
+
+
+def dolj(url):
+    return re.sub(r"api_key=[^&]+", "api_key=***", url)
+
+
+def http(url, data=None, headers=None, metod=None, forsok=3):
+    h = {"User-Agent": "Zinefox/1.0"}
+    h.update(headers or {})
+    for i in range(forsok):
+        try:
+            req = urllib.request.Request(url, data=data, headers=h, method=metod)
+            with urllib.request.urlopen(req, timeout=25) as svar:
+                return svar.read()
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 500, 502, 503, 504) and i < forsok - 1:
+                time.sleep(3 * (i + 1))
+                continue
+            raise RuntimeError(f"HTTP {e.code} från {dolj(url)}") from None
+        except (urllib.error.URLError, TimeoutError) as e:
+            if i < forsok - 1:
+                time.sleep(3 * (i + 1))
+                continue
+            raise RuntimeError(f"Nätverksfel mot {dolj(url)}: {e}") from None
+
+
+def tmdb(sokvag, **param):
+    nyckel = os.environ.get("TMDB_KEY", "").strip()
+    if not nyckel:
+        sys.exit("TMDB_KEY saknas. Lägg in den som hemlighet i GitHub (Settings, Secrets).")
+    headers = {"Accept": "application/json"}
+    if nyckel.startswith("eyJ"):
+        headers["Authorization"] = "Bearer " + nyckel
+    else:
+        param["api_key"] = nyckel
+    time.sleep(0.06)
+    return json.loads(http(f"{TMDB}{sokvag}?{urllib.parse.urlencode(param)}", headers=headers))
+
+
+def hamta_text(url):
+    return http(url).decode("utf-8", "replace")
+
+
+def sidans_adress():
+    repo = os.environ.get("GITHUB_REPOSITORY", "")
+    if "/" not in repo:
+        return ""
+    agare, namn = repo.split("/", 1)
+    return f"https://{agare.lower()}.github.io/{namn}/"
+
+
+def skicka_notis(rubrik, text, lank=""):
+    amne = os.environ.get("NTFY_TOPIC", "").strip()
+    if not amne:
+        print(f"  (ingen NTFY_TOPIC, notis ej skickad: {rubrik})")
+        return
+    server = os.environ.get("NTFY_SERVER", "https://ntfy.sh").rstrip("/")
+    meddelande = {"topic": amne, "title": rubrik, "message": text, "tags": ["clapper"]}
+    if lank:
+        meddelande["click"] = lank
+    sida = sidans_adress()
+    if sida:
+        meddelande["actions"] = [{"action": "view", "label": "Öppna Zinefox", "url": sida}]
+    try:
+        http(server, data=json.dumps(meddelande).encode("utf-8"),
+             headers={"Content-Type": "application/json"}, metod="POST")
+    except RuntimeError as e:
+        print(f"  Notis misslyckades: {e}")
+
+
+# ---------- följlistan ----------
+
+def las_folj():
+    ids = []
+    if not os.path.exists(FOLJ_FIL):
+        return ids
+    with open(FOLJ_FIL, encoding="utf-8") as f:
+        for rad in f:
+            m = NM.search(rad.split("#", 1)[0])
+            if m and m.group(0) not in ids:
+                ids.append(m.group(0))
+    return ids
+
+
+def skriv_folj(lagg_till=(), ta_bort=(), namn=None):
+    """Lägger till och tar bort personer, och skriver namnet som kommentar på rader som saknar det."""
+    namn = namn or {}
+    rader = []
+    if os.path.exists(FOLJ_FIL):
+        with open(FOLJ_FIL, encoding="utf-8") as f:
+            rader = f.read().splitlines()
+    ut, finns = [], set()
+    for rad in rader:
+        m = NM.search(rad.split("#", 1)[0])
+        if m:
+            nm = m.group(0)
+            if nm in ta_bort or nm in finns:
+                continue
+            finns.add(nm)
+            if "#" not in rad and namn.get(nm):
+                rad = f"{rad.rstrip()}  # {namn[nm]}"
+        ut.append(rad)
+    for nm in lagg_till:
+        if nm not in finns and nm not in ta_bort:
+            ut.append(f"https://www.imdb.com/name/{nm}/" + (f"  # {namn[nm]}" if namn.get(nm) else ""))
+            finns.add(nm)
+    text = "\n".join(ut).rstrip("\n") + "\n"
+    with open(FOLJ_FIL, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+# ---------- TMDB ----------
+
+def hamta_person(tmdb_id):
+    return tmdb(f"/person/{tmdb_id}", language=SPRAK, append_to_response="combined_credits")
+
+
+def hitta_tmdb_id(imdb):
+    svar = tmdb(f"/find/{imdb}", external_source="imdb_id", language=SPRAK)
+    traffar = svar.get("person_results") or []
+    return traffar[0]["id"] if traffar else None
+
+
+def samla_titlar(credits):
+    titlar = {}
+    for lista, skadespelare in ((credits.get("cast") or [], True), (credits.get("crew") or [], False)):
+        for c in lista:
+            media = c.get("media_type")
+            if media not in ("movie", "tv") or not c.get("id"):
+                continue
+            if skadespelare:
+                roll = (c.get("character") or "").strip()
+                if SJALV.match(roll) or (media == "tv" and PRATSHOWER & set(c.get("genre_ids") or [])):
+                    continue
+                text = f"som {roll}" if roll else "skådespelare"
+            else:
+                text = JOBB.get(c.get("job"), (c.get("job") or "").lower())
+            nyckel = f"{media}:{c['id']}"
+            t = titlar.setdefault(nyckel, {
+                "media": media,
+                "tmdb": c["id"],
+                "titel": c.get("title") or c.get("name") or "",
+                "original": c.get("original_title") or c.get("original_name") or "",
+                "datum": c.get("release_date") or c.get("first_air_date") or "",
+                "affisch": c.get("poster_path") or "",
+                "roller": [],
+            })
+            if text and text not in t["roller"]:
+                t["roller"].append(text)
+    return titlar
+
+
+def titel_detaljer(media, tmdb_id):
+    d = tmdb(f"/{media}/{tmdb_id}", language=SPRAK, append_to_response="external_ids")
+    imdb = d.get("imdb_id") or (d.get("external_ids") or {}).get("imdb_id") or ""
+    oversikt = (d.get("overview") or "").strip()
+    if not oversikt:
+        try:
+            oversikt = (tmdb(f"/{media}/{tmdb_id}", language="en-US").get("overview") or "").strip()
+        except RuntimeError:
+            pass
+    if len(oversikt) > 360:
+        oversikt = oversikt[:357].rsplit(" ", 1)[0] + " …"
+    return {"status": STATUS.get(d.get("status"), (d.get("status") or "").lower()), "imdb": imdb,
+            "oversikt": oversikt}
+
+
+def ar_kommande(t, idag):
+    return not t["datum"] or t["datum"] >= idag
+
+
+def ar_gammal(t, idag_dt):
+    if not t["datum"]:
+        return False
+    try:
+        d = datetime.strptime(t["datum"], "%Y-%m-%d").replace(tzinfo=timezone.utc)
+    except ValueError:
+        return False
+    return d < idag_dt - timedelta(days=GAMMAL_DAGAR)
+
+
+def titelpost(imdb, t, typ, tid, info):
+    media = "film" if t["media"] == "movie" else "serie"
+    if info.get("imdb"):
+        lank = f"https://www.imdb.com/title/{info['imdb']}/"
+    else:
+        lank = f"https://www.themoviedb.org/{t['media']}/{t['tmdb']}"
+    return {
+        "id": f"t:{imdb}:{t['media']}:{t['tmdb']}",
+        "typ": typ,
+        "tid": tid,
+        "person": imdb,
+        "titel": t["titel"],
+        "original": t["original"] if t["original"] != t["titel"] else "",
+        "media": media,
+        "roller": t["roller"][:4],
+        "datum": t["datum"],
+        "status": info.get("status", ""),
+        "affisch": t["affisch"],
+        "oversikt": info.get("oversikt", ""),
+        "lank": lank,
+    }
+
+
+# ---------- nyheter ----------
+
+def normalisera(s):
+    return re.sub(r"[^a-z0-9åäöéü]+", " ", s.lower()).strip()
+
+
+def hamta_nyheter(namn):
+    efternamn = namn.split()[-1] if namn.split() else namn
+    ut, sedda = [], set()
+    for hl, gl, ceid in NYHETSKALLOR:
+        q = urllib.parse.quote(f'"{namn}" when:{NYHETER_DAGAR}d')
+        url = f"https://news.google.com/rss/search?q={q}&hl={hl}&gl={gl}&ceid={ceid}"
+        try:
+            rot = ET.fromstring(hamta_text(url))
+        except (RuntimeError, ET.ParseError) as e:
+            print(f"  Nyheter för {namn} ({gl}) gick inte att hämta: {e}")
+            continue
+        for item in rot.iter("item"):
+            rubrik = (item.findtext("title") or "").strip()
+            lank = (item.findtext("link") or "").strip()
+            kalla = (item.findtext("source") or "").strip()
+            if kalla and rubrik.endswith(" - " + kalla):
+                rubrik = rubrik[: -len(kalla) - 3].strip()
+            if not rubrik or not lank:
+                continue
+            if namn.lower() not in rubrik.lower() and efternamn.lower() not in rubrik.lower():
+                continue
+            nyckel = normalisera(rubrik)
+            if nyckel in sedda:
+                continue
+            sedda.add(nyckel)
+            try:
+                tid = iso(parsedate_to_datetime(item.findtext("pubDate") or ""))
+            except (TypeError, ValueError):
+                tid = iso(nu())
+            ut.append({"guid": (item.findtext("guid") or lank).strip(), "nyckel": nyckel,
+                       "rubrik": rubrik, "lank": lank, "kalla": kalla, "tid": tid})
+    ut.sort(key=lambda n: n["tid"], reverse=True)
+    return ut
+
+
+# ---------- huvudflödet ----------
+
+def bevaka():
+    folj = las_folj()
+    tillstand = las_json(TILLSTAND_FIL, {"personer": {}})
+    flode = las_json(FLODE_FIL, {"poster": []})
+    personer = tillstand.setdefault("personer", {})
+    poster = [p for p in flode.get("poster", []) if p.get("person") in folj]
+    post_id = {p["id"] for p in poster}
+    notiser = []
+    tidpunkt = iso(nu())
+    idag_dt = nu()
+    idag = idag_dt.strftime("%Y-%m-%d")
+
+    for borttagen in [nm for nm in personer if nm not in folj]:
+        del personer[borttagen]
+
+    print(f"Zinefox kollar {len(folj)} personer")
+    for imdb in folj:
+        p = personer.setdefault(imdb, {"titlar": [], "nyheter": []})
+        try:
+            if not p.get("tmdb"):
+                p["tmdb"] = hitta_tmdb_id(imdb)
+                if not p["tmdb"]:
+                    p["hittad"] = False
+                    p.setdefault("namn", imdb)
+                    print(f"- {imdb}: finns inte på TMDB än")
+                    continue
+            data = hamta_person(p["tmdb"])
+        except RuntimeError as e:
+            print(f"- {imdb}: {e}")
+            continue
+
+        p.update({"hittad": True, "namn": data.get("name") or p.get("namn") or imdb,
+                  "bild": data.get("profile_path") or "", "avdelning": data.get("known_for_department") or ""})
+        namn = p["namn"]
+        titlar = samla_titlar(data.get("combined_credits") or {})
+        kanda = set(p.get("titlar") or [])
+        forsta = not p.get("baslinje")
+        nya = [titlar[k] for k in titlar if k not in kanda]
+        print(f"- {namn}: {len(titlar)} titlar, {len(nya)} nya{' (första körningen)' if forsta else ''}")
+
+        if forsta:
+            kommande = [t for t in titlar.values() if ar_kommande(t, idag)]
+            kommande.sort(key=lambda t: t["datum"] or "9999")
+            for t in kommande[:12]:
+                info = titel_detaljer(t["media"], t["tmdb"])
+                if info["status"] in ("släppt", "avslutad", "inställd"):
+                    continue
+                post = titelpost(imdb, t, "kommande", tidpunkt, info)
+                if post["id"] not in post_id:
+                    poster.append(post)
+                    post_id.add(post["id"])
+            p["baslinje"] = tidpunkt
+        else:
+            for t in nya:
+                if ar_gammal(t, idag_dt):
+                    continue
+                post = titelpost(imdb, t, "projekt", tidpunkt, titel_detaljer(t["media"], t["tmdb"]))
+                if post["id"] in post_id:
+                    continue
+                poster.append(post)
+                post_id.add(post["id"])
+                detalj = ", ".join(x for x in [", ".join(post["roller"]), post["media"],
+                                               post["datum"][:4], post["status"]] if x)
+                notiser.append((f"{namn}: {post['titel']}", detalj, post["lank"]))
+        p["titlar"] = sorted(kanda | set(titlar))
+
+        kanda_nyheter = p.get("nyheter") or []
+        sedda = set(kanda_nyheter)
+        nya_nyheter = [n for n in hamta_nyheter(namn) if n["guid"] not in sedda and n["nyckel"] not in sedda]
+        for n in nya_nyheter[: (3 if forsta else MAX_NYHETER_PER_KORNING)]:
+            post = {"id": "n:" + imdb + ":" + n["nyckel"][:80], "typ": "nyhet", "tid": n["tid"], "person": imdb,
+                    "titel": n["rubrik"], "kalla": n["kalla"], "lank": n["lank"]}
+            if post["id"] not in post_id:
+                poster.append(post)
+                post_id.add(post["id"])
+                if not forsta and os.environ.get("NOTIS_NYHETER", "nej").lower() == "ja":
+                    notiser.append((f"{namn} i nyheterna", n["rubrik"], n["lank"]))
+        p["nyheter"] = ([n["guid"] for n in nya_nyheter] + [n["nyckel"] for n in nya_nyheter]
+                        + kanda_nyheter)[:MAX_KANDA_NYHETER]
+
+    poster.sort(key=lambda x: x["tid"], reverse=True)
+    flode = {
+        "uppdaterad": tidpunkt,
+        "personer": [{"imdb": nm, "namn": personer.get(nm, {}).get("namn", nm),
+                      "bild": personer.get(nm, {}).get("bild", ""),
+                      "avdelning": AVDELNING.get(personer.get(nm, {}).get("avdelning", ""), ""),
+                      "hittad": personer.get(nm, {}).get("hittad", False)} for nm in folj],
+        "poster": poster[:MAX_POSTER],
+    }
+    spara_json(FLODE_FIL, flode)
+    spara_json(TILLSTAND_FIL, tillstand)
+    skriv_folj(namn={nm: personer[nm]["namn"] for nm in folj
+                     if personer.get(nm, {}).get("hittad")})
+
+    if len(notiser) > MAX_NOTISER_STYCKVIS:
+        skicka_notis(f"{len(notiser)} nya projekt", "; ".join(n[0] for n in notiser[:8]), sidans_adress())
+    else:
+        for rubrik, text, lank in notiser:
+            skicka_notis(rubrik, text, lank)
+    print(f"Klart: {len(notiser)} notiser, {len(flode['poster'])} poster i flödet")
+    return flode
+
+
+# ---------- GitHub-ärenden ----------
+
+def github(metod, sokvag, data):
+    token = os.environ.get("GITHUB_TOKEN", "")
+    repo = os.environ.get("GITHUB_REPOSITORY", "")
+    if not token or not repo:
+        print("  (ingen GITHUB_TOKEN, hoppar över svar på ärendet)")
+        return
+    try:
+        http(f"https://api.github.com/repos/{repo}{sokvag}", data=json.dumps(data).encode("utf-8"),
+             metod=metod, headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
+                                   "Content-Type": "application/json"})
+    except RuntimeError as e:
+        print(f"  GitHub svarade med fel: {e}")
+
+
+def tolka_arende(rubrik, text):
+    """Returnerar ('folj'|'sluta', [nm-id]) eller (None, [])."""
+    r = (rubrik or "").strip().lower()
+    if r.startswith(("sluta följa", "sluta folja", "avfölj", "unfollow")):
+        atgard = "sluta"
+    elif r.startswith(("följ", "folj", "follow")):
+        atgard = "folj"
+    else:
+        return None, []
+    ids = []
+    for nm in NM.findall(f"{rubrik}\n{text or ''}"):
+        if nm not in ids:
+            ids.append(nm)
+    return atgard, ids
+
+
+def hantera_arende():
+    with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as f:
+        handelse = json.load(f)
+    arende = handelse.get("issue") or {}
+    nummer = arende.get("number")
+    atgard, ids = tolka_arende(arende.get("title"), arende.get("body"))
+    if not atgard:
+        print("Ärendet gäller inte Zinefox, rör det inte.")
+        return
+    if not ids:
+        github("POST", f"/issues/{nummer}/comments", {"body": "Jag hittade ingen IMDb-länk (nm…) i ärendet. "
+                                                                "Klistra in länken till personens IMDb-sida och försök igen."})
+        return
+    if atgard == "folj":
+        skriv_folj(lagg_till=ids)
+    else:
+        skriv_folj(ta_bort=ids)
+    flode = bevaka()
+    namn = {p["imdb"]: p["namn"] for p in flode["personer"]}
+    if atgard == "folj":
+        rader = []
+        for nm in ids:
+            if any(p["imdb"] == nm and not p["hittad"] for p in flode["personer"]):
+                rader.append(f"- {nm} finns inte på TMDB än. Jag fortsätter leta vid varje körning.")
+            else:
+                rader.append(f"- Du följer nu **{namn.get(nm, nm)}**.")
+        svar = "\n".join(rader) + "\n\nKommande projekt syns i flödet om en liten stund."
+    else:
+        svar = "Klart, du följer inte längre " + ", ".join(ids) + "."
+    github("POST", f"/issues/{nummer}/comments", {"body": svar})
+    github("PATCH", f"/issues/{nummer}", {"state": "closed", "state_reason": "completed"})
+
+
+if __name__ == "__main__":
+    kommando = sys.argv[1] if len(sys.argv) > 1 else "bevaka"
+    if kommando == "issue":
+        hantera_arende()
+    elif kommando == "bevaka":
+        bevaka()
+    else:
+        sys.exit(__doc__)

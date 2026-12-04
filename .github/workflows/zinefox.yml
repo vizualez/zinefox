@@ -1,0 +1,58 @@
+name: Zinefox
+
+on:
+  schedule:
+    - cron: "17 */4 * * *"   # var fjärde timme
+  workflow_dispatch:          # kör för hand från fliken Actions
+  push:
+    branches: [main]
+    paths: [folj.txt]         # kör direkt när du ändrar följlistan
+  issues:
+    types: [opened]           # "Följ …" och "Sluta följa …" från flödessidan
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: zinefox
+  cancel-in-progress: false
+
+jobs:
+  bevaka:
+    # Bara du som äger repot kan lägga till eller ta bort personer via ärenden
+    if: github.event_name != 'issues' || github.event.issue.user.login == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Kör roboten
+        env:
+          TMDB_KEY: ${{ secrets.TMDB_KEY }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NOTIS_NYHETER: ${{ vars.NOTIS_NYHETER }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HANDELSE: ${{ github.event_name }}
+        run: |
+          if [ "$HANDELSE" = "issues" ]; then
+            python3 zinefox.py issue
+          else
+            python3 zinefox.py bevaka
+          fi
+
+      - name: Spara flödet
+        run: |
+          git config user.name "zinefox-robot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add folj.txt data docs/data
+          if git diff --cached --quiet; then
+            echo "Inget nytt att spara"
+            exit 0
+          fi
+          git commit -m "Zinefox: uppdaterat flöde"
+          for i in 1 2 3; do
+            git push && exit 0
+            git pull --rebase
+          done
+          exit 1
