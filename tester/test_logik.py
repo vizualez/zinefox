@@ -168,6 +168,20 @@ assert any(p["titel"] == "Ny serie" and p["media"] == "serie" for p in f5["poste
 serie = next(p for p in f5["poster"] if p["titel"] == "Ny serie")
 assert serie["team"]["skapare"] == ["Serieskaparen"]
 
+# 5b. TMDB-id och TMDB-länkar fungerar som alternativ till IMDb
+assert z.hitta_id("tmdb:4242  # Någon") == "tmdb:4242"
+assert z.hitta_id("https://www.themoviedb.org/person/137427-denis-villeneuve") == "tmdb:137427"
+assert z.hitta_id("https://m.imdb.com/name/nm0898288/?ref_=x") == "nm0898288"
+assert z.tolka_arende("Följ tmdb:404", "") == ("folj", ["tmdb:404"])
+PERSONER[404] = ("Utan Imdb", "Acting")
+KREDITER[404] = {"cast": [], "crew": []}
+z.skriv_folj(lagg_till=["tmdb:404"])
+f5b = z.bevaka()
+utan = next(p for p in f5b["personer"] if p["imdb"] == "tmdb:404")
+assert utan["namn"] == "Utan Imdb" and utan["tmdb"] == 404 and utan["hittad"]
+assert "tmdb:404  # Utan Imdb" in open(z.FOLJ_FIL, encoding="utf-8").read()
+assert next(p for p in f5b["personer"] if p["imdb"] == "nm0000303")["tmdb"] == 303
+
 # 6. Kommande titlar får nya detaljer en gång i veckan
 STATUS[2] = "Post Production"
 z.bevaka()

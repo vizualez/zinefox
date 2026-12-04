@@ -46,6 +46,25 @@ KANDA_KALLOR = {"variety", "deadline", "the hollywood reporter", "indiewire", "s
                 "svd", "nöjesguiden", "moviezine", "cineuropa", "the wrap", "thewrap", "ign", "rolling stone"}
 
 NM = re.compile(r"\bnm\d{5,10}\b")
+TMDB_ID = re.compile(r"\btmdb:(\d+)\b|themoviedb\.org/person/(\d+)")
+
+
+def hitta_id(text):
+    """Ett IMDb-id (nm…) eller ett TMDB-id (tmdb:123) ur en rad eller länk."""
+    m = NM.search(text)
+    if m:
+        return m.group(0)
+    m = TMDB_ID.search(text)
+    return f"tmdb:{m.group(1) or m.group(2)}" if m else None
+
+
+def alla_id(text):
+    ut = []
+    for rad in re.split(r"[\s,]+", text or ""):
+        nyckel = hitta_id(rad)
+        if nyckel and nyckel not in ut:
+            ut.append(nyckel)
+    return ut
 PRATSHOWER = {10763, 10764, 10767}  # nyheter, dokusåpa, pratshow
 SJALV = re.compile(r"^(self|himself|herself|themselves|sig själv)\b", re.I)
 
@@ -173,9 +192,9 @@ def las_folj():
         return ids
     with open(FOLJ_FIL, encoding="utf-8") as f:
         for rad in f:
-            m = NM.search(rad.split("#", 1)[0])
-            if m and m.group(0) not in ids:
-                ids.append(m.group(0))
+            nyckel = hitta_id(rad.split("#", 1)[0])
+            if nyckel and nyckel not in ids:
+                ids.append(nyckel)
     return ids
 
 
@@ -188,9 +207,8 @@ def skriv_folj(lagg_till=(), ta_bort=(), namn=None):
             rader = f.read().splitlines()
     ut, finns = [], set()
     for rad in rader:
-        m = NM.search(rad.split("#", 1)[0])
-        if m:
-            nm = m.group(0)
+        nm = hitta_id(rad.split("#", 1)[0])
+        if nm:
             if nm in ta_bort or nm in finns:
                 continue
             finns.add(nm)
@@ -199,7 +217,8 @@ def skriv_folj(lagg_till=(), ta_bort=(), namn=None):
         ut.append(rad)
     for nm in lagg_till:
         if nm not in finns and nm not in ta_bort:
-            ut.append(f"https://www.imdb.com/name/{nm}/" + (f"  # {namn[nm]}" if namn.get(nm) else ""))
+            rad = nm if nm.startswith("tmdb:") else f"https://www.imdb.com/name/{nm}/"
+            ut.append(rad + (f"  # {namn[nm]}" if namn.get(nm) else ""))
             finns.add(nm)
     text = "\n".join(ut).rstrip("\n") + "\n"
     with open(FOLJ_FIL, "w", encoding="utf-8") as f:
@@ -440,6 +459,8 @@ def bevaka():
     for imdb in folj:
         p = personer.setdefault(imdb, {"titlar": [], "nyheter": []})
         try:
+            if not p.get("tmdb") and imdb.startswith("tmdb:"):
+                p["tmdb"] = int(imdb[5:])
             if not p.get("tmdb"):
                 p["tmdb"] = hitta_tmdb_id(imdb)
                 if not p["tmdb"]:
@@ -452,7 +473,7 @@ def bevaka():
             print(f"- {imdb}: {e}")
             continue
 
-        p.update({"hittad": True, "namn": data.get("name") or p.get("namn") or imdb,
+        p.update({"hittad": True, "namn": data.get("name") or p.get("namn") or imdb, "imdb_id": data.get("imdb_id") or "",
                   "bild": data.get("profile_path") or "", "avdelning": data.get("known_for_department") or ""})
         namn = p["namn"]
         titlar = samla_titlar(data.get("combined_credits") or {})
@@ -520,7 +541,8 @@ def bevaka():
     poster.sort(key=lambda x: x["tid"], reverse=True)
     flode = {
         "uppdaterad": tidpunkt,
-        "personer": [{"imdb": nm, "namn": personer.get(nm, {}).get("namn", nm),
+        "personer": [{"imdb": nm, "tmdb": personer.get(nm, {}).get("tmdb"), "imdb_id": personer.get(nm, {}).get("imdb_id") or (nm if nm.startswith("nm") else ""),
+                      "namn": personer.get(nm, {}).get("namn", nm),
                       "bild": personer.get(nm, {}).get("bild", ""),
                       "avdelning": AVDELNING.get(personer.get(nm, {}).get("avdelning", ""), ""),
                       "hittad": personer.get(nm, {}).get("hittad", False)} for nm in folj],
@@ -565,11 +587,7 @@ def tolka_arende(rubrik, text):
         atgard = "folj"
     else:
         return None, []
-    ids = []
-    for nm in NM.findall(f"{rubrik}\n{text or ''}"):
-        if nm not in ids:
-            ids.append(nm)
-    return atgard, ids
+    return atgard, alla_id(f"{rubrik}\n{text or ''}")
 
 
 def hantera_arende():

@@ -15,7 +15,9 @@ Flödessidan har fyra flikar:
 - **Nytt:** en utvald titel överst, nya projekt senaste månaden, premiärer som är nära och nyheter grupperade per person.
 - **Kommande:** alla filmer och serier som är på gång, sorterade efter premiär.
 - **Historik:** allt som har hänt, dag för dag, med filter per person och typ.
-- **Följer:** dem du följer och fältet för att följa någon ny.
+- **Följer:** alla du följer, med ett eget sökfält för att lägga till fler.
+
+Sökfältet högst upp är navet. Skriv ett namn eller en titel så kommer förslag från TMDB. Personer har en Följ-knapp till höger, och den som du redan följer är markerad med Följer. Tryck på Följer två gånger för att sluta följa. Söker du på en titel kan du fälla ut den och se regi, manus och de största rollerna, och följa dem direkt.
 
 Varje titel visar regi, manus och de största rollerna. Följer du en skådespelare visas regi och manus först, följer du en regissör visas rollistan först. Titlar som är på gång hämtas om en gång i veckan, så att rollista och handling fylls på när projektet växer.
 
@@ -30,11 +32,17 @@ Varje titel visar regi, manus och de största rollerna. Följer du en skådespel
 5. **Första körningen.** Fliken Actions, välj Zinefox och tryck *Run workflow*. Om GitHub frågar om du vill aktivera workflows, säg ja.
 6. **Lägg sidan på hemskärmen.** Öppna flödessidan i Safari, tryck Dela och sedan Lägg till på hemskärmen. Då får den en egen ikon och öppnas som en app.
 
+## Nycklar på flödessidan
+
+Kugghjulet uppe till höger öppnar inställningarna. Nycklarna sparas bara i webbläsaren på enheten, aldrig i repot.
+
+- **TMDB-nyckel:** behövs för att söka. Samma nyckel som i GitHub.
+- **GitHub-nyckel, valfri:** gör att Följ och Sluta följa sparas direkt med ett tryck. Skapa den på github.com/settings/personal-access-tokens/new, ge den tillgång till bara repot zinefox och sätt Contents till Read and write. Utan den öppnas GitHub med ett färdigt ärende som du skickar, och roboten sköter resten.
+
 ## Följa och sluta följa
 
-- **På flödessidan:** fliken *Följer*, fältet *Följ någon ny*. Klistra in en IMDb-länk och tryck Följ. GitHub öppnas med ett färdigt ärende som du skickar. Roboten lägger till personen, svarar i ärendet och stänger det.
-- **Sluta följa:** fliken *Följer*, sedan *Sluta följa* under personen.
-- **Direkt i filen:** redigera `folj.txt`, en IMDb-länk per rad. Roboten körs automatiskt när filen ändras.
+- **Med sökfältet:** sök, tryck Följ. Tryck Följer två gånger för att sluta följa.
+- **Direkt i filen:** redigera `folj.txt`, en rad per person. Det går bra med en IMDb-länk, en TMDB-länk eller `tmdb:123`. Roboten körs automatiskt när filen ändras.
 
 Bara du som äger repot kan lägga till personer via ärenden.
 
