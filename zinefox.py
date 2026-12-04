@@ -324,13 +324,24 @@ def samla_team(d):
     }
 
 
+def valj_trailer(d):
+    """YouTube-nyckel för den bästa trailern: officiell trailer före teaser, engelska eller svenska först."""
+    videor = [v for v in (d.get("videos") or {}).get("results") or [] if v.get("site") == "YouTube" and v.get("key")]
+    def poang(v):
+        return ((v.get("type") == "Trailer") * 4 + (v.get("type") == "Teaser") * 2 + bool(v.get("official"))
+                + (v.get("iso_639_1") in ("en", "sv")), v.get("published_at") or "")
+    videor = [v for v in videor if v.get("type") in ("Trailer", "Teaser")]
+    return max(videor, key=poang)["key"] if videor else ""
+
+
 def gammalt_team(post):
     team = post.get("team") or {}
-    return any(isinstance(x, str) for lista in team.values() for x in lista) or not team
+    return any(isinstance(x, str) for lista in team.values() for x in lista) or not team or "trailer" not in post
 
 
 def titel_detaljer(media, tmdb_id):
-    d = tmdb(f"/{media}/{tmdb_id}", language=SPRAK, append_to_response="external_ids,credits")
+    d = tmdb(f"/{media}/{tmdb_id}", language=SPRAK, append_to_response="external_ids,credits,videos",
+             include_video_language="en,sv,null")
     imdb = d.get("imdb_id") or (d.get("external_ids") or {}).get("imdb_id") or ""
     oversikt = (d.get("overview") or "").strip()
     if not oversikt:
@@ -341,7 +352,8 @@ def titel_detaljer(media, tmdb_id):
     if len(oversikt) > 360:
         oversikt = oversikt[:357].rsplit(" ", 1)[0] + " …"
     return {"status": STATUS.get(d.get("status"), (d.get("status") or "").lower()), "imdb": imdb,
-            "oversikt": oversikt, "bakgrund": d.get("backdrop_path") or "", "team": samla_team(d)}
+            "oversikt": oversikt, "bakgrund": d.get("backdrop_path") or "", "team": samla_team(d),
+            "trailer": valj_trailer(d)}
 
 
 def ar_kommande(t, idag):
@@ -379,6 +391,7 @@ def titelpost(imdb, t, typ, tid, info):
         "bakgrund": info.get("bakgrund", ""),
         "oversikt": info.get("oversikt", ""),
         "team": info.get("team", {}),
+        "trailer": info.get("trailer", ""),
         "detaljer": iso(nu()),
         "lank": lank,
     }
@@ -418,6 +431,7 @@ def uppdatera_kommande(poster, idag, nu_dt, max_antal=40):
         for falt in ("status", "oversikt", "bakgrund", "team"):
             if info.get(falt):
                 post[falt] = info[falt]
+        post["trailer"] = info.get("trailer", "")
         post["lank"] = lank_for(media_kod, tmdb_id, info.get("imdb"))
         post["detaljer"] = iso(nu_dt)
     if antal:
@@ -570,7 +584,8 @@ def hamta_storfilmer(nu_dt):
         if len(ut) >= ANTAL_STORFILMER:
             break
         try:
-            d = tmdb(f"/movie/{r['id']}", language=SPRAK, append_to_response="external_ids,credits,release_dates")
+            d = tmdb(f"/movie/{r['id']}", language=SPRAK, append_to_response="external_ids,credits,release_dates,videos",
+                     include_video_language="en,sv,null")
         except RuntimeError as e:
             print(f"  Storfilm {r.get('title')}: {e}")
             continue
@@ -602,6 +617,7 @@ def hamta_storfilmer(nu_dt):
             "bakgrund": d.get("backdrop_path") or "",
             "oversikt": oversikt,
             "team": samla_team(d),
+            "trailer": valj_trailer(d),
             "lank": lank_for("movie", r["id"], imdb),
         })
     return ut

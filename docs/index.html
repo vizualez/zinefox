@@ -107,7 +107,7 @@ body[data-vy=foljer] .rad1{padding-bottom:0}
 .sekt-rubrik a{order:2;font-size:13px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink);text-decoration:none;white-space:nowrap}
 .sekt-rubrik a:hover{text-decoration:underline;text-underline-offset:3px}
 .nytt-grid{display:grid;gap:0 56px}
-@media (min-width:1000px){.nytt-grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.nytt-grid aside>.sektion:first-child{margin-top:0}}
+@media (min-width:1000px){.nytt-grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}}
 
 /* utvald */
 .hero{border-radius:16px;overflow:hidden;background:var(--yta)}
@@ -136,9 +136,50 @@ a.affisch:hover{transform:translateY(-2px)}
 .affisch img{width:100%;height:100%;object-fit:cover}
 .affisch.tom{display:grid;place-items:center;box-shadow:none;border:1px solid var(--fin);color:var(--mut)}
 .affisch.tom svg{width:26px;height:26px;opacity:.5}
-.affisch.reserv{position:relative}
-.affisch.reserv img{filter:grayscale(1) contrast(1.05)}
-.affisch.reserv svg{position:absolute;right:6px;bottom:6px;width:16px;height:16px;color:#fff;opacity:.85;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.affisch.typo{display:flex;flex-direction:column;justify-content:space-between;padding:10% 9% 11%;text-decoration:none;color:#f3f1ec;background:linear-gradient(165deg,var(--ton) 0%,color-mix(in srgb,var(--ton) 50%,#000) 100%);container-type:inline-size}
+.typo-etikett{font-size:clamp(6px,6.4cqw,11px);font-weight:700;letter-spacing:.26em;text-transform:uppercase;opacity:.72}
+.typo-titel{font-size:clamp(9px,13.5cqw,28px);line-height:1.03;font-weight:800;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.typo-ar{font-size:clamp(6px,7cqw,12px);font-weight:700;letter-spacing:.22em;opacity:.65}
+@container (max-width:100px){.typo-etikett,.typo-ar{display:none}.affisch.typo{justify-content:center}}
+
+/* utvald titel i Netflix-stil: bild först, tyst trailer som tonar in bakom */
+.hero.film{background:var(--yta)}
+.film-media{position:relative;aspect-ratio:16/9;overflow:hidden;background:#0b0b0b;color:#fff}
+@media (min-width:760px){.film-media{aspect-ratio:2.35/1;min-height:380px}}
+.film-bild{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.film-video{position:absolute;inset:0;pointer-events:none}
+.film-video iframe{position:absolute;top:50%;left:50%;width:100%;height:auto;aspect-ratio:16/9;border:0;transform:translate(-50%,-50%) scale(1.25);opacity:0;transition:opacity 1.2s ease}
+.film.spelar .film-video iframe{opacity:1}
+.film-skugga{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.8) 0%,rgba(0,0,0,.35) 40%,transparent 68%),linear-gradient(to right,rgba(0,0,0,.5) 0%,transparent 58%);transition:opacity .4s}
+.film-overlay{position:absolute;left:0;right:0;bottom:0;padding:20px;transition:opacity .4s}
+@media (min-width:760px){.film-overlay{padding:0 40px 36px;max-width:680px}}
+.film-overlay .kicker{color:rgba(255,255,255,.78);margin-bottom:0}
+.film-overlay .ny{color:#fff}
+.hero h2.film-titel{margin:6px 0 0;font-size:clamp(28px,5.4vw,64px);line-height:1;font-weight:800;letter-spacing:-.03em;text-wrap:balance}
+.film-titel a{color:#fff;text-decoration:none}
+.film-titel a:hover{text-decoration:none}
+.film-meta{margin:12px 0 0;font-size:15px;color:rgba(255,255,255,.88)}
+.film-overlay .oversikt{color:rgba(255,255,255,.82);-webkit-line-clamp:2;margin-top:8px}
+.film-knappar{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.knapp svg{width:18px;height:18px;margin-right:8px}
+.knapp.vit{background:#fff;color:#111}
+.knapp.glas{background:rgba(255,255,255,.2);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.film-under .knapp.vit{background:var(--ink);color:var(--bg)}
+.film-under .knapp.glas{background:var(--bg);color:var(--ink);border:1px solid var(--fin)}
+.film-ljud,.film-stang{position:absolute;z-index:3;top:14px;right:14px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.35);color:#fff;display:grid;place-items:center;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.film-ljud svg,.film-stang svg{width:20px;height:20px}
+.film-stang{display:none}
+.film.spelare .film-stang{display:grid}
+.film.spelare .film-ljud,.film.spelare .film-overlay,.film.spelare .film-skugga{opacity:0;pointer-events:none}
+.film.spelare .film-video{pointer-events:auto;background:#000}
+.film.spelare .film-video iframe{opacity:1;width:auto;height:100%;transform:translate(-50%,-50%)}
+.film:not([data-startad]) .film-ljud{display:none}
+.film-under{padding:18px 20px 22px}
+.film-under:empty{display:none}
+@media (min-width:760px){.film-under{padding:22px 40px 28px}}
+.bara-dator{display:none}
+@media (min-width:760px){.bara-dator{display:block}.bara-mobil{display:none}}
+#nytt-hero:not(:empty),#stor-hero:not(:empty){margin-bottom:8px}
 .kicker{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:2px 0 6px;color:var(--mut)}
 .ny{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
 .ny::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--rav)}
@@ -166,7 +207,7 @@ h3 a:hover,.hero h2 a:hover{text-decoration:underline;text-decoration-thickness:
 .kort .team dt{display:block;font-size:9.5px;margin:6px 0 2px}
 .kort .team dd{display:block}
 .tchips{display:flex;flex-wrap:wrap;gap:4px 16px}
-.tlista{display:grid;gap:2px}
+.tlista{display:grid;gap:2px;max-width:560px}
 .tp{display:inline-flex;align-items:center;gap:8px}
 .tlista .tp{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
 .team .namn{font-weight:600}
@@ -330,6 +371,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
 <main class="sida">
   <section id="v-nytt">
     <div class="intro"><h1>Nytt</h1><p class="rapport" id="rapport-nytt">Hämtar flödet…</p></div>
+    <div id="nytt-hero"></div>
     <div id="nytt"></div>
   </section>
 
@@ -342,6 +384,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   <section id="v-storfilmer" hidden>
     <div class="intro"><h1>Storfilmer</h1><p class="rapport" id="rapport-storfilmer"></p></div>
     <div class="chips" id="chips-storfilmer" role="group" aria-label="Sortering"></div>
+    <div id="stor-hero"></div>
     <div id="storfilmer"></div>
   </section>
 
@@ -677,12 +720,15 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const init = !p.namn || NM.test(p.namn) || p.namn.startsWith('tmdb:') ? '?' : p.namn.split(' ').map(x => x[0]).join('').slice(0, 2);
     return `<span class="port tom">${esc(init)}</span>`;
   }
+  const TONER = ['#2e3338', '#3a3746', '#36443b', '#4a3933', '#2c3b48', '#44374a', '#474232', '#33454a'];
+  const ton = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return TONER[h % TONER.length]; };
   function affisch(p, storlek = 'w342') {
-    if (p.affisch) return `<a class="affisch" href="${esc(p.lank)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${BILD}${storlek}${esc(p.affisch)}" alt="" loading="lazy"></a>`;
-    // Ingen affisch än (vanligt för projekt i tidigt skede): visa porträttet av den du följer
-    const bild = p.folk?.length ? person(p.folk[0].person).bild : '';
-    if (bild) return `<a class="affisch reserv" href="${esc(p.lank)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" title="Ingen affisch än"><img src="${BILD}w342${esc(bild)}" alt="" loading="lazy">${FILM}</a>`;
-    return `<a class="affisch tom" href="${esc(p.lank)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">${FILM}</a>`;
+    const a = (klass, inner, extra = '') => `<a class="affisch${klass}" href="${esc(p.lank)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"${extra}>${inner}</a>`;
+    if (p.affisch) return a('', `<img src="${BILD}${storlek}${esc(p.affisch)}" alt="" loading="lazy">`);
+    if (p.bakgrund) return a('', `<img src="${BILD}w780${esc(p.bakgrund)}" alt="" loading="lazy">`);
+    // Ingen bild än (vanligt för projekt i tidigt skede): en typografisk affisch med titel, status och år
+    const etikett = p.status || (p.media === 'serie' ? 'serie' : 'kommande');
+    return a(' typo', `<span class="typo-etikett">${esc(etikett)}</span><span class="typo-titel">${esc(p.titel)}</span><span class="typo-ar">${esc((p.datum || '').slice(0, 4))}</span>`, ` style="--ton:${ton(p.titel)}"`);
   }
   const namnKnapp = nm => `<button class="namn" type="button" data-person="${esc(nm)}">${esc(person(nm).namn)}</button>`;
   const folkText = g => g.folk.map(f => namnKnapp(f.person) + (f.roller.length ? ', ' + esc(f.roller.join(', ')) : '')).join(' · ');
@@ -760,7 +806,30 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       ${teamHtml(g, 'kort')}
     </article>`;
   }
+  const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>';
+  const HOGTALARE = '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/>';
+  const LJUD_AV = `<svg viewBox="0 0 24 24" aria-hidden="true">${HOGTALARE}<path d="M16 9.5l5 5M21 9.5l-5 5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`;
+  const LJUD_PA = `<svg viewBox="0 0 24 24" aria-hidden="true">${HOGTALARE}<path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`;
+  const KRYSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+  function filmHero(it, o) {
+    const knappar = `<div class="film-knappar">${it.trailer ? `<button class="knapp vit" type="button" data-spela>${PLAY}Spela trailer</button>` : ''}<a class="knapp glas" href="${esc(it.lank)}" target="_blank" rel="noopener">Mer info</a></div>`;
+    const over = it.oversikt ? `<p class="oversikt">${esc(it.oversikt)}</p>` : '';
+    return `<article class="hero film" data-nyckel="${esc(o.nyckel)}"${it.trailer ? ` data-trailer="${esc(it.trailer)}"` : ''}>
+      <div class="film-media">
+        <img class="film-bild" src="${BILD}w1280${esc(it.bakgrund)}" srcset="${BILD}w780${esc(it.bakgrund)} 780w, ${BILD}w1280${esc(it.bakgrund)} 1280w" sizes="(min-width:1180px) 1140px, 100vw" alt="">
+        <div class="film-video"></div><div class="film-skugga"></div>
+        ${it.trailer ? `<button class="film-ljud" type="button" data-ljud aria-label="Slå på ljudet">${LJUD_AV}</button><button class="film-stang" type="button" data-stang-spelare aria-label="Stäng trailern">${KRYSS}</button>` : ''}
+        <div class="film-overlay">
+          ${kicker(o.ny, o.etikett)}
+          <h2 class="film-titel"><a href="${esc(it.lank)}" target="_blank" rel="noopener">${esc(it.titel)}</a></h2>
+          <div class="bara-dator">${o.meta ? `<p class="film-meta">${o.meta}</p>` : ''}${over}${knappar}</div>
+        </div>
+      </div>
+      <div class="hero-text film-under">${o.vem || ''}<div class="bara-mobil">${o.meta ? `<p class="meta">${o.meta}</p>` : ''}${over}${knappar}</div>${o.foljda || ''}${o.team || ''}</div>
+    </article>`;
+  }
   function hero(g, etikett) {
+    if (g.bakgrund) return filmHero(g, {nyckel: titelNyckel(g) + ':' + etikett, etikett, ny: g.ny, meta: metaText(g), vem: `<p class="vem">${folkText(g)}</p>`, team: teamHtml(g, 'stor')});
     const text = `<div class="hero-text">
       ${kicker(g.ny, etikett)}
       <h2>${titelRubrik(g)}</h2>
@@ -784,7 +853,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const antalNya = st.nya.size;
     const kollat = st.data?.uppdaterad ? ` · kollat ${sedan(st.data.uppdaterad)}` : '';
     $('rapport-nytt').innerHTML = n ? `<button class="lank" type="button" data-visa-foljer style="text-decoration:none;font-weight:500;color:var(--mut)">Följer&nbsp;<b>${n}</b>&nbsp;${n === 1 ? 'person' : 'personer'}</button>` + (antalNya ? ` · <b>${antalNya} ${antalNya === 1 ? 'nytt' : 'nya'}</b> sedan senast` : '') + kollat : kollat.slice(3);
-    if (!n) { $('nytt').innerHTML = tomt('Du följer ingen än', 'Sök efter en skådespelare, en regissör eller en film du gillar. Följ dem du vill hålla koll på, så samlar Zinefox deras nya projekt och nyheter här.', sokKnapp); return; }
+    if (!n) { sattHero('nytt-hero', '', ''); $('nytt').innerHTML = tomt('Du följer ingen än', 'Sök efter en skådespelare, en regissör eller en film du gillar. Följ dem du vill hålla koll på, så samlar Zinefox deras nya projekt och nyheter här.', sokKnapp); return; }
 
     const titlar = gruppera(poster().filter(p => p.typ !== 'nyhet'));
     const nyaTitlar = titlar.filter(g => dagarSedan(g.tid) <= 30).sort((a, b) => b.tid.localeCompare(a.tid));
@@ -806,7 +875,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const visade = st.allaNyheter ? grupper : grupper.slice(0, 8);
 
     let main = '', aside = '';
-    if (utvald) main += hero(utvald, utvaldEtikett);
+    sattHero('nytt-hero', utvald ? hero(utvald, utvaldEtikett) : '', utvald ? titelNyckel(utvald) + ':' + utvaldEtikett : '');
     if (ovriga.length) main += `<div class="sektion"><p class="sekt-rubrik etikett">Nya projekt <a href="#historik" data-histtyp="projekt">Alla</a></p>${ovriga.slice(0, 6).map(titelPost).join('')}</div>`;
     if (snart.length) main += `<div class="sektion"><p class="sekt-rubrik etikett">Snart <a href="#kommande">Hela kalendern</a></p><div class="rad-scroll">${snart.map(kort).join('')}</div></div>`;
     if (grupper.length) {
@@ -820,8 +889,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
         </article>`;
       }).join('') + (grupper.length > visade.length ? `<div class="mer"><button class="knapp ljus" type="button" data-allanyheter>Visa alla ${grupper.length} personer</button></div>` : '') + '</div>';
     }
-    if (!main && !aside) { $('nytt').innerHTML = tomt('Lugnt just nu', 'Inga nya projekt eller nyheter de senaste dagarna. Roboten kollar var fjärde timme.', '<a class="knapp ljus" href="#historik">Se historiken</a>'); return; }
-    $('nytt').innerHTML = `<div class="nytt-grid"><div>${main || tomt('Inga nya projekt', 'Inget nytt senaste månaden. Nyheterna hittar du här intill.')}</div><aside>${aside}</aside></div>`;
+    if (!main && !aside && !utvald) { $('nytt').innerHTML = tomt('Lugnt just nu', 'Inga nya projekt eller nyheter de senaste dagarna. Roboten kollar var fjärde timme.', '<a class="knapp ljus" href="#historik">Se historiken</a>'); return; }
+    $('nytt').innerHTML = `<div class="nytt-grid"><div>${main || (utvald ? '' : tomt('Inga nya projekt', 'Inget nytt senaste månaden. Nyheterna hittar du här intill.'))}</div><aside>${aside}</aside></div>`;
   }
 
   function ritaKommande() {
@@ -878,6 +947,9 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
   function storHero(f) {
     const foljda = storFoljda(f);
+    if (f.bakgrund) return filmHero(f, {nyckel: 'stor:' + f.tmdb, etikett: 'Mest väntade · #' + f.rank,
+      meta: `<span>premiär ${esc(storDatum(f))}</span>${f.svensk_premiar ? ' · <span>på bio i Sverige</span>' : ''}`,
+      foljda: foljda.length ? `<p class="foljd">Du följer ${esc(foljda.join(', '))}</p>` : '', team: storTeam(f, true)});
     const bild = f.bakgrund
       ? `<a class="hero-bild" href="${esc(f.lank)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${BILD}w780${esc(f.bakgrund)}" srcset="${BILD}w780${esc(f.bakgrund)} 780w, ${BILD}w1280${esc(f.bakgrund)} 1280w" sizes="(min-width:1180px) 1140px, 100vw" alt=""></a>` : '';
     return `<article class="hero${f.bakgrund ? ' bred' : ' affischlage'}">${f.bakgrund ? bild : affisch(f)}<div class="hero-text">
@@ -893,10 +965,12 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const alla = st.data?.storfilmer || [];
     $('rapport-storfilmer').textContent = alla.length ? `${alla.length} filmer med premiär inom ett år` : '';
     $('chips-storfilmer').innerHTML = alla.length ? [['rank', 'Mest väntade'], ['datum', 'Efter premiär']].map(([k, t]) => `<button class="chip" type="button" data-stor="${k}" aria-pressed="${st.stor === k}">${t}</button>`).join('') : '';
-    if (!alla.length) { $('storfilmer').innerHTML = tomt('Hämtas snart', 'Listan över årets mest efterlängtade filmer hämtas från TMDB en gång om dagen och dyker upp efter robotens nästa körning.'); return; }
+    $('stor-hero').hidden = st.stor !== 'rank';
+    if (!alla.length) { sattHero('stor-hero', '', ''); $('storfilmer').innerHTML = tomt('Hämtas snart', 'Listan över årets mest efterlängtade filmer hämtas från TMDB en gång om dagen och dyker upp efter robotens nästa körning.'); return; }
     if (st.stor === 'rank') {
       const [etta, ...resten] = [...alla].sort((a, b) => a.rank - b.rank);
-      $('storfilmer').innerHTML = storHero(etta) + (resten.length ? `<div class="sektion"><p class="sekt-rubrik etikett">Topplistan</p><div class="kortgrid">${resten.map(f => storKort(f, true)).join('')}</div></div>` : '');
+      sattHero('stor-hero', storHero(etta), 'stor:' + etta.tmdb + ':' + etta.rank);
+      $('storfilmer').innerHTML = (resten.length ? `<div class="sektion"><p class="sekt-rubrik etikett">Topplistan</p><div class="kortgrid">${resten.map(f => storKort(f, true)).join('')}</div></div>` : '');
       return;
     }
     let html = '', man = '', grupp = [];
@@ -952,6 +1026,72 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
         </div></div>
         ${p.tmdb ? foljKnapp({id: p.tmdb, namn: p.namn, bild: p.bild, avd: p.avdelning}) : ''}</li>`;
     }).join('');
+  }
+
+  /* ---------- trailers bakom utvalda titlar ---------- */
+  // Heron byggs bara om när titeln byts, annars skulle trailern börja om vid varje uppdatering
+  function sattHero(id, html, nyckel) {
+    const box = $(id);
+    if (box.dataset.nyckel === nyckel) return;
+    box.dataset.nyckel = nyckel;
+    box.innerHTML = html;
+  }
+  const rorelseAv = matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData;
+  const synlig = el => !el.closest('[hidden]');
+  const yt = (el, func, args = []) => el.querySelector('.film-video iframe')?.contentWindow?.postMessage(JSON.stringify({event: 'command', func, args}), '*');
+  function laddaTrailer(el, {tyst = true, kontroller = false} = {}) {
+    const key = el.dataset.trailer;
+    const q = new URLSearchParams({autoplay: 1, mute: tyst ? 1 : 0, controls: kontroller ? 1 : 0, playsinline: 1, rel: 0, iv_load_policy: 3,
+      disablekb: kontroller ? 0 : 1, modestbranding: 1, fs: kontroller ? 1 : 0, enablejsapi: 1, origin: location.origin});
+    if (!kontroller) { q.set('loop', 1); q.set('playlist', key); }
+    const f = document.createElement('iframe');
+    f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(key)}?${q}`;
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.title = 'Trailer';
+    if (!kontroller) { f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); }
+    f.addEventListener('load', () => { for (const ms of [0, 600, 1500]) setTimeout(() => f.contentWindow?.postMessage(JSON.stringify({event: 'listening', id: key, channel: 'widget'}), '*'), ms); });
+    const box = el.querySelector('.film-video');
+    box.innerHTML = '';
+    box.appendChild(f);
+    el.dataset.startad = '1';
+    el.dataset.ljudlage = tyst ? 'av' : 'pa';
+    visaLjud(el);
+  }
+  function visaLjud(el) {
+    const b = el.querySelector('.film-ljud');
+    if (!b) return;
+    const pa = el.dataset.ljudlage === 'pa';
+    b.innerHTML = pa ? LJUD_PA : LJUD_AV;
+    b.setAttribute('aria-label', pa ? 'Stäng av ljudet' : 'Slå på ljudet');
+  }
+  function styrTrailers() {
+    document.querySelectorAll('.film[data-trailer]').forEach(el => {
+      if (!synlig(el)) { if (el.dataset.startad) yt(el, 'pauseVideo'); return; }
+      if (el.dataset.startad) yt(el, 'playVideo');
+      else if (!rorelseAv) laddaTrailer(el);
+    });
+  }
+  window.addEventListener('message', e => {
+    let host = '';
+    try { host = new URL(e.origin).hostname; } catch (err) { return; }
+    if (!/(^|\.)youtube(-nocookie)?\.com$/.test(host)) return;
+    let d;
+    try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (err) { return; }
+    const el = [...document.querySelectorAll('.film[data-startad]')].find(x => x.querySelector('iframe')?.contentWindow === e.source);
+    if (!el || !d) return;
+    const lage = d.event === 'onStateChange' ? d.info : d.event === 'infoDelivery' ? d.info?.playerState : undefined;
+    if (lage === 1 && !el.classList.contains('spelar')) setTimeout(() => el.classList.add('spelar'), el.classList.contains('spelare') ? 0 : 900);
+    if (d.event === 'onError') { el.classList.remove('spelar'); el.querySelector('.film-video').innerHTML = ''; delete el.dataset.startad; el.dataset.fel = '1'; }
+  });
+  function spelaTrailer(el) {
+    el.classList.add('spelare');
+    laddaTrailer(el, {tyst: false, kontroller: true});
+  }
+  function stangSpelare(el) {
+    el.classList.remove('spelare', 'spelar');
+    el.querySelector('.film-video').innerHTML = '';
+    delete el.dataset.startad;
+    if (!rorelseAv && !el.dataset.fel) laddaTrailer(el);
   }
 
   /* ---------- personsida med hela filmografin ---------- */
@@ -1042,6 +1182,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if (!st.data) return;
     $('prick').hidden = !st.nya.size;
     ritaNytt(); ritaKommande(); ritaStorfilmer(); ritaHistorik(); ritaFoljer();
+    styrTrailers();
   }
   function uppdateraAllt() {
     rita();
@@ -1061,6 +1202,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       if (v === vy) $('f-' + v).setAttribute('aria-current', 'page'); else $('f-' + v).removeAttribute('aria-current');
     }
     $('v-person').hidden = vy !== 'person';
+    styrTrailers();
     if (pm) ritaPerson(pm[1]);
     document.body.dataset.vy = vy;
     sokfalt.forEach(s => { s.stang(); s.querySelector('input').value = ''; });
@@ -1109,7 +1251,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const fragor = new WeakMap();
   document.addEventListener('click', e => {
     if (!e.target.closest('[data-sok]')) sokfalt.forEach(s => { if (s.dataset.inline === undefined) s.stang(); });
-    const t = e.target.closest('[data-folj],[data-person],[data-hperson],[data-histtyp],[data-kom],[data-fler],[data-allanyheter],[data-oppna-inst],[data-stang-inst],[data-fokus-sok],[data-visa-foljer],[data-personid],[data-histperson],[data-tillbaka],[data-ptyp],[data-helbio],[data-stor]');
+    const t = e.target.closest('[data-folj],[data-person],[data-hperson],[data-histtyp],[data-kom],[data-fler],[data-allanyheter],[data-oppna-inst],[data-stang-inst],[data-fokus-sok],[data-visa-foljer],[data-personid],[data-histperson],[data-tillbaka],[data-ptyp],[data-helbio],[data-stor],[data-spela],[data-ljud],[data-stang-spelare]');
     if (!t) return;
     const d = t.dataset;
     if ('folj' in d) {
@@ -1132,7 +1274,18 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     else if ('hperson' in d) { st.hist.person = d.hperson; st.hist.antal = 50; ritaHistorik(); }
     else if ('histtyp' in d) { st.hist.typ = d.histtyp; st.hist.antal = 50; if (t.tagName === 'A') st.hist.person = ''; ritaHistorik(); }
     else if ('kom' in d) { st.kom = d.kom; ritaKommande(); }
-    else if ('stor' in d) { st.stor = d.stor; ritaStorfilmer(); }
+    else if ('stor' in d) { st.stor = d.stor; ritaStorfilmer(); styrTrailers(); }
+    else if ('spela' in d) { const el = t.closest('.film'); spelaTrailer(el); el.scrollIntoView({behavior: 'smooth', block: 'nearest'}); }
+    else if ('ljud' in d) {
+      const el = t.closest('.film');
+      if (!el.dataset.startad) { laddaTrailer(el, {tyst: false}); return; }
+      const pa = el.dataset.ljudlage !== 'pa';
+      yt(el, pa ? 'unMute' : 'mute');
+      if (pa) { yt(el, 'setVolume', [80]); yt(el, 'playVideo'); }
+      el.dataset.ljudlage = pa ? 'pa' : 'av';
+      visaLjud(el);
+    }
+    else if ('stangSpelare' in d) { stangSpelare(t.closest('.film')); }
     else if ('fler' in d) { st.hist.antal += 50; ritaHistorik(); }
     else if ('allanyheter' in d) { st.allaNyheter = true; ritaNytt(); }
     else if ('oppnaInst' in d) { oppnaInst(); }

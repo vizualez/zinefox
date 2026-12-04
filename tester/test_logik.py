@@ -66,6 +66,10 @@ def falsk_tmdb(sokvag, **param):
         return {"status": STATUS.get(tid, "Planned"), "imdb_id": f"tt{tid:07d}",
                 "overview": "" if param.get("language") == "sv-SE" else f"Engelsk text om {tid}",
                 "backdrop_path": f"/b{tid}.jpg",
+                "videos": {"results": [{"site": "YouTube", "key": f"teaser{tid}", "type": "Teaser", "official": True, "iso_639_1": "en"},
+                                       {"site": "YouTube", "key": f"trailer{tid}", "type": "Trailer", "official": True, "iso_639_1": "en"},
+                                       {"site": "YouTube", "key": "bts", "type": "Behind the Scenes", "iso_639_1": "en"}]}
+                if "videos" in param.get("append_to_response", "") else {},
                 "release_date": framtid,
                 "release_dates": {"results": [{"iso_3166_1": "US", "release_dates": [{"type": 3, "release_date": framtid + "T00:00:00.000Z"}]},
                                               {"iso_3166_1": "SE", "release_dates": [{"type": 3, "release_date": svensk + "T00:00:00.000Z"}]}]}
@@ -110,6 +114,7 @@ assert ("kommande", "Stor film") in typer, "produktion med affisch räknas"
 assert ("senaste", "Hennes film") in typer, "det senaste personen gjort visas direkt"
 stor = f1["storfilmer"]
 assert [f["titel"] for f in stor] == ["Storfilm 0", "Storfilm 1", "Storfilm 3", "Storfilm 4", "Storfilm 6", "Storfilm 7"], [f["titel"] for f in stor]
+assert stor[0]["trailer"].startswith("trailer"), stor[0].get("trailer")
 assert stor[0]["rank"] == 1 and stor[0]["datum"] == svensk and stor[0]["svensk_premiar"], stor[0]
 assert [x["namn"] for x in stor[0]["team"]["regi"]] == ["Testa Regissör"]
 assert sum(1 for typ, _ in typer if typ == "nyhet") == 2, "två relevanta nyheter, en irrelevant bortfiltrerad"
@@ -125,6 +130,7 @@ assert namn_i(kommande["team"]["medverkande"]) == ["Huvudroll A", "Testa Skådis
 assert kommande["team"]["medverkande"][0] == {"id": 1, "namn": "Huvudroll A", "bild": "", "roll": "Hjälten"}, kommande["team"]["medverkande"][0]
 assert kommande["team"]["regi"][0]["id"] == 101
 assert kommande["bakgrund"] == "/b2.jpg"
+assert kommande["trailer"] == "trailer2", kommande.get("trailer")
 ej_hittad = next(p for p in f1["personer"] if p["imdb"] == "nm0000999")
 assert ej_hittad["hittad"] is False
 folj_text = open(z.FOLJ_FIL, encoding="utf-8").read()
