@@ -1,5 +1,5 @@
 {
- "uppdaterad": "2026-12-04T14:03:09Z",
+ "uppdaterad": "2026-12-04T14:09:50Z",
  "storfilmer": [
   {
    "rank": 1,
@@ -1736,9 +1736,93 @@
    "bild": "/tOhFWjauKvJgjCVLJFnhbBCZuxZ.jpg",
    "avdelning": "regi",
    "hittad": true
+  },
+  {
+   "imdb": "tmdb:137427",
+   "tmdb": 137427,
+   "imdb_id": "nm0898288",
+   "namn": "Denis Villeneuve",
+   "bild": "/xzQYqb4nR8xT7Zdw5itbEL9K3fd.jpg",
+   "avdelning": "regi",
+   "hittad": true
   }
  ],
  "poster": [
+  {
+   "id": "t:tmdb:137427:movie:1184696",
+   "typ": "kommande",
+   "tid": "2026-12-04T14:09:50Z",
+   "person": "tmdb:137427",
+   "titel": "Untitled James Bond Film",
+   "original": "",
+   "media": "film",
+   "roller": [
+    "regi"
+   ],
+   "datum": "",
+   "status": "planerad",
+   "affisch": "/8OMvscwPobsdsfcqrl6pQ3SuaBz.jpg",
+   "bakgrund": "/2YFb5544lY4y2jXkg4kLK3yWTgC.jpg",
+   "oversikt": "The 26th installment in the franchise. Plot TBA.",
+   "team": {
+    "regi": [
+     {
+      "id": 137427,
+      "namn": "Denis Villeneuve",
+      "bild": "/xzQYqb4nR8xT7Zdw5itbEL9K3fd.jpg"
+     }
+    ],
+    "manus": [
+     {
+      "id": 23227,
+      "namn": "Steven Knight",
+      "bild": "/vmM9j2yXI8A3AccX3YgOEZHQWcO.jpg"
+     }
+    ],
+    "skapare": [],
+    "medverkande": [
+     {
+      "id": 11288,
+      "namn": "Robert Pattinson",
+      "bild": "/3qZ09UE7lN6AtorfXFRYpEtSY93.jpg",
+      "roll": "James Bond"
+     }
+    ]
+   },
+   "detaljer": "2026-12-04T14:09:51Z",
+   "lank": "https://www.imdb.com/title/tt13152476/"
+  },
+  {
+   "id": "t:tmdb:137427:movie:1269595",
+   "typ": "kommande",
+   "tid": "2026-12-04T14:09:50Z",
+   "person": "tmdb:137427",
+   "titel": "Nuclear War: A Scenario",
+   "original": "",
+   "media": "film",
+   "roller": [
+    "regi"
+   ],
+   "datum": "",
+   "status": "ryktas",
+   "affisch": "",
+   "bakgrund": "",
+   "oversikt": "Explores a ticking-clock scenario about what would happen in the event of a nuclear war, based on dozens of exclusive new interviews with military and civilian experts who built the weapons and have been privy to the response plans and have been responsible for those decisions should they need to be made.",
+   "team": {
+    "regi": [
+     {
+      "id": 137427,
+      "namn": "Denis Villeneuve",
+      "bild": "/xzQYqb4nR8xT7Zdw5itbEL9K3fd.jpg"
+     }
+    ],
+    "manus": [],
+    "skapare": [],
+    "medverkande": []
+   },
+   "detaljer": "2026-12-04T14:09:51Z",
+   "lank": "https://www.imdb.com/title/tt31887822/"
+  },
   {
    "id": "t:tmdb:11614:tv:302942",
    "typ": "kommande",
@@ -3469,6 +3553,16 @@
    "lank": "https://www.imdb.com/title/tt33069917/"
   },
   {
+   "id": "n:tmdb:137427:hans zimmer confirms he won t score denis villeneuve s james bond film i did bon",
+   "typ": "nyhet",
+   "tid": "2026-12-04T13:30:00Z",
+   "person": "tmdb:137427",
+   "titel": "Hans Zimmer Confirms He Won’t Score Denis Villeneuve’s James Bond Film: “I Did Bond Already”",
+   "kalla": "The Playlist",
+   "lank": "https://news.google.com/rss/articles/CBMihgFBVV95cUxPQkl1UjlldUpsX0VST2pQNXFBRWo1U2kzYVJhWUtPZ3ZEXzhkRXI3VDctVVJMOWMxTzlhZDdNZ3JFekZPVmo5TVN3QUxNUW9oR0JhT1JIMEhHNkFaSDNNQlFMeXMtcFYtQXhDdkJzZ1l4am1ZNEw2Qi13ZXZqekZXeFVFazlTdw?oc=5",
+   "vikt": 2
+  },
+  {
    "id": "t:tmdb:525:movie:1368337",
    "typ": "senaste",
    "tid": "2026-12-04T13:28:47Z",
@@ -3565,6 +3659,16 @@
    "vikt": 2
   },
   {
+   "id": "n:tmdb:137427:denis villeneuve has refused to answer whether he put in a good word for robert ",
+   "typ": "nyhet",
+   "tid": "2026-12-04T11:30:00Z",
+   "person": "tmdb:137427",
+   "titel": "Denis Villeneuve has refused to answer whether he put in a good word for Robert Pattinson for Bond",
+   "kalla": "Yahoo",
+   "lank": "https://news.google.com/rss/articles/CBMingFBVV95cUxQUC1kYXFfNnFNWThKWmlmUm8zNGhRdHp0bXRWZmtZdFR4SkZiOWZDRU8zTnBGaG9hdmJtTmR1M2F0MENVYlI0RV9NMklNU2xQLW1QNVpDZTI2Q2k2V25BcGk2UnhoS21EOHI3Z21sN3h0S1VPRkhfb011bEpHbTY4aTY3RGtHSWhzdXR2d0I3czRoUll1Q2VUOTJqYTJSZw?oc=5",
+   "vikt": 2
+  },
+  {
    "id": "n:tmdb:19272:joe russo now recommends just two mcu titles for avengers doomsday",
    "typ": "nyhet",
    "tid": "2026-12-04T10:54:55Z",
@@ -3572,6 +3676,16 @@
    "titel": "Joe Russo now recommends just two MCU titles for Avengers: Doomsday",
    "kalla": "Softonic",
    "lank": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQTm5uUHpFMk9zd1hGRmQwVDVxcUhpaHRxTUpDYmZJNDVKejVEckFSMnhzZ2dTVGdTLWJmU2FsZFJ0MGd3V3VER2Jod2xUQVZLTUVVbHpZRzlDY1lYSHNqV3VlWEt4TGVFZ3BuYnh2SEpKbm5uQW42WXl0TTBqQzJhZHdEN1pQRS1sYURmWHZ3OEJYNG1rTmRueU9CTUFhX2lV?oc=5",
+   "vikt": 2
+  },
+  {
+   "id": "n:tmdb:137427:denis villeneuve declines to confirm if he backed robert pattinson for james bon",
+   "typ": "nyhet",
+   "tid": "2026-12-04T10:01:00Z",
+   "person": "tmdb:137427",
+   "titel": "Denis Villeneuve declines to confirm if he backed Robert Pattinson for James Bond",
+   "kalla": "The Independent",
+   "lank": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOdzNESWhFRnJtQkxsQy1LbWNuQ0VZTW1VR3M4Y0xjX2N2V0dNeWVGUzJaZ3Z2dFZBdnd1MHhIZXpacWpuSlhrSHpsTFRCY1M2Qklib2c3alVUWmFvMnhNS0pCRXRUN3ZGdV82aU5fd1ZwM29TX0JtYm5UR3RDdEdabGdCMnRJeW1aRTFLT1Z2TTJaMXg4UFhkdndOMjBWek9Ga21qTWRvY1prdU1qc25pcG1B?oc=5",
    "vikt": 2
   },
   {
