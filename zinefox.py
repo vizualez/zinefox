@@ -511,6 +511,69 @@ def senaste_poster(imdb, titlar, nu_dt, tidpunkt, max_antal=3):
     return ut
 
 
+STORFILMER_TIMMAR = 24
+ANTAL_STORFILMER = 24
+
+
+def svensk_premiar(d):
+    """Biopremiär i Sverige om den finns, annars filmens första premiärdatum."""
+    for land in (d.get("release_dates") or {}).get("results") or []:
+        if land.get("iso_3166_1") == "SE":
+            datum = sorted((r.get("release_date") or "")[:10] for r in land.get("release_dates") or []
+                           if r.get("type") in (2, 3) and r.get("release_date"))
+            if datum:
+                return datum[0], True
+    return d.get("release_date") or "", False
+
+
+def hamta_storfilmer(nu_dt):
+    """De mest efterlängtade filmerna som har premiär inom ett år, sorterade efter popularitet på TMDB."""
+    fran = nu_dt.strftime("%Y-%m-%d")
+    till = (nu_dt + timedelta(days=365)).strftime("%Y-%m-%d")
+    traffar, sett = [], set()
+    for sida in (1, 2):
+        svar = tmdb("/discover/movie", language=SPRAK, sort_by="popularity.desc", include_adult="false",
+                    include_video="false", page=sida, with_release_type="2|3",
+                    **{"primary_release_date.gte": fran, "primary_release_date.lte": till})
+        for r in svar.get("results") or []:
+            if r.get("id") not in sett and r.get("poster_path"):
+                sett.add(r["id"])
+                traffar.append(r)
+    ut = []
+    for rank, r in enumerate(traffar[:ANTAL_STORFILMER], 1):
+        try:
+            d = tmdb(f"/movie/{r['id']}", language=SPRAK, append_to_response="external_ids,credits,release_dates")
+        except RuntimeError as e:
+            print(f"  Storfilm {r.get('title')}: {e}")
+            continue
+        oversikt = (d.get("overview") or "").strip()
+        if not oversikt:
+            try:
+                oversikt = (tmdb(f"/movie/{r['id']}", language="en-US").get("overview") or "").strip()
+            except RuntimeError:
+                pass
+        if len(oversikt) > 360:
+            oversikt = oversikt[:357].rsplit(" ", 1)[0] + " …"
+        datum, svensk = svensk_premiar(d)
+        imdb = d.get("imdb_id") or (d.get("external_ids") or {}).get("imdb_id") or ""
+        titel = d.get("title") or r.get("title") or ""
+        original = d.get("original_title") or ""
+        ut.append({
+            "rank": rank,
+            "tmdb": r["id"],
+            "titel": titel,
+            "original": original if original != titel else "",
+            "datum": datum,
+            "svensk_premiar": svensk,
+            "affisch": d.get("poster_path") or r.get("poster_path") or "",
+            "bakgrund": d.get("backdrop_path") or "",
+            "oversikt": oversikt,
+            "team": samla_team(d),
+            "lank": lank_for("movie", r["id"], imdb),
+        })
+    return ut
+
+
 def bevaka():
     folj = las_folj()
     tillstand = las_json(TILLSTAND_FIL, {"personer": {}})
@@ -622,8 +685,25 @@ def bevaka():
     nyheter = [x for x in poster if x.get("typ") == "nyhet"]
     poster = kommande + ovriga_titlar[:max(0, MAX_TITLAR - len(kommande))] + nyheter[:MAX_NYHETSPOSTER]
     poster.sort(key=lambda x: x["tid"], reverse=True)
+    stor = flode.get("storfilmer") or []
+    stor_tid = tillstand.get("storfilmer_hamtade")
+    try:
+        gammal = not stor or not stor_tid or idag_dt - datetime.strptime(stor_tid, "%Y-%m-%dT%H:%M:%SZ").replace(
+            tzinfo=timezone.utc) >= timedelta(hours=STORFILMER_TIMMAR)
+    except ValueError:
+        gammal = True
+    if gammal and os.environ.get("TMDB_KEY"):
+        try:
+            stor = hamta_storfilmer(idag_dt) or stor
+            tillstand["storfilmer_hamtade"] = tidpunkt
+            print(f"Hämtade {len(stor)} storfilmer")
+        except RuntimeError as e:
+            print(f"Storfilmer gick inte att hämta: {e}")
+    stor = [f for f in stor if not f.get("datum") or f["datum"] >= idag]
+
     flode = {
         "uppdaterad": tidpunkt,
+        "storfilmer": stor,
         "personer": [{"imdb": nm, "tmdb": personer.get(nm, {}).get("tmdb"), "imdb_id": personer.get(nm, {}).get("imdb_id") or (nm if nm.startswith("nm") else ""),
                       "namn": personer.get(nm, {}).get("namn", nm),
                       "bild": personer.get(nm, {}).get("bild", ""),

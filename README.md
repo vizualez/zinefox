@@ -14,6 +14,7 @@ Flödessidan har fyra flikar:
 
 - **Nytt:** en utvald titel överst, nya projekt senaste månaden, premiärer som är nära och nyheter grupperade per person.
 - **Kommande:** alla filmer och serier som är på gång, sorterade efter premiär.
+- **Storfilmer:** de mest efterlängtade filmerna med premiär inom ett år, från TMDB och uppdaterat en gång om dagen. Visas som topplista eller efter premiärdatum, med svenska biopremiärer där de finns. Är någon du följer med märks det.
 - **Historik:** allt som har hänt, dag för dag, med filter per person och typ.
 - **Följer:** alla du följer, med ett eget sökfält för att lägga till fler.
 

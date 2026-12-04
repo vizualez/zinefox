@@ -21,6 +21,7 @@ idag = datetime.now(timezone.utc)
 framtid = (idag + timedelta(days=200)).strftime("%Y-%m-%d")
 nyligen = (idag - timedelta(days=20)).strftime("%Y-%m-%d")
 gammalt = (idag - timedelta(days=4000)).strftime("%Y-%m-%d")
+svensk = (idag + timedelta(days=210)).strftime("%Y-%m-%d")
 
 KREDITER = {
     101: {"cast": [], "crew": [
@@ -48,6 +49,10 @@ anrop = []
 def falsk_tmdb(sokvag, **param):
     anrop.append(sokvag)
     delar = sokvag.strip("/").split("/")
+    if delar[0] == "discover":
+        sida = int(param.get("page", 1))
+        return {"results": [{"id": 900 + i + (sida - 1) * 3, "title": f"Storfilm {i + (sida - 1) * 3}", "poster_path": f"/s{i}.jpg" if i != 2 else ""}
+                            for i in range(3)]}
     if delar[0] == "find":
         pid = FIND.get(delar[1])
         return {"person_results": [{"id": pid}] if pid else []}
@@ -61,6 +66,10 @@ def falsk_tmdb(sokvag, **param):
         return {"status": STATUS.get(tid, "Planned"), "imdb_id": f"tt{tid:07d}",
                 "overview": "" if param.get("language") == "sv-SE" else f"Engelsk text om {tid}",
                 "backdrop_path": f"/b{tid}.jpg",
+                "release_date": framtid,
+                "release_dates": {"results": [{"iso_3166_1": "US", "release_dates": [{"type": 3, "release_date": framtid + "T00:00:00.000Z"}]},
+                                              {"iso_3166_1": "SE", "release_dates": [{"type": 3, "release_date": svensk + "T00:00:00.000Z"}]}]}
+                if "release_dates" in param.get("append_to_response", "") else {},
                 "created_by": [{"name": "Serieskaparen"}] if delar[0] == "tv" else [],
                 "credits": {"cast": [{"name": "Biroll B", "order": 2}, {"name": "Huvudroll A", "order": 0},
                                      {"name": "Testa Skådis", "order": 1}],
@@ -98,6 +107,10 @@ assert not any(t in ("Kvällsshowen", "Dokumentär") for _, t in typer)
 assert not any(t == "Studentfilm" for _, t in typer), "brus: fotojobb utan affisch utanför yrket"
 assert ("kommande", "Stor film") in typer, "produktion med affisch räknas"
 assert ("senaste", "Hennes film") in typer, "det senaste personen gjort visas direkt"
+stor = f1["storfilmer"]
+assert [f["titel"] for f in stor] == ["Storfilm 0", "Storfilm 1", "Storfilm 3", "Storfilm 4"], [f["titel"] for f in stor]
+assert stor[0]["rank"] == 1 and stor[0]["datum"] == svensk and stor[0]["svensk_premiar"], stor[0]
+assert stor[0]["team"]["regi"] == ["Testa Regissör"]
 assert sum(1 for typ, _ in typer if typ == "nyhet") == 2, "två relevanta nyheter, en irrelevant bortfiltrerad"
 assert notiser == [], "inga notiser vid första körningen"
 kommande = next(p for p in f1["poster"] if p["titel"] == "Kommande film")
@@ -138,9 +151,11 @@ z.NYHETER_TIMMAR = 8
 hamtade = []
 gammal_hamta = z.hamta_text
 z.hamta_text = lambda url: hamtade.append(url) or gammal_hamta(url)
+anrop.clear()
 z.bevaka()
 assert notiser == []
 assert hamtade == [], "inga nyhetsanrop inom 8 timmar"
+assert not any(a.startswith("/discover") for a in anrop), "storfilmer hämtas bara en gång per dygn"
 z.hamta_text = gammal_hamta
 z.NYHETER_TIMMAR = 0
 
