@@ -1,22 +1,22 @@
 # Zinefox
 
-Följ skådespelare, regissörer och andra filmarbetare. Zinefox kollar var fjärde timme om någon du följer har dykt upp i ett nytt projekt och skickar då en pushnotis till mobilen. Flödessidan samlar nya projekt, kommande titlar och nyheter om personerna.
+Följ skådespelare, regissörer och andra filmarbetare. Zinefox kollar var fjärde timme om någon du följer har dykt upp i ett nytt projekt. Allt samlas på flödessidan: nya projekt, kommande titlar och nyheter om personerna. Pushnotiser till mobilen finns som tillval.
 
 ## Så fungerar det
 
 - Du följer personer med länken till deras IMDb-sida.
 - Roboten körs gratis på GitHub Actions. Den slår upp personerna på TMDB (The Movie Database), som har ett öppet API och kopplar varje person till sitt IMDb-id.
-- När en ny titel dyker upp skickas en notis via appen ntfy.
+- Vill du ha pushnotiser när en ny titel dyker upp kan du slå på det via appen ntfy. Utan den skickas inga notiser alls.
 - Nyheter hämtas från Google Nyheter och visas i flödet.
 - Flödessidan ligger på GitHub Pages: `https://DITT-ANVÄNDARNAMN.github.io/zinefox/`
 
 ## Installation
 
 1. **TMDB-nyckel.** Skapa ett konto på themoviedb.org. Gå till Inställningar, API och ansök om en nyckel för utvecklare (icke-kommersiellt bruk). Kopiera *API Key* eller *API Read Access Token*, båda fungerar.
-2. **ntfy.** Installera appen ntfy på mobilen och prenumerera på ett ämne med ett namn som är svårt att gissa, till exempel `zinefox-kristian-7k2p`. Ämnet fungerar som ett lösenord.
+2. **ntfy (valfritt).** Hoppa över det här steget om du inte vill ha notiser. Annars installerar du appen ntfy på mobilen och prenumererar på ett ämne med ett namn som är svårt att gissa, till exempel `zinefox-kristian-7k2p`. Ämnet fungerar som ett lösenord.
 3. **Hemligheter i GitHub.** I repot: Settings, Secrets and variables, Actions, New repository secret. Lägg in två hemligheter:
    - `TMDB_KEY` med nyckeln från steg 1
-   - `NTFY_TOPIC` med ämnet från steg 2
+   - `NTFY_TOPIC` med ämnet från steg 2, bara om du vill ha notiser
 4. **GitHub Pages.** Settings, Pages. Under Build and deployment väljer du *Deploy from a branch*, sedan grenen `main` och mappen `/docs`. Spara.
 5. **Första körningen.** Fliken Actions, välj Zinefox och tryck *Run workflow*. Om GitHub frågar om du vill aktivera workflows, säg ja.
 6. **Lägg sidan på hemskärmen.** Öppna flödessidan i Safari, tryck Dela och sedan Lägg till på hemskärmen. Då får den en egen ikon och öppnas som en app.
