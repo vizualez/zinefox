@@ -202,6 +202,15 @@ h3 a:hover,.hero h2 a:hover{text-decoration:underline;text-decoration-thickness:
 .kortgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:30px 20px;padding:16px 0 8px}
 @media (min-width:760px){.kortgrid{grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:36px 26px}}
 .kort .affisch{margin-bottom:12px}
+/* Få titlar i en grupp: breda kort med affisch och detaljer sida vid sida i stället för ett ensamt litet kort */
+.kortgrid.bred{grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:20px 28px}
+.kortgrid.bred>:only-child{max-width:780px}
+.bredkort{display:grid;grid-template-columns:clamp(104px,30%,168px) minmax(0,1fr);gap:22px;align-items:start;padding:18px;border-radius:16px;background:var(--yta)}
+.bredkort .datum{margin:2px 0 6px;color:var(--mut);font-size:10.5px}
+.bredkort h3{font-size:21px}
+.bredkort .vem{font-size:15px}
+.bredkort .oversikt{-webkit-line-clamp:3}
+@media (max-width:600px){.bredkort{grid-template-columns:96px minmax(0,1fr);gap:14px;padding:14px;border-radius:14px}.bredkort h3{font-size:18px}.bredkort .oversikt{font-size:14px}}
 .kort .datum{margin:0 0 4px;color:var(--mut);font-size:10.5px}
 .kort h3{font-size:16px;line-height:1.3}
 .kort .vem{font-size:13.5px;margin-top:4px;color:var(--mut)}
@@ -731,6 +740,17 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       <p class="meta">${namnKnapp(p.person)}${p.kalla ? ' · ' + esc(p.kalla) : ''} · <span>${esc(sedan(p.tid))}</span></p>
     </div></article>`;
   }
+  function bredKort(g) {
+    const datum = g.datum ? datumText(g.datum, true) : 'datum ej satt';
+    return `<article class="bredkort">${affisch(g)}<div>
+      <p class="datum etikett">${g.ny ? '<span class="ny">Ny</span> ' : ''}${esc(datum)}${g.status ? ' · ' + esc(g.status) : ''}</p>
+      <h3>${titelRubrik(g)}</h3>
+      <p class="vem">${folkText(g)}</p>
+      ${g.oversikt ? `<p class="oversikt">${esc(g.oversikt)}</p>` : ''}
+      ${teamHtml(g)}
+    </div></article>`;
+  }
+  const FA = 2; // så här få titlar i en grupp ger breda kort
   function kort(g) {
     const datum = g.datum ? datumText(g.datum, true) : (g.status || 'datum ej satt');
     return `<article class="kort">${affisch(g)}
@@ -814,7 +834,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const daterade = lista.filter(g => g.datum).sort((a, b) => a.datum.localeCompare(b.datum));
     const odaterade = lista.filter(g => !g.datum).sort((a, b) => b.tid.localeCompare(a.tid));
     let html = '', ar = '', grupp = [];
-    const tom = () => { if (grupp.length) html += `<div class="sektion"><p class="sekt-rubrik etikett">${esc(ar)}</p><div class="kortgrid">${grupp.map(kort).join('')}</div></div>`; grupp = []; };
+    const tom = () => { if (grupp.length) html += `<div class="sektion"><p class="sekt-rubrik etikett">${esc(ar)}</p>${grupp.length <= FA ? `<div class="kortgrid bred">${grupp.map(bredKort).join('')}</div>` : `<div class="kortgrid">${grupp.map(kort).join('')}</div>`}</div>`; grupp = []; };
     for (const g of daterade) { const a = g.datum.slice(0, 4); if (a !== ar) { tom(); ar = a; } grupp.push(g); }
     tom();
     if (odaterade.length) { ar = 'Datum inte satt'; grupp = odaterade; tom(); }
@@ -836,6 +856,16 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   function storTeam(f, stor) {
     const t = f.team || {};
     return `<dl class="team">${teamRad('Regi', t.regi, {antal: 2})}${stor ? teamRad('Manus', t.manus, {antal: 3}) : ''}${teamRad('Med', t.medverkande, {antal: stor ? 6 : 2, rader: true})}</dl>`;
+  }
+  function storBredKort(f) {
+    const foljda = storFoljda(f);
+    return `<article class="bredkort">${affisch(f)}<div>
+      <p class="datum etikett"><span class="rank">#${f.rank}</span>${esc(storDatum(f))}${f.svensk_premiar ? ' · på bio i Sverige' : ''}</p>
+      <h3>${titelRubrik(f)}</h3>
+      ${f.oversikt ? `<p class="oversikt">${esc(f.oversikt)}</p>` : ''}
+      ${foljda.length ? `<p class="foljd">Du följer ${esc(foljda.join(', '))}</p>` : ''}
+      <dl class="team">${teamRad('Regi', f.team?.regi, {antal: 2})}${teamRad('Med', f.team?.medverkande, {antal: 3, rader: true})}</dl>
+    </div></article>`;
   }
   function storKort(f, visaRank) {
     const foljda = storFoljda(f);
@@ -870,7 +900,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       return;
     }
     let html = '', man = '', grupp = [];
-    const tom = () => { if (grupp.length) html += `<div class="sektion"><p class="sekt-rubrik etikett">${esc(man)}</p><div class="kortgrid">${grupp.map(f => storKort(f, false)).join('')}</div></div>`; grupp = []; };
+    const tom = () => { if (grupp.length) html += `<div class="sektion"><p class="sekt-rubrik etikett">${esc(man)}</p>${grupp.length <= FA ? `<div class="kortgrid bred">${grupp.map(storBredKort).join('')}</div>` : `<div class="kortgrid">${grupp.map(f => storKort(f, false)).join('')}</div>`}</div>`; grupp = []; };
     for (const f of [...alla].sort((a, b) => (a.datum || '9999').localeCompare(b.datum || '9999'))) {
       const m = f.datum ? new Date(f.datum + 'T12:00:00').toLocaleDateString('sv-SE', {month: 'long', year: 'numeric'}) : 'Premiär ej satt';
       if (m !== man) { tom(); man = m; }
