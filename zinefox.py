@@ -237,7 +237,15 @@ def hitta_tmdb_id(imdb):
     return traffar[0]["id"] if traffar else None
 
 
-def samla_titlar(credits):
+def ar_brus(c, avdelning):
+    """TMDB fylls på av användare och ibland hamnar en känd person felaktigt på en okänd titel,
+    till exempel som fotograf på en studentfilm. Sådana uppdrag utanför personens yrke,
+    utan affisch och nästan utan intresse, hoppar vi över."""
+    return bool(avdelning) and bool(c.get("department")) and c.get("department") != avdelning \
+        and not c.get("poster_path") and (c.get("popularity") or 0) < 5
+
+
+def samla_titlar(credits, avdelning=""):
     titlar = {}
     for lista, skadespelare in ((credits.get("cast") or [], True), (credits.get("crew") or [], False)):
         for c in lista:
@@ -250,6 +258,8 @@ def samla_titlar(credits):
                     continue
                 text = f"som {roll}" if roll else "skådespelare"
             else:
+                if ar_brus(c, avdelning):
+                    continue
                 text = JOBB.get(c.get("job"), (c.get("job") or "").lower())
             nyckel = f"{media}:{c['id']}"
             t = titlar.setdefault(nyckel, {
@@ -440,6 +450,29 @@ def nyheter_dags(p, nu_dt):
     return nu_dt - d >= timedelta(hours=NYHETER_TIMMAR)
 
 
+def senaste_poster(imdb, titlar, nu_dt, tidpunkt, max_antal=3):
+    """Upp till tre aktuella titlar: filmer från de senaste två åren och pågående serier."""
+    idag = nu_dt.strftime("%Y-%m-%d")
+    tva_ar = (nu_dt - timedelta(days=730)).strftime("%Y-%m-%d")
+    atta_ar = (nu_dt - timedelta(days=365 * 8)).strftime("%Y-%m-%d")
+    filmer = sorted([t for t in titlar.values() if t["media"] == "movie" and t["datum"] and tva_ar <= t["datum"] < idag],
+                    key=lambda t: t["datum"], reverse=True)[:2]
+    serier = sorted([t for t in titlar.values() if t["media"] == "tv" and t["datum"] and atta_ar <= t["datum"] < idag],
+                    key=lambda t: t["datum"], reverse=True)[:3]
+    ut = []
+    for t in filmer + serier:
+        if len(ut) >= max_antal:
+            break
+        try:
+            info = titel_detaljer(t["media"], t["tmdb"])
+        except RuntimeError:
+            continue
+        if t["media"] == "tv" and info["status"] not in ("pågående serie", "under inspelning", "planerad"):
+            continue
+        ut.append(titelpost(imdb, t, "senaste", tidpunkt, info))
+    return ut
+
+
 def bevaka():
     folj = las_folj()
     tillstand = las_json(TILLSTAND_FIL, {"personer": {}})
@@ -476,17 +509,23 @@ def bevaka():
         p.update({"hittad": True, "namn": data.get("name") or p.get("namn") or imdb, "imdb_id": data.get("imdb_id") or "",
                   "bild": data.get("profile_path") or "", "avdelning": data.get("known_for_department") or ""})
         namn = p["namn"]
-        titlar = samla_titlar(data.get("combined_credits") or {})
+        titlar = samla_titlar(data.get("combined_credits") or {}, data.get("known_for_department") or "")
         kanda = set(p.get("titlar") or [])
         forsta = not p.get("baslinje")
         nya = [titlar[k] for k in titlar if k not in kanda]
+        bort = []
         for post in poster:  # datum, affisch och titel kan ändras på TMDB efter hand
             if post.get("person") == imdb and post.get("typ") != "nyhet":
                 t = titlar.get(post["id"].split(":", 2)[2])
-                if t:
+                if not t:
+                    bort.append(post["id"])  # borttagen på TMDB eller filtrerad som brus
+                else:
                     post["datum"] = t["datum"] or post.get("datum", "")
                     post["affisch"] = t["affisch"] or post.get("affisch", "")
                     post["titel"] = t["titel"] or post.get("titel", "")
+        if bort and titlar:
+            poster[:] = [x for x in poster if x["id"] not in bort]
+            post_id.difference_update(bort)
         print(f"- {namn}: {len(titlar)} titlar, {len(nya)} nya{' (första körningen)' if forsta else ''}")
 
         if forsta:
@@ -501,7 +540,14 @@ def bevaka():
                     poster.append(post)
                     post_id.add(post["id"])
             p["baslinje"] = tidpunkt
-        else:
+        if p.get("version", 0) < 2:
+            # Det senaste personen gjort, så att man direkt ser vad de är aktuella med
+            for post in senaste_poster(imdb, titlar, idag_dt, tidpunkt):
+                if post["id"] not in post_id:
+                    poster.append(post)
+                    post_id.add(post["id"])
+            p["version"] = 2
+        if not forsta:
             for t in nya:
                 if ar_gammal(t, idag_dt):
                     continue

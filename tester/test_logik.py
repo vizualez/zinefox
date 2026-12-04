@@ -28,6 +28,10 @@ KREDITER = {
         {"media_type": "movie", "id": 2, "title": "Kommande film", "release_date": framtid, "job": "Director"},
         {"media_type": "movie", "id": 2, "title": "Kommande film", "release_date": framtid, "job": "Screenplay"},
         {"media_type": "tv", "id": 3, "name": "Pratshow", "first_air_date": gammalt, "job": "Producer"},
+        {"media_type": "movie", "id": 5, "title": "Studentfilm", "release_date": framtid, "job": "Director of Photography",
+         "department": "Camera", "popularity": 0.4},
+        {"media_type": "movie", "id": 6, "title": "Stor film", "release_date": framtid, "job": "Producer",
+         "department": "Production", "poster_path": "/stor.jpg", "popularity": 40},
     ]},
     202: {"cast": [
         {"media_type": "movie", "id": 10, "title": "Hennes film", "release_date": nyligen, "character": "Anna"},
@@ -91,6 +95,9 @@ print("Körning 1:", typer)
 assert ("kommande", "Kommande film") in typer
 assert not any(t == "Gammal film" for _, t in typer)
 assert not any(t in ("Kvällsshowen", "Dokumentär") for _, t in typer)
+assert not any(t == "Studentfilm" for _, t in typer), "brus: fotojobb utan affisch utanför yrket"
+assert ("kommande", "Stor film") in typer, "produktion med affisch räknas"
+assert ("senaste", "Hennes film") in typer, "det senaste personen gjort visas direkt"
 assert sum(1 for typ, _ in typer if typ == "nyhet") == 2, "två relevanta nyheter, en irrelevant bortfiltrerad"
 assert notiser == [], "inga notiser vid första körningen"
 kommande = next(p for p in f1["poster"] if p["titel"] == "Kommande film")
@@ -181,6 +188,20 @@ utan = next(p for p in f5b["personer"] if p["imdb"] == "tmdb:404")
 assert utan["namn"] == "Utan Imdb" and utan["tmdb"] == 404 and utan["hittad"]
 assert "tmdb:404  # Utan Imdb" in open(z.FOLJ_FIL, encoding="utf-8").read()
 assert next(p for p in f5b["personer"] if p["imdb"] == "nm0000303")["tmdb"] == 303
+
+# 5c. Befintliga poster som nu räknas som brus städas bort, och äldre personer får sina senaste titlar
+tillst = json.load(open(z.TILLSTAND_FIL))
+tillst["personer"]["nm0000202"]["version"] = 1
+z.spara_json(z.TILLSTAND_FIL, tillst)
+fl = json.load(open(z.FLODE_FIL))
+fl["poster"] = [x for x in fl["poster"] if x.get("typ") != "senaste"]
+fl["poster"].append({"id": "t:nm0000202:movie:999", "typ": "kommande", "tid": "2026-01-01T00:00:00Z", "person": "nm0000202",
+                     "titel": "Spöktitel", "roller": [], "datum": "", "status": "planerad", "affisch": "", "lank": ""})
+z.spara_json(z.FLODE_FIL, fl)
+f5c = z.bevaka()
+assert not any(x["titel"] == "Spöktitel" for x in f5c["poster"]), "titel som inte längre finns på TMDB tas bort"
+assert any(x["typ"] == "senaste" and x["titel"] == "Hennes film" for x in f5c["poster"]), "migrering lägger till senaste"
+assert json.load(open(z.TILLSTAND_FIL))["personer"]["nm0000202"]["version"] == 2
 
 # 6. Kommande titlar får nya detaljer en gång i veckan
 STATUS[2] = "Post Production"
