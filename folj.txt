@@ -3,3 +3,4 @@
 # Exempel (ta bort # i början av raden för att börja följa):
 # https://www.imdb.com/name/nm0898288/
 tmdb:525  # Christopher Nolan
+tmdb:92404  # Joel Kinnaman
