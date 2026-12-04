@@ -330,16 +330,12 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     <label for="inst-gh">GitHub-nyckel, valfri</label>
     <input id="inst-gh" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
     <p class="hint">Gör att du följer och slutar följa med ett tryck. Utan den öppnas GitHub och du bekräftar där.</p>
-    <details>
-      <summary class="lank">Så skapar du GitHub-nyckeln</summary>
-      <ol>
-        <li>Gå till github.com/settings/personal-access-tokens/new</li>
-        <li>Ge den ett namn, till exempel Zinefox, och välj en lång giltighetstid.</li>
-        <li>Under Repository access väljer du Only select repositories och sedan zinefox.</li>
-        <li>Under Permissions, Repository permissions sätter du Contents till Read and write.</li>
-        <li>Tryck Generate token och klistra in den här.</li>
-      </ol>
-    </details>
+    <a class="knapp ljus" id="skapa-gh" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="margin-top:12px;min-height:44px;font-size:14px">Skapa GitHub-nyckeln</a>
+    <ol>
+      <li>Tryck på knappen. Namn, giltighetstid och behörighet är redan ifyllda.</li>
+      <li>Under Repository access väljer du Only select repositories och sedan zinefox.</li>
+      <li>Tryck Generate token längst ner, kopiera nyckeln och klistra in den här.</li>
+    </ol>
     <div class="knappar">
       <button class="knapp" type="submit">Spara</button>
       <button class="knapp ljus" type="button" data-stang-inst>Stäng</button>
@@ -486,7 +482,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       });
     } else if (agare) {
       window.open(arende('Följ tmdb:' + id, `${p.namn}\nhttps://www.themoviedb.org/person/${id}\n\nSkicka bara in, Zinefox sköter resten.`), '_blank', 'noopener');
-      toast('Skicka ärendet på GitHub så läggs ' + p.namn + ' till.');
+      toast('Skicka ärendet på GitHub så läggs ' + p.namn + ' till. Med en GitHub-nyckel under kugghjulet slipper du det steget.');
     } else {
       toast('Att följa fungerar när sidan ligger på GitHub Pages.');
     }
@@ -847,6 +843,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
 
   /* ---------- inställningar ---------- */
+  if (agare) $('skapa-gh').href = 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({name: 'Zinefox', description: 'Följ och sluta följa från Zinefox', target_name: agare, expires_in: '365', contents: 'write'});
   function oppnaInst() { $('inst-tmdb').value = inst.tmdb; $('inst-gh').value = inst.gh; $('inst').hidden = false; setTimeout(() => $(inst.tmdb ? 'inst-gh' : 'inst-tmdb').focus(), 50); }
   const stangInst = () => { $('inst').hidden = true; };
   $('inst-form').addEventListener('submit', e => {
