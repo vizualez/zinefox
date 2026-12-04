@@ -1,5 +1,5 @@
 {
- "uppdaterad": "2026-12-04T13:32:50Z",
+ "uppdaterad": "2026-12-04T13:41:52Z",
  "personer": [
   {
    "imdb": "tmdb:525",
@@ -9,119 +9,9 @@
    "bild": "/xuAIuYSmsUzKlUMBFGVZaWsY3DZ.jpg",
    "avdelning": "regi",
    "hittad": true
-  },
-  {
-   "imdb": "tmdb:92404",
-   "tmdb": 92404,
-   "imdb_id": "nm1172478",
-   "namn": "Joel Kinnaman",
-   "bild": "/c4TTWy1WntzDxpgIe8kbODjWOfD.jpg",
-   "avdelning": "skådespeleri",
-   "hittad": true
   }
  ],
  "poster": [
-  {
-   "id": "t:tmdb:92404:movie:1825599",
-   "typ": "kommande",
-   "tid": "2026-12-04T13:31:18Z",
-   "person": "tmdb:92404",
-   "titel": "The Cell",
-   "original": "",
-   "media": "film",
-   "roller": [
-    "som Ryan Weaver"
-   ],
-   "datum": "",
-   "status": "planerad",
-   "affisch": "",
-   "bakgrund": "",
-   "oversikt": "Investigative journalist Ryan Weaver prepares to expose a powerful pharmaceutical company when he wakes up imprisoned inside a secret medical testing facility. Told he is dangerously ill, Ryan discovers that patients are being isolated, drugged and subjected to disturbing experiments — and that his captors appear more interested in studying him than …",
-   "team": {
-    "regi": [
-     "Adam Cooper"
-    ],
-    "manus": [
-     "Ben Zazove",
-     "Evan Turner"
-    ],
-    "skapare": [],
-    "medverkande": [
-     "Joel Kinnaman"
-    ]
-   },
-   "detaljer": "2026-12-04T13:31:19Z",
-   "lank": "https://www.imdb.com/title/tt51042500/"
-  },
-  {
-   "id": "t:tmdb:92404:tv:300508",
-   "typ": "kommande",
-   "tid": "2026-12-04T13:31:18Z",
-   "person": "tmdb:92404",
-   "titel": "Bishop",
-   "original": "",
-   "media": "serie",
-   "roller": [
-    "som Bishop Graves"
-   ],
-   "datum": "",
-   "status": "planerad",
-   "affisch": "",
-   "bakgrund": "",
-   "oversikt": "Homicide detective Bishop Graves puts all of his skills to the test in the hunt for an elusive killer targeting San Francisco's moneyed class. As this increasingly audacious killer develops a devoted following among the city's powerless, Bishop becomes convinced these murders connect back to SF's most powerful man, his own father, Lincoln Graves",
-   "team": {
-    "regi": [],
-    "manus": [],
-    "skapare": [
-     "Little Marvin",
-     "Tony Saltzman"
-    ],
-    "medverkande": [
-     "Joel Kinnaman",
-     "John Malkovich",
-     "Jennifer Jason Leigh",
-     "Jordana Brewster",
-     "Harry Treadaway",
-     "Xavier Samuel"
-    ]
-   },
-   "detaljer": "2026-12-04T13:31:19Z",
-   "lank": "https://www.imdb.com/title/tt38266508/"
-  },
-  {
-   "id": "t:tmdb:92404:tv:288051",
-   "typ": "kommande",
-   "tid": "2026-12-04T13:31:18Z",
-   "person": "tmdb:92404",
-   "titel": "The Husbands",
-   "original": "",
-   "media": "serie",
-   "roller": [
-    "som Michael"
-   ],
-   "datum": "",
-   "status": "planerad",
-   "affisch": "",
-   "bakgrund": "",
-   "oversikt": "When Lauren returns home to her flat in London late one night, she is greeted at the door by her husband, Michael. There's only one problem — she's never seen this man before in her life. As Lauren tries to puzzle out how she could be married to someone she can't remember meeting, Michael goes to the attic to change a lightbulb and abruptly disappears. …",
-   "team": {
-    "regi": [],
-    "manus": [
-     "Holly Gramazio"
-    ],
-    "skapare": [],
-    "medverkande": [
-     "Juno Temple",
-     "Bob Morley",
-     "Joel Kinnaman",
-     "Daniel Ings",
-     "Fehinti Balogun",
-     "Joe Alwyn"
-    ]
-   },
-   "detaljer": "2026-12-04T13:31:19Z",
-   "lank": "https://www.imdb.com/title/tt36413610/"
-  },
   {
    "id": "t:tmdb:525:movie:423881",
    "typ": "senaste",
@@ -199,111 +89,6 @@
    "lank": "https://www.imdb.com/title/tt33764258/"
   },
   {
-   "id": "t:tmdb:92404:movie:1185344",
-   "typ": "senaste",
-   "tid": "2026-12-04T13:28:47Z",
-   "person": "tmdb:92404",
-   "titel": "The Beast",
-   "original": "",
-   "media": "film",
-   "roller": [
-    "som Agent Taft"
-   ],
-   "datum": "2026-10-08",
-   "status": "släppt",
-   "affisch": "/ocg5JfJP19fodcv5uQUApkmZMdI.jpg",
-   "bakgrund": "/r5RYEmZzm1Z6imS7XfiKPnMlyc7.jpg",
-   "oversikt": "When a militia of unidentified hostiles coordinates a coup against the United States, the president must fight back by utilizing the highly classified offensive capabilities of his armored limousine, nicknamed The Beast.",
-   "team": {
-    "regi": [
-     "Renny Harlin"
-    ],
-    "manus": [
-     "Umair Aleem"
-    ],
-    "skapare": [],
-    "medverkande": [
-     "Samuel L. Jackson",
-     "Joel Kinnaman",
-     "Guy Burnet",
-     "Eoin Macken",
-     "LaTanya Richardson Jackson",
-     "Ken Myles"
-    ]
-   },
-   "detaljer": "2026-12-04T13:28:48Z",
-   "lank": "https://www.imdb.com/title/tt29256561/"
-  },
-  {
-   "id": "t:tmdb:92404:movie:1242501",
-   "typ": "senaste",
-   "tid": "2026-12-04T13:28:47Z",
-   "person": "tmdb:92404",
-   "titel": "Icefall",
-   "original": "",
-   "media": "film",
-   "roller": [
-    "som Harlan"
-   ],
-   "datum": "2025-10-16",
-   "status": "släppt",
-   "affisch": "/5Byv6nznAb2Izd0gHpODOXnuSbo.jpg",
-   "bakgrund": "/gQimJqYMKCkwHIo8wwYKhmnCfBr.jpg",
-   "oversikt": "En ung ursprungsamerikansk naturvårdare griper en ökänd tjuvjägare – men upptäcker snart att fången bär på en livsfarlig hemlighet: han vet var ett flygplan med miljontals dollar ombord har störtat i en frusen sjö.  När hänsynslösa kriminella och korrumperade poliser får reda på var tjuvjägaren befinner sig, tvingas de två fienderna samarbeta. …",
-   "team": {
-    "regi": [
-     "Stefan Ruzowitzky"
-    ],
-    "manus": [
-     "George Mahaffey",
-     "Steve Isles"
-    ],
-    "skapare": [],
-    "medverkande": [
-     "Joel Kinnaman",
-     "Cara Jade Myers",
-     "Danny Huston",
-     "Graham Greene",
-     "Martin Sensmeier",
-     "Oliver Trevena"
-    ]
-   },
-   "detaljer": "2026-12-04T13:28:48Z",
-   "lank": "https://www.imdb.com/title/tt29780866/"
-  },
-  {
-   "id": "t:tmdb:92404:tv:249597",
-   "typ": "senaste",
-   "tid": "2026-12-04T13:28:47Z",
-   "person": "tmdb:92404",
-   "titel": "Harry Hole",
-   "original": "",
-   "media": "serie",
-   "roller": [
-    "som Tom Waaler"
-   ],
-   "datum": "2026-03-26",
-   "status": "pågående serie",
-   "affisch": "/xIQKtBSUJhlz2Jl9TsXEI0iZMgu.jpg",
-   "bakgrund": "/e9HhOb3o22t89lnpN511GzZE0Fp.jpg",
-   "oversikt": "När en rad rituella mord drabbar Oslo måste en skicklig kommissarie hantera korruption och sina egna demoner och lägga ett svårlöst pussel av ledtrådar för att fånga mördaren.",
-   "team": {
-    "regi": [],
-    "manus": [
-     "Jo Nesbø"
-    ],
-    "skapare": [
-     "Jo Nesbø"
-    ],
-    "medverkande": [
-     "Tobias Santelmann",
-     "Joel Kinnaman"
-    ]
-   },
-   "detaljer": "2026-12-04T13:28:49Z",
-   "lank": "https://www.imdb.com/title/tt31810018/"
-  },
-  {
    "id": "n:tmdb:525:han kommer alltid att finnas med mig christopher nolan hedrar sin bortgångne sam",
    "typ": "nyhet",
    "tid": "2026-12-04T09:15:12Z",
@@ -311,16 +96,6 @@
    "titel": "“Han kommer alltid att finnas med mig”: Christopher Nolan hedrar sin bortgångne samarbetspartner Michael Caine",
    "kalla": "Dagens.se",
    "lank": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxPaTZqUHpSeENvM051Ty1lVjN5QUVqcHR4MXhYdnB3YWZsU2Fzbm52QmNlX0ZfRlhET2I3TVYyT254b0ZfQ3hDWWxWd18wbFRlWHU2MjFZcE9EamFQQzM5dEgzZTdOTUl2MVNJX2hiczNfdEl1R3k2WEVFcm5HT3ZBaEJSQzJTR1hOZEZ4NnRMVEk4dTBFbm1DVVVERU9ubjRTM01jZERSazg2T3QwVm5Md00wbTJqdExfbFVkWDZRWkJkZHUtSHBObG1DY0gtbDVFdU4yeW52UlM1ZGs?oc=5",
-   "vikt": 2
-  },
-  {
-   "id": "n:tmdb:92404:joel kinnaman kämpar mot barnsexhandel det är tortyr",
-   "typ": "nyhet",
-   "tid": "2026-12-04T09:03:24Z",
-   "person": "tmdb:92404",
-   "titel": "Joel Kinnaman kämpar mot barnsexhandel: \"Det är tortyr!\"",
-   "kalla": "TV4 Nyheterna",
-   "lank": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNeVhVTUZEanZwaXJKTzJCRnZGdDBpVlVXdnYxR0RKdkJDdTE4WUYyOVNCT0pnZ1kxclZ4MEFYVFpiTEFaYy1Rc1JjQmpWQm8tamx4RDMyZW5uVjZGdmtpZW1aRFY0RjQwSTFORG1YcUsyNzhJYkQzaXhOSkQ1Y3lYdnN1cDMyNHdrV1Z0elVtb1FwTDlNNW5TWDBwTVdzdEs3Y0k0?oc=5",
    "vikt": 2
   },
   {
@@ -341,16 +116,6 @@
    "titel": "Christopher Nolan Urges Congress to Pass Hollywood Tax Credit",
    "kalla": "Law Commentary",
    "lank": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPa191OVN1bHNPdTR3UUdMLVFHYnlaRHNIN3lxQ2ptamxhcTZ6Y1JWTEZXQ3REQ0laV2xGNnRQRWF1cTMxVGYtYmdPZ1BJMjlCSWVyTC1kTDcyS29abDFLNHJIMXpfQW9Fa2YxUlBCZ0FLM2ZOT3lsWGx3YUFITXlvTkwzRG9mRDFHMTNuNC1DRzdkWVo2M2c?oc=5",
-   "vikt": 2
-  },
-  {
-   "id": "n:tmdb:92404:joel kinnaman gör naken debut i världens dyraste tv serie",
-   "typ": "nyhet",
-   "tid": "2026-12-03T02:29:37Z",
-   "person": "tmdb:92404",
-   "titel": "Joel Kinnaman gör naken-debut i världens dyraste tv-serie",
-   "kalla": "TV4 Nyheterna",
-   "lank": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQZVNHN1htejF4UEh5ZVIxV0VUWW9qeEo1TXlxS19XbUdiYURlZ0tKZWJMZ0xRdkl0c2t4OW45R01jY1JhQjBpcHJuajlOQUxWWHR2cTVrN21DaTduc3hlTGZFeXdFX0FSVXhkTUp4SUZjbk13SFBXVGpwWTdHbFRWUnFkZUF4ajlRREZYdkVxdEdhZG1NcWpkMThB?oc=5",
    "vikt": 2
   }
  ]
