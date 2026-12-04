@@ -1,5 +1,720 @@
 {
- "uppdaterad": "2026-12-04T13:41:52Z",
+ "uppdaterad": "2026-12-04T13:45:03Z",
+ "storfilmer": [
+  {
+   "rank": 1,
+   "tmdb": 1003596,
+   "titel": "Avengers: Doomsday",
+   "original": "",
+   "datum": "2026-12-16",
+   "svensk_premiar": true,
+   "affisch": "/jzPwsojjFStf5lR5Nm07w2hH56G.jpg",
+   "bakgrund": "/rObL4of4eFA8yWaN9pRFo9aOVNi.jpg",
+   "oversikt": "Folkkära hjältar från tre olika världar hamnar på en dödlig kollisionskurs inför ett existentiellt hot utan motstycke.",
+   "team": {
+    "regi": [
+     "Joe Russo",
+     "Anthony Russo"
+    ],
+    "manus": [
+     "Stephen McFeely",
+     "Michael Waldron"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Robert Downey Jr.",
+     "Chris Evans",
+     "Chris Hemsworth",
+     "Pedro Pascal",
+     "Paul Rudd",
+     "Anthony Mackie"
+    ]
+   },
+   "lank": "https://www.imdb.com/title/tt21357150/"
+  },
+  {
+   "rank": 2,
+   "tmdb": 1170608,
+   "titel": "Dune: Part Three",
+   "original": "",
+   "datum": "2026-12-16",
+   "svensk_premiar": true,
+   "affisch": "/d43fvHQsIMa4kpyhKXw0haEJIvI.jpg",
+   "bakgrund": "/i5E9H7Ik0u61ylDDTbmUpTL3Yw.jpg",
+   "oversikt": "Paul Atreides brottas med konsekvenserna av sitt maktövertagande när politiska komplotter och risken för ett galaxomspännande heligt krig äventyrar framtiden som bara han kan se.",
+   "team": {
+    "regi": [
+     "Denis Villeneuve"
+    ],
+    "manus": [
+     "Denis Villeneuve",
+     "Brian K. Vaughan"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Timothée Chalamet",
+     "Zendaya",
+     "Jason Momoa",
+     "Florence Pugh",
+     "Rebecca Ferguson",
+     "Isaach de Bankolé"
+    ]
+   },
+   "lank": "https://www.imdb.com/title/tt31378509/"
+  },
+  {
+   "rank": 3,
+   "tmdb": 1584720,
+   "titel": "Recep İvedik 8: Veresiye",
+   "original": "",
+   "datum": "2026-12-11",
+   "svensk_premiar": false,
+   "affisch": "/mpdCEMQwFn9Oq5sjix5EMc4mZQf.jpg",
+   "bakgrund": "/pmJmyFilPESnOxnrsx7hoHGdlix.jpg",
+   "oversikt": "Nurullah’s coffeehouse is on the verge of closing under mounting unpaid tabs. When Recep learns that one of its biggest debtors, Hulusi, was fired and denied his retirement payment, he decides to step in. Taking Hulusi’s place, Recep becomes a security guard for the first time. His new job soon leads him into a string of funny, unexpected, and …",
+   "team": {
+    "regi": [
+     "Togan Gökbakar"
+    ],
+    "manus": [
+     "Şahan Gökbakar"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Şahan Gökbakar",
+     "Nurullah Çelebi"
+    ]
+   },
+   "lank": "https://www.imdb.com/title/tt38950598/"
+  },
+  {
+   "rank": 4,
+   "tmdb": 1417668,
+   "titel": "Star Wars: Starfighter",
+   "original": "",
+   "datum": "2027-05-26",
+   "svensk_premiar": false,
+   "affisch": "/rUK3Q0MvGoUHmqh2ARsmyEWJGZZ.jpg",
+   "bakgrund": "/oVjiUAsIQ4WZ9W6p7ElnXneoho3.jpg",
+   "oversikt": "When cynical rogue Kade Auberon is confronted by his mysterious past, he is hurled into a dangerous adventure across the galaxy that puts him on a crash course with destiny.",
+   "team": {
+    "regi": [
+     "Shawn Levy"
+    ],
+    "manus": [
+     "Jonathan Tropper"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Ryan Gosling",
+     "Flynn Gray",
+     "Mia Goth",
+     "Matt Smith",
+     "Aaron Pierre",
+     "Jamael Westman"
+    ]
+   },
+   "lank": "https://www.imdb.com/title/tt28069611/"
+  },
+  {
+   "rank": 5,
+   "tmdb": 1260649,
+   "titel": "Jumanji: Open World",
+   "original": "",
+   "datum": "2026-12-25",
+   "svensk_premiar": true,
+   "affisch": "/ntjF2gemedf3ZcWzARGt6cuZlnJ.jpg",
+   "bakgrund": "/vaYfhMuwFwsMqyMnu9amtS9hUHE.jpg",
+   "oversikt": "Våra hjältar har lyckats ta sig levande ur Jumanjis föränderliga djungelvärld. Men den här gången kommer spelet till oss - när Jumanji bryter sig loss från konsolen och släpper lös sitt kaos i vår värld.",
+   "team": {
+    "regi": [
+     "Jake Kasdan"
+    ],
+    "manus": [
+     "Jeff Pinkner",
+     "Scott Rosenberg",
+     "Jake Kasdan"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Dwayne Johnson",
+     "Kevin Hart",
+     "Jack Black",
+     "Karen Gillan",
+     "Alex Wolff",
+     "Morgan Turner"
+    ]
+   },
+   "lank": "https://www.imdb.com/title/tt26735127/"
+  },
+  {
+   "rank": 6,
+   "tmdb": 1300926,
+   "titel": "The Angry Birds Movie 3",
+   "original": "",
+   "datum": "2026-12-23",
+   "svensk_premiar": false,
+   "affisch": "/xyml31x5gu23tOMIFJ43XO4aTD6.jpg",
+   "bakgrund": "/ieAytQ8YcWEZGQpbBy7vHVddwd.jpg",
+   "oversikt": "Red faces his greatest challenge yet—surviving fatherhood… while saving the world.",
+   "team": {
+    "regi": [
+     "John Rice"
+    ],
+    "manus": [
+     "Thurop Van Orman"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Jason Sudeikis",
+     "Josh Gad",
+     "Danny McBride",
+     "Rachel Bloom",
+     "Emma Myers",
+     "Walker Scobell"
+    ]
+   },
+   "lank": "https://www.imdb.com/title/tt32557122/"
+  },
+  {
+   "rank": 7,
+   "tmdb": 953295,
+   "titel": "Voltron",
+   "original": "",
+   "datum": "2027-05-05",
+   "svensk_premiar": false,
+   "affisch": "/sqa4vVRMicrWhD1leBNP5QPKvvb.jpg",
+   "bakgrund": "/pWpmvDKqNbc98U3sb1dGwekwb6G.jpg",
+   "oversikt": "A young man from Earth is whisked across the galaxy and discovers he is destined to help save the universe from galactic domination. Joining four guardians to pilot gigantic robotic Lions, he must learn to trust, to lead, and to open his heart-for only when five fight as one can they form VOLTRON, Defender of the Universe.",
+   "team": {
+    "regi": [
+     "Rawson Marshall Thurber"
+    ],
+    "manus": [
+     "Rawson Marshall Thurber",
+     "Ellen Shanman"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Daniel Quinn-Toye",
+     "Sterling K. Brown",
+     "Alba Baptista",
+     "Rita Ora",
+     "Henry Cavill",
+     "John Harlan Kim"
+    ]
+   },
+   "lank": "https://www.imdb.com/title/tt0472429/"
+  },
+  {
+   "rank": 8,
+   "tmdb": 1384758,
+   "titel": "Ice Age: Kokpunkten",
+   "original": "Ice Age: Boiling Point",
+   "datum": "2027-02-10",
+   "svensk_premiar": true,
+   "affisch": "/6b9l2FD7MOzRfIBMyYZJUGhOcwF.jpg",
+   "bakgrund": "/nTPXdweuKyYcNyFpyumEY1pCWvX.jpg",
+   "oversikt": "Ett galet äventyr fyllt av dinosaurier och lava tar Manny, Sid, Diego, Ellie, Scrat och resten av hjorden till outforskade delar av den farliga Förlorade världen.",
+   "team": {
+    "regi": [
+     "John Donkin"
+    ],
+    "manus": [
+     "Michael Berg",
+     "Ray DeLaurentis",
+     "William Schifrin"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Ray Romano",
+     "John Leguizamo",
+     "Denis Leary",
+     "Simon Pegg",
+     "Queen Latifah",
+     "Ashley Park"
+    ]
+   },
+   "lank": "https://www.imdb.com/title/tt34512981/"
+  },
+  {
+   "rank": 9,
+   "tmdb": 1421903,
+   "titel": "Werwulf",
+   "original": "",
+   "datum": "2027-01-08",
+   "svensk_premiar": true,
+   "affisch": "/imnkSt4PSQpxIuyiRpJCiLk3SZz.jpg",
+   "bakgrund": "/jmW9NkzbpI9vhyxJU2x644Nj7VU.jpg",
+   "oversikt": "En fasansfull historia i det medeltida England om hängivenhet, fördömelse och djävulen inom oss.",
+   "team": {
+    "regi": [
+     "Robert Eggers"
+    ],
+    "manus": [
+     "Robert Eggers",
+     "Sjón"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Aaron Taylor-Johnson",
+     "Lily-Rose Depp",
+     "Willem Dafoe",
+     "Bodhi Rae Breathnach",
+     "Ralph Ineson",
+     "Vidal Arzoni"
+    ]
+   },
+   "lank": "https://www.imdb.com/title/tt35514120/"
+  },
+  {
+   "rank": 10,
+   "tmdb": 701244,
+   "titel": "The Take",
+   "original": "",
+   "datum": "2027-01-15",
+   "svensk_premiar": false,
+   "affisch": "/vxmYx1ehoLIf6E8KiY3xlXTezce.jpg",
+   "bakgrund": "/1AE43XqJ6Mn3nggeH8uteB2bcFv.jpg",
+   "oversikt": "En vakt, en banktjänsteman och en mästertjuv leker en dödlig lek med bedrägerier och dubbelspel i denna okonventionella kuppfilm.",
+   "team": {
+    "regi": [
+     "Fernando Meirelles"
+    ],
+    "manus": [
+     "Simon Kinberg"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Denzel Washington",
+     "Robert Pattinson",
+     "Daisy Edgar-Jones",
+     "Sean Harris",
+     "Danai Gurira",
+     "Moisés Arias"
+    ]
+   },
+   "lank": "https://www.imdb.com/title/tt12455636/"
+  },
+  {
+   "rank": 11,
+   "tmdb": 1379537,
+   "titel": "The Gallerist",
+   "original": "",
+   "datum": "2026-12-04",
+   "svensk_premiar": false,
+   "affisch": "/i6UlG5u8BTsbsSnjFvcoqy68gDH.jpg",
+   "bakgrund": "/u4CvavtqC4kDAcnyZ1TBJ6Ne2Cm.jpg",
+   "oversikt": "Desperate to save her career, an opportunistic gallerist passes off a corpse as art at Art Basel Miami, drawing the attention of influencers and police.",
+   "team": {
+    "regi": [
+     "Cathy Yan"
+    ],
+    "manus": [
+     "Cathy Yan",
+     "James Pedersen"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Natalie Portman",
+     "Jenna Ortega",
+     "Sterling K. Brown",
+     "Daniel Brühl",
+     "Charli xcx",
+     "Zach Galifianakis"
+    ]
+   },
+   "lank": "https://www.imdb.com/title/tt34382912/"
+  },
+  {
+   "rank": 12,
+   "tmdb": 1492198,
+   "titel": "Artificial",
+   "original": "",
+   "datum": "2027-02-12",
+   "svensk_premiar": true,
+   "affisch": "/zxsXhi17ItiLakD3mDFgU1C6SFf.jpg",
+   "bakgrund": "/ovHvZm64SPWJyE3xbEFfDsFmaR8.jpg",
+   "oversikt": "In November 2023, amidst the height of a global AI boom, OpenAI co-founder Ilya Sutskever teamed with the company board to make one of the defining decisions that has drastically reshaped the company as we know it, the firing of current CEO Sam Altman. This controversial decision would lead to immense backlash, ultimately resulting in Altman's return …",
+   "team": {
+    "regi": [
+     "Luca Guadagnino"
+    ],
+    "manus": [
+     "Simon Rich"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Andrew Garfield",
+     "Юра Борисов",
+     "Jason Schwartzman",
+     "Cooper Koch",
+     "Cooper Hoffman",
+     "Monica Barbaro"
+    ]
+   },
+   "lank": "https://www.imdb.com/title/tt37171180/"
+  },
+  {
+   "rank": 13,
+   "tmdb": 1600653,
+   "titel": "The 12 Dates of Christmas",
+   "original": "",
+   "datum": "2026-12-31",
+   "svensk_premiar": false,
+   "affisch": "/w82vKEoYNZ9SxYxvccxO85CnZKE.jpg",
+   "bakgrund": "/uRVWQyHPmkyKmjjkPQRO0Q475II.jpg",
+   "oversikt": "Christina Walker, a successful shop owner who has devoted her energy to her career at the expense of her dating life, goes on 12 dates in the 12 weeks leading up to Christmas hoping to find Mr. Right.",
+   "team": {
+    "regi": [
+     "David Lipper"
+    ],
+    "manus": [
+     "David Lipper",
+     "Seth Howard"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Lucy Hale",
+     "Ian Harding",
+     "Greer Grammer",
+     "Paul Ben-Victor",
+     "Kahyun Kim",
+     "Penelope Ann Miller"
+    ]
+   },
+   "lank": "https://www.imdb.com/title/tt39219651/"
+  },
+  {
+   "rank": 14,
+   "tmdb": 1401586,
+   "titel": "Sonic the Hedgehog 4",
+   "original": "",
+   "datum": "2027-03-11",
+   "svensk_premiar": false,
+   "affisch": "/t8uoHBODkFlSQJRL6qc4IclUBlH.jpg",
+   "bakgrund": "/4Sh2c33WHf1KxX8UYuYLIroaVEv.jpg",
+   "oversikt": "The fourth installment in the Sonic the Hedgehog film franchise. Plot TBA.",
+   "team": {
+    "regi": [
+     "Jeff Fowler"
+    ],
+    "manus": [
+     "Pat Casey",
+     "Josh Miller",
+     "John Whittington"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Ben Schwartz",
+     "Jim Carrey",
+     "Kristen Bell",
+     "Idris Elba",
+     "Keanu Reeves",
+     "James Marsden"
+    ]
+   },
+   "lank": "https://www.imdb.com/title/tt16744566/"
+  },
+  {
+   "rank": 15,
+   "tmdb": 1391239,
+   "titel": "The Debut",
+   "original": "",
+   "datum": "2026-12-10",
+   "svensk_premiar": false,
+   "affisch": "/qk8qWJxM9hZSbSjSoEz0LAzcoPb.jpg",
+   "bakgrund": "/aHLsPqNXjWCj0gpva8PeBiojcN3.jpg",
+   "oversikt": "When Mona Friedman is cast in a bit part at a small community theater, she transforms from a shy, unassuming housewife into a zealous method actor willing to do anything to protect the artistic integrity of her marginal role—even if it means waging war against the show’s domineering director.",
+   "team": {
+    "regi": [
+     "Jesse Eisenberg"
+    ],
+    "manus": [
+     "Jesse Eisenberg"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Julianne Moore",
+     "Paul Giamatti",
+     "Halle Bailey",
+     "Colton Ryan",
+     "Eldar Isgandarov",
+     "K. Todd Freeman"
+    ]
+   },
+   "lank": "https://www.imdb.com/title/tt34718200/"
+  },
+  {
+   "rank": 16,
+   "tmdb": 1440769,
+   "titel": "The Beekeeper 2",
+   "original": "",
+   "datum": "2027-01-15",
+   "svensk_premiar": true,
+   "affisch": "/xlutnD8qZkrZmaDVyzIRCJlrUPp.jpg",
+   "bakgrund": "/wkyJuKCmJwApsZbBfPG0K7sIyTz.jpg",
+   "oversikt": "Clay dras tillbaka in i striden när biodlarorganisationen går på ohederlig fot och siktar på att kontrollera regeringen, och måste ta sig an just den grupp som skapade honom.",
+   "team": {
+    "regi": [
+     "Timo Tjahjanto"
+    ],
+    "manus": [
+     "Kurt Wimmer",
+     "Zak Penn"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Jason Statham",
+     "Jeremy Irons",
+     "Yara Shahidi",
+     "Emmy Raver-Lampman",
+     "Bobby Naderi",
+     "Jemma Redgrave"
+    ]
+   },
+   "lank": "https://www.imdb.com/title/tt35935357/"
+  },
+  {
+   "rank": 17,
+   "tmdb": 421892,
+   "titel": "Shrek 5",
+   "original": "",
+   "datum": "2027-06-30",
+   "svensk_premiar": true,
+   "affisch": "/zVGvsXptUWd1PgptipLNoIQYytW.jpg",
+   "bakgrund": "/wHbZr627WHFPMpfskRwX6NBgjxv.jpg",
+   "oversikt": "Shrek, Donkey and Fiona team up for another whirlwind, big-city adventure—this time, along with their sons Fergus and Farkle, they travel to the magical city of Further, Further Away to rescue Felicia, who has left the swamp to learn magic.",
+   "team": {
+    "regi": [
+     "Walt Dohrn",
+     "Conrad Vernon"
+    ],
+    "manus": [
+     "Michael McCullers"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Mike Myers",
+     "Eddie Murphy",
+     "Cameron Diaz",
+     "Marcello Hernández",
+     "Skyler Gisondo",
+     "Zendaya"
+    ]
+   },
+   "lank": "https://www.imdb.com/title/tt6113186/"
+  },
+  {
+   "rank": 18,
+   "tmdb": 911916,
+   "titel": "Spider-Man: Beyond the Spider-Verse",
+   "original": "",
+   "datum": "2027-06-16",
+   "svensk_premiar": false,
+   "affisch": "/9KAe39xqyZnv9J4W3DRGdQqX82h.jpg",
+   "bakgrund": "/fUcT8bcJD3SZsy84Z9QRP6kOS7v.jpg",
+   "oversikt": "Miles Morales är nu fast och på flykt i ett alternativt universum medan han försöker rädda sin familj.",
+   "team": {
+    "regi": [
+     "Bob Persichetti",
+     "Justin K. Thompson"
+    ],
+    "manus": [
+     "Christopher Miller",
+     "David Callaham",
+     "Phil Lord"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Shameik Moore",
+     "Hailee Steinfeld",
+     "Oscar Isaac",
+     "Jason Schwartzman",
+     "Jake Johnson",
+     "Issa Rae"
+    ]
+   },
+   "lank": "https://www.imdb.com/title/tt16360004/"
+  },
+  {
+   "rank": 19,
+   "tmdb": 1145110,
+   "titel": "किंग",
+   "original": "",
+   "datum": "2026-12-24",
+   "svensk_premiar": false,
+   "affisch": "/Aq5J3pzesN7WJLIzEkWD2b4FqV9.jpg",
+   "bakgrund": "/mjiDUz5idO9LrJC40JphKmSqjfF.jpg",
+   "oversikt": "Mentor and disciple embark on a perilous journey, pushing their survival skills to the limit against overwhelming odds and unforgiving environments.",
+   "team": {
+    "regi": [
+     "Siddharth Anand"
+    ],
+    "manus": [
+     "Sujoy Ghosh",
+     "Sagar Pandya",
+     "Suresh Nair"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "शाहरुख़ ख़ान",
+     "Suhana Khan",
+     "Deepika Padukone",
+     "Abhishek Bachchan",
+     "Jackie Shroff",
+     "रानी मुखर्जी"
+    ]
+   },
+   "lank": "https://www.imdb.com/title/tt28228084/"
+  },
+  {
+   "rank": 20,
+   "tmdb": 1147572,
+   "titel": "Narnia: Min morbror trollkarlen",
+   "original": "Narnia: The Magician's Nephew",
+   "datum": "2027-02-12",
+   "svensk_premiar": true,
+   "affisch": "/kEEUET45GBeqQsJXJfmvq8wH4w4.jpg",
+   "bakgrund": "/gQvnOr5S9isMrrV97RtxXZlresC.jpg",
+   "oversikt": "Den Oscarsnominerade filmskaparen Greta Gerwig filmatiserar C.S. Lewis älskade berättelse i detta storslagna äventyr om hur Narnia skapades. Premiär 2027.",
+   "team": {
+    "regi": [
+     "Greta Gerwig"
+    ],
+    "manus": [
+     "Greta Gerwig"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "David McKenna",
+     "Beatrice Campbell",
+     "Daniel Craig",
+     "Carey Mulligan",
+     "Emma Mackey",
+     "Meryl Streep"
+    ]
+   },
+   "lank": "https://www.imdb.com/title/tt9077514/"
+  },
+  {
+   "rank": 21,
+   "tmdb": 1497464,
+   "titel": "Gatto",
+   "original": "",
+   "datum": "2027-03-03",
+   "svensk_premiar": false,
+   "affisch": "/jNDWZ8hV7LHATIhaA3pDV5iWWcZ.jpg",
+   "bakgrund": "/dJyNIzED9PPLraxEdKU5hGkXM0x.jpg",
+   "oversikt": "After years of maneuvering the canal-ridden, superstitious city of Venice, Italy, a scrappy black cat named Nero begins to question whether he’s lived the right lives. Indebted to Rocco, a ruthless local feline mob boss, Nero finds himself in a quandary and is forced to forge a truly unexpected friendship that may finally lead him to his purpose—unless …",
+   "team": {
+    "regi": [
+     "Enrico Casarosa"
+    ],
+    "manus": [
+     "Enrico Casarosa",
+     "Tripper Clancy",
+     "Andy Siara"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Mark Ruffalo",
+     "Laurence Fishburne",
+     "Enrico Casarosa",
+     "Bianca Babaşa",
+     "Sherry Cola",
+     "John Turturro"
+    ]
+   },
+   "lank": "https://www.imdb.com/title/tt26443610/"
+  },
+  {
+   "rank": 22,
+   "tmdb": 1372443,
+   "titel": "Mr. Irrelevant",
+   "original": "",
+   "datum": "2026-12-25",
+   "svensk_premiar": false,
+   "affisch": "/v9xESDLVKXw9CqzbzA7MNWs1ROT.jpg",
+   "bakgrund": "/xhQsgJwT9vSLsqNWQCqKEgx6A1G.jpg",
+   "oversikt": "The last player selected in the 1983 NFL draft by the New York Giants, underdog John Tuggle defies expectations on and off the field for head coach Bill Parcells, his newfound love, and his team, proving that remarkable hope and perseverance can transcend even the greatest challenges.",
+   "team": {
+    "regi": [
+     "Jonathan Levine"
+    ],
+    "manus": [
+     "Nick Santora"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "David Corenswet",
+     "Isabel May",
+     "Michael Shannon",
+     "David Krumholtz",
+     "Greg Hatton",
+     "Tandi Wright"
+    ]
+   },
+   "lank": "https://www.imdb.com/title/tt30093348/"
+  },
+  {
+   "rank": 23,
+   "tmdb": 1024604,
+   "titel": "Frost III",
+   "original": "Frozen III",
+   "datum": "2027-11-24",
+   "svensk_premiar": true,
+   "affisch": "/qzVuYNqRX7rBBuUdobS2SWEni5R.jpg",
+   "bakgrund": "/AsoITR3tq9PXk0j0VJyN7dkFkp9.jpg",
+   "oversikt": "Third installment in the Disney animated franchise. Plot TBA.",
+   "team": {
+    "regi": [
+     "Jennifer Lee"
+    ],
+    "manus": [
+     "Jennifer Lee",
+     "Marc Smith"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Idina Menzel",
+     "Kristen Bell",
+     "Josh Gad",
+     "Jonathan Groff"
+    ]
+   },
+   "lank": "https://www.imdb.com/title/tt26680923/"
+  },
+  {
+   "rank": 24,
+   "tmdb": 1519780,
+   "titel": "Diary of a Wimpy Kid Christmas: The Getaway",
+   "original": "",
+   "datum": "2026-12-04",
+   "svensk_premiar": false,
+   "affisch": "/aHHIMSaXLnHZlWW15cZx9bBc0kq.jpg",
+   "bakgrund": "/11duoXZ23yJPBSUdfyhK7FtZKlD.jpg",
+   "oversikt": "With the stress of the holidays fast approaching, the Heffley family—to Greg's dismay—makes a last-minute decision to escape to an all-inclusive island resort for some much-needed rest and relaxation. As hilarious hijinks ensue, the Heffleys soon discover that paradise may not be everything it's cracked up to be.",
+   "team": {
+    "regi": [
+     "Matt Danner"
+    ],
+    "manus": [
+     "Jeff Kinney"
+    ],
+    "skapare": [],
+    "medverkande": [
+     "Jacob Isaac Peterson",
+     "Chris Diamantopoulos",
+     "Erica Cerra",
+     "Hunter Dillon",
+     "Jude Zarzaur",
+     "Ellis Myers"
+    ]
+   },
+   "lank": "https://www.imdb.com/title/tt48503221/"
+  }
+ ],
  "personer": [
   {
    "imdb": "tmdb:525",
