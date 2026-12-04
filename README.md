@@ -131,6 +131,6 @@ Forka repot och följ installationsstegen med egna nycklar. Allt är personligt 
 
 ## TMDB:s krav på attribution
 
-Appen har en del som heter *Om Zinefox* längst ner i inställningarna. Dit kommer man också via länken i sidfoten. Där, i sidfoten och på startsidan står TMDB:s notis på engelska, exakt som de kräver, med en länk till themoviedb.org. TMDB:s logga visas när den officiella filen ligger i `docs/tmdb-logga.svg`. Hämta den från themoviedb.org/about/logos-attribution och ändra inte färg eller proportioner. Loggan visas mindre än Zinefox egen logga.
+Appen har en del som heter *Om Zinefox* längst ner i inställningarna. Dit kommer man också via länken i sidfoten. Där, i sidfoten och på startsidan står TMDB:s notis på engelska, exakt som de kräver, med en länk till themoviedb.org. TMDB:s officiella logga (den blå fyrkantiga) hämtas direkt från TMDB:s egen adress, så den är alltid oförändrad. Den visas mindre än Zinefox egen logga. Byter TMDB adress på loggan döljs den automatiskt tills adressen uppdateras.
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
