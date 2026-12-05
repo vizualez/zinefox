@@ -210,8 +210,10 @@ h3 a:hover,.hero h2 a:hover{text-decoration:underline;text-decoration-thickness:
 .orig{display:block;font-size:14px;font-weight:500;color:var(--mut);margin-top:3px;letter-spacing:0}
 .vem{margin:7px 0 0;font-size:15px;line-height:1.5}
 .namn{border:0;background:none;padding:0;font-weight:700;cursor:pointer;color:var(--ink);text-align:left}
-.namn.foljd{display:inline-flex;align-items:center;gap:6px;padding:1px 10px 2px 8px;border-radius:999px;line-height:1.45;color:color-mix(in srgb,var(--rav) 72%,var(--ink));background:color-mix(in srgb,var(--rav) 13%,transparent);transition:background .15s ease}
-.namn.foljd::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:currentColor}
+/* Taggen är inline, så att kommatecken och roll följer direkt efter och långa namn radbryts snyggt i smala kort */
+.namn.foljd{display:inline;text-decoration:none;padding:.1em .62em .14em .5em;border-radius:999px;line-height:inherit;color:color-mix(in srgb,var(--rav) 72%,var(--ink));background:color-mix(in srgb,var(--rav) 13%,transparent);-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background .15s ease}
+.namn.foljd::before{content:"";display:inline-block;width:.38em;height:.38em;margin:0 .45em .12em 0;border-radius:50%;background:currentColor;vertical-align:middle}
+.kort .namn.foljd{padding:.06em .5em .1em .4em}
 .namn.foljd:hover{background:color-mix(in srgb,var(--rav) 22%,transparent)}
 .namn:hover{text-decoration:underline;text-underline-offset:3px}
 .meta{margin:4px 0 0;font-size:14px;color:var(--mut)}
@@ -1003,7 +1005,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
   const namnKnapp = nm => `<button class="namn" type="button" data-person="${esc(nm)}">${esc(person(nm).namn)}</button>`;
   // Personerna man följer visas som en liten tagg i accentfärg, så det syns varför titeln finns i flödet
-  const foljdTagg = nm => { const n = person(nm).namn; return `<button class="namn foljd" type="button" data-person="${esc(nm)}" title="Du följer ${esc(n)}">${esc(n)}</button>`; };
+  // En länk och inte en knapp: bara länkar bryts som vanlig text, vilket behövs i smala kort
+  const foljdTagg = nm => { const p = person(nm); return `<a class="namn foljd" href="#${p.tmdb ? 'person-' + esc(p.tmdb) : ''}" data-person="${esc(nm)}" title="Du följer ${esc(p.namn)}">${esc(p.namn)}</a>`; };
   const folkText = g => g.folk.map(f => foljdTagg(f.person) + (f.roller.length ? ', ' + esc(f.roller.join(', ')) : '')).join(' · ');
   const metaText = g => [g.media, datumText(g.datum), g.status].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(' · ');
   const kicker = (ny, text) => `<p class="kicker etikett">${ny ? '<span class="ny">Ny</span>' : ''}<span>${esc(text)}</span></p>`;
@@ -1683,7 +1686,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       t.classList.remove('fraga'); slutaFolja(p.id, p.namn); return;
     }
     const tillHistorik = nyckel => { sokfalt.forEach(s => s.stang()); st.hist.person = nyckel; st.hist.typ = 'alla'; st.hist.antal = 50; ritaHistorik(); if (location.hash !== '#historik') location.hash = 'historik'; else window.scrollTo(0, 0); };
-    if ('person' in d) { const p = person(d.person); if (p.tmdb) location.hash = 'person-' + p.tmdb; else tillHistorik(d.person); }
+    if ('person' in d) { e.preventDefault(); const p = person(d.person); if (p.tmdb) location.hash = 'person-' + p.tmdb; else tillHistorik(d.person); }
     else if ('personid' in d) { location.hash = 'person-' + d.personid; }
     else if ('histperson' in d) { tillHistorik(d.histperson); }
     else if ('tillbaka' in d) { if (history.length > 1) history.back(); else location.hash = 'nytt'; }
