@@ -1,4 +1,5 @@
 """Kör roboten mot simulerad TMDB- och nyhetsdata. Ingen nätverkstrafik."""
+import base64
 import json
 import os
 import shutil
@@ -37,7 +38,7 @@ KREDITER = {
          "department": "Production", "poster_path": "/stor.jpg", "popularity": 40},
     ]},
     202: {"cast": [
-        {"media_type": "movie", "id": 10, "title": "Hennes film", "release_date": nyligen, "character": "Anna"},
+        {"media_type": "movie", "id": 10, "title": "Hennes film", "release_date": nyligen, "character": "Anna", "backdrop_path": "/hennes.jpg"},
         {"media_type": "tv", "id": 11, "name": "Kvällsshowen", "character": "", "genre_ids": [10767]},
         {"media_type": "movie", "id": 12, "title": "Dokumentär", "release_date": nyligen, "character": "Herself"},
     ], "crew": []},
@@ -88,8 +89,8 @@ def falsk_tmdb(sokvag, **param):
 
 NYHETS_RSS = """<?xml version="1.0"?><rss><channel>
 <item><title>Testa Skådis cast in new thriller - Variety</title><link>https://ex.com/a</link><guid>a</guid>
-<pubDate>{d}</pubDate><source>Variety</source></item>
-<item><title>Skådis talks about her career - Deadline</title><link>https://ex.com/b</link><guid>b</guid>
+<pubDate>{d}</pubDate><source url="https://www.variety.com">Variety</source></item>
+<item><title>Skådis talks about Hennes film - Deadline</title><link>https://ex.com/b</link><guid>b</guid>
 <pubDate>{d}</pubDate><source>Deadline</source></item>
 <item><title>Testa Skådis shares a photo - Facebook</title><link>https://ex.com/f</link><guid>f</guid>
 <pubDate>{d}</pubDate><source url="https://www.facebook.com">Facebook</source></item>
@@ -101,6 +102,14 @@ notiser = []
 z.tmdb = falsk_tmdb
 z.hamta_text = lambda url: NYHETS_RSS if "Sk%C3%A5dis" in url else "<rss><channel></channel></rss>"
 z.skicka_notis = lambda r, t, l="": notiser.append((r, t, l))
+webb = []
+ARTIKEL = '<html><head><meta property="og:site_name" content="X"><meta content="https://img.ex.com/foto.jpg?w=1200&amp;h=630" property="og:image"></head></html>'
+def falsk_webb(url, data=None, headers=None):
+    webb.append(url)
+    if url == "https://ex.com/a":
+        return ARTIKEL
+    raise RuntimeError("HTTP 403 från " + url)
+z.hamta_webb = falsk_webb
 z.time.sleep = lambda s: None
 z.NYHETER_TIMMAR = 0
 
@@ -157,6 +166,15 @@ assert not any(p["titel"] == "Gammal biroll" for p in f2["poster"])
 assert sum(1 for p in f2["poster"] if p["typ"] == "nyhet") == 2, "samma nyheter läggs inte till igen"
 assert next(p for p in f2["poster"] if p["titel"] == "Kommande film")["datum"] == nytt_datum, "datum uppdateras"
 assert all("vikt" in p for p in f2["poster"] if p["typ"] == "nyhet")
+# bilder till nyheterna: artikelns delningsbild, TMDB-bild när en titel nämns, källans domän
+nyh = {p["titel"]: p for p in f2["poster"] if p["typ"] == "nyhet"}
+a = nyh["Testa Skådis cast in new thriller"]
+assert a["bild"] == "https://img.ex.com/foto.jpg?w=1200&h=630" and a["artikel"] == "https://ex.com/a" and a["doman"] == "variety.com", a
+assert a["bild_tmdb"] == "" and a["bild_provad"]
+b = nyh["Skådis talks about Hennes film"]
+assert b["bild_tmdb"] == "/hennes.jpg" and b["bild_titel"] == "Hennes film" and "bild" not in b, b
+assert b["bild_provad"], "misslyckad artikel provas inte igen"
+antal_webb = len(webb)
 assert next(p for p in f2["poster"] if p["titel"].startswith("Testa Skådis cast"))["vikt"] == 3
 
 # 3. Tredje körningen utan förändring: inget nytt, och nyheter hämtas inte oftare än var 8:e timme
@@ -169,6 +187,7 @@ anrop.clear()
 z.bevaka()
 assert notiser == []
 assert hamtade == [], "inga nyhetsanrop inom 8 timmar"
+assert len(webb) == antal_webb, "artikelbilder letas bara en gång per nyhet"
 assert not any(a.startswith("/discover") for a in anrop), "storfilmer hämtas bara en gång per dygn"
 z.hamta_text = gammal_hamta
 z.NYHETER_TIMMAR = 0
@@ -180,6 +199,40 @@ assert z.namn_i_rubrik("Kinnaman's next role revealed", "Joel Kinnaman")
 assert z.namn_i_rubrik("Hollywood star Kinnaman joins thriller", "Joel Kinnaman")
 assert z.namn_i_rubrik("Nolan says The Odyssey was his hardest shoot", "Christopher Nolan")
 assert not z.namn_i_rubrik("Jonathan Nolan on Westworld", "Christopher Nolan")
+
+# 3c. Titlar i rubriker, Google-länkar och delningsbilder
+kand = z.titelkandidater({"cast": [
+    {"media_type": "movie", "id": 1, "title": "Ghost Rider", "backdrop_path": "/gr.jpg", "popularity": 9},
+    {"media_type": "movie", "id": 2, "title": "Heat", "backdrop_path": "/heat.jpg"},
+    {"media_type": "movie", "id": 3, "title": "Heat 2", "poster_path": "/heat2.jpg"},
+    {"media_type": "tv", "id": 4, "name": "Arnold", "backdrop_path": "/arnold.jpg"},
+    {"media_type": "movie", "id": 5, "title": "Barbie", "backdrop_path": "/b.jpg"},
+    {"media_type": "movie", "id": 6, "title": "Utan bild"},
+    {"media_type": "tv", "id": 7, "name": "The Tonight Show", "backdrop_path": "/t.jpg", "genre_ids": [10767], "character": "Himself"}],
+    "crew": []}, "Arnold Schwarzenegger")
+assert [k["titel"] for k in kand] == ["Ghost Rider", "Heat", "Heat 2", "Barbie"], [k["titel"] for k in kand]
+hitta = lambda r: (z.titel_i_rubrik(r, kand, "Arnold Schwarzenegger") or {}).get("titel")
+assert hitta("Schwarzenegger to return in ghost rider sequel") == "Ghost Rider"
+assert hitta("Michael Mann confirms Heat 2 casting") == "Heat 2", "längsta titeln vinner"
+assert hitta("Heat review: still great") == "Heat"
+assert hitta("Arnold Schwarzenegger beats the heat in LA") is None, "titlar på ett ord måste ha stor bokstav"
+assert hitta("Arnold Schwarzenegger speaks out") is None, "personens eget namn är ingen titel"
+assert hitta("Barbie star joins Arnold") == "Barbie"
+gammal_id = base64.urlsafe_b64encode(b'\x08\x13"\x1bhttps://example.com/artikel/1\xd2\x01\x00').decode().rstrip("=")
+assert z.google_artikel(f"https://news.google.com/rss/articles/{gammal_id}?oc=5") == "https://example.com/artikel/1"
+def falsk_google(url, data=None, headers=None):
+    if "/rss/articles/" in url:
+        return '<c-wiz><div jscontroller="x" data-n-a-sg="SIG123" data-n-a-ts="1733390000"></div></c-wiz>'
+    assert "batchexecute" in url and b"SIG123" in data and b"1733390000" in data, data
+    return ')]}\'\n\n[["wrb.fr","Fbv4je","[\\"garturlres\\",\\"https://variety.com/2026/film/news/x/\\",1]",null,null,null,"generic"],["di",42],["af.httprm",42,"1",3]]'
+z.hamta_webb = falsk_google
+ny_id = "CBMi" + base64.urlsafe_b64encode(b"AU_yqLxyz").decode().rstrip("=")
+assert z.google_artikel(f"https://news.google.com/rss/articles/{ny_id}?oc=5") == "https://variety.com/2026/film/news/x/"
+z.hamta_webb = falsk_webb
+assert z.delningsbild('<meta name="twitter:image" content="/bilder/a.jpg">', "https://ex.se/nyhet") == "https://ex.se/bilder/a.jpg"
+assert z.delningsbild('<meta property="og:image" content="https://ex.se/static/logo-og.png">', "https://ex.se/") == ""
+assert z.delningsbild('<meta property="og:image" content="http://ex.se/a.jpg">', "https://ex.se/") == "https://ex.se/a.jpg"
+assert z.doman_ur("https://www.Variety.com/x") == "variety.com"
 
 # 4. Ärenden
 assert z.tolka_arende("Följ nm0000303", "https://www.imdb.com/name/nm0000303/") == ("folj", ["nm0000303"])

@@ -14,6 +14,7 @@ Miljövariabler:
 import base64
 import gzip
 import hashlib
+import html as htmllib
 import json
 import os
 import re
@@ -41,6 +42,7 @@ NYHETER_TIMMAR = 8          # hämta nyheter om en person högst så här ofta
 MAX_TITLAR = 600            # kommande titlar sparas alltid, utöver detta tak
 MAX_NYHETSPOSTER = 250
 MAX_KANDA_NYHETER = 300
+MAX_BILDSOK_PER_KORNING = 30  # artiklar vars bild letas per körning, äldre nyheter fylls på efter hand
 GAMMAL_DAGAR = 365          # titlar äldre än så räknas som efterregistrering, ingen notis
 MAX_NOTISER_STYCKVIS = 5    # fler än så blir en samlad notis
 SLAPPTA = ("släppt", "avslutad", "inställd")
@@ -644,10 +646,161 @@ def hamta_nyheter(namn):
             except (TypeError, ValueError):
                 tid = iso(nu())
             vikt = (2 if namn.lower() in rubrik.lower() else 0) + (1 if kalla.lower() in KANDA_KALLOR else 0)
+            doman = doman_ur(kalla_el.get("url", "") if kalla_el is not None else "")
             ut.append({"guid": (item.findtext("guid") or lank).strip(), "nyckel": nyckel,
-                       "rubrik": rubrik, "lank": lank, "kalla": kalla, "tid": tid, "vikt": vikt})
+                       "rubrik": rubrik, "lank": lank, "kalla": kalla, "doman": doman, "tid": tid, "vikt": vikt})
     ut.sort(key=lambda n: n["tid"], reverse=True)
     return ut
+
+
+# ---------- bilder till nyheterna ----------
+# Varje nyhet får en bild i tre lager: en scenbild från TMDB om rubriken nämner en titel personen är med i,
+# artikelns egen delningsbild (samma som syns när länken delas i en chatt) och i appen personens porträtt som reserv.
+
+ROBOT_AGENT = "Mozilla/5.0 (compatible; ZinefoxBot/1.0; +https://github.com/vizualez/zinefox)"
+VANLIGA_ORD = {"the", "this", "that", "home", "love", "star", "stars", "news", "first", "last", "next", "new", "here",
+               "there", "now", "time", "life", "family", "world", "man", "woman", "girl", "boy", "night", "day", "after",
+               "before", "black", "white", "house", "her", "him", "them", "us", "we", "you", "me", "it", "more", "best",
+               "award", "awards", "oscar", "oscars", "trailer", "film", "movie", "series", "season", "show", "cast", "role",
+               "actor", "director", "hollywood", "netflix", "today", "tonight", "live", "friends", "secret", "back", "together",
+               "inside", "out", "up", "down", "big", "little", "old", "young", "one", "two", "three", "people", "stories"}
+GN_ARTIKEL = re.compile(r"news\.google\.com/(?:rss/)?articles/([A-Za-z0-9_-]+)")
+META_TAGG = re.compile(r"<meta\b[^>]*>", re.I)
+META_ATTR = re.compile(r"""([a-zA-Z:-]+)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)""")
+
+
+def hamta_webb(url, data=None, headers=None):
+    """Hämtar en vanlig webbsida. Ett försök, med robotens eget namn som avsändare."""
+    h = {"User-Agent": ROBOT_AGENT, "Accept-Language": "en-US,en;q=0.8,sv;q=0.6"}
+    h.update(headers or {})
+    return http(url, data=data, headers=h, forsok=1)[:800000].decode("utf-8", "replace")
+
+
+def doman_ur(url):
+    try:
+        d = (urllib.parse.urlsplit(url).hostname or "").lower()
+    except ValueError:
+        return ""
+    return d[4:] if d.startswith("www.") else d
+
+
+def titelkandidater(credits, namn):
+    """Titlar personen är med i, med bilder från TMDB, så att de kan kännas igen i rubriker."""
+    ut, sedda = [], set()
+    for lista, skadespelare in ((credits.get("cast") or [], True), (credits.get("crew") or [], False)):
+        for c in lista:
+            if c.get("media_type") not in ("movie", "tv") or not (c.get("backdrop_path") or c.get("poster_path")):
+                continue
+            if skadespelare and (SJALV.match(c.get("character") or "") or PRATSHOWER & set(c.get("genre_ids") or [])):
+                continue
+            for t in {(c.get("title") or c.get("name") or "").strip(), (c.get("original_title") or c.get("original_name") or "").strip()}:
+                nyckel = (t.lower(), c["media_type"], c["id"])
+                if not t or nyckel in sedda or t.lower() in namn.lower():
+                    continue
+                sedda.add(nyckel)
+                ut.append({"titel": t, "bakgrund": c.get("backdrop_path") or "", "affisch": c.get("poster_path") or "",
+                           "pop": c.get("popularity") or 0})
+    return ut
+
+
+def titel_i_rubrik(rubrik, kandidater, namn=""):
+    """Titeln som rubriken nämner, eller None. Personens eget namn räknas inte, och titlar på ett ord
+    måste stå med samma stora och små bokstäver som titeln, så att 'Heat' inte hittas i 'heat wave'."""
+    text = re.sub(re.escape(namn), " ", rubrik, flags=re.I) if namn else rubrik
+    traffar = []
+    for k in kandidater:
+        t = k["titel"]
+        ett_ord = len(t.split()) == 1
+        if ett_ord and (len(t) < 4 or t.lower() in VANLIGA_ORD):
+            continue
+        monster = r"(?<!\w)" + re.escape(t) + r"(?!\w)"
+        if re.search(monster, text, 0 if ett_ord else re.I):
+            traffar.append(k)
+    return max(traffar, key=lambda k: (len(k["titel"]), k["pop"])) if traffar else None
+
+
+def google_artikel(lank):
+    """Den riktiga artikeladressen bakom en länk från Google Nyheter, eller tom text."""
+    m = GN_ARTIKEL.search(lank or "")
+    if not m:
+        return lank if (lank or "").startswith("http") else ""
+    gid = m.group(1)
+    # Äldre länkar har adressen inbakad direkt i id:t
+    try:
+        ra = base64.urlsafe_b64decode(gid + "=" * (-len(gid) % 4))
+        hit = re.search(rb"https?://[\x21-\x7e]+", ra)
+        if hit and b"AU_yqL" not in ra:
+            return hit.group(0).decode("ascii", "replace")
+    except (ValueError, TypeError):
+        pass
+    # Nyare länkar avkodas av Google, med en signatur som står på artikelsidan
+    sida = hamta_webb(f"https://news.google.com/rss/articles/{gid}")
+    sg, ts = re.search(r'data-n-a-sg="([^"]+)"', sida), re.search(r'data-n-a-ts="([^"]+)"', sida)
+    if not (sg and ts):
+        return ""
+    fraga = [[["Fbv4je", '["garturlreq",[["X","X",["X","X"],null,null,1,1,"US:en",null,1,null,null,null,null,null,0,1],'
+                         f'"X","X",1,[1,1,1],1,1,null,0,0,null,0],"{gid}",{ts.group(1)},"{sg.group(1)}"]']]]
+    svar = hamta_webb("https://news.google.com/_/DotsSplashUi/data/batchexecute",
+                      data=("f.req=" + urllib.parse.quote(json.dumps(fraga, separators=(",", ":")))).encode(),
+                      headers={"Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"})
+    try:
+        for rad in json.loads(svar.split("\n\n", 1)[1])[:-2]:
+            adress = json.loads(rad[2])[1]
+            if isinstance(adress, str) and adress.startswith("http"):
+                return adress
+    except (IndexError, ValueError, TypeError, KeyError):
+        pass
+    hit = re.search(r'garturlres\\",\\"(https?://[^\\"]+)', svar)
+    return hit.group(1) if hit else ""
+
+
+def delningsbild(sida, adress):
+    """Artikelns delningsbild (og:image eller twitter:image), bara https och inga logotyper."""
+    funna = {}
+    for tagg in META_TAGG.findall(sida):
+        attr = {k.lower(): v.strip("\"'") for k, v in META_ATTR.findall(tagg)}
+        namn = (attr.get("property") or attr.get("name") or "").lower()
+        if attr.get("content"):
+            funna.setdefault(namn, htmllib.unescape(attr["content"]).strip())
+    for namn in ("og:image:secure_url", "og:image", "og:image:url", "twitter:image", "twitter:image:src"):
+        url = funna.get(namn)
+        if not url:
+            continue
+        url = urllib.parse.urljoin(adress, url)
+        if url.startswith("http://"):
+            url = "https://" + url[7:]
+        vag = urllib.parse.urlsplit(url).path.lower()
+        if url.startswith("https://") and len(url) < 1000 and not re.search(r"logo|favicon|placeholder|default[-_]?(image|og|share)", vag):
+            return url
+    return ""
+
+
+def bildsatt_nyheter(poster, imdb, namn, kandidater, budget):
+    """Ger personens nyheter bilder. TMDB-matchningen är billig och görs alltid, artikelbilden letas
+    en gång per nyhet så länge körningens budget räcker. Returnerar det som är kvar av budgeten."""
+    for post in sorted((x for x in poster if x.get("person") == imdb and x.get("typ") == "nyhet"),
+                       key=lambda x: x.get("tid", ""), reverse=True):
+        if "bild_tmdb" not in post and kandidater:
+            k = titel_i_rubrik(post.get("titel", ""), kandidater, namn)
+            post["bild_tmdb"] = (k["bakgrund"] or k["affisch"]) if k else ""
+            if k:
+                post["bild_titel"] = k["titel"]
+        if post.get("bild_provad") or budget <= 0:
+            continue
+        budget -= 1
+        post["bild_provad"] = iso(nu())
+        try:
+            adress = google_artikel(post.get("lank", ""))
+            if adress:
+                post["artikel"] = adress
+                post["doman"] = post.get("doman") or doman_ur(adress)
+                bild = delningsbild(hamta_webb(adress, headers={"Accept": "text/html,application/xhtml+xml"}), adress)
+                if bild:
+                    post["bild"] = bild
+        except RuntimeError as e:
+            print(f"  En artikelbild gick inte att hämta ({str(e).split(' från ')[0][:40]})")
+        time.sleep(0.4)
+    return budget
 
 
 # ---------- huvudflödet ----------
@@ -798,6 +951,7 @@ def bevaka():
         del personer[borttagen]
 
     print(f"Zinefox kollar {len(folj)} personer")
+    bildbudget = MAX_BILDSOK_PER_KORNING
     for imdb in folj:
         p = personer.setdefault(imdb, {"titlar": [], "nyheter": []})
         try:
@@ -819,6 +973,7 @@ def bevaka():
                   "bild": data.get("profile_path") or "", "avdelning": data.get("known_for_department") or ""})
         namn = p["namn"]
         titlar = samla_titlar(data.get("combined_credits") or {}, data.get("known_for_department") or "")
+        kandidater = titelkandidater(data.get("combined_credits") or {}, namn)
         kanda = set(p.get("titlar") or [])
         forsta = not p.get("baslinje")
         nya = [titlar[k] for k in titlar if k not in kanda]
@@ -870,6 +1025,7 @@ def bevaka():
         p["titlar"] = sorted(kanda | set(titlar))
 
         if not nyheter_dags(p, idag_dt):
+            bildbudget = bildsatt_nyheter(poster, imdb, namn, kandidater, bildbudget)
             continue
         p["nyheter_hamtade"] = tidpunkt
         kanda_nyheter = p.get("nyheter") or []
@@ -878,6 +1034,8 @@ def bevaka():
         for n in nya_nyheter[: (3 if forsta else MAX_NYHETER_PER_KORNING)]:
             post = {"id": "n:" + imdb + ":" + n["nyckel"][:80], "typ": "nyhet", "tid": n["tid"], "person": imdb,
                     "titel": n["rubrik"], "kalla": n["kalla"], "lank": n["lank"], "vikt": n["vikt"]}
+            if n.get("doman"):
+                post["doman"] = n["doman"]
             if post["id"] not in post_id:
                 poster.append(post)
                 post_id.add(post["id"])
@@ -885,6 +1043,7 @@ def bevaka():
                     notiser.append((f"{namn} i nyheterna", n["rubrik"], n["lank"]))
         p["nyheter"] = ([n["guid"] for n in nya_nyheter] + [n["nyckel"] for n in nya_nyheter]
                         + kanda_nyheter)[:MAX_KANDA_NYHETER]
+        bildbudget = bildsatt_nyheter(poster, imdb, namn, kandidater, bildbudget)
 
     uppdatera_kommande(poster, idag, idag_dt)
     poster.sort(key=lambda x: x["tid"], reverse=True)
