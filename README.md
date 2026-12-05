@@ -10,10 +10,11 @@ Följ skådespelare, regissörer och andra filmarbetare. Zinefox kollar var fjä
 - Nyheter hämtas från Google Nyheter och visas i flödet.
 - Flödessidan ligger på GitHub Pages: `https://DITT-ANVÄNDARNAMN.github.io/zinefox/`
 
-Sidan har tre flikar:
+Sidan har fyra flikar:
 
 - **För dig:** allt bygger på dem du följer och har två delar. *Filmer* visar överst upp till tre stora block med trailer: det senaste nya projektet och de närmaste premiärerna. Under dem kommer nya projekt från den senaste månaden och Premiärer framåt, alla kommande filmer och serier per år med filter för film och serie. *I nyheterna* är för den som vill fördjupa sig: varje person du följer med den viktigaste nyheten som stort bildkort och de senaste rubrikerna bredvid, med källans ikon och en liten bild. Tryck på en person, i raden överst eller på Alla rubriker, för att se alla deras nyheter dag för dag.
 - **Utforska:** nytt utanför dem du följer, se avsnittet Utforska nedan.
+- **Att se:** filmer och serier du vill se vid tillfälle, se avsnittet Att se nedan.
 - **Följer:** alla du följer, med ett eget sökfält för att lägga till fler.
 
 Sökfältet högst upp är navet. Skriv ett namn eller en titel så kommer förslag från TMDB. Personer har en Följ-knapp till höger. Den som du redan följer är markerad med Följer. Tryck på Följer två gånger för att sluta följa. Söker du på en titel kan du fälla ut den och se regi, manus och de största rollerna. Du kan följa dem direkt.
@@ -115,6 +116,7 @@ Bara du som äger repot kan lägga till personer via ärenden.
 | `familj/inbjudningar.json` | Inbjudningskoder, krypterade |
 | `familj/bilder.json` | Profilbilder, krypterade |
 | `familj/pinkoder.json` | Pinkoder som hashar, krypterade |
+| `familj/att-se.json` | Listan Att se för varje profil, krypterad |
 | `docs/data/nyckel.json` | Fingeravtryck av robotens nyckel |
 | `docs/data/sajt.json` | Logga och texter som admin har ändrat |
 | `.github/workflows/zinefox.yml` | När och hur roboten körs |
@@ -132,6 +134,16 @@ Forka repot och följ installationsstegen med egna nycklar. Allt är personligt 
 Appen har en del som heter *Om Zinefox* längst ner i inställningarna. Dit kommer man också via länken i sidfoten. Där, i sidfoten och på startsidan står TMDB:s notis på engelska, exakt som de kräver, med en länk till themoviedb.org. TMDB:s officiella logga (den blå fyrkantiga) hämtas direkt från TMDB:s egen adress, så den är alltid oförändrad. Den visas mindre än Zinefox egen logga. Byter TMDB adress på loggan döljs den automatiskt tills adressen uppdateras.
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
+
+## Att se
+
+Varje titel har ett bokmärke. På affischerna sitter det i hörnet, i de stora blocken och på de breda korten är det en knapp som heter *Att se*. Trycker man hamnar titeln i fliken *Att se*, ett galleri med affischer där det senast sparade ligger först. När du har sett något trycker du *Sett*, så försvinner det från listan.
+
+Listan är personlig för varje profil och följer med mellan enheter. Den sparas krypterad i `familj/att-se.json`, med samma nyckel som profilbilderna.
+
+## Uppdateras av sig själv
+
+Medan appen syns kollar den var 30:e sekund om roboten har skrivit ett nytt flöde, och hämtar det i så fall. Följer du någon dyker personens titlar upp utan att du behöver göra något. Kollen är billig: är inget ändrat svarar GitHub med ett kort besked, som inte räknas mot gränsen för antal anrop. Appen hämtar också det senaste varje gång den kommer tillbaka i bild.
 
 ## Utforska
 

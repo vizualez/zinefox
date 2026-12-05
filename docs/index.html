@@ -45,7 +45,7 @@ img{display:block}
 .ikon:hover{background:var(--yta);color:var(--ink)}
 .ikon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .topp .sok{grid-area:sok}
-.flikar{position:fixed;z-index:20;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);background:var(--glas);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-top:1px solid var(--fin);padding-bottom:env(safe-area-inset-bottom)}
+.flikar{position:fixed;z-index:20;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--glas);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-top:1px solid var(--fin);padding-bottom:env(safe-area-inset-bottom)}
 .flikar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:var(--nav);text-decoration:none;font-size:11px;font-weight:700;color:var(--mut);position:relative}
 .flikar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .flikar a[aria-current=page]{color:var(--ink)}
@@ -536,6 +536,27 @@ body.laddar-text .grind-ruta{opacity:0}
 .urad .kortgrid{padding-top:22px}
 .ukort .team{margin-top:8px}
 
+/* Att se: bokmärke på titlarna och ett galleri med det man vill se */
+.attse-ikon svg,.attse-knapp svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
+[data-attse][aria-pressed=true] svg{fill:currentColor}
+.kort{position:relative}
+.attse-ikon{position:absolute;z-index:2;top:8px;right:8px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:background .15s,transform .15s}
+.attse-ikon svg{width:17px;height:17px}
+.attse-ikon:hover{background:rgba(0,0,0,.75)}
+.attse-ikon[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.attse-knapp{gap:7px}
+.attse-knapp svg{width:15px;height:15px}
+.knapp.attse-knapp svg{width:17px;height:17px;margin-right:2px}
+.galleri{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:34px 20px;margin-top:8px}
+.galleri article{display:grid;align-content:start;gap:4px}
+.galleri .affisch{margin-bottom:10px;border-radius:10px}
+.galleri h3{font-size:16.5px;line-height:1.3}
+.galleri .meta{margin:0;font-size:13.5px}
+.galleri .meta .betyg{margin-left:0;font-size:inherit;vertical-align:0}
+.sett-knapp{justify-self:start;display:inline-flex;align-items:center;gap:6px;min-height:34px;margin-top:8px;padding:0 13px;border-radius:999px;border:1px solid var(--fin);background:transparent;color:var(--ink);font-size:13px;font-weight:700;cursor:pointer}
+.sett-knapp:hover{border-color:var(--mut)}
+@media (min-width:760px){.galleri{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:44px 28px}}
+
 /* loggan, egen eller standard */
 .egen-logga{display:block;height:26px;width:auto;max-width:200px;object-fit:contain}
 .valj-logga{display:flex;justify-content:center;align-items:center;gap:10px;font-size:13px;font-weight:800;letter-spacing:.28em}
@@ -613,6 +634,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     <nav class="flikar" aria-label="Vyer">
       <a href="#nytt" id="f-nytt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.1 5.4L19.5 10l-5.4 2.1L12 17.5l-2.1-5.4L4.5 10l5.4-1.6z"/><path d="M18.5 16.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>För dig<span class="prick" id="prick" hidden></span></a>
       <a href="#utforska" id="f-utforska"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Utforska</a>
+      <a href="#attse" id="f-attse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/></svg>Att se</a>
       <a href="#foljer" id="f-foljer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/></svg>Följer</a>
     </nav>
     <div class="sok" data-sok>
@@ -642,6 +664,11 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   <section id="v-utforska" hidden>
     <div class="intro"><h1>Utforska</h1></div>
     <div id="utforska"></div>
+  </section>
+
+  <section id="v-attse" hidden>
+    <div class="intro"><h1>Att se</h1><p class="rapport" id="rapport-attse"></p></div>
+    <div id="attse"></div>
   </section>
 
   <section id="v-foljer" hidden>
@@ -813,9 +840,9 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const TMDB = 'https://api.themoviedb.org/3';
   const NM = /\bnm\d{5,10}\b/;
   const SLAPPTA = ['släppt', 'avslutad', 'inställd'];
-  const VYER = ['nytt', 'utforska', 'foljer'];
+  const VYER = ['nytt', 'utforska', 'attse', 'foljer'];
   // Kommande och Storfilmer är sammanslagna med För dig, gamla länkar hamnar där
-  const ALIAS = {flode: 'nytt', folj: 'foljer', kommande: 'nytt', storfilmer: 'utforska', upptack: 'utforska', historik: 'nyheter'};
+  const ALIAS = {flode: 'nytt', folj: 'foljer', kommande: 'nytt', storfilmer: 'utforska', upptack: 'utforska', 'att-se': 'attse', lista: 'attse', historik: 'nyheter'};
   const KICKER = {projekt: 'Nytt projekt', kommande: 'Kommande', senaste: 'Senaste', nyhet: 'Nyhet'};
   const AVD = {Acting: 'skådespeleri', Directing: 'regi', Writing: 'manus', Production: 'produktion', Camera: 'foto', Editing: 'klippning', Sound: 'ljud', Art: 'scenografi', 'Costume & Make-Up': 'kostym och mask', Crew: 'filmteam', 'Visual Effects': 'visuella effekter', Lighting: 'ljus', Creator: 'skapare'};
   const FILM = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 9h18M3 15h18M8 5v4M16 5v4M8 15v4M16 15v4" stroke="currentColor" stroke-width="1.6"/></svg>';
@@ -1115,6 +1142,20 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   // Knappar ut från Zinefox säger vilken sajt de leder till och har en pil
   const UT = '<svg class="ut-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>';
   const sajtNamn = url => /imdb\.com/.test(url) ? 'IMDb' : /themoviedb\.org/.test(url) ? 'TMDB' : '';
+  // Att se: ett bokmärke på varje titel. Knappen minns vad den gäller, så att listan får titel och affisch.
+  const BOKMARKE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/></svg>';
+  const attseData = new Map();
+  function attseUppgifter(g, k) {
+    return {k, titel: g.titel, affisch: g.affisch || '', bakgrund: g.bakgrund || '', datum: g.datum || '', media: g.media === 'tv' || g.media === 'serie' ? 'serie' : 'film',
+      lank: g.lank || `https://www.themoviedb.org/${k.replace(':', '/')}`, betyg: g.betyg || 0, roster: g.roster || 0};
+  }
+  function attseKnapp(g, typ, nyckel) {
+    const k = nyckel || titelNyckel(g);
+    attseData.set(k, attseUppgifter(g, k));
+    const pa = harAttSe(k);
+    if (typ === 'ikon') return `<button class="attse-ikon" type="button" data-attse="${esc(k)}" aria-pressed="${pa}" aria-label="${pa ? 'Ta bort från' : 'Lägg till i'} Att se" title="${pa ? 'Sparad i' : 'Spara till'} Att se">${BOKMARKE}</button>`;
+    return `<button class="${typ === 'stor' ? 'knapp glas' : 'trivia-knapp'} attse-knapp" type="button" data-attse="${esc(k)}" aria-pressed="${pa}">${BOKMARKE}<span>${pa ? 'Sparad' : 'Att se'}</span></button>`;
+  }
   // Visste du? visas bara för titlar där roboten hittat en Wikipedia-artikel
   const GLODLAMPA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>';
   const wikiFor = new Map();
@@ -1127,8 +1168,9 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       wikiFor.set(k, {wiki: g.wiki, titel: g.titel});
       fraga = `<button class="trivia-knapp" type="button" data-trivia="${esc(k)}" aria-expanded="false">${GLODLAMPA}Visste du?</button>`;
     }
-    if (!info && !fraga) return '';
-    return `<div class="trivia-plats"><div class="kort-knappar">${info}${fraga}</div>${fraga ? '<div class="trivia" hidden></div>' : ''}</div>`;
+    const spara = medInfo ? attseKnapp(g, 'liten') : '';
+    if (!info && !fraga && !spara) return '';
+    return `<div class="trivia-plats"><div class="kort-knappar">${spara}${info}${fraga}</div>${fraga ? '<div class="trivia" hidden></div>' : ''}</div>`;
   }
   const TONER = ['#2e3338', '#3a3746', '#36443b', '#4a3933', '#2c3b48', '#44374a', '#474232', '#33454a'];
   const ton = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return TONER[h % TONER.length]; };
@@ -1221,7 +1263,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   function kort(g, opt = {}) {
     const datum = g.datum ? datumText(g.datum, true) : (g.status || 'datum ej satt');
     const forst = opt.typ ? (KICKER[g.typ] ? esc(KICKER[g.typ]) + ' · ' : '') : nyttMarke(g);
-    return `<article class="kort">${affisch(g)}
+    return `<article class="kort">${affisch(g)}${attseKnapp(g, 'ikon')}
       <p class="datum etikett">${forst}${esc(datum)}${betyg(g.betyg, g.roster)}</p>
       <h3>${titelRubrik(g)}</h3>
       <p class="vem">${folkText(g)}</p>
@@ -1234,7 +1276,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const LJUD_PA = `<svg viewBox="0 0 24 24" aria-hidden="true">${HOGTALARE}<path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`;
   const KRYSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
   function filmHero(it, o) {
-    const knappar = `<div class="film-knappar">${it.trailer ? `<button class="knapp vit" type="button" data-spela>${PLAY}Spela trailer</button>` : ''}<a class="knapp glas" href="${esc(it.lank)}" target="_blank" rel="noopener">Mer info${sajtNamn(it.lank) ? ' på ' + sajtNamn(it.lank) : ''}${UT}</a></div>`;
+    const knappar = `<div class="film-knappar">${it.trailer ? `<button class="knapp vit" type="button" data-spela>${PLAY}Spela trailer</button>` : ''}<a class="knapp glas" href="${esc(it.lank)}" target="_blank" rel="noopener">Mer info${sajtNamn(it.lank) ? ' på ' + sajtNamn(it.lank) : ''}${UT}</a>${it.id ? attseKnapp(it, 'stor') : ''}</div>`;
     const over = it.oversikt ? `<p class="oversikt">${esc(it.oversikt)}</p>` : '';
     return `<article class="hero film" data-nyckel="${esc(o.nyckel)}"${it.trailer ? ` data-trailer="${esc(it.trailer)}"` : ''}>
       <div class="film-media">
@@ -1277,7 +1319,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const datum = radId === 'bio' && g.datum ? datumText(g.datum, true) : [g.datum ? g.datum.slice(0, 4) : '', g.media === 'serie' ? 'serie' : ''].filter(Boolean).join(' · ');
     const t = g.team || {};
     const team = teamRad('Regi', t.regi?.length ? t.regi : t.skapare, {antal: 1}) + teamRad('Med', t.medverkande, {antal: 2, rader: true});
-    return `<article class="kort ukort">${affisch(g)}
+    return `<article class="kort ukort">${affisch(g)}${attseKnapp(g, 'ikon')}
       <p class="datum etikett">${esc(datum)}${betyg(g.betyg, g.roster)}</p>
       <h3>${titelRubrik(g)}</h3>
       ${team ? `<dl class="team">${team}</dl>` : ''}
@@ -1672,7 +1714,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     // Kommande visas som stora affischer, eftersom det är det man oftast vill veta om en person
     const pkort = t => {
       const lank = `https://www.themoviedb.org/${t.media}/${t.id}`;
-      return `<article class="kort">${affisch({lank, affisch: t.affisch, titel: t.titel, datum: t.datum, media: t.media === 'tv' ? 'serie' : 'film'})}
+      const tg = {lank, affisch: t.affisch, titel: t.titel, datum: t.datum, media: t.media === 'tv' ? 'serie' : 'film', betyg: t.betyg, roster: t.roster};
+      return `<article class="kort">${affisch(tg)}${attseKnapp(tg, 'ikon', t.media + ':' + t.id)}
         <p class="datum etikett">${esc(!t.datum ? 'datum ej satt' : arKom(t) ? datumText(t.datum, true) : t.datum.slice(0, 4))}${betyg(t.betyg, t.roster)}</p>
         <h3><a href="${lank}" target="_blank" rel="noopener">${esc(t.titel)}</a></h3>
         <p class="vem">${esc(t.roller.slice(0, 2).join(', '))}${t.media === 'tv' ? ' · serie' : ''}</p></article>`;
@@ -1701,12 +1744,13 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   function rita() {
     if (!st.data) return;
     $('prick').hidden = !st.nya.size;
-    ritaNytt(); ritaUtforska(); ritaFoljer();
+    ritaNytt(); ritaUtforska(); ritaFoljer(); ritaAttSe();
     styrTrailers();
   }
   function uppdateraAllt() {
     visaProfilknapp();
     rita();
+    uppdateraAttseKnappar();
     if (!$('v-person').hidden && st.pdata) renderPerson();
     uppdateraKnappar();
     sokfalt.forEach(s => { const i = s.querySelector('input'); if (!s.querySelector('.sokpanel').hidden && i.value.trim().length < 2) s.visa(); });
@@ -1736,6 +1780,22 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     window.scrollTo(0, 0);
   }
 
+  // Autokontroll: medan appen syns kollar den var 30:e sekund om roboten har skrivit ett nytt flöde.
+  // Är filen oförändrad svarar GitHub kort (304), och det räknas inte mot gränsen för antal anrop.
+  let flodeEtag = '', kollar = false;
+  async function kollaNytt() {
+    if (kollar || document.visibilityState !== 'visible' || !agare || !inst.gh || !st.data || !flodeEtag) return;
+    kollar = true;
+    try {
+      const svar = await fetch(`${ghUrl('docs/data/flode.krypt')}?ref=main`, {cache: 'no-store',
+        headers: ghHuvud({Accept: 'application/vnd.github.raw+json', 'If-None-Match': flodeEtag})});
+      const etag = svar.headers.get('etag') || '';
+      if (svar.ok && etag && etag !== flodeEtag) { await hamta(); laddaAttSe(); }
+    } catch (e) { /* nästa koll om 30 sekunder */ }
+    finally { kollar = false; }
+  }
+  setInterval(kollaNytt, 30000);
+
   async function hamta() {
     const t = Date.now();
     const kallor = [];
@@ -1750,6 +1810,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       try {
         const svar = await fetch(url, {cache: 'no-store', headers: headers || {}});
         if (!svar.ok) continue;
+        if (url.includes('api.github.com') && url.includes('flode.krypt')) flodeEtag = svar.headers.get('etag') || '';
         let data = await svar.json();
         if (data.zinefox) {
           try { data = JSON.parse(await oppnaPaket(data)); }
@@ -1911,7 +1972,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const fragor = new WeakMap();
   document.addEventListener('click', e => {
     if (e.detail === 0) stangOvriga(traffadeSok(e));
-    const t = e.target.closest('[data-folj],[data-person],[data-hperson],[data-histtyp],[data-kom],[data-fler],[data-allanyheter],[data-oppna-inst],[data-stang-inst],[data-fokus-sok],[data-visa-foljer],[data-personid],[data-histperson],[data-tillbaka],[data-trivia],[data-ptyp],[data-helbio],[data-stor],[data-spela],[data-ljud],[data-stang-spelare],[data-oppna-profiler],[data-valj-profil],[data-ny-profil],[data-har-inbjudan],[data-stang-profiler],[data-byt-bild],[data-ta-bort-bild],[data-egen-kod],[data-kopiera-kod],[data-dela-kod],[data-ta-bort-inbjudan],[data-byt-logga],[data-aterstall-logga],[data-aterstall-texter],[data-pin-satt],[data-pin-bort],[data-pin-bort-for],[data-pin-avbryt],[data-oppna-om],[data-nperson],[data-nyhetfler]');
+    const t = e.target.closest('[data-folj],[data-person],[data-hperson],[data-histtyp],[data-kom],[data-fler],[data-allanyheter],[data-oppna-inst],[data-stang-inst],[data-fokus-sok],[data-visa-foljer],[data-personid],[data-histperson],[data-tillbaka],[data-trivia],[data-attse],[data-sett],[data-ptyp],[data-helbio],[data-stor],[data-spela],[data-ljud],[data-stang-spelare],[data-oppna-profiler],[data-valj-profil],[data-ny-profil],[data-har-inbjudan],[data-stang-profiler],[data-byt-bild],[data-ta-bort-bild],[data-egen-kod],[data-kopiera-kod],[data-dela-kod],[data-ta-bort-inbjudan],[data-byt-logga],[data-aterstall-logga],[data-aterstall-texter],[data-pin-satt],[data-pin-bort],[data-pin-bort-for],[data-pin-avbryt],[data-oppna-om],[data-nperson],[data-nyhetfler]');
     if (!t) return;
     const d = t.dataset;
     if ('folj' in d) {
@@ -1929,6 +1990,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     else if ('personid' in d) { location.hash = 'person-' + d.personid; }
     else if ('histperson' in d) { tillNyheter(d.histperson); }
     else if ('trivia' in d) { visaTrivia(t); }
+    else if ('attse' in d) { vaxlaAttSe(d.attse, !harAttSe(d.attse)); }
+    else if ('sett' in d) { vaxlaAttSe(d.sett, false); }
     else if ('tillbaka' in d) { if (history.length > 1) history.back(); else location.hash = 'nytt'; }
     else if ('ptyp' in d) { st.pdata.typ = d.ptyp; renderPerson(); }
     else if ('helbio' in d) { st.pdata.heltBio = true; renderPerson(); }
@@ -2003,7 +2066,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     loggaIn(); if (!st.inbjudan) visaProfiler();
   });
   window.addEventListener('hashchange', visaVy);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && st.data && inst.tmdb && inst.gh) hamta(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && st.data && inst.tmdb && inst.gh) { hamta(); laddaAttSe(); } });
   /* ---------- texter och logga som admin kan ändra ---------- */
   // Varje text har ett standardvärde. Ändringar sparas öppet i docs/data/sajt.json, eftersom startsidan behöver dem.
   const TEXTER = {
@@ -2336,6 +2399,69 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     $('pin-satt').textContent = harPin(p.id) ? 'Byt pinkod' : 'Lägg till pinkod';
     $('pin-bort').hidden = !harPin(p.id);
   }
+  /* ---------- Att se: per profil, krypterad i repot så att listan följer med mellan enheter ---------- */
+  const ATTSE = 'familj/att-se.json';
+  const attseAlla = () => las('zinefox-attse', {});
+  const attseLista = () => attseAlla()[st.profil || 'standard'] || [];
+  const harAttSe = k => attseLista().some(x => x.k === k);
+  let attseKo = Promise.resolve();
+  async function laddaAttSe() {
+    if (!agare || !inst.gh) return;
+    try {
+      const {json} = await lasRepoFil(ATTSE);
+      const alla = json?.paket ? await dekryptera(await familjNyckel(), json.paket) : {};
+      // Ändringar som inte hunnit sparas än ligger kvar lokalt tills de är skrivna
+      if (!st.attseVantar) { spara('zinefox-attse', alla); ritaAttSe(); uppdateraAttseKnappar(); }
+    } catch (e) { /* listan på enheten duger tills vidare */ }
+  }
+  function uppdateraAttseKnappar() {
+    document.querySelectorAll('[data-attse]').forEach(b => {
+      const pa = harAttSe(b.dataset.attse);
+      b.setAttribute('aria-pressed', String(pa));
+      const text = b.querySelector('span');
+      if (text) text.textContent = pa ? 'Sparad' : 'Att se';
+      if (b.classList.contains('attse-ikon')) { b.setAttribute('aria-label', (pa ? 'Ta bort från' : 'Lägg till i') + ' Att se'); b.title = (pa ? 'Sparad i' : 'Spara till') + ' Att se'; }
+    });
+  }
+  function vaxlaAttSe(k, lagg) {
+    const profil = st.profil || 'standard';
+    const andra = lista => {
+      const utan = (lista || []).filter(x => x.k !== k);
+      return lagg ? [{...attseData.get(k), tillagd: new Date().toISOString()}, ...utan] : utan;
+    };
+    // Direkt på skärmen, sedan sparat i bakgrunden i tur och ordning
+    spara('zinefox-attse', {...attseAlla(), [profil]: andra(attseAlla()[profil])});
+    uppdateraAttseKnappar(); ritaAttSe();
+    toast(lagg ? 'Sparad i Att se.' : 'Borttagen från Att se.');
+    st.attseVantar = (st.attseVantar || 0) + 1;
+    attseKo = attseKo.then(async () => {
+      const fam = await familjNyckel();
+      await andraRepoFil(ATTSE, async fil => {
+        const alla = fil?.paket ? await dekryptera(fam, fil.paket) : {};
+        alla[profil] = andra(alla[profil]);
+        return {paket: await kryptera(fam, alla)};
+      }, 'Zinefox: lista uppdaterad');
+    }).catch(() => toast('Listan kunde inte sparas just nu. Den finns kvar på den här enheten.'))
+      .finally(() => { st.attseVantar--; });
+  }
+  function ritaAttSe() {
+    const lista = attseLista();
+    $('rapport-attse').textContent = lista.length ? plural(lista.length, 'titel', 'titlar') : '';
+    if (!lista.length) {
+      $('attse').innerHTML = tomt('Inget att se än', 'Tryck på bokmärket på en film eller serie, så hamnar den här. Här samlar du det du vill se vid tillfälle.', '<a class="knapp" href="#utforska">Utforska</a>');
+      return;
+    }
+    $('attse').innerHTML = `<div class="galleri">${lista.map(t => {
+      const ar = (t.datum || '').slice(0, 4);
+      const kommer = t.datum && t.datum > idag();
+      const meta = [kommer ? datumText(t.datum) : ar, t.media === 'serie' ? 'serie' : ''].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(' · ');
+      return `<article>${affisch({lank: t.lank, affisch: t.affisch, bakgrund: t.bakgrund, titel: t.titel, datum: t.datum, media: t.media}, 'w342')}
+        <h3><a href="${esc(t.lank)}" target="_blank" rel="noopener">${esc(t.titel)}</a></h3>
+        <p class="meta">${meta}${betyg(t.betyg, t.roster) ? ' · ' + betyg(t.betyg, t.roster) : ''}</p>
+        <button class="sett-knapp" type="button" data-sett="${esc(t.k)}" aria-label="Sett, ta bort ${esc(t.titel)} från Att se">✓ Sett</button></article>`;
+    }).join('')}</div>`;
+  }
+
   async function laddaBilder() {
     if (!agare || !inst.gh) return;
     try {
@@ -2489,6 +2615,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     document.body.classList.remove('utloggad');
     $('grind').hidden = true;
     hamta();
+    laddaAttSe();
     laddaBilder();
     laddaPinkoder();
   }
@@ -2526,7 +2653,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   hamtaSajt();
   visaVy();
   if (kodFranLank) { visaGrind(); $('grind-kod').value = kodVisa(kodRen(kodFranLank)); grindKod(kodFranLank); }
-  else if (inloggad()) { hamta(); laddaBilder(); laddaPinkoder(); }
+  else if (inloggad()) { hamta(); laddaAttSe(); laddaBilder(); laddaPinkoder(); }
   else visaGrind();
 }
 </script>
