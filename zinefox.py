@@ -989,6 +989,98 @@ def hamta_storfilmer(nu_dt):
     return ut
 
 
+# ---------- Utforska: nytt utanför dem man följer ----------
+UTFORSKA_TIMMAR = 24        # raderna hämtas om en gång per dygn
+UTFORSKA_BIO_DAGAR = 120    # Snart på bio: premiärer i Sverige inom så här många dagar
+UTFORSKA_PER_RAD = 10
+UTFORSKA_SKIPPA_GENRER = {10763, 10764, 10766, 10767}  # nyheter, dokusåpa, såpa och pratshow
+
+
+def utforska_titel(media, r, nu_dt):
+    """En titel i Utforska, i samma form som titlarna i flödet så att appen kan visa dem likadant."""
+    d = tmdb(f"/{media}/{r['id']}", language=SPRAK, include_video_language="en,sv,null",
+             append_to_response="external_ids,credits,videos" + (",release_dates" if media == "movie" else ""))
+    oversikt = (d.get("overview") or "").strip()
+    if not oversikt:
+        try:
+            oversikt = (tmdb(f"/{media}/{r['id']}", language="en-US").get("overview") or "").strip()
+        except RuntimeError:
+            pass
+    if len(oversikt) > 360:
+        oversikt = oversikt[:357].rsplit(" ", 1)[0] + " …"
+    datum, svensk = svensk_premiar(d) if media == "movie" else (d.get("first_air_date") or "", False)
+    imdb = d.get("imdb_id") or (d.get("external_ids") or {}).get("imdb_id") or ""
+    titel = d.get("title") or d.get("name") or r.get("title") or r.get("name") or ""
+    original = d.get("original_title") or d.get("original_name") or ""
+    return {
+        "id": f"u:{media}:{r['id']}", "typ": "utforska", "media": "film" if media == "movie" else "serie",
+        "titel": titel, "original": original if original != titel else "", "datum": datum, "svensk_premiar": svensk,
+        "status": STATUS.get(d.get("status"), (d.get("status") or "").lower()),
+        "affisch": d.get("poster_path") or r.get("poster_path") or "", "bakgrund": d.get("backdrop_path") or "",
+        "oversikt": oversikt, "team": samla_team(d), "trailer": valj_trailer(d), "lank": lank_for(media, r["id"], imdb),
+        "betyg": round(d.get("vote_average") or 0, 1), "roster": d.get("vote_count") or 0,
+        "wikidata": (d.get("external_ids") or {}).get("wikidata_id") or "",
+    }
+
+
+def hamta_utforska(nu_dt, tidigare=None):
+    """Tre rader för Utforska: snart på bio i Sverige, mest omtalat just nu och högst betyg det senaste året.
+    Bygger inte på någon följlista, så den är lika för alla profiler."""
+    idag = nu_dt.strftime("%Y-%m-%d")
+    sett = set()
+    gamla = {t["id"]: t for rad in (tidigare or {}).get("rader") or [] for t in rad.get("titlar") or []}
+
+    def fyll(kandidater, villkor=lambda t: True):
+        ut = []
+        for media, r in kandidater:
+            nyckel = f"{media}:{r.get('id')}"
+            if len(ut) >= UTFORSKA_PER_RAD or nyckel in sett or not r.get("poster_path"):
+                continue
+            if UTFORSKA_SKIPPA_GENRER & set(r.get("genre_ids") or []):
+                continue
+            try:
+                t = utforska_titel(media, r, nu_dt)
+            except RuntimeError as e:
+                print(f"  En titel i Utforska gick inte att hämta ({type(e).__name__})")
+                continue
+            if not villkor(t):
+                continue
+            for falt in ("wiki", "wiki_kollad"):  # Wikipedia kollas inte om varje dygn
+                if falt in gamla.get(t["id"], {}):
+                    t[falt] = gamla[t["id"]][falt]
+            sett.add(nyckel)
+            ut.append(t)
+        return ut
+
+    till = (nu_dt + timedelta(days=UTFORSKA_BIO_DAGAR)).strftime("%Y-%m-%d")
+    bio = []
+    for sida in (1, 2):
+        svar = tmdb("/discover/movie", language=SPRAK, region="SE", sort_by="popularity.desc", include_adult="false",
+                    page=sida, with_release_type="2|3", **{"release_date.gte": idag, "release_date.lte": till})
+        bio += [("movie", r) for r in svar.get("results") or []]
+    rad_bio = fyll(bio, lambda t: t["svensk_premiar"] and idag <= t["datum"] <= till)
+    rad_bio.sort(key=lambda t: t["datum"])
+
+    trend = tmdb("/trending/all/week", language=SPRAK)
+    rad_trend = fyll([(r.get("media_type"), r) for r in trend.get("results") or [] if r.get("media_type") in ("movie", "tv")])
+
+    ett_ar = (nu_dt - timedelta(days=365)).strftime("%Y-%m-%d")
+    filmer = tmdb("/discover/movie", language=SPRAK, sort_by="vote_average.desc", include_adult="false",
+                  **{"primary_release_date.gte": ett_ar, "primary_release_date.lte": idag, "vote_count.gte": 400})
+    serier = tmdb("/discover/tv", language=SPRAK, sort_by="vote_average.desc", without_genres="10763,10764,10766,10767",
+                  **{"first_air_date.gte": ett_ar, "first_air_date.lte": idag, "vote_count.gte": 150})
+    basta = sorted([("movie", r) for r in filmer.get("results") or []] + [("tv", r) for r in serier.get("results") or []],
+                   key=lambda x: x[1].get("vote_average") or 0, reverse=True)
+    rad_betyg = fyll(basta)
+    rad_betyg.sort(key=lambda t: t["betyg"], reverse=True)
+
+    return {"rader": [
+        {"id": "bio", "rubrik": "Snart på bio i Sverige", "titlar": rad_bio},
+        {"id": "omtalat", "rubrik": "Mest omtalat just nu", "titlar": rad_trend},
+        {"id": "betyg", "rubrik": "Högst betyg senaste året", "titlar": rad_betyg},
+    ]}
+
+
 def bevaka():
     folj = las_folj()
     tillstand = las_json(TILLSTAND_FIL, {"personer": {}})
@@ -1129,9 +1221,25 @@ def bevaka():
             print(f"Storfilmer gick inte att hämta: {e}")
     stor = [f for f in stor if not f.get("datum") or f["datum"] >= idag]
 
+    utforska = flode.get("utforska") or {}
+    try:
+        u_tid = datetime.strptime(tillstand.get("utforska_hamtad") or "", "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        u_gammal = idag_dt - u_tid >= timedelta(hours=UTFORSKA_TIMMAR)
+    except ValueError:
+        u_gammal = True
+    if u_gammal or not utforska.get("rader"):
+        try:
+            utforska = hamta_utforska(idag_dt, utforska)
+            tillstand["utforska_hamtad"] = tidpunkt
+            print("Utforska: " + ", ".join(f"{len(r['titlar'])} {r['id']}" for r in utforska["rader"]))
+        except RuntimeError as e:
+            print(f"Utforska gick inte att hämta ({type(e).__name__})")
+    wikipedia_lankar([t for r in utforska.get("rader") or [] for t in r["titlar"]], idag_dt)
+
     flode = {
         "uppdaterad": tidpunkt,
         "storfilmer": stor,
+        "utforska": utforska,
         "profiler": [{"id": pr["id"], "namn": pr["namn"], "folj": pr["folj"]} for pr in las_profiler()],
         "personer": [{"imdb": nm, "tmdb": personer.get(nm, {}).get("tmdb"), "imdb_id": personer.get(nm, {}).get("imdb_id") or (nm if nm.startswith("nm") else ""),
                       "namn": personer.get(nm, {}).get("namn", nm),

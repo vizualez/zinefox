@@ -58,6 +58,11 @@ def falsk_tmdb(sokvag, **param):
         sida = int(param.get("page", 1))
         return {"results": [{"id": 900 + i + (sida - 1) * 3, "title": f"Storfilm {i + (sida - 1) * 3}", "poster_path": f"/s{i}.jpg" if i != 2 else ""}
                             for i in range(3)]}
+    if delar[0] == "trending":
+        return {"results": [{"id": 950, "media_type": "tv", "name": "Trendserie", "poster_path": "/t.jpg"},
+                            {"id": 900, "media_type": "movie", "title": "Storfilm 0", "poster_path": "/s0.jpg"},
+                            {"id": 951, "media_type": "tv", "name": "Pratshow", "poster_path": "/p.jpg", "genre_ids": [10767]},
+                            {"id": 7, "media_type": "person", "name": "Någon"}]}
     if delar[0] == "find":
         pid = FIND.get(delar[1])
         return {"person_results": [{"id": pid}] if pid else []}
@@ -122,6 +127,7 @@ def falsk_webb(url, data=None, headers=None):
 z.hamta_webb = falsk_webb
 z.time.sleep = lambda s: None
 z.NYHETER_TIMMAR = 0
+z.UTFORSKA_BIO_DAGAR = 365
 
 # 1. Första körningen: baslinje, kommande projekt i flödet, inga notiser
 with open(z.FOLJ_FIL, "w", encoding="utf-8") as f:
@@ -145,6 +151,16 @@ assert stor[0]["rank"] == 1 and stor[0]["datum"] == svensk and stor[0]["svensk_p
 assert [x["namn"] for x in stor[0]["team"]["regi"]] == ["Testa Regissör"]
 assert sum(1 for typ, _ in typer if typ == "nyhet") == 2, "två relevanta nyheter, en irrelevant bortfiltrerad"
 assert notiser == [], "inga notiser vid första körningen"
+# Utforska: tre rader utan dubletter, oberoende av följlistan
+rader = {r["id"]: r for r in f1["utforska"]["rader"]}
+assert list(rader) == ["bio", "omtalat", "betyg"]
+alla_u = [t["id"] for r in rader.values() for t in r["titlar"]]
+assert len(alla_u) == len(set(alla_u)), alla_u
+assert rader["bio"]["titlar"] and all(t["svensk_premiar"] and t["datum"] == svensk for t in rader["bio"]["titlar"]), rader["bio"]
+assert [t["id"] for t in rader["omtalat"]["titlar"]] == ["u:tv:950"], "dubletter, pratshower och personer hoppas över"
+t0 = rader["bio"]["titlar"][0]
+assert t0["trailer"].startswith("trailer") and t0["lank"].startswith("https://www.imdb.com/title/") and t0["team"]["regi"] and t0["typ"] == "utforska"
+assert z.titel_nyckel(t0) == "movie:900" and t0.get("wiki_kollad"), "Wikipedia kollas även för Utforska"
 kommande = next(p for p in f1["poster"] if p["titel"] == "Kommande film")
 assert kommande["roller"] == ["regi", "manus"], kommande["roller"]
 assert kommande["status"] == "under inspelning"
