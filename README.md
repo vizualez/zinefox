@@ -118,7 +118,8 @@ Bara du som äger repot kan lägga till personer via ärenden.
 | `familj/inbjudningar.json` | Inbjudningskoder, krypterade |
 | `familj/bilder.json` | Profilbilder, krypterade |
 | `familj/pinkoder.json` | Pinkoder som hashar, krypterade |
-| `familj/att-se.json` | Listan Att se för varje profil, krypterad |
+| `familj/att-se.json` | Listorna Att se och Sett för varje profil, krypterade |
+| `familj/tips.json` | Filmtipsen till varje profil, krypterade |
 | `docs/data/nyckel.json` | Fingeravtryck av robotens nyckel |
 | `docs/data/sajt.json` | Logga och texter som admin har ändrat |
 | `.github/workflows/zinefox.yml` | När och hur roboten körs |
@@ -139,7 +140,7 @@ This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 ## Att se
 
-Varje titel har ett bokmärke. På affischerna sitter det i hörnet, i de stora blocken och på de breda korten är det en knapp som heter *Att se*. Trycker man hamnar titeln i fliken *Att se*, ett galleri med affischer där det senast sparade ligger först. När du har sett något trycker du *Sett*, så försvinner det från listan.
+Varje titel har ett bokmärke. På affischerna sitter det i hörnet, i de stora blocken och på de breda korten är det en knapp som heter *Att se*. Trycker man hamnar titeln i fliken *Att se*, ett galleri med affischer där det senast sparade ligger först. När du har sett något trycker du *✓ Sett*, så flyttas det till listan *Sett* längre ner. *Ta bort* tar bort en titel ur Att se utan att den räknas som sedd, och titlar i Sett går också att ta bort.
 
 Listan är personlig för varje profil och följer med mellan enheter. Den sparas krypterad i `familj/att-se.json`, med samma nyckel som profilbilderna.
 
@@ -172,6 +173,14 @@ Källans ikon hämtas från Googles ikontjänst.
 Titlar som har en artikel på Wikipedia får knappen *Visste du?* i de stora blocken och på de breda korten. Trycker man fälls en ruta ut med tre eller fyra korta fakta om hur filmen kom till, till exempel utveckling, rollbesättning och inspelning. Fakta hämtas från avsnitten om produktionen, i första hand på svenska Wikipedia och annars på engelska. Inget hämtas förrän man trycker.
 
 Roboten tar reda på vilka titlar som har en artikel, via Wikidata, och kollar titlar utan artikel igen en gång i veckan. Texten från Wikipedia får användas fritt (CC BY-SA), och rutan visar alltid var den kommer från med en länk till artikeln.
+
+## Filmsidan
+
+Sök på en film eller serie, tryck på den och sedan på *Visa filmen*. Sidan har trailern, fakta som längd, premiär i Sverige, genre, betyg, musik och foto, vilka som regisserat och skrivit, hela rollistan med följ-knappar, *Visste du?* och *Lyssna på musiken*. Titlarna på personsidorna och i Att se leder också hit. Adressen är till exempel `#film-693134` eller `#serie-1399`, så att Tillbaka och länkar fungerar som vanligt.
+
+## Filmtips
+
+Knappen *Tipsa* finns i de stora blocken och på filmsidan. Välj vem i familjen som ska få tipset och skriv en hälsning om du vill. Tipset sparas krypterat i `docs/familj/tips.json`. Den som får ett tips ser en prick på Att se och ett meddelande med en länk dit, där listan *Tips till dig* går att fälla ut för att se mer om titeln. *Dela som bild* gör en bild av affischen med titeln, som du kan skicka till vem du vill med telefonens delning. På en dator laddas bilden ner och texten kopieras.
 
 ## Lyssna på musiken
 

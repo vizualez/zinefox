@@ -611,6 +611,35 @@ body.laddar-text .grind-ruta{opacity:0}
 .galleri .meta .betyg{margin-left:0;font-size:inherit;vertical-align:0}
 .sett-knapp{justify-self:start;display:inline-flex;align-items:center;gap:6px;min-height:34px;margin-top:8px;padding:0 13px;border-radius:999px;border:1px solid var(--fin);background:transparent;color:var(--ink);font-size:13px;font-weight:700;cursor:pointer}
 .sett-knapp:hover{border-color:var(--mut)}
+/* Filmtips: rutan där man väljer vem som ska få tipset, och listan Tips till dig */
+.tipsa-topp{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;align-items:center}
+.tipsa-topp .etikett{margin:0 0 4px;color:var(--mut);font-size:10px}
+.tipsa-topp h2{margin:0;font-size:22px;line-height:1.2}
+.tipsa-aff{width:56px;aspect-ratio:2/3;border-radius:6px;overflow:hidden;background:var(--yta)}
+.tipsa-aff img{width:100%;height:100%;object-fit:cover}
+.tipsa-del{margin:24px 0 10px;color:var(--mut);font-size:10px}
+.tipsa-mottagare{display:flex;flex-wrap:wrap;gap:8px}
+.mottagare{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 5px;border-radius:999px;border:1px solid var(--fin);background:transparent;color:var(--ink);font-size:14px;font-weight:700;cursor:pointer}
+.mottagare[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pmini{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ton,#333) center/cover;color:#fff;font-size:13px;font-weight:800;flex:none}
+.valfri{color:var(--mut);font-weight:600}
+.tipslista{display:grid;gap:2px;margin:0 -8px 8px}
+.tips{border-radius:14px}
+.tips[aria-expanded=true]{background:var(--yta)}
+.tips-rad{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;padding:10px 8px;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+.tips-rad .saff{width:44px;aspect-ratio:2/3;border-radius:5px;overflow:hidden;background:var(--yta)}
+.tips-rad .saff img{width:100%;height:100%;object-fit:cover}
+.tips-rad strong{display:block;font-size:15.5px;line-height:1.3}
+.tips-rad .ssub{white-space:normal}
+.tips-rad .ny{display:inline-block;margin-right:6px}
+.tips-rad svg{width:18px;height:18px;transition:transform .2s;color:var(--mut)}
+.tips[aria-expanded=true] .tips-rad svg{transform:rotate(90deg)}
+.tips-mer{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;padding:4px 12px 16px}
+.tips-mer .affisch{border-radius:8px}
+.tips-mer .oversikt{margin:0 0 6px;font-size:14px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.tips-halsning{margin:0 0 8px;font-size:14.5px;font-style:italic}
+@media (max-width:420px){.tips-mer{grid-template-columns:84px minmax(0,1fr)}}
+.toast a{color:inherit;margin-left:10px;text-decoration:underline;text-underline-offset:3px}
 .galleri-knappar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:8px}
 .galleri-knappar .sett-knapp{margin-top:0}
 .bort-knapp{border:0;background:none;padding:6px 0;color:var(--mut);font-size:13px;font-weight:600;cursor:pointer}
@@ -699,7 +728,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     <nav class="flikar" aria-label="Vyer">
       <a href="#nytt" id="f-nytt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.1 5.4L19.5 10l-5.4 2.1L12 17.5l-2.1-5.4L4.5 10l5.4-1.6z"/><path d="M18.5 16.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>För dig<span class="prick" id="prick" hidden></span></a>
       <a href="#utforska" id="f-utforska"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Utforska</a>
-      <a href="#attse" id="f-attse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/></svg>Att se</a>
+      <a href="#attse" id="f-attse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/></svg>Att se<span class="prick" id="prick-tips" hidden></span></a>
       <a href="#foljer" id="f-foljer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/></svg>Följer</a>
     </nav>
     <div class="sok" data-sok>
@@ -901,6 +930,19 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     <div class="knappar"><button class="knapp" type="submit" id="pin-ok">Fortsätt</button><button class="knapp ljus" type="button" data-pin-avbryt id="pin-avbryt">Avbryt</button></div>
   </form>
 </div>
+<div class="lager" id="tipsa" hidden role="dialog" aria-modal="true" aria-labelledby="tipsa-rubrik">
+  <div class="ruta tipsa-ruta">
+    <div class="tipsa-topp"><span class="tipsa-aff" id="tipsa-aff"></span><div><p class="etikett">Tipsa om</p><h2 id="tipsa-rubrik"></h2></div></div>
+    <div id="tipsa-till">
+      <p class="etikett tipsa-del">Till</p>
+      <div class="tipsa-mottagare" id="tipsa-mottagare"></div>
+      <label for="tipsa-text">Hälsning <span class="valfri">(valfritt)</span></label>
+      <input id="tipsa-text" type="text" maxlength="140" placeholder="Den här måste du se!" autocomplete="off">
+    </div>
+    <p class="hint" id="tipsa-ingen" hidden>Det finns inga andra profiler att tipsa i Zinefox än. Du kan dela tipset som en bild till vem du vill.</p>
+    <div class="knappar"><button class="knapp" type="button" data-skicka-tips id="skicka-tips">Skicka tips</button><button class="knapp ljus" type="button" data-dela-tips>Dela som bild</button><button class="lank dampad" type="button" data-stang-tips>Avbryt</button></div>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script>
@@ -1006,8 +1048,10 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     return [...m.values()];
   }
   let toastTimer;
-  function toast(text) {
-    $('toast').textContent = text; $('toast').hidden = false;
+  function toast(text, lank) {
+    $('toast').textContent = text;
+    if (lank) { const a = document.createElement('a'); a.href = lank[1]; a.textContent = lank[0]; a.addEventListener('click', () => { $('toast').hidden = true; }); $('toast').append(a); }
+    $('toast').hidden = false;
     clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').hidden = true; }, 4200);
   }
 
@@ -1250,9 +1294,10 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       fraga = `<button class="trivia-knapp" type="button" data-trivia="${esc(k)}" aria-expanded="false">${GLODLAMPA}Visste du?</button>`;
     }
     const spara = medInfo ? attseKnapp(g, 'liten') : '';
+    const tipsa = g.id ? tipsKnapp(g) : '';
     const musik = musikRad(g);
-    if (!info && !fraga && !spara && !musik) return '';
-    const knappar = info || fraga || spara ? `<div class="kort-knappar">${spara}${info}${fraga}</div>` : '';
+    if (!info && !fraga && !spara && !musik && !tipsa) return '';
+    const knappar = info || fraga || spara || tipsa ? `<div class="kort-knappar">${spara}${info}${fraga}${tipsa}</div>` : '';
     return `<div class="trivia-plats">${knappar}${fraga ? '<div class="trivia" hidden></div>' : ''}${musik}</div>`;
   }
   const TONER = ['#2e3338', '#3a3746', '#36443b', '#4a3933', '#2c3b48', '#44374a', '#474232', '#33454a'];
@@ -2060,6 +2105,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
   function uppdateraAllt() {
     visaProfilknapp();
+    visaTipsNotis();
     rita();
     uppdateraAttseKnappar();
     if (!$('v-person').hidden && st.pdata) renderPerson();
@@ -2090,6 +2136,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     styrTrailers();
     if (pm) ritaPerson(pm[1]);
     if (tm) ritaTitel(tm[1] === 'serie' ? 'tv' : 'movie', tm[2]);
+    if (vy === 'attse') { ritaAttSe(); setTimeout(() => { if (location.hash === '#attse') markeraTipsLasta(); }, 1500); }
     document.body.dataset.vy = vy;
     sokfalt.forEach(s => { s.stang(); s.querySelector('input').value = ''; });
     window.scrollTo(0, 0);
@@ -2110,6 +2157,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     finally { kollar = false; }
   }
   setInterval(kollaNytt, 30000);
+  setInterval(() => { if (document.visibilityState === 'visible' && st.data) laddaTips(); }, 60000);
   // Loggan tar en högst upp på För dig och hämtar det senaste, även om man redan är där
   // En länk till vyn man redan är på (till exempel För dig eller Filmer en gång till) ska inte hoppa ner till
   // innehållet med samma namn längre ner på sidan, utan ta en högst upp
@@ -2314,7 +2362,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const fragor = new WeakMap();
   document.addEventListener('click', e => {
     if (e.detail === 0) stangOvriga(traffadeSok(e));
-    const t = e.target.closest('[data-folj],[data-person],[data-hperson],[data-histtyp],[data-kom],[data-fler],[data-allanyheter],[data-oppna-inst],[data-stang-inst],[data-fokus-sok],[data-visa-foljer],[data-personid],[data-histperson],[data-tillbaka],[data-trivia],[data-attse],[data-sett],[data-attse-bort],[data-sett-bort],[data-ptyp],[data-helbio],[data-stor],[data-spela],[data-ljud],[data-stang-spelare],[data-oppna-profiler],[data-valj-profil],[data-ny-profil],[data-har-inbjudan],[data-stang-profiler],[data-byt-bild],[data-ta-bort-bild],[data-egen-kod],[data-kopiera-kod],[data-dela-kod],[data-ta-bort-inbjudan],[data-byt-logga],[data-aterstall-logga],[data-aterstall-texter],[data-pin-satt],[data-pin-bort],[data-pin-bort-for],[data-ta-bort-profil],[data-pin-avbryt],[data-oppna-om],[data-nperson],[data-nyhetfler],[data-fler-roller]');
+    const t = e.target.closest('[data-folj],[data-person],[data-hperson],[data-histtyp],[data-kom],[data-fler],[data-allanyheter],[data-oppna-inst],[data-stang-inst],[data-fokus-sok],[data-visa-foljer],[data-personid],[data-histperson],[data-tillbaka],[data-trivia],[data-attse],[data-sett],[data-attse-bort],[data-sett-bort],[data-tipsa],[data-mottagare],[data-skicka-tips],[data-dela-tips],[data-stang-tips],[data-tips-rad],[data-tips-bort],[data-ptyp],[data-helbio],[data-stor],[data-spela],[data-ljud],[data-stang-spelare],[data-oppna-profiler],[data-valj-profil],[data-ny-profil],[data-har-inbjudan],[data-stang-profiler],[data-byt-bild],[data-ta-bort-bild],[data-egen-kod],[data-kopiera-kod],[data-dela-kod],[data-ta-bort-inbjudan],[data-byt-logga],[data-aterstall-logga],[data-aterstall-texter],[data-pin-satt],[data-pin-bort],[data-pin-bort-for],[data-ta-bort-profil],[data-pin-avbryt],[data-oppna-om],[data-nperson],[data-nyhetfler],[data-fler-roller]');
     if (!t) return;
     const d = t.dataset;
     if ('folj' in d) {
@@ -2333,6 +2381,13 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     else if ('histperson' in d) { tillNyheter(d.histperson); }
     else if ('trivia' in d) { visaTrivia(t); }
     else if ('attse' in d) { vaxlaAttSe(d.attse, !harAttSe(d.attse)); }
+    else if ('tipsa' in d) { oppnaTipsa(d.tipsa); }
+    else if ('mottagare' in d) { const v = st.tipsar.till; v.has(d.mottagare) ? v.delete(d.mottagare) : v.add(d.mottagare); t.setAttribute('aria-pressed', String(v.has(d.mottagare))); $('skicka-tips').disabled = !v.size; }
+    else if ('skickaTips' in d) { skickaTips(); }
+    else if ('delaTips' in d) { delaTips(st.tipsar?.k); }
+    else if ('stangTips' in d) { stangTipsa(); }
+    else if ('tipsRad' in d) { const box = t.closest('.tips'), oppen = box.getAttribute('aria-expanded') === 'true'; box.setAttribute('aria-expanded', String(!oppen)); box.querySelector('.tips-mer').hidden = oppen; }
+    else if ('tipsBort' in d) { taBortTips(d.tipsBort); }
     else if ('sett' in d) { markeraSett(d.sett); }
     else if ('attseBort' in d) { vaxlaAttSe(d.attseBort, false); }
     else if ('settBort' in d) { taBortSett(d.settBort); }
@@ -2772,6 +2827,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const harAttSe = k => attseLista().some(x => x.k === k);
   let attseKo = Promise.resolve();
   async function laddaAttSe() {
+    laddaTips();
     if (!agare || !inst.gh) return;
     try {
       const {json} = await lasRepoFil(ATTSE);
@@ -2789,6 +2845,157 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       if (b.classList.contains('attse-ikon')) { b.setAttribute('aria-label', (pa ? 'Ta bort från' : 'Lägg till i') + ' Att se'); b.title = (pa ? 'Sparad i' : 'Spara till') + ' Att se'; }
     });
   }
+  /* ---------- Filmtips: skickas till andra profiler i en krypterad fil, eller delas som bild ---------- */
+  const TIPS = 'familj/tips.json';
+  const PAPPERSPLAN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 10.5l7 2.5 2.5 7L21 3zM10 13l5-5"/></svg>';
+  const tipsData = new Map();
+  const tipsAlla = () => las('zinefox-tips', {});
+  const minaTips = () => tipsAlla()[st.profil || 'standard'] || [];
+  let tipsKo = Promise.resolve();
+  function tipsKnapp(g) {
+    const k = titelNyckel(g);
+    tipsData.set(k, {...attseUppgifter(g, k), oversikt: g.oversikt || ''});
+    return `<button class="trivia-knapp" type="button" data-tipsa="${esc(k)}">${PAPPERSPLAN}Tipsa</button>`;
+  }
+  async function laddaTips() {
+    if (!agare || !inst.gh) return;
+    try {
+      const {json} = await lasRepoFil(TIPS);
+      const alla = json?.paket ? await dekryptera(await familjNyckel(), json.paket) : {};
+      if (!st.tipsVantar) { spara('zinefox-tips', alla); visaTipsNotis(); if (!$('v-attse').hidden) ritaAttSe(); }
+    } catch (e) { /* tipsen på enheten duger tills vidare */ }
+  }
+  function andraTips(andring) {
+    spara('zinefox-tips', andring(tipsAlla()));
+    st.tipsVantar = (st.tipsVantar || 0) + 1;
+    const klar = tipsKo = tipsKo.then(async () => {
+      const fam = await familjNyckel();
+      await andraRepoFil(TIPS, async fil => ({paket: await kryptera(fam, andring(fil?.paket ? await dekryptera(fam, fil.paket) : {}))}), 'Zinefox: filmtips');
+    }).finally(() => { st.tipsVantar--; });
+    return klar;
+  }
+  // Notis: en prick på Att se, och ett meddelande första gången ett nytt tips syns på den här enheten
+  function visaTipsNotis() {
+    const olasta = minaTips().filter(t => !t.last);
+    $('prick-tips').hidden = !olasta.length;
+    const visade = new Set(las('zinefox-tips-visade', []));
+    const nya = olasta.filter(t => !visade.has(t.id));
+    if (!nya.length) return;
+    spara('zinefox-tips-visade', [...visade, ...nya.map(t => t.id)].slice(-300));
+    if (location.hash === '#attse') return;
+    const t = nya[0];
+    toast(nya.length === 1 ? `${t.franNamn || 'Någon'} tipsar dig om ${t.titel}.` : `Du har ${nya.length} nya filmtips.`, ['Visa', '#attse']);
+  }
+  function markeraTipsLasta() {
+    const profil = st.profil || 'standard';
+    if (!minaTips().some(t => !t.last)) return;
+    andraTips(alla => ({...alla, [profil]: (alla[profil] || []).map(t => ({...t, last: true}))})).catch(() => {});
+    $('prick-tips').hidden = true;
+  }
+  function oppnaTipsa(k) {
+    const t = tipsData.get(k);
+    if (!t) return;
+    st.tipsar = {k, till: new Set()};
+    $('tipsa-rubrik').textContent = t.titel;
+    $('tipsa-aff').innerHTML = t.affisch ? `<img src="${BILD}w185${esc(t.affisch)}" alt="">` : '';
+    const andra = profiler().filter(p => p.id !== st.profil);
+    $('tipsa-mottagare').innerHTML = andra.map(p => `<button class="mottagare" type="button" data-mottagare="${esc(p.id)}" aria-pressed="false">${profilMini(p)}${esc(p.namn)}</button>`).join('');
+    const kan = andra.length && agare && inst.gh;
+    $('tipsa-till').hidden = !kan; $('skicka-tips').hidden = !kan; $('tipsa-ingen').hidden = Boolean(kan);
+    $('tipsa-text').value = '';
+    $('skicka-tips').disabled = true;
+    $('tipsa').hidden = false;
+  }
+  const stangTipsa = () => { $('tipsa').hidden = true; st.tipsar = null; };
+  function profilMini(p) {
+    const bild = harBild(p) ? `;background-image:url(${st.bilder[p.id]})` : '';
+    return `<span class="pmini" style="--ton:${ton(p.namn)}${bild}" aria-hidden="true">${bild ? '' : esc((p.namn || '?').slice(0, 1).toUpperCase())}</span>`;
+  }
+  function skickaTips() {
+    const {k, till} = st.tipsar || {};
+    if (!k || !till.size) return;
+    const fran = aktivProfil();
+    const tips = {...tipsData.get(k), id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), fran: fran?.id || '', franNamn: fran?.namn || '',
+      text: $('tipsa-text').value.trim().slice(0, 140), tid: new Date().toISOString(), last: false};
+    const namn = profiler().filter(p => till.has(p.id)).map(p => p.namn);
+    andraTips(alla => {
+      const ny = {...alla};
+      for (const m of till) ny[m] = [tips, ...(ny[m] || []).filter(x => !(x.k === k && x.fran === tips.fran))].slice(0, 100);
+      return ny;
+    }).catch(() => toast('Tipset kunde inte skickas just nu. Försök igen om en stund.'));
+    stangTipsa();
+    toast(`Tipset är skickat till ${namn.length > 1 ? namn.slice(0, -1).join(', ') + ' och ' + namn.slice(-1) : namn[0]}.`);
+  }
+  const taBortTips = id => {
+    const profil = st.profil || 'standard';
+    andraTips(alla => ({...alla, [profil]: (alla[profil] || []).filter(t => t.id !== id)})).catch(() => {});
+    ritaAttSe(); toast('Tipset är borttaget.');
+  };
+  // En bild av affischen med titeln, att skicka till vem man vill. Delas med telefonens egen delning när det går.
+  function laddaBild(src) {
+    return new Promise((ok, fel) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = fel; i.src = src; });
+  }
+  async function tipsBild(t) {
+    const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
+    const x = c.getContext('2d');
+    x.fillStyle = '#0f0f0f'; x.fillRect(0, 0, c.width, c.height);
+    const bredd = 600, hojd = 900, vanster = (c.width - bredd) / 2, topp = 110;
+    if (t.affisch) {
+      const bild = await laddaBild(`${BILD}w780${t.affisch}`);
+      x.save(); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 60; x.shadowOffsetY = 20;
+      x.beginPath(); x.roundRect(vanster, topp, bredd, hojd, 18); x.fillStyle = '#000'; x.fill(); x.restore();
+      x.save(); x.beginPath(); x.roundRect(vanster, topp, bredd, hojd, 18); x.clip(); x.drawImage(bild, vanster, topp, bredd, hojd); x.restore();
+    }
+    x.fillStyle = '#f5f2ec'; x.textAlign = 'center';
+    x.font = '800 56px Inter, "Helvetica Neue", Arial, sans-serif';
+    const rader = [], ord = t.titel.split(' ');
+    let rad = '';
+    for (const o of ord) { const prov = rad ? rad + ' ' + o : o; if (x.measureText(prov).width > 920 && rad) { rader.push(rad); rad = o; } else rad = prov; }
+    rader.push(rad);
+    const y0 = t.affisch ? topp + hojd + 92 : 560;
+    rader.slice(0, 2).forEach((r, i) => x.fillText(r, c.width / 2, y0 + i * 64));
+    x.font = '700 26px Inter, "Helvetica Neue", Arial, sans-serif'; x.fillStyle = 'rgba(245,242,236,.55)';
+    x.fillText([(t.datum || '').slice(0, 4), t.media].filter(Boolean).join(' · ').toUpperCase().split('').join(String.fromCharCode(8202)), c.width / 2, y0 + Math.min(rader.length, 2) * 64 + 8);
+    x.font = '700 22px Inter, "Helvetica Neue", Arial, sans-serif'; x.fillStyle = 'rgba(245,242,236,.4)';
+    x.fillText('FILMTIPS FRÅN ZINEFOX'.split('').join(String.fromCharCode(8202)), c.width / 2, c.height - 48);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .9));
+    if (!blob) throw new Error('bild');
+    return new File([blob], `filmtips-${t.titel.toLowerCase().replace(/[^a-z0-9åäö]+/gi, '-').replace(/^-|-$/g, '')}.jpg`, {type: 'image/jpeg'});
+  }
+  async function delaTips(k) {
+    const t = tipsData.get(k);
+    if (!t) return;
+    const text = `Filmtips: ${t.titel}${t.datum ? ` (${t.datum.slice(0, 4)})` : ''}\n${t.lank}`;
+    let fil = null;
+    try { fil = await tipsBild(t); } catch (e) { /* utan bild går texten fortfarande att dela */ }
+    try {
+      if (fil && navigator.canShare?.({files: [fil]})) { await navigator.share({files: [fil], text}); stangTipsa(); return; }
+    } catch (e) { if (e.name === 'AbortError') return; }
+    if (fil) { const a = document.createElement('a'); a.href = URL.createObjectURL(fil); a.download = fil.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+    try { await navigator.clipboard.writeText(text); } catch (e) { /* inget urklipp */ }
+    stangTipsa();
+    toast(fil ? 'Bilden är sparad och texten kopierad, så att du kan skicka den.' : 'Texten är kopierad, så att du kan skicka den.');
+  }
+  function tipsHtml() {
+    const lista = minaTips();
+    if (!lista.length) return '';
+    const PIL_H = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    return `<div class="sektion tipsdel"><p class="sekt-rubrik etikett">Tips till dig · ${lista.length}</p><div class="tipslista">${lista.map(t => {
+      const nar = new Date(t.tid).toLocaleDateString('sv-SE', {day: 'numeric', month: 'short'});
+      const hash = titelHash(t.k);
+      tipsData.set(t.k, t); attseData.set(t.k, attseUppgifter(t, t.k));
+      return `<div class="tips" aria-expanded="false" data-tips="${esc(t.id)}">
+        <button class="tips-rad" type="button" data-tips-rad>${`<span class="saff">${t.affisch ? `<img src="${BILD}w92${esc(t.affisch)}" alt="" loading="lazy">` : ''}</span>`}
+          <span><strong>${t.last ? '' : '<span class="ny">Ny</span>'}${esc(t.titel)}</strong><span class="ssub">från ${esc(t.franNamn || 'någon')} · ${esc(nar)}${t.text ? ` · ”${esc(t.text)}”` : ''}</span></span>${PIL_H}</button>
+        <div class="tips-mer" hidden>${affisch(t, 'w342')}<div>
+          ${t.text ? `<p class="tips-halsning">”${esc(t.text)}” · ${esc(t.franNamn || '')}</p>` : ''}
+          <p class="meta">${[t.media, (t.datum || '').slice(0, 4)].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(' · ')}${betyg(t.betyg, t.roster) ? ' · ' + betyg(t.betyg, t.roster) : ''}</p>
+          ${t.oversikt ? `<p class="oversikt">${esc(t.oversikt)}</p>` : ''}
+          <div class="kort-knappar">${hash ? `<a class="ut-knapp" href="${hash}">Visa ${t.media === 'serie' ? 'serien' : 'filmen'}</a>` : ''}${attseKnapp(t, 'liten', t.k)}<button class="bort-knapp" type="button" data-tips-bort="${esc(t.id)}">Ta bort</button></div>
+        </div></div></div>`;
+    }).join('')}</div></div>`;
+  }
+
   // Det man sett sparas per profil under sett:<profil> i samma krypterade fil, så att historiken följer med mellan enheter
   const SETT = profil => 'sett:' + profil;
   const settLista = () => attseAlla()[SETT(st.profil || 'standard')] || [];
@@ -2845,6 +3052,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     let html = lista.length
       ? `<div class="galleri">${lista.map(t => galleriKort(t, false)).join('')}</div>`
       : tomt('Inget att se än', 'Tryck på bokmärket på en film eller serie, så hamnar den här. Här samlar du det du vill se vid tillfälle.', '<a class="knapp" href="#utforska">Utforska</a>');
+    const tips = tipsHtml();
+    if (tips) html = tips + `<div class="sektion attse-del"><p class="sekt-rubrik etikett">Att se${lista.length ? ' · ' + lista.length : ''}</p>${html}</div>`;
     if (sett.length) html += `<div class="sektion settlista"><p class="sekt-rubrik etikett">Sett · ${plural(sett.length, 'titel', 'titlar')}</p><div class="galleri">${sett.map(t => galleriKort(t, true)).join('')}</div></div>`;
     $('attse').innerHTML = html;
   }
@@ -2975,6 +3184,10 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
         return {paket: await kryptera(fam, alla)};
       }, 'Zinefox: lista uppdaterad');
       const lokalt = attseAlla(); delete lokalt[id]; delete lokalt[SETT(id)]; spara('zinefox-attse', lokalt);
+    }
+    if (tipsAlla()[id]) {
+      await andraRepoFil(TIPS, async fil => { const alla = fil?.paket ? await dekryptera(fam, fil.paket) : {}; delete alla[id]; return {paket: await kryptera(fam, alla)}; }, 'Zinefox: filmtips');
+      const lokalt = tipsAlla(); delete lokalt[id]; spara('zinefox-tips', lokalt);
     }
     spara('zinefox-borttagna-profiler', {...las('zinefox-borttagna-profiler', {}), [id]: Date.now()});
     spara('zinefox-nya-profiler', egnaProfiler().filter(p => p.id !== id));
