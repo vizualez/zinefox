@@ -1195,7 +1195,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   // Nyheterna ligger under en egen flik i Flöde. Alla personer visas med sina senaste rubriker,
   // och ett tryck på en person visar alla deras nyheter dag för dag.
   function ritaNyheter() {
-    const alla = poster().filter(p => p.typ === 'nyhet').sort((a, b) => b.tid.localeCompare(a.tid));
+    // Facebook tas aldrig med. Roboten filtrerar redan, det här döljer äldre poster tills den har kört.
+    const alla = poster().filter(p => p.typ === 'nyhet' && !/facebook/i.test(p.kalla || '')).sort((a, b) => b.tid.localeCompare(a.tid));
     const nyaNyheter = alla.filter(p => st.nya.has(p.id)).length;
     $('nyheter-antal').textContent = nyaNyheter || '';
     $('nyheter-antal').hidden = !nyaNyheter;

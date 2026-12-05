@@ -91,6 +91,8 @@ NYHETS_RSS = """<?xml version="1.0"?><rss><channel>
 <pubDate>{d}</pubDate><source>Variety</source></item>
 <item><title>Skådis talks about her career - Deadline</title><link>https://ex.com/b</link><guid>b</guid>
 <pubDate>{d}</pubDate><source>Deadline</source></item>
+<item><title>Testa Skådis shares a photo - Facebook</title><link>https://ex.com/f</link><guid>f</guid>
+<pubDate>{d}</pubDate><source url="https://www.facebook.com">Facebook</source></item>
 <item><title>Something unrelated - Blog</title><link>https://ex.com/c</link><guid>c</guid>
 <pubDate>{d}</pubDate><source>Blog</source></item>
 </channel></rss>""".format(d=idag.strftime("%a, %d %b %Y %H:%M:%S GMT"))
@@ -293,6 +295,12 @@ json.dump({"issue": {"number": 9, "title": "Följ nm0000101", "body": "profil: e
 z.hantera_arende()
 assert "nm0000101" in z.las_lista(os.path.join(z.PROFIL_MAPP, z.profil_filnamn("elsa")))[0]
 assert "nm0000101" not in z.las_lista(os.path.join(z.PROFIL_MAPP, z.profil_filnamn("kristian")))[0]
+
+# ---------- inga nyheter från Facebook ----------
+fl = z.las_json(z.FLODE_FIL, None)
+assert not any("facebook" in (x.get("kalla") or "").lower() for x in fl["poster"]), "Facebook filtreras bort"
+assert any(x.get("kalla") == "Variety" for x in fl["poster"]), "andra källor finns kvar"
+assert z.blockerad_kalla("", "https://m.facebook.com/x") and not z.blockerad_kalla("Variety", "https://variety.com")
 
 # ---------- storfilmer avstängt ----------
 z.STORFILMER_PA = False

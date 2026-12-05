@@ -603,6 +603,15 @@ def namn_i_rubrik(rubrik, namn):
     return False
 
 
+# Källor som aldrig tas med i nyheterna, jämförs med källans namn och adress
+BLOCKERADE_KALLOR = ("facebook", "fb.com")
+
+
+def blockerad_kalla(kalla, adress=""):
+    text = f"{kalla} {adress}".lower()
+    return any(b in text for b in BLOCKERADE_KALLOR)
+
+
 def hamta_nyheter(namn):
     ut, sedda = [], set()
     for hl, gl, ceid in NYHETSKALLOR:
@@ -617,6 +626,9 @@ def hamta_nyheter(namn):
             rubrik = (item.findtext("title") or "").strip()
             lank = (item.findtext("link") or "").strip()
             kalla = (item.findtext("source") or "").strip()
+            kalla_el = item.find("source")
+            if blockerad_kalla(kalla, kalla_el.get("url", "") if kalla_el is not None else ""):
+                continue
             if kalla and rubrik.endswith(" - " + kalla):
                 rubrik = rubrik[: -len(kalla) - 3].strip()
             if not rubrik or not lank:
@@ -822,7 +834,7 @@ def bevaka():
                     post["titel"] = t["titel"] or post.get("titel", "")
                     post["roller"] = t["roller"][:4] or post.get("roller", [])
         bort += [x["id"] for x in poster if x.get("person") == imdb and x.get("typ") == "nyhet"
-                 and not namn_i_rubrik(x.get("titel", ""), namn)]
+                 and (not namn_i_rubrik(x.get("titel", ""), namn) or blockerad_kalla(x.get("kalla", "")))]
         if bort and (titlar or all(b.startswith("n:") for b in bort)):
             poster[:] = [x for x in poster if x["id"] not in bort]
             post_id.difference_update(bort)
