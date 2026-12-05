@@ -673,7 +673,7 @@ BETRODDA_KALLOR = {
     "svt.se": ("svt", "svt nyheter", "svt.se"),
     "filminstitutet.se": ("svenska filminstitutet", "filminstitutet", "swedish film institute"),
 }
-KALLVERSION = 2  # höjs när källorna ändras, så hämtas nyheterna om direkt
+KALLVERSION = 3  # höjs när källorna ändras, så hämtas nyheterna om direkt och tidigare sedda rubriker får en ny chans
 
 
 def blockerad_kalla(kalla, adress=""):
@@ -1213,12 +1213,14 @@ def bevaka():
         if not nyheter_dags(p, idag_dt):
             bildbudget = bildsatt_nyheter(poster, imdb, namn, kandidater, bildbudget)
             continue
+        nya_kallor = p.get("kallversion") != KALLVERSION
         p["nyheter_hamtade"] = tidpunkt
         p["kallversion"] = KALLVERSION
-        kanda_nyheter = p.get("nyheter") or []
+        # Med nya källor glöms vilka rubriker som redan setts, så att de betrodda kan komma med. Dubletter stoppas ändå av id:t.
+        kanda_nyheter = [] if nya_kallor else (p.get("nyheter") or [])
         sedda = set(kanda_nyheter)
         nya_nyheter = [n for n in hamta_nyheter(namn) if n["guid"] not in sedda and n["nyckel"] not in sedda]
-        for n in nya_nyheter[: (3 if forsta else MAX_NYHETER_PER_KORNING)]:
+        for n in nya_nyheter[: (5 if forsta or nya_kallor else MAX_NYHETER_PER_KORNING)]:
             post = {"id": "n:" + imdb + ":" + n["nyckel"][:80], "typ": "nyhet", "tid": n["tid"], "person": imdb,
                     "titel": n["rubrik"], "kalla": n["kalla"], "lank": n["lank"], "vikt": n["vikt"]}
             if n.get("doman"):
