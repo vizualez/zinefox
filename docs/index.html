@@ -2868,7 +2868,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   function tipsKnapp(g) {
     const k = titelNyckel(g);
     tipsData.set(k, {...attseUppgifter(g, k), oversikt: g.oversikt || ''});
-    return `<button class="trivia-knapp" type="button" data-tipsa="${esc(k)}">${PAPPERSPLAN}Tipsa</button>`;
+    return `<button class="trivia-knapp" type="button" data-tipsa="${esc(k)}">${PAPPERSPLAN}Tipsa en Zinefox</button>`;
   }
   async function laddaTips() {
     if (!agare || !inst.gh) return;
