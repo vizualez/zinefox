@@ -1528,6 +1528,9 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     box.innerHTML = html;
   }
   const rorelseAv = matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData;
+  // I telefoner och surfplattor startar trailerna inte av sig själva. YouTubes mobilspelare visar sina knappar och sin logga,
+  // och det sparar batteri och data. Spela trailer fungerar som vanligt.
+  const PEKSKARM = matchMedia('(pointer: coarse)').matches;
   const synlig = el => !el.closest('[hidden]');
   const yt = (el, func, args = []) => el.querySelector('.film-video iframe')?.contentWindow?.postMessage(JSON.stringify({event: 'command', func, args}), '*');
   function laddaTrailer(el, {tyst = true, kontroller = false} = {}) {
@@ -1581,7 +1584,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     alla.forEach(el => {
       if (el !== aktiv) { if (el.dataset.startad) yt(el, 'pauseVideo'); return; }
       if (el.dataset.startad) yt(el, 'playVideo');
-      else if (!rorelseAv) laddaTrailer(el);
+      else if (!rorelseAv && !PEKSKARM) laddaTrailer(el);
     });
   }
   window.addEventListener('message', e => {
@@ -1609,7 +1612,6 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   });
   // En tyst trailer bakom titeln syns bara när den spelar ordentligt: inte de första sekunderna när YouTube visar titel och logga,
   // inte när den laddar eller står still och inte sista sekunden innan den börjar om. Då syns scenbilden i stället.
-  const PEKSKARM = matchMedia('(pointer: coarse)').matches;
   function visaBakgrund(el) {
     if (el.classList.contains('spelare')) return;
     const spelar = el._lage === 1, t = el._tid, langd = el._langd;
@@ -1627,7 +1629,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     el.classList.remove('spelare', 'spelar');
     el.querySelector('.film-video').innerHTML = '';
     delete el.dataset.startad;
-    if (!rorelseAv && !el.dataset.fel) laddaTrailer(el);
+    if (!rorelseAv && !PEKSKARM && !el.dataset.fel) laddaTrailer(el);
   }
 
   /* ---------- personsida med hela filmografin ---------- */
