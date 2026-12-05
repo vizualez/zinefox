@@ -345,7 +345,7 @@ h3 a:hover,.hero h2 a:hover{text-decoration:underline;text-decoration-thickness:
 .bredkort .vem{font-size:15px}
 .bredkort .oversikt{-webkit-line-clamp:3}
 /* I mobilen står affisch och rubrik bredvid varandra, handling och medverkande tar hela bredden under */
-@media (max-width:600px){.bredkort>div{display:contents}.bredkort>.affisch,.bredkort .bk-huvud{grid-row:1}.bredkort>div>.oversikt,.bredkort>div>.team{grid-column:1/-1;margin-top:4px}.bredkort .tlista .tp{justify-content:flex-start}}
+@media (max-width:600px){.bredkort>div{display:contents}.bredkort>.affisch,.bredkort .bk-huvud{grid-row:1}.bredkort>div>.oversikt,.bredkort>div>.team,.bredkort>div>.trivia-plats{grid-column:1/-1;margin-top:4px}.bredkort .tlista .tp{justify-content:flex-start}}
 @media (max-width:600px){.bredkort{grid-template-columns:118px minmax(0,1fr);gap:14px;padding:14px;border-radius:14px}.bredkort h3{font-size:18px}.bredkort .oversikt{font-size:14px}}
 .kort .datum{margin:0 0 4px;color:var(--mut);font-size:10.5px}
 /* publikbetyget från TMDB, litet och lugnt bredvid datumet */
@@ -514,9 +514,13 @@ body.laddar-text .grind-ruta{opacity:0}
 .knapp .ut-ikon{width:13px;height:13px;margin-left:7px;opacity:.9}
 
 /* Visste du?: trivia från Wikipedia, fälls ut på plats */
-.trivia-knapp{display:inline-flex;align-items:center;gap:7px;min-height:34px;margin-top:16px;padding:0 14px 0 12px;border-radius:999px;border:1px solid var(--fin);background:transparent;color:var(--ink);font-size:13.5px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
+/* knapprad längst ner i korten: Mer info på IMDb och Visste du? */
+.kort-knappar{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.trivia-knapp,.ut-knapp{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 15px 0 13px;border-radius:999px;border:1px solid var(--fin);background:transparent;color:var(--ink);font-size:13.5px;font-weight:700;text-decoration:none;cursor:pointer;transition:background .15s,border-color .15s}
+.ut-knapp{padding:0 13px 0 15px}
+.ut-knapp .ut-ikon{width:12px;height:12px;margin-left:0}
 .trivia-knapp svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.trivia-knapp:hover{border-color:var(--mut)}
+.trivia-knapp:hover,.ut-knapp:hover{border-color:var(--mut)}
 .trivia-knapp[aria-expanded=true]{background:var(--bg);border-color:var(--mut)}
 .trivia{margin-top:12px;padding:18px 20px 16px;border-radius:14px;background:color-mix(in srgb,var(--ink) 5%,transparent);max-width:760px}
 .trivia ol{list-style:none;margin:0;padding:0;display:grid;gap:14px}
@@ -525,7 +529,6 @@ body.laddar-text .grind-ruta{opacity:0}
 .trivia-kalla{margin:14px 0 0;font-size:13px;color:var(--mut)}
 .trivia-kalla a{color:var(--ink);font-weight:700}
 .trivia .stom{margin:0;font-size:14.5px;color:var(--mut)}
-.bredkort .trivia-knapp{margin-top:14px}
 
 /* loggan, egen eller standard */
 .egen-logga{display:block;height:26px;width:auto;max-width:200px;object-fit:contain}
@@ -1103,11 +1106,17 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   // Visste du? visas bara för titlar där roboten hittat en Wikipedia-artikel
   const GLODLAMPA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>';
   const wikiFor = new Map();
-  function triviaPlats(g) {
-    if (!g.wiki || !(g.wiki.sv || g.wiki.en)) return '';
-    const k = titelNyckel(g);
-    wikiFor.set(k, {wiki: g.wiki, titel: g.titel});
-    return `<div class="trivia-plats"><button class="trivia-knapp" type="button" data-trivia="${esc(k)}" aria-expanded="false">${GLODLAMPA}Visste du?</button><div class="trivia" hidden></div></div>`;
+  // Knapprad längst ner: Mer info på IMDb (i korten, de stora blocken har redan sin) och Visste du? när det finns en artikel
+  function kortKnappar(g, medInfo) {
+    const info = medInfo && g.lank ? `<a class="ut-knapp" href="${esc(g.lank)}" target="_blank" rel="noopener">Mer info${sajtNamn(g.lank) ? ' på ' + sajtNamn(g.lank) : ''}${UT}</a>` : '';
+    let fraga = '';
+    if (g.wiki && (g.wiki.sv || g.wiki.en)) {
+      const k = titelNyckel(g);
+      wikiFor.set(k, {wiki: g.wiki, titel: g.titel});
+      fraga = `<button class="trivia-knapp" type="button" data-trivia="${esc(k)}" aria-expanded="false">${GLODLAMPA}Visste du?</button>`;
+    }
+    if (!info && !fraga) return '';
+    return `<div class="trivia-plats"><div class="kort-knappar">${info}${fraga}</div>${fraga ? '<div class="trivia" hidden></div>' : ''}</div>`;
   }
   const TONER = ['#2e3338', '#3a3746', '#36443b', '#4a3933', '#2c3b48', '#44374a', '#474232', '#33454a'];
   const ton = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return TONER[h % TONER.length]; };
@@ -1190,7 +1199,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       <p class="vem">${folkText(g)}</p></div>
       ${g.oversikt ? `<p class="oversikt">${esc(g.oversikt)}</p>` : ''}
       ${teamHtml(g)}
-      ${triviaPlats(g)}
+      ${kortKnappar(g, true)}
     </div></article>`;
   }
   const FA = 2; // så här få titlar i en grupp ger breda kort
@@ -1230,7 +1239,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     </article>`;
   }
   function hero(g, etikett) {
-    if (g.bakgrund) return filmHero(g, {nyckel: titelNyckel(g) + ':' + etikett, etikett, ny: g.ny, meta: metaText(g), vem: `<p class="vem">${folkText(g)}</p>`, team: teamHtml(g, 'stor'), trivia: triviaPlats(g)});
+    if (g.bakgrund) return filmHero(g, {nyckel: titelNyckel(g) + ':' + etikett, etikett, ny: g.ny, meta: metaText(g), vem: `<p class="vem">${folkText(g)}</p>`, team: teamHtml(g, 'stor'), trivia: kortKnappar(g, false)});
     const text = `<div class="hero-text">
       ${kicker(g.ny, etikett)}
       <h2>${titelRubrik(g)}</h2>
@@ -1238,7 +1247,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       ${metaText(g) ? `<p class="meta">${metaText(g)}</p>` : ''}
       ${g.oversikt ? `<p class="oversikt">${esc(g.oversikt)}</p>` : ''}
       ${teamHtml(g, 'stor')}
-      ${triviaPlats(g)}
+      ${kortKnappar(g, true)}
     </div>`;
     if (g.bakgrund) {
       return `<article class="hero"><a class="hero-bild" href="${esc(g.lank)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
@@ -1577,7 +1586,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     return bast;
   }
   async function visaTrivia(knapp) {
-    const ruta = knapp.parentElement.querySelector('.trivia');
+    const ruta = knapp.closest('.trivia-plats').querySelector('.trivia');
     const oppen = knapp.getAttribute('aria-expanded') === 'true';
     knapp.setAttribute('aria-expanded', String(!oppen));
     ruta.hidden = oppen;
