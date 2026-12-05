@@ -71,11 +71,12 @@ img{display:block}
 body[data-vy=foljer] .topp [data-sok]{display:none}
 body[data-vy=foljer] .rad1{padding-bottom:0}
 .sok{position:relative}
-.sok>svg{position:absolute;left:15px;top:50%;width:18px;height:18px;transform:translateY(-50%);fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round;pointer-events:none}
+.sok>svg{position:absolute;left:15px;top:23px;width:18px;height:18px;transform:translateY(-50%);fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round;pointer-events:none}
 .sok input{width:100%;min-height:46px;padding:0 16px 0 44px;font-size:16px;border:1px solid transparent;background:var(--yta);border-radius:999px;transition:border-color .2s,background .2s;-webkit-appearance:none;appearance:none}
 .sok input::-webkit-search-cancel-button{-webkit-appearance:none}
 .sok input:focus{outline:none;border-color:var(--ink);background:var(--bg)}
 .sok-stor input{min-height:54px;font-size:16px}
+.sok-stor>svg{top:27px}
 .sokpanel{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 10px);background:var(--bg);border:1px solid var(--fin);border-radius:18px;box-shadow:var(--flyt);padding:8px;max-height:min(70vh,calc(100dvh - 220px));overflow-y:auto;overscroll-behavior:contain}
 .sokpanel.inline{position:static;margin-top:10px;max-height:none;box-shadow:var(--skugga)}
 @media (min-width:1100px){.topp .sokpanel{left:auto;width:min(520px,calc(100vw - 40px))}}
@@ -991,7 +992,9 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     }
     sok.visa = visa;
     input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(visa, 260); });
-    input.addEventListener('focus', () => { if (sok.dataset.inline === undefined || input.value.trim()) visa(); });
+    const aterOppna = () => { if (panel.hidden && (sok.dataset.inline === undefined || input.value.trim())) visa(); };
+    input.addEventListener('focus', aterOppna);
+    input.addEventListener('click', aterOppna);
     input.addEventListener('keydown', e => { if (e.key === 'Escape') { input.value = ''; sok.stang(); input.blur(); } });
     panel.addEventListener('click', async e => {
       const rad = e.target.closest('[data-titel]');
@@ -1018,6 +1021,21 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
   const sokfalt = [...document.querySelectorAll('[data-sok]')];
   sokfalt.forEach(koppla);
+
+  // Sökpaneler stängs när man trycker, klickar eller tabbar utanför dem.
+  // Pekarhändelser används eftersom iOS inte alltid skickar click för tryck på vanlig yta,
+  // och ett tryck som blir en scrollning räknas inte. Vilka fält som träffades avgörs vid nedtrycket,
+  // så att en panel som ritas om under klicket inte råkar stänga sig själv.
+  const traffadeSok = e => sokfalt.filter(f => e.composedPath().includes(f));
+  const stangOvriga = inne => sokfalt.forEach(f => { if (!inne.includes(f) && !f.querySelector('.sokpanel').hidden) f.stang(); });
+  let tryck = null;
+  document.addEventListener('pointerdown', e => { tryck = {x: e.clientX, y: e.clientY, inne: traffadeSok(e)}; }, true);
+  document.addEventListener('pointercancel', () => { tryck = null; }, true);
+  document.addEventListener('pointerup', e => {
+    const t = tryck; tryck = null;
+    if (t && Math.hypot(e.clientX - t.x, e.clientY - t.y) < 12) stangOvriga(t.inne);
+  }, true);
+  document.addEventListener('focusin', e => stangOvriga(traffadeSok(e)));
 
   /* ---------- byggstenar ---------- */
   function portratt(p, skarp) {
@@ -1655,7 +1673,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   /* ---------- klick ---------- */
   const fragor = new WeakMap();
   document.addEventListener('click', e => {
-    if (!e.target.closest('[data-sok]')) sokfalt.forEach(s => { if (s.dataset.inline === undefined) s.stang(); });
+    if (e.detail === 0) stangOvriga(traffadeSok(e));
     const t = e.target.closest('[data-folj],[data-person],[data-hperson],[data-histtyp],[data-kom],[data-fler],[data-allanyheter],[data-oppna-inst],[data-stang-inst],[data-fokus-sok],[data-visa-foljer],[data-personid],[data-histperson],[data-tillbaka],[data-ptyp],[data-helbio],[data-stor],[data-spela],[data-ljud],[data-stang-spelare],[data-oppna-profiler],[data-valj-profil],[data-ny-profil],[data-har-inbjudan],[data-stang-profiler],[data-byt-bild],[data-ta-bort-bild],[data-tema-val],[data-egen-kod],[data-kopiera-kod],[data-dela-kod],[data-ta-bort-inbjudan],[data-byt-logga],[data-aterstall-logga],[data-aterstall-texter],[data-pin-satt],[data-pin-bort],[data-pin-bort-for],[data-pin-avbryt],[data-oppna-om],[data-nperson],[data-nyhetfler]');
     if (!t) return;
     const d = t.dataset;
