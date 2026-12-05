@@ -693,7 +693,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   <footer>
     <a class="tmdb-lank" href="https://www.themoviedb.org" target="_blank" rel="noopener" aria-label="The Movie Database"><img class="tmdb-logga" src="https://www.themoviedb.org/assets/v4/logos/v2/blue_square_2-d537fb228cf3ded904ef09b136fe3fec72548ebc1fea3fbbd1ad9e36364db38b.svg" alt="TMDB" onerror="this.remove()"></a>
     <p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
-    <p>Film- och seriedata från <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>, nyheter via Google Nyheter, personsidor på IMDb. <button class="lank" type="button" data-oppna-om>Om Zinefox</button></p>
+    <p>Film- och seriedata från <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>, nyheter via Google Nyheter, personsidor på IMDb.</p>
   </footer>
 </main>
 
@@ -747,7 +747,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       </details>
     </section>
 
-    <details class="inst-del" id="inst-nycklar">
+    <details class="inst-del" id="inst-nycklar" hidden>
       <summary>Nycklar</summary>
       <form id="inst-form">
         <p class="hint">Nycklarna sparas bara i den här webbläsaren, aldrig på GitHub.</p>
@@ -1946,9 +1946,10 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     $('inbjud').hidden = !admin;
     $('utseende').hidden = !admin;
     $('inst-nycklar').hidden = !arAdmin();
+    if (!arAdmin()) { $('inbjudningar').innerHTML = ''; $('pinlista').innerHTML = ''; $('ny-kod').innerHTML = ''; $('texter-falt').innerHTML = ''; $('inst-tmdb').value = ''; $('inst-gh').value = ''; }
     $('inst-nycklar').open = !inst.tmdb || !inst.gh;
     $('ny-kod').hidden = true;
-    $('inst-tmdb').value = inst.tmdb; $('inst-gh').value = inst.gh;
+    if (arAdmin()) { $('inst-tmdb').value = inst.tmdb; $('inst-gh').value = inst.gh; }
     $('inst').hidden = false;
     if (admin) { visaInbjudningar(); ritaPinlista(); ritaTexter(); tillampaSajt(); }
     if (arAdmin()) kollaNyckel();
@@ -1961,7 +1962,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     sokfalt.forEach(s => { if (!s.querySelector('.sokpanel').hidden) s.visa(); });
   });
   $('inst-glom').addEventListener('click', () => {
-    inst.tmdb = ''; inst.gh = ''; delete inst.gast; spara('zinefox-inst', inst);
+    inst.tmdb = ''; inst.gh = ''; delete inst.gast; delete inst.admin; spara('zinefox-inst', inst);
     st.bilder = {}; spara('zinefox-bilder', {});
     st.pinkoder = {}; spara('zinefox-pinkoder', {});
     st.profil = ''; try { localStorage.removeItem('zinefox-profil'); } catch (e) {}
@@ -2302,7 +2303,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
 
   /* ---------- personliga inbjudningskoder ---------- */
-  const arAdmin = () => !inst.gast;
+  // Admin är den som loggat in med en adminkod. Äldre enheter utan uppgift räknas som admin bara om de inte är gäster.
+  const arAdmin = () => inst.admin === true || (inst.admin === undefined && !inst.gast);
   async function skapaInbjudan(namn, profil, admin) {
     const kod = nyKod(), fam = await familjNyckel();
     await andraRepoFil(INBJUDNINGAR, async fil => {
@@ -2339,7 +2341,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
         try {
           const d = await dekryptera(nyckel, k.kod);
           inst.tmdb = d.t; inst.gh = d.g;
-          if (d.admin) delete inst.gast; else inst.gast = true;
+          if (d.admin) { delete inst.gast; inst.admin = true; } else { inst.gast = true; inst.admin = false; }
           spara('zinefox-inst', inst);
           return {namn: d.namn, profil: d.profil};
         } catch (e) { /* inte den här koden */ }
