@@ -469,7 +469,7 @@ span.ring{cursor:default}
   .filmografi .frad .ar{font-size:14px}
 }
 
-/* profiler: Vem tittar? */
+/* profiler: välj vem som tittar */
 .valjare{background:var(--bg);align-items:start;overflow-y:auto}
 .valj-ruta{width:min(720px,100%);margin:max(48px,8vh) auto 40px;text-align:center}
 .valj-ruta h2{margin:14px 0 6px;font-size:clamp(30px,6vw,44px);font-weight:800;letter-spacing:-.03em}
@@ -566,7 +566,8 @@ body.laddar-text .grind-ruta{opacity:0}
 @media (min-width:760px){.topp .egen-logga{height:44px}}
 .valj-logga{display:flex;justify-content:center;align-items:center;gap:10px;font-size:13px;font-weight:800;letter-spacing:.28em}
 .valj-logga svg{width:34px;height:34px}
-.valj-logga .egen-logga{height:52px;max-width:320px}
+.valj-logga .egen-logga{height:72px;max-width:min(400px,86vw)}
+.valj-logga{margin-bottom:10px}
 
 /* inställningar: profil, tema, inbjudningar, utseende */
 .ruta h3{margin:0 0 6px;font-size:17px;font-weight:800}
@@ -808,10 +809,10 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     </footer>
   </div>
 </div>
-<div class="lager valjare" id="profiler" hidden role="dialog" aria-modal="true" aria-labelledby="profil-rubrik">
+<div class="lager valjare" id="profiler" hidden role="dialog" aria-modal="true" aria-label="Välj profil">
   <div class="valj-ruta">
     <div class="valj-logga" data-logga></div>
-    <h2 id="profil-rubrik">Vem tittar?</h2>
+    <h2 id="profil-rubrik" hidden></h2>
     <p class="rapport" id="profil-text"></p>
     <div class="profilgrid" id="profilgrid"></div>
     <form class="valj-form" id="ny-profil" hidden>
@@ -1848,6 +1849,14 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
   setInterval(kollaNytt, 30000);
   // Loggan tar en högst upp på För dig och hämtar det senaste, även om man redan är där
+  // En länk till vyn man redan är på (till exempel För dig eller Filmer en gång till) ska inte hoppa ner till
+  // innehållet med samma namn längre ner på sidan, utan ta en högst upp
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || e.defaultPrevented || a.getAttribute('href') !== location.hash) return;
+    e.preventDefault();
+    window.scrollTo(0, 0);
+  });
   // Sidan ritas om när det nya har hämtats, och då kan Safari i iPhone flytta sidan. Därför hamnar man högst upp
   // både direkt och igen när det nya är på plats, så länge man inte själv har hunnit börja scrolla.
   let egenScroll = false;
@@ -1948,7 +1957,9 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   function visaProfiler() {
     const alla = profiler();
     const valfri = Boolean(aktivProfil());
-    $('profil-rubrik').textContent = st.inbjuden && !valfri ? 'Välkommen till Zinefox' : 'Vem tittar?';
+    // Rubriken behövs bara när någon kommer in första gången. Annars räcker loggan och profilerna.
+    $('profil-rubrik').textContent = st.inbjuden && !valfri ? 'Välkommen till Zinefox' : '';
+    $('profil-rubrik').hidden = !$('profil-rubrik').textContent;
     $('profil-text').textContent = st.inbjuden && !valfri ? 'Skapa din egen profil, eller välj din om du redan har en.' : '';
     $('profilgrid').innerHTML = alla.map(p => `<button class="ptile" type="button" data-valj-profil="${esc(p.id)}" aria-current="${p.id === st.profil}">
         <span class="pavatar${harBild(p) ? ' bild' : ''}" style="${avatarStil(p)}">${esc((p.namn || '?').slice(0, 1).toUpperCase())}${harPin(p.id) ? `<span class="plas" title="Låst med pinkod">${LAS_SVG}</span>` : ''}</span>${esc(p.namn)}</button>`).join('') +
