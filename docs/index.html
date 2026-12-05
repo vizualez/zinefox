@@ -460,6 +460,16 @@ span.ring{cursor:default}
 
 /* personsida */
 .tillbaka{margin-top:14px}
+/* Filmsidan: fakta, rollistan och vilka som gjort den */
+#titel .hero{margin-top:10px}
+.tfakta{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:18px 28px;margin:0}
+.tfakta dt{margin:0 0 5px;color:var(--mut);font-size:10px}
+.tfakta dd{margin:0;font-size:15px;line-height:1.4}
+.trollista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:2px 24px;margin:0 -8px}
+.tfler{margin-top:10px}
+.stitel-lank{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 4px;padding:11px 14px;border-radius:12px;background:var(--yta);border:1px solid var(--fin);color:var(--ink);font-weight:700;font-size:14.5px;text-decoration:none}
+.stitel-lank:hover{border-color:var(--mut)}
+.stitel-lank svg{width:16px;height:16px;flex:none}
 .phuvud{display:grid;grid-template-columns:112px minmax(0,1fr);gap:24px;align-items:center;margin:10px 0 6px}
 .phuvud .ring{width:112px;height:112px;margin:0}
 .phuvud h1{margin:0;font-size:clamp(28px,5.5vw,42px);line-height:1.08;font-weight:800;letter-spacing:-.03em;text-wrap:balance}
@@ -736,6 +746,11 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   <section id="v-person" hidden>
     <button class="lank dampad tillbaka" type="button" data-tillbaka>Tillbaka</button>
     <div id="person"></div>
+  </section>
+
+  <section id="v-titel" hidden>
+    <button class="lank dampad tillbaka" type="button" data-tillbaka>Tillbaka</button>
+    <div id="titel"></div>
   </section>
 
   <footer>
@@ -1123,7 +1138,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
           const ar = (r.release_date || r.first_air_date || '').slice(0, 4);
           const nyckel = r.media_type + ':' + r.id;
           return `<div class="srad" data-titel="${esc(nyckel)}" aria-expanded="false"><span class="saff">${r.poster_path ? `<img src="${BILD}w92${esc(r.poster_path)}" alt="" loading="lazy">` : ''}</span>
-            <div><button class="snamn" type="button" data-titel-knapp>${esc(r.title || r.name)}</button><span class="ssub">${esc([ar, r.media_type === 'tv' ? 'serie' : 'film'].filter(Boolean).join(' · '))}${betyg(r.vote_average, r.vote_count) ? ' · ' + betyg(r.vote_average, r.vote_count) : ''}. Visa vilka som är med</span></div>${PIL}</div>
+            <div><button class="snamn" type="button" data-titel-knapp>${esc(r.title || r.name)}</button><span class="ssub">${esc([ar, r.media_type === 'tv' ? 'serie' : 'film'].filter(Boolean).join(' · '))}${betyg(r.vote_average, r.vote_count) ? ' · ' + betyg(r.vote_average, r.vote_count) : ''}. Visa mer</span></div>${PIL}</div>
             <div class="sfolk" data-folk="${esc(nyckel)}" hidden></div>`;
         }).join('');
         panel.innerHTML = html || `<p class="stom">Inga träffar på "${esc(q)}".</p>`;
@@ -1147,9 +1162,10 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       const oppen = rad.getAttribute('aria-expanded') === 'true';
       rad.setAttribute('aria-expanded', String(!oppen)); box.hidden = oppen;
       if (oppen || box.dataset.klar) return;
-      box.innerHTML = `<p class="stom">Hämtar…</p>`;
+      const [media, id] = nyckel.split(':');
+      const tillSidan = `<a class="stitel-lank" href="#${media === 'tv' ? 'serie' : 'film'}-${esc(id)}">Visa ${media === 'tv' ? 'serien' : 'filmen'}${PIL}</a>`;
+      box.innerHTML = tillSidan + `<p class="stom">Hämtar…</p>`;
       try {
-        const [media, id] = nyckel.split(':');
         const d = await tmdb(`/${media}/${id}`, {append_to_response: media === 'tv' ? 'aggregate_credits' : 'credits'});
         const cr = media === 'tv' ? (d.aggregate_credits || {}) : (d.credits || {});
         const sett = new Set(), rader = [];
@@ -1158,9 +1174,9 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
         (d.created_by || []).slice(0, 2).forEach(c => lagg(c, 'Skapare'));
         (cr.crew || []).filter(c => ['Screenplay', 'Writer'].includes(c.job)).slice(0, 2).forEach(c => lagg(c, 'Manus'));
         (cr.cast || []).slice(0, 6).forEach(c => lagg(c, c.character ? 'som ' + c.character : (c.roles?.[0]?.character ? 'som ' + c.roles[0].character : 'skådespelare')));
-        box.innerHTML = rader.join('') || `<p class="stom">Ingen rollista än.</p>`;
+        box.innerHTML = tillSidan + (rader.join('') || `<p class="stom">Ingen rollista än.</p>`);
         box.dataset.klar = '1';
-      } catch (err) { box.innerHTML = `<p class="stom">Gick inte att hämta. ${esc(err.message)}</p>`; }
+      } catch (err) { box.innerHTML = tillSidan + `<p class="stom">Gick inte att hämta. ${esc(err.message)}</p>`; }
     });
   }
   const sokfalt = [...document.querySelectorAll('[data-sok]')];
@@ -1862,7 +1878,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       const tg = {lank, affisch: t.affisch, titel: t.titel, datum: t.datum, media: t.media === 'tv' ? 'serie' : 'film', betyg: t.betyg, roster: t.roster};
       return `<article class="kort">${affisch(tg)}${attseKnapp(tg, 'ikon', t.media + ':' + t.id)}
         <p class="datum etikett">${esc(!t.datum ? 'datum ej satt' : arKom(t) ? datumText(t.datum, true) : t.datum.slice(0, 4))}${betyg(t.betyg, t.roster)}</p>
-        <h3><a href="${lank}" target="_blank" rel="noopener">${esc(t.titel)}</a></h3>
+        <h3><a href="#${t.media === 'tv' ? 'serie' : 'film'}-${esc(t.id)}">${esc(t.titel)}</a></h3>
         <p class="vem">${esc(t.roller.slice(0, 2).join(', '))}${t.media === 'tv' ? ' · serie' : ''}</p></article>`;
     };
     let html = `<div class="phuvud"><span class="ring">${portratt({bild: d.profile_path, namn: d.name})}</span><div>
@@ -1884,6 +1900,156 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if (!kom.length && !gamla.length) html += '<p class="rapport" style="margin-top:20px">Inget i den här kategorin.</p>';
     html += '</div>';
     $('person').innerHTML = html;
+  }
+
+  /* ---------- Filmsidan: allt om en film eller serie, med trailer, fakta, rollista och musik ---------- */
+  const STATUS_SV = {'Released': 'släppt', 'Post Production': 'efterarbete', 'In Production': 'inspelning', 'Planned': 'planerad', 'Rumored': 'ryktad',
+    'Canceled': 'inställd', 'Returning Series': 'pågår', 'Ended': 'avslutad', 'Pilot': 'pilot'};
+  const langd = min => !min ? '' : min < 60 ? `${min} min` : `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60} min` : ''}`;
+  const langdatum = d => d ? new Date(d.slice(0, 10) + 'T12:00:00').toLocaleDateString('sv-SE', {day: 'numeric', month: 'long', year: 'numeric'}) : '';
+  function valjTrailer(videor) {
+    const yt = (videor || []).filter(v => v.site === 'YouTube');
+    const vikt = v => (v.type === 'Trailer' ? 0 : v.type === 'Teaser' ? 2 : 9) + (v.official ? 0 : 1) + (v.iso_639_1 === 'sv' ? 0 : v.iso_639_1 === 'en' ? .5 : 1);
+    const bast = yt.filter(v => v.type === 'Trailer' || v.type === 'Teaser').sort((a, b) => vikt(a) - vikt(b))[0];
+    return bast ? bast.key : '';
+  }
+  function svenskPremiar(d) {
+    const se = (d.release_dates?.results || []).find(r => r.iso_3166_1 === 'SE');
+    const lista = (se?.release_dates || []).slice().sort((a, b) => a.release_date.localeCompare(b.release_date));
+    const bio = lista.find(r => r.type === 2 || r.type === 3), digital = lista.find(r => r.type === 4);
+    return bio ? {datum: bio.release_date, satt: 'på bio'} : digital ? {datum: digital.release_date, satt: 'digitalt'} : null;
+  }
+  // Musik och Wikipedia som roboten redan hittat för titlar i flödet, så att de inte behöver letas upp igen
+  function kandaUppgifter(nyckel) {
+    const alla = [...(st.data?.poster || []), ...((st.data?.utforska?.rader) || []).flatMap(r => r.titlar)];
+    const traff = alla.filter(p => p.id && titelNyckel(p) === nyckel);
+    return {musik: traff.find(p => p.musik)?.musik || null, wiki: traff.find(p => p.wiki)?.wiki || null};
+  }
+  async function hamtaWiki(q) {
+    if (!q) return null;
+    const r = await fetch(`https://www.wikidata.org/w/api.php?${new URLSearchParams({action: 'wbgetentities', ids: q, props: 'sitelinks', sitefilter: 'svwiki|enwiki', format: 'json', origin: '*'})}`);
+    const s = (await r.json()).entities?.[q]?.sitelinks || {};
+    const w = {}; if (s.svwiki) w.sv = s.svwiki.title; if (s.enwiki) w.en = s.enwiki.title;
+    return w.sv || w.en ? w : null;
+  }
+  // Samma väg som roboten: soundtracket enligt Wikidata, annars albumet som MusicBrainz kopplat till filmens IMDb-sida
+  const QOBUZ_ID = /qobuz\.com\/(?:[a-z]{2}-[a-z]{2}\/)?album\/(?:[^/?#\s]+\/)?([a-z0-9]+)\/?(?:[?#]|$)/i, SPOTIFY_ID = /open\.spotify\.com\/(?:intl-[a-z]+\/)?album\/([A-Za-z0-9]{22})/;
+  async function hamtaMusik(q, imdb) {
+    let album = '', spotify = '', rg = '';
+    if (q) {
+      const fraga = `SELECT ?titel ?spotify ?mb WHERE { wd:${q} wdt:P406 ?album . OPTIONAL { ?album rdfs:label ?titel FILTER(LANG(?titel) = 'en') } OPTIONAL { ?album wdt:P2205 ?spotify } OPTIONAL { ?album wdt:P436 ?mb } }`;
+      try {
+        const r = await fetch(`https://query.wikidata.org/sparql?${new URLSearchParams({query: fraga, format: 'json'})}`, {headers: {Accept: 'application/sparql-results+json'}});
+        const rader = (await r.json()).results?.bindings || [];
+        const b = rader.sort((x, y) => (!y.mb) - (!x.mb))[0];
+        if (b) { album = b.titel?.value || ''; spotify = b.spotify?.value || ''; rg = b.mb?.value || ''; }
+      } catch (e) { /* Wikidata svarade inte */ }
+    }
+    const MB = 'https://musicbrainz.org/ws/2/';
+    if (!rg && imdb) {
+      try {
+        const r = await fetch(`${MB}url?${new URLSearchParams({resource: `https://www.imdb.com/title/${imdb}/`, inc: 'release-group-rels', fmt: 'json'})}`);
+        if (r.ok) {
+          const g = ((await r.json()).relations || []).map(x => x.release_group).find(x => x && (!x['secondary-types'] || x['secondary-types'].includes('Soundtrack')));
+          if (g) { rg = g.id; album = album || g.title; }
+        }
+      } catch (e) { /* MusicBrainz svarade inte */ }
+    }
+    let qobuz = '';
+    if (rg) {
+      try {
+        const r = await fetch(`${MB}release?${new URLSearchParams({'release-group': rg, inc: 'url-rels', limit: 25, fmt: 'json'})}`);
+        for (const rel of (await r.json()).releases || []) {
+          album = rel.title || album;
+          for (const x of rel.relations || []) {
+            const u = x.url?.resource || '';
+            qobuz = qobuz || (u.match(QOBUZ_ID) || [])[1] || '';
+            spotify = spotify || (u.match(SPOTIFY_ID) || [])[1] || '';
+          }
+          if (qobuz && spotify) break;
+        }
+      } catch (e) { /* länkarna blir sökningar */ }
+    }
+    if (!album) return null;
+    const fras = album.replace(/\s*\(([^)]*\b(?:soundtrack|score)\b[^)]*)\)\s*$/i, (m, inne) => /\d{4}|\bfilm\b|\bseries\b/i.test(inne) ? ' soundtrack' : m);
+    return {album, qobuz: qobuz ? `https://open.qobuz.com/album/${qobuz}` : `https://www.qobuz.com/se-en/search?${new URLSearchParams({q: fras, i: 'boutique'})}`,
+      spotify: spotify ? `https://open.spotify.com/album/${spotify}` : `https://open.spotify.com/search/${encodeURIComponent(fras)}`};
+  }
+  async function ritaTitel(media, id) {
+    const nyckel = media + ':' + id, hash = `#${media === 'tv' ? 'serie' : 'film'}-${id}`;
+    if (!inst.tmdb) { $('titel').innerHTML = tomt('Lägg in TMDB-nyckeln', 'Sidan hämtar uppgifterna direkt från TMDB och behöver nyckeln, som du lägger in under kugghjulet.', '<button class="knapp" type="button" data-oppna-inst>Lägg in nyckeln</button>'); return; }
+    if (st.tdata?.nyckel !== nyckel) {
+      $('titel').innerHTML = '<p class="rapport" style="margin-top:24px">Hämtar…</p>';
+      let d;
+      try {
+        d = await tmdb(`/${media}/${id}`, {append_to_response: (media === 'tv' ? 'aggregate_credits,videos,external_ids' : 'credits,videos,release_dates,external_ids'), include_video_language: 'sv,en,null'});
+        if (!d.overview) { try { d.overview = (await tmdb(`/${media}/${id}`, {language: 'en-US'})).overview || ''; } catch (e) { /* utan handling */ } }
+      } catch (e) {
+        $('titel').innerHTML = tomt('Gick inte att hämta', e.message === 'nyckel' ? 'TMDB godkände inte nyckeln. Kolla den under kugghjulet.' : esc(e.message));
+        return;
+      }
+      if (location.hash !== hash) return;
+      const kanda = kandaUppgifter(nyckel), ext = d.external_ids || {};
+      st.tdata = {nyckel, media, id, d, musik: kanda.musik, wiki: kanda.wiki, allaRoller: false};
+      // Wikipedia och musik hämtas medan sidan visas. Hinner de inte på en liten stund läggs de till när de kommer.
+      const extra = Promise.all([kanda.wiki ? kanda.wiki : hamtaWiki(ext.wikidata_id).catch(() => null), kanda.musik ? kanda.musik : hamtaMusik(ext.wikidata_id, d.imdb_id || ext.imdb_id).catch(() => null)])
+        .then(([wiki, musik]) => { if (st.tdata?.nyckel === nyckel) { st.tdata.wiki = wiki; st.tdata.musik = musik; } });
+      const hann = await Promise.race([extra.then(() => true), new Promise(r => setTimeout(() => r(false), 1500))]);
+      if (location.hash !== hash) return;
+      if (!hann) extra.then(() => { if (location.hash === hash && st.tdata?.nyckel === nyckel) { const el = $('titel-extra'); if (el) el.innerHTML = kortKnappar(titelItem(), false); } });
+    }
+    renderTitel();
+  }
+  function titelItem() {
+    const {media, id, d, musik, wiki} = st.tdata;
+    const imdb = d.imdb_id || d.external_ids?.imdb_id;
+    const titel = d.title || d.name || '', original = d.original_title || d.original_name || '';
+    return {id: `titel:${media}:${id}`, titel, original: original !== titel ? original : '', lank: imdb ? `https://www.imdb.com/title/${imdb}/` : `https://www.themoviedb.org/${media}/${id}`,
+      bakgrund: d.backdrop_path || '', affisch: d.poster_path || '', oversikt: d.overview || '', trailer: valjTrailer(d.videos?.results), datum: d.release_date || d.first_air_date || '',
+      media: media === 'tv' ? 'serie' : 'film', status: STATUS_SV[d.status] || '', betyg: d.vote_average, roster: d.vote_count, musik, wiki};
+  }
+  function renderTitel() {
+    const {media, d, allaRoller} = st.tdata;
+    const it = titelItem();
+    const cr = (media === 'tv' ? d.aggregate_credits : d.credits) || {};
+    const pers = c => ({id: c.id, namn: c.name, bild: c.profile_path || ''});
+    const jobb = (...namn) => { const sett = new Set(); return (cr.crew || []).filter(c => (c.job ? namn.includes(c.job) : (c.jobs || []).some(j => namn.includes(j.job))) && !sett.has(c.id) && sett.add(c.id)).map(pers); };
+    const regi = jobb('Director'), manus = jobb('Screenplay', 'Writer', 'Novel', 'Story'), musik = jobb('Original Music Composer', 'Music'), foto = jobb('Director of Photography');
+    const skapare = (d.created_by || []).map(pers);
+    const team = `<dl class="team">${teamRad('Regi', regi, {antal: 3}) + teamRad('Skapad av', skapare, {antal: 3}) + teamRad('Manus', manus, {antal: 3})}</dl>`;
+    const meta = [it.media, (it.datum || '').slice(0, 4), (d.genres || []).slice(0, 2).map(g => g.name.toLowerCase()).join(', '), langd(d.runtime)].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(' · ')
+      + (betyg(it.betyg, it.roster) ? ' · ' + betyg(it.betyg, it.roster) : '');
+    const extra = `<div id="titel-extra">${kortKnappar(it, false)}</div>`;
+    const etikett = media === 'tv' ? 'Serie' : 'Film';
+    let html = it.bakgrund
+      ? filmHero(it, {nyckel: 'titelsida:' + st.tdata.nyckel, etikett, meta, team, trivia: extra})
+      : `<article class="hero affischlage">${affisch(it)}<div class="hero-text">${kicker(false, etikett)}<h2>${titelRubrik(it)}</h2><p class="meta">${meta}</p>
+          ${it.oversikt ? `<p class="oversikt">${esc(it.oversikt)}</p>` : ''}${team}<div class="kort-knappar" style="margin-top:16px">${attseKnapp(it, 'liten')}<a class="ut-knapp" href="${esc(it.lank)}" target="_blank" rel="noopener">Mer info${sajtNamn(it.lank) ? ' på ' + sajtNamn(it.lank) : ''}${UT}</a></div>${extra}</div></article>`;
+    // Fakta
+    const se = media === 'movie' ? svenskPremiar(d) : null;
+    const fakta = [
+      ['Originaltitel', it.original],
+      ['Längd', media === 'movie' ? langd(d.runtime) : (d.episode_run_time?.[0] ? `ca ${langd(d.episode_run_time[0])} per avsnitt` : '')],
+      ['Premiär i Sverige', se ? `${langdatum(se.datum)}${se.satt === 'digitalt' ? ', digitalt' : ''}` : ''],
+      [media === 'tv' ? 'Första avsnittet' : 'Premiär', langdatum(it.datum)],
+      ['Säsonger', media === 'tv' && d.number_of_seasons ? `${plural(d.number_of_seasons, 'säsong', 'säsonger')}, ${plural(d.number_of_episodes || 0, 'avsnitt', 'avsnitt')}` : ''],
+      ['Kanal', (d.networks || []).slice(0, 2).map(n => n.name).join(', ')],
+      ['Genre', (d.genres || []).map(g => g.name.toLowerCase()).join(', ')],
+      ['Betyg', d.vote_count >= 25 ? `${d.vote_average.toFixed(1).replace('.', ',')} av 10, ${d.vote_count.toLocaleString('sv-SE')} röster` : ''],
+      ['Status', it.status && it.status !== 'släppt' ? it.status : ''],
+      ['Musik', musik.slice(0, 2).map(p => p.namn).join(', ')],
+      ['Foto', foto.slice(0, 2).map(p => p.namn).join(', ')],
+    ].filter(([, v]) => v);
+    if (fakta.length) html += `<div class="sektion"><p class="sekt-rubrik etikett">Fakta</p><dl class="tfakta">${fakta.map(([k, v]) => `<div><dt class="etikett">${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>`;
+    // Rollistan med följ-knappar, de första tolv och resten på begäran
+    const roller = (cr.cast || []).map(c => ({...pers(c), roll: c.character || c.roles?.[0]?.character || ''}));
+    if (roller.length) {
+      const visa = allaRoller ? roller : roller.slice(0, 12);
+      html += `<div class="sektion"><p class="sekt-rubrik etikett">Rollista</p><div class="trollista">${visa.map(c => personRad({id: c.id, namn: c.namn, bild: c.bild}, c.roll ? 'som ' + c.roll : 'skådespelare')).join('')}</div>
+        ${roller.length > visa.length ? `<button class="lank tfler" type="button" data-fler-roller>Visa alla ${roller.length}</button>` : ''}</div>`;
+    }
+    $('titel').innerHTML = html;
+    styrTrailers();
   }
 
   function rita() {
@@ -1910,16 +2076,20 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     $('flode-filmer').hidden = nyhetsdel;
     $('u-nyheter').toggleAttribute('aria-current', nyhetsdel); if (nyhetsdel) $('u-nyheter').setAttribute('aria-current', 'page');
     $('u-filmer').toggleAttribute('aria-current', !nyhetsdel); if (!nyhetsdel) $('u-filmer').setAttribute('aria-current', 'page');
-    const pm = vy.match(/^person-(\d+)$/);
+    const pm = vy.match(/^person-(\d+)$/), tm = vy.match(/^(film|serie)-(\d+)$/);
     if (pm) vy = 'person';
+    else if (tm) vy = 'titel';
     else if (!VYER.includes(vy)) vy = 'nytt';
     for (const v of VYER) {
       $('v-' + v).hidden = v !== vy;
       if (v === vy) $('f-' + v).setAttribute('aria-current', 'page'); else $('f-' + v).removeAttribute('aria-current');
     }
     $('v-person').hidden = vy !== 'person';
+    $('v-titel').hidden = vy !== 'titel';
+    if (!tm) $('titel').innerHTML = '';  // en trailer på filmsidan ska inte fortsätta i bakgrunden
     styrTrailers();
     if (pm) ritaPerson(pm[1]);
+    if (tm) ritaTitel(tm[1] === 'serie' ? 'tv' : 'movie', tm[2]);
     document.body.dataset.vy = vy;
     sokfalt.forEach(s => { s.stang(); s.querySelector('input').value = ''; });
     window.scrollTo(0, 0);
@@ -2144,7 +2314,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const fragor = new WeakMap();
   document.addEventListener('click', e => {
     if (e.detail === 0) stangOvriga(traffadeSok(e));
-    const t = e.target.closest('[data-folj],[data-person],[data-hperson],[data-histtyp],[data-kom],[data-fler],[data-allanyheter],[data-oppna-inst],[data-stang-inst],[data-fokus-sok],[data-visa-foljer],[data-personid],[data-histperson],[data-tillbaka],[data-trivia],[data-attse],[data-sett],[data-ptyp],[data-helbio],[data-stor],[data-spela],[data-ljud],[data-stang-spelare],[data-oppna-profiler],[data-valj-profil],[data-ny-profil],[data-har-inbjudan],[data-stang-profiler],[data-byt-bild],[data-ta-bort-bild],[data-egen-kod],[data-kopiera-kod],[data-dela-kod],[data-ta-bort-inbjudan],[data-byt-logga],[data-aterstall-logga],[data-aterstall-texter],[data-pin-satt],[data-pin-bort],[data-pin-bort-for],[data-ta-bort-profil],[data-pin-avbryt],[data-oppna-om],[data-nperson],[data-nyhetfler]');
+    const t = e.target.closest('[data-folj],[data-person],[data-hperson],[data-histtyp],[data-kom],[data-fler],[data-allanyheter],[data-oppna-inst],[data-stang-inst],[data-fokus-sok],[data-visa-foljer],[data-personid],[data-histperson],[data-tillbaka],[data-trivia],[data-attse],[data-sett],[data-ptyp],[data-helbio],[data-stor],[data-spela],[data-ljud],[data-stang-spelare],[data-oppna-profiler],[data-valj-profil],[data-ny-profil],[data-har-inbjudan],[data-stang-profiler],[data-byt-bild],[data-ta-bort-bild],[data-egen-kod],[data-kopiera-kod],[data-dela-kod],[data-ta-bort-inbjudan],[data-byt-logga],[data-aterstall-logga],[data-aterstall-texter],[data-pin-satt],[data-pin-bort],[data-pin-bort-for],[data-ta-bort-profil],[data-pin-avbryt],[data-oppna-om],[data-nperson],[data-nyhetfler],[data-fler-roller]');
     if (!t) return;
     const d = t.dataset;
     if ('folj' in d) {
@@ -2164,6 +2334,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     else if ('trivia' in d) { visaTrivia(t); }
     else if ('attse' in d) { vaxlaAttSe(d.attse, !harAttSe(d.attse)); }
     else if ('sett' in d) { vaxlaAttSe(d.sett, false); }
+    else if ('flerRoller' in d) { st.tdata.allaRoller = true; renderTitel(); }
     else if ('tillbaka' in d) { if (history.length > 1) history.back(); else location.hash = 'nytt'; }
     else if ('ptyp' in d) { st.pdata.typ = d.ptyp; renderPerson(); }
     else if ('helbio' in d) { st.pdata.heltBio = true; renderPerson(); }
