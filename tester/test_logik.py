@@ -104,6 +104,8 @@ NYHETS_RSS = """<?xml version="1.0"?><rss><channel>
 <pubDate>{d}</pubDate><source>Deadline</source></item>
 <item><title>Testa Skådis shares a photo - Facebook</title><link>https://ex.com/f</link><guid>f</guid>
 <pubDate>{d}</pubDate><source url="https://www.facebook.com">Facebook</source></item>
+<item><title>Testa Skådis spotted at the mall - Gossip Daily</title><link>https://ex.com/g</link><guid>g</guid>
+<pubDate>{d}</pubDate><source url="https://gossipdaily.example">Gossip Daily</source></item>
 <item><title>Something unrelated - Blog</title><link>https://ex.com/c</link><guid>c</guid>
 <pubDate>{d}</pubDate><source>Blog</source></item>
 </channel></rss>""".format(d=idag.strftime("%a, %d %b %Y %H:%M:%S GMT"))
@@ -149,7 +151,10 @@ assert [f["titel"] for f in stor] == ["Storfilm 0", "Storfilm 1", "Storfilm 3", 
 assert stor[0]["trailer"].startswith("trailer"), stor[0].get("trailer")
 assert stor[0]["rank"] == 1 and stor[0]["datum"] == svensk and stor[0]["svensk_premiar"], stor[0]
 assert [x["namn"] for x in stor[0]["team"]["regi"]] == ["Testa Regissör"]
-assert sum(1 for typ, _ in typer if typ == "nyhet") == 2, "två relevanta nyheter, en irrelevant bortfiltrerad"
+assert sum(1 for typ, _ in typer if typ == "nyhet") == 2, "två relevanta nyheter, en irrelevant och en från en skvallersajt bortfiltrerade"
+assert not any("mall" in t for _, t in typer), "bara betrodda källor"
+assert z.betrodd_kalla("SVT Nyheter", "svt.se") and z.betrodd_kalla("Svenska Filminstitutet", "www.filminstitutet.se")
+assert z.betrodd_kalla("Deadline", "") and not z.betrodd_kalla("Deadline News Today", "deadlinenews.example") and not z.betrodd_kalla("Yahoo", "yahoo.com")
 assert notiser == [], "inga notiser vid första körningen"
 # Utforska: tre rader utan dubletter, oberoende av följlistan
 rader = {r["id"]: r for r in f1["utforska"]["rader"]}

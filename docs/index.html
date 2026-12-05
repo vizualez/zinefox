@@ -1429,9 +1429,19 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const nyhetRad = p => `<li class="nrad"><a href="${esc(nyhetLank(p))}" target="_blank" rel="noopener"><span>${nyhetKalla(p)}<span class="nrubrik">${esc(p.titel)}</span></span><span class="ntumme">${nyhetBild(p, false)}</span></a></li>`;
   const nyhetHarBild = p => !!(p.bild_tmdb || p.bild);
 
+  // Samma lista som roboten: branschtidningarna och SVT och Svenska Filminstitutet
+  const BETRODDA_KALLOR = {'deadline.com': ['deadline'], 'variety.com': ['variety'], 'hollywoodreporter.com': ['the hollywood reporter', 'hollywood reporter'],
+    'indiewire.com': ['indiewire'], 'screendaily.com': ['screen daily', 'screendaily', 'screen international'], 'svt.se': ['svt', 'svt nyheter', 'svt.se'],
+    'filminstitutet.se': ['svenska filminstitutet', 'filminstitutet', 'swedish film institute']};
+  function betroddKalla(kalla, doman) {
+    const d = String(doman || '').toLowerCase().replace(/^www\./, '');
+    if (d && Object.keys(BETRODDA_KALLOR).some(b => d === b || d.endsWith('.' + b))) return true;
+    const namn = String(kalla || '').trim().toLowerCase();
+    return Object.values(BETRODDA_KALLOR).some(alias => alias.includes(namn));
+  }
   function ritaNyheter() {
-    // Facebook tas aldrig med. Roboten filtrerar redan, det här döljer äldre poster tills den har kört.
-    const alla = poster().filter(p => p.typ === 'nyhet' && !/facebook/i.test(p.kalla || '')).sort((a, b) => b.tid.localeCompare(a.tid));
+    // Bara betrodda källor. Roboten filtrerar redan, det här döljer äldre poster tills den har kört.
+    const alla = poster().filter(p => p.typ === 'nyhet' && betroddKalla(p.kalla, p.doman)).sort((a, b) => b.tid.localeCompare(a.tid));
     const nyaNyheter = alla.filter(p => st.nya.has(p.id)).length;
     $('nyheter-antal').textContent = nyaNyheter || '';
     $('nyheter-antal').hidden = !nyaNyheter;

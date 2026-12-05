@@ -662,16 +662,43 @@ def namn_i_rubrik(rubrik, namn):
 # Källor som aldrig tas med i nyheterna, jämförs med källans namn och adress
 BLOCKERADE_KALLOR = ("facebook", "fb.com")
 
+# Nyheterna kommer bara från seriösa källor: de stora branschtidningarna och SVT och Svenska Filminstitutet.
+# Allt annat, som skvallersajter och sajter som samlar ihop andras texter, hoppas över.
+BETRODDA_KALLOR = {
+    "deadline.com": ("deadline",),
+    "variety.com": ("variety",),
+    "hollywoodreporter.com": ("the hollywood reporter", "hollywood reporter"),
+    "indiewire.com": ("indiewire",),
+    "screendaily.com": ("screen daily", "screendaily", "screen international"),
+    "svt.se": ("svt", "svt nyheter", "svt.se"),
+    "filminstitutet.se": ("svenska filminstitutet", "filminstitutet", "swedish film institute"),
+}
+KALLVERSION = 2  # höjs när källorna ändras, så hämtas nyheterna om direkt
+
 
 def blockerad_kalla(kalla, adress=""):
     text = f"{kalla} {adress}".lower()
     return any(b in text for b in BLOCKERADE_KALLOR)
 
 
+def betrodd_kalla(kalla, doman=""):
+    """Sant om nyheten kommer från en av de betrodda källorna, enligt sajtens adress eller källans namn hos Google Nyheter."""
+    d = (doman or "").lower()
+    if d.startswith("www."):
+        d = d[4:]
+    if d and any(d == b or d.endswith("." + b) for b in BETRODDA_KALLOR):
+        return True
+    namn = (kalla or "").strip().lower()
+    return any(namn in alias for alias in BETRODDA_KALLOR.values())
+
+
 def hamta_nyheter(namn):
     ut, sedda = [], set()
-    for hl, gl, ceid in NYHETSKALLOR:
-        q = urllib.parse.quote(f'"{namn}" when:{NYHETER_DAGAR}d')
+    sokningar = [(f'"{namn}" when:{NYHETER_DAGAR}d', hl, gl, ceid) for hl, gl, ceid in NYHETSKALLOR]
+    # SVT och Filminstitutet syns sällan i den vanliga sökningen, så de får en egen
+    sokningar.append((f'"{namn}" (site:svt.se OR site:filminstitutet.se) when:{NYHETER_DAGAR}d', "sv", "SE", "SE:sv"))
+    for fraga, hl, gl, ceid in sokningar:
+        q = urllib.parse.quote(fraga)
         url = f"https://news.google.com/rss/search?q={q}&hl={hl}&gl={gl}&ceid={ceid}"
         try:
             rot = ET.fromstring(hamta_text(url))
@@ -683,7 +710,8 @@ def hamta_nyheter(namn):
             lank = (item.findtext("link") or "").strip()
             kalla = (item.findtext("source") or "").strip()
             kalla_el = item.find("source")
-            if blockerad_kalla(kalla, kalla_el.get("url", "") if kalla_el is not None else ""):
+            kalla_url = kalla_el.get("url", "") if kalla_el is not None else ""
+            if blockerad_kalla(kalla, kalla_url) or not betrodd_kalla(kalla, doman_ur(kalla_url)):
                 continue
             if kalla and rubrik.endswith(" - " + kalla):
                 rubrik = rubrik[: -len(kalla) - 3].strip()
@@ -699,7 +727,7 @@ def hamta_nyheter(namn):
                 tid = iso(parsedate_to_datetime(item.findtext("pubDate") or ""))
             except (TypeError, ValueError):
                 tid = iso(nu())
-            vikt = (2 if namn.lower() in rubrik.lower() else 0) + (1 if kalla.lower() in KANDA_KALLOR else 0)
+            vikt = (2 if namn.lower() in rubrik.lower() else 0) + 1
             doman = doman_ur(kalla_el.get("url", "") if kalla_el is not None else "")
             ut.append({"guid": (item.findtext("guid") or lank).strip(), "nyckel": nyckel,
                        "rubrik": rubrik, "lank": lank, "kalla": kalla, "doman": doman, "tid": tid, "vikt": vikt})
@@ -866,7 +894,7 @@ def ar_kommande_post(post, idag):
 
 def nyheter_dags(p, nu_dt):
     senast = p.get("nyheter_hamtade")
-    if not senast:
+    if not senast or p.get("kallversion") != KALLVERSION:
         return True
     try:
         d = datetime.strptime(senast, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
@@ -1146,7 +1174,8 @@ def bevaka():
                     post["roller"] = t["roller"][:4] or post.get("roller", [])
                     post["betyg"], post["roster"] = t.get("betyg", 0), t.get("roster", 0)  # publikbetyget på TMDB
         bort += [x["id"] for x in poster if x.get("person") == imdb and x.get("typ") == "nyhet"
-                 and (not namn_i_rubrik(x.get("titel", ""), namn) or blockerad_kalla(x.get("kalla", "")))]
+                 and (not namn_i_rubrik(x.get("titel", ""), namn) or blockerad_kalla(x.get("kalla", ""))
+                      or not betrodd_kalla(x.get("kalla", ""), x.get("doman", "")))]
         if bort and (titlar or all(b.startswith("n:") for b in bort)):
             poster[:] = [x for x in poster if x["id"] not in bort]
             post_id.difference_update(bort)
@@ -1185,6 +1214,7 @@ def bevaka():
             bildbudget = bildsatt_nyheter(poster, imdb, namn, kandidater, bildbudget)
             continue
         p["nyheter_hamtade"] = tidpunkt
+        p["kallversion"] = KALLVERSION
         kanda_nyheter = p.get("nyheter") or []
         sedda = set(kanda_nyheter)
         nya_nyheter = [n for n in hamta_nyheter(namn) if n["guid"] not in sedda and n["nyckel"] not in sedda]

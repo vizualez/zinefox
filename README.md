@@ -7,7 +7,7 @@ Följ skådespelare, regissörer och andra filmarbetare. Zinefox kollar var fjä
 - Du följer personer med länken till deras IMDb-sida.
 - Roboten körs gratis på GitHub Actions. Den slår upp personerna på TMDB (The Movie Database), som har ett öppet API och kopplar varje person till sitt IMDb-id.
 - Vill du ha pushnotiser när en ny titel dyker upp kan du slå på det via appen ntfy. Utan den skickas inga notiser alls.
-- Nyheter hämtas från Google Nyheter och visas i flödet.
+- Nyheter hämtas via Google Nyheter, men bara från seriösa källor: Deadline, Variety, The Hollywood Reporter, IndieWire, Screen Daily, SVT och Svenska Filminstitutet. Allt annat, som skvallersajter och sajter som samlar ihop andras texter, hoppas över.
 - Flödessidan ligger på GitHub Pages: `https://DITT-ANVÄNDARNAMN.github.io/zinefox/`
 
 Sidan har fyra flikar:
