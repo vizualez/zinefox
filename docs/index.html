@@ -469,9 +469,10 @@ span.ring{cursor:default}
 .tfakta dd{margin:0;font-size:15px;line-height:1.4}
 .trollista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:2px 24px;margin:0 -8px}
 .tfler{margin-top:10px}
-.stitel-lank{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 4px;padding:11px 14px;border-radius:12px;background:var(--yta);border:1px solid var(--fin);color:var(--ink);font-weight:700;font-size:14.5px;text-decoration:none}
-.stitel-lank:hover{border-color:var(--mut)}
-.stitel-lank svg{width:16px;height:16px;flex:none}
+/* I sökningen: en tydlig knapp till filmsidan, lika bred som raden ovanför (sfolk är indragen 32px) */
+.stitel-lank{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;margin:8px 0 10px -32px;padding:0 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;text-decoration:none;transition:opacity .2s}
+.stitel-lank:hover{opacity:.88}
+.stitel-lank svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .phuvud{display:grid;grid-template-columns:112px minmax(0,1fr);gap:24px;align-items:center;margin:10px 0 6px}
 .phuvud .ring{width:112px;height:112px;margin:0}
 .phuvud h1{margin:0;font-size:clamp(28px,5.5vw,42px);line-height:1.08;font-weight:800;letter-spacing:-.03em;text-wrap:balance}
@@ -1234,7 +1235,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       rad.setAttribute('aria-expanded', String(!oppen)); box.hidden = oppen;
       if (oppen || box.dataset.klar) return;
       const [media, id] = nyckel.split(':');
-      const tillSidan = `<a class="stitel-lank" href="#${media === 'tv' ? 'serie' : 'film'}-${esc(id)}">Visa ${media === 'tv' ? 'serien' : 'filmen'}${PIL}</a>`;
+      const tillSidan = `<a class="stitel-lank" href="#${media === 'tv' ? 'serie' : 'film'}-${esc(id)}">Visa ${media === 'tv' ? 'serien' : 'filmen'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>`;
       box.innerHTML = tillSidan + `<p class="stom">Hämtar…</p>`;
       try {
         const d = await tmdb(`/${media}/${id}`, {append_to_response: media === 'tv' ? 'aggregate_credits' : 'credits'});
