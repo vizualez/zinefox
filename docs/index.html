@@ -211,6 +211,8 @@ a.affisch:hover{transform:translateY(-2px)}
 .film-bild{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .film-video{position:absolute;inset:0;pointer-events:none}
 .film-video iframe{position:absolute;top:50%;left:50%;width:100%;height:auto;aspect-ratio:16/9;border:0;transform:translate(-50%,-50%) scale(1.25);opacity:0;transition:opacity .5s ease}
+/* I mobilen är YouTubes titelrad och logga större i förhållande till bilden, så där zoomas trailern in lite mer */
+@media (pointer:coarse){.film:not(.spelare) .film-video iframe{transform:translate(-50%,-50%) scale(1.42)}}
 /* Tonar in långsamt, men ut snabbt, så att YouTubes egen grafik aldrig hinner synas */
 .film.spelar .film-video iframe{opacity:1;transition:opacity 1.2s ease}
 .film-skugga{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.8) 0%,rgba(0,0,0,.35) 40%,transparent 68%),linear-gradient(to right,rgba(0,0,0,.5) 0%,transparent 58%);transition:opacity .4s}
@@ -1533,7 +1535,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const q = new URLSearchParams({autoplay: 1, mute: tyst ? 1 : 0, controls: kontroller ? 1 : 0, playsinline: 1, rel: 0, iv_load_policy: 3,
       disablekb: kontroller ? 0 : 1, modestbranding: 1, fs: kontroller ? 1 : 0, enablejsapi: 1, origin: location.origin});
     // Tysta trailers bakom titeln visas utan undertexter. Spelaren med ljud och kontroller låter dem vara som man själv valt.
-    if (!kontroller) { q.set('loop', 1); q.set('playlist', key); q.set('cc_load_policy', 0); q.set('cc_lang_pref', 'xx'); }
+    if (!kontroller) { q.set('cc_load_policy', 0); q.set('cc_lang_pref', 'xx'); }
     el._tid = el._langd = el._lage = undefined;  // ny spelare, nytt läge
     if (!kontroller) el.classList.remove('spelar');
     const f = document.createElement('iframe');
@@ -1596,21 +1598,25 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if (typeof info.duration === 'number' && info.duration > 0) el._langd = info.duration;
     if (lage !== undefined && lage !== el._lage) {
       el._lage = lage;
-      if (lage === 1) { el._spelarSedan = Date.now(); setTimeout(() => visaBakgrund(el), 3100); }
+      if (lage === 1) { el._spelarSedan = Date.now(); setTimeout(() => visaBakgrund(el), (PEKSKARM ? 5 : 2.8) * 1000 + 300); }
     }
     if (lage === 1) utanText(el);
+    // Slut: börja om från början utan YouTubes slutskärm. Ersätter spellistan som gav extra knappar i mobilen.
+    if (lage === 0 && !el.classList.contains('spelare')) { yt(el, 'seekTo', [0, true]); yt(el, 'playVideo'); }
     if (el.classList.contains('spelare')) { if (lage === 1) el.classList.add('spelar'); }
     else visaBakgrund(el);
     if (d.event === 'onError') { el.classList.remove('spelar'); el.querySelector('.film-video').innerHTML = ''; delete el.dataset.startad; el.dataset.fel = '1'; }
   });
   // En tyst trailer bakom titeln syns bara när den spelar ordentligt: inte de första sekunderna när YouTube visar titel och logga,
   // inte när den laddar eller står still och inte sista sekunden innan den börjar om. Då syns scenbilden i stället.
+  const PEKSKARM = matchMedia('(pointer: coarse)').matches;
   function visaBakgrund(el) {
     if (el.classList.contains('spelare')) return;
     const spelar = el._lage === 1, t = el._tid, langd = el._langd;
+    const start = PEKSKARM ? 5 : 2.8;
     const visa = typeof t === 'number'
-      ? spelar && t >= 2.8 && (!langd || langd - t > 1.4)
-      : spelar && Date.now() - (el._spelarSedan || Date.now()) >= 3000;
+      ? spelar && t >= start && (!langd || langd - t > 1.4)
+      : spelar && Date.now() - (el._spelarSedan || Date.now()) >= start * 1000 + 200;
     el.classList.toggle('spelar', Boolean(visa));
   }
   function spelaTrailer(el) {
