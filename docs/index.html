@@ -496,7 +496,7 @@ body.utloggad>header,body.utloggad>main{display:none}
 body.laddar-text .grind-ruta{opacity:0}
 .grind-logga{display:flex;align-items:center;gap:10px;min-height:44px;font-size:13px;font-weight:800;letter-spacing:.28em}
 .grind-logga svg{width:30px;height:30px}
-.grind-logga .egen-logga{height:84px;max-width:340px}
+.grind-logga .egen-logga{height:100px;max-width:340px}
 .grind-innehall{margin:max(40px,10vh) 0 0;padding-bottom:48px}
 .grind h1{margin:0;font-size:clamp(36px,8vw,64px);line-height:1.02;font-weight:800;letter-spacing:-.035em;text-wrap:balance}
 .grind-text{margin:20px 0 0;font-size:17px;line-height:1.6;color:var(--mut);max-width:52ch}
@@ -564,12 +564,14 @@ body.laddar-text .grind-ruta{opacity:0}
 @media (min-width:760px){.galleri{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:44px 28px}}
 
 /* loggan, egen eller standard */
-.egen-logga{display:block;height:48px;width:auto;max-width:240px;object-fit:contain}
-@media (min-width:760px){.topp .egen-logga{height:54px}}
+.egen-logga{display:block;height:60px;width:auto;max-width:240px;object-fit:contain}
+/* Loggan har luft runt sig i bilden. I toppen dras den in så att räven linjerar med innehållet under */
+.topp .std-logga{margin-left:-7px}
+@media (min-width:760px){.topp .egen-logga{height:64px}.topp .std-logga{margin-left:-8px}}
 .valj-logga{display:flex;justify-content:center;align-items:center;gap:10px;font-size:13px;font-weight:800;letter-spacing:.28em}
 .valj-logga svg{width:34px;height:34px}
-.valj-logga .egen-logga{height:100px;max-width:min(400px,86vw)}
-.valj-logga{margin-bottom:34px}
+.valj-logga .egen-logga{height:120px;max-width:min(400px,86vw)}
+.valj-logga{margin-bottom:18px}
 
 /* inställningar: profil, tema, inbjudningar, utseende */
 .ruta h3{margin:0 0 6px;font-size:17px;font-weight:800}
@@ -636,7 +638,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
 <header class="topp">
   <div class="sida rad1">
     <a class="logga" href="#nytt" aria-label="Zinefox, till För dig" data-logga>
-      <img class="egen-logga std-logga" src="logga.svg?v=3" width="1955" height="615" alt="">
+      <img class="egen-logga std-logga" src="logga.svg?v=4" width="2440" height="824" alt="">
     </a>
     <nav class="flikar" aria-label="Vyer">
       <a href="#nytt" id="f-nytt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.1 5.4L19.5 10l-5.4 2.1L12 17.5l-2.1-5.4L4.5 10l5.4-1.6z"/><path d="M18.5 16.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>För dig<span class="prick" id="prick" hidden></span></a>
