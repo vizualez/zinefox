@@ -509,6 +509,10 @@ body.laddar-text .grind-ruta{opacity:0}
 .tidig{justify-self:start;margin-bottom:4px;padding:5px 11px;border-radius:999px;border:1px solid var(--fin);color:var(--ink);font-size:10.5px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
 [data-text]{white-space:pre-line}
 
+/* knappar och länkar som lämnar Zinefox säger vart de leder och har en pil */
+.ut-ikon{display:inline-block;width:.78em;height:.78em;margin-left:.3em;vertical-align:-.02em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+.knapp .ut-ikon{width:13px;height:13px;margin-left:7px;opacity:.9}
+
 /* loggan, egen eller standard */
 .egen-logga{display:block;height:26px;width:auto;max-width:200px;object-fit:contain}
 .valj-logga{display:flex;justify-content:center;align-items:center;gap:10px;font-size:13px;font-weight:800;letter-spacing:.28em}
@@ -698,7 +702,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
         <label for="inst-gh">GitHub-nyckel</label>
         <input id="inst-gh" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
         <p class="hint">Gör att du följer och slutar följa med ett tryck. Behövs också för inbjudningar, profilbilder och utseende.</p>
-        <a class="knapp ljus" id="skapa-gh" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="margin-top:12px;min-height:44px;font-size:14px">Skapa GitHub-nyckeln</a>
+        <a class="knapp ljus" id="skapa-gh" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="margin-top:12px;min-height:44px;font-size:14px">Skapa GitHub-nyckeln på GitHub<svg class="ut-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
     <ol>
       <li>Tryck på knappen. Namn, giltighetstid och behörighet är redan ifyllda.</li>
       <li>Under Repository access väljer du Only select repositories och sedan zinefox.</li>
@@ -1079,6 +1083,9 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const init = !p.namn || NM.test(p.namn) || p.namn.startsWith('tmdb:') ? '?' : p.namn.split(' ').map(x => x[0]).join('').slice(0, 2);
     return `<span class="port tom">${esc(init)}</span>`;
   }
+  // Knappar ut från Zinefox säger vilken sajt de leder till och har en pil
+  const UT = '<svg class="ut-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>';
+  const sajtNamn = url => /imdb\.com/.test(url) ? 'IMDb' : /themoviedb\.org/.test(url) ? 'TMDB' : '';
   const TONER = ['#2e3338', '#3a3746', '#36443b', '#4a3933', '#2c3b48', '#44374a', '#474232', '#33454a'];
   const ton = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return TONER[h % TONER.length]; };
   function affisch(p, storlek = 'w342') {
@@ -1182,7 +1189,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const LJUD_PA = `<svg viewBox="0 0 24 24" aria-hidden="true">${HOGTALARE}<path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`;
   const KRYSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
   function filmHero(it, o) {
-    const knappar = `<div class="film-knappar">${it.trailer ? `<button class="knapp vit" type="button" data-spela>${PLAY}Spela trailer</button>` : ''}<a class="knapp glas" href="${esc(it.lank)}" target="_blank" rel="noopener">Mer info</a></div>`;
+    const knappar = `<div class="film-knappar">${it.trailer ? `<button class="knapp vit" type="button" data-spela>${PLAY}Spela trailer</button>` : ''}<a class="knapp glas" href="${esc(it.lank)}" target="_blank" rel="noopener">Mer info${sajtNamn(it.lank) ? ' på ' + sajtNamn(it.lank) : ''}${UT}</a></div>`;
     const over = it.oversikt ? `<p class="oversikt">${esc(it.oversikt)}</p>` : '';
     return `<article class="hero film" data-nyckel="${esc(o.nyckel)}"${it.trailer ? ` data-trailer="${esc(it.trailer)}"` : ''}>
       <div class="film-media">
@@ -1374,7 +1381,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
         <div class="lankar">
           ${p.tmdb ? `<button class="lank" type="button" data-personid="${esc(p.tmdb)}">Filmografi</button>` : ''}
           ${p.vantar ? '' : `<button class="lank" type="button" data-histperson="${esc(p.imdb)}">Nyheter</button>`}
-          ${lank ? `<a class="lank dampad" href="${esc(lank)}" target="_blank" rel="noopener">${p.imdb_id ? 'IMDb' : 'TMDB'}</a>` : ''}
+          ${lank ? `<a class="lank dampad" href="${esc(lank)}" target="_blank" rel="noopener">${p.imdb_id ? 'IMDb' : 'TMDB'}${UT}</a>` : ''}
         </div></div></li>`;
     }).join('');
   }
@@ -1522,7 +1529,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       <h1>${esc(d.name)}</h1>
       <p class="rapport">${esc([AVD[d.known_for_department], fodd, plural(filmer, 'film', 'filmer'), plural(serier, 'serie', 'serier')].filter(Boolean).join(' · '))}</p>
       <div class="pknappar">${foljKnapp({id: d.id, namn: d.name, bild: d.profile_path || '', avd: AVD[d.known_for_department] || ''})}
-        ${d.imdb_id ? `<a class="lank dampad" href="https://www.imdb.com/name/${esc(d.imdb_id)}/" target="_blank" rel="noopener">IMDb</a>` : ''}
+        ${d.imdb_id ? `<a class="lank dampad" href="https://www.imdb.com/name/${esc(d.imdb_id)}/" target="_blank" rel="noopener">IMDb${UT}</a>` : ''}
         ${foljd ? `<button class="lank dampad" type="button" data-histperson="${esc(foljd.imdb)}">Nyheter</button>` : ''}</div>
     </div></div>`;
     if (d.biography) html += `<p class="bio${heltBio ? '' : ' kort'}">${esc(d.biography)}</p>${heltBio || d.biography.length < 380 ? '' : '<button class="lank" type="button" data-helbio>Läs mer</button>'}`;
