@@ -117,7 +117,7 @@ body[data-vy=foljer] .rad1{padding-bottom:0}
 .undernav a{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 18px;border-radius:999px;color:var(--mut);font-weight:700;font-size:14.5px;text-decoration:none}
 .undernav a[aria-current=page]{background:var(--bg);color:var(--ink);box-shadow:var(--skugga)}
 .unav-antal{min-width:20px;padding:0 6px;border-radius:999px;background:var(--fin);color:var(--ink);font-size:12px;line-height:20px;text-align:center}
-#flode-nyheter{max-width:880px}
+#flode-nyheter{max-width:1100px}
 /* Nyheter: stora porträtt och rubriker som är lätta att läsa, filter per person */
 .nfilter{display:flex;gap:18px;overflow-x:auto;padding:4px 2px 18px;margin:0 0 6px;scrollbar-width:none}
 .nfilter::-webkit-scrollbar{display:none}
@@ -135,13 +135,44 @@ body[data-vy=foljer] .rad1{padding-bottom:0}
 .nhuvud.stor .ring{width:112px;height:112px}
 .nhuvud.stor .namn{font-size:clamp(28px,4vw,40px);letter-spacing:-.02em}
 .nlista{list-style:none;margin:0;padding:0}
-.nlista li{padding:16px 0}
-.nlista li+li{border-top:1px solid var(--fin)}
-.nrubrik{font-size:19px;font-weight:700;line-height:1.38;color:var(--ink);text-decoration:none;text-wrap:pretty}
-.nrubrik:hover{text-decoration:underline;text-underline-offset:3px}
-.nlista .meta{margin-top:6px;font-size:14.5px}
-.ndag{margin:28px 0 0}
-@media (min-width:960px){.nrubrik{font-size:21px}.nhuvud .ring{width:84px;height:84px}.nhuvud.stor .ring{width:140px;height:140px}.npers{width:96px}.npers .ring{width:84px;height:84px}}
+.nrubrik{display:block;font-size:17px;font-weight:700;line-height:1.36;color:var(--ink);text-wrap:pretty}
+/* källa, tid och ny-märke ovanför rubriken */
+.nkalla{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:0 0 6px;font-size:13px;line-height:1.3;font-weight:600;color:var(--mut)}
+.nkalla .nytt{margin:0}
+.nikon{width:16px;height:16px;border-radius:4px;flex:none;background:var(--yta)}
+/* stort bildkort för den senaste nyheten */
+.nstor{display:block;color:inherit;text-decoration:none}
+.nbild{position:relative;display:block;aspect-ratio:16/9;margin:0 0 14px;border-radius:14px;overflow:hidden;background:var(--yta)}
+.nfoto{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.nstor:hover .nfoto{transform:scale(1.025)}
+.nstor .nrubrik{font-size:21px;line-height:1.3;letter-spacing:-.01em}
+.nstor:hover .nrubrik,.nrad a:hover .nrubrik{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.nbild-titel{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 20px);padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:600;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+/* porträttet som reserv när nyheten saknar bild */
+.nreserv{position:relative;display:block;width:100%;height:100%;overflow:hidden;background:var(--yta)}
+.nreserv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+.nbild .nreserv .suddig{filter:blur(26px) brightness(.5);transform:scale(1.25)}
+.nbild .nreserv .skarp{left:50%;width:auto;transform:translateX(-50%)}
+.ntumme .nreserv .suddig{display:none}
+.nreserv.tom{display:grid;place-items:center;font-size:26px;font-weight:800;letter-spacing:.04em;color:var(--mut)}
+/* rader med liten bild till höger */
+.nrad a{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:16px;align-items:start;padding:16px 0;color:inherit;text-decoration:none}
+.nrad+.nrad{border-top:1px solid var(--fin)}
+.ntumme{display:block;aspect-ratio:3/2;border-radius:10px;overflow:hidden;background:var(--yta)}
+.ninnehall{display:grid;gap:6px}
+.ninnehall .nstor{margin-bottom:4px}
+.nperson-vy{max-width:880px}
+.nperson-vy .nstor{margin:8px 0 10px}
+.ndag{margin:26px 0 0}
+@media (min-width:960px){
+  .nhuvud .ring{width:84px;height:84px}.nhuvud.stor .ring{width:140px;height:140px}.npers{width:96px}.npers .ring{width:84px;height:84px}
+  .nrubrik{font-size:18.5px}
+  .nstor .nrubrik{font-size:25px}
+  .nrad a{grid-template-columns:minmax(0,1fr) 164px;gap:22px}
+  /* i översikten står det stora kortet till vänster och de andra rubrikerna till höger */
+  .ninnehall{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:36px;align-items:start}
+  .ninnehall .nlista .nrad:first-child a{padding-top:0}
+}
 
 /* utvald */
 .hero{border-radius:16px;overflow:hidden;background:var(--yta)}
@@ -1236,6 +1267,42 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
 
   // Nyheterna ligger under en egen flik i Flöde. Alla personer visas med sina senaste rubriker,
   // och ett tryck på en person visar alla deras nyheter dag för dag.
+  // Nyhetsbilder i tre lager: TMDB-bild när rubriken nämner en titel, artikelns delningsbild och porträttet som reserv.
+  // Går en bild inte att ladda prövas nästa, och till sist visas porträttet.
+  const nyhetLank = p => p.artikel || p.lank;
+  const ikonFor = doman => doman ? `<img class="nikon" src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(doman)}&sz=64" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
+  function portrattReserv(vem, stor) {
+    if (!vem.bild) {
+      const init = !vem.namn || NM.test(vem.namn) ? '?' : vem.namn.split(' ').map(x => x[0]).join('').slice(0, 2);
+      return `<span class="nreserv tom">${esc(init)}</span>`;
+    }
+    return `<span class="nreserv">${stor ? `<img class="suddig" src="${BILD}w185${esc(vem.bild)}" alt="" loading="lazy">` : ''}<img class="skarp" src="${BILD}${stor ? 'h632' : 'w185'}${esc(vem.bild)}" alt="" loading="lazy"></span>`;
+  }
+  function nyhetBild(p, stor) {
+    const vem = person(p.person);
+    const kallor = [];
+    if (p.bild_tmdb) kallor.push(`${BILD}${stor ? 'w780' : 'w300'}${p.bild_tmdb}`);
+    if (/^https:\/\//.test(p.bild || '')) kallor.push(p.bild.replace(/\s/g, '%20'));
+    const reserv = portrattReserv(vem, stor);
+    if (!kallor.length) return reserv;
+    const titel = stor && p.bild_tmdb && p.bild_titel ? `<span class="nbild-titel" data-tmdbtitel>${esc(p.bild_titel)}</span>` : '';
+    return `<img class="nfoto" src="${esc(kallor[0])}" data-reserv="${esc(kallor.slice(1).join(' '))}" alt="" loading="lazy" referrerpolicy="no-referrer">${titel}<template>${reserv}</template>`;
+  }
+  function nastaBild(img) {
+    const rest = (img.dataset.reserv || '').split(' ').filter(Boolean);
+    img.parentElement?.querySelector('[data-tmdbtitel]')?.remove();  // titeln hör bara till TMDB-bilden
+    if (rest.length) { img.dataset.reserv = rest.slice(1).join(' '); img.src = rest[0]; return; }
+    const mall = img.parentElement?.querySelector('template');
+    if (mall) img.replaceWith(mall.content.cloneNode(true)); else img.remove();
+  }
+  document.addEventListener('error', e => { if (e.target?.classList?.contains('nfoto')) nastaBild(e.target); }, true);
+  // Pyttesmå bilder är oftast spårningspixlar eller ikoner, inte riktiga nyhetsbilder
+  document.addEventListener('load', e => { const i = e.target; if (i?.classList?.contains('nfoto') && i.naturalWidth && i.naturalWidth < 160) nastaBild(i); }, true);
+  const nyhetKalla = p => `<p class="nkalla">${st.nya.has(p.id) ? '<span class="nytt">Ny</span>' : ''}${ikonFor(p.doman)}${p.kalla ? `<span>${esc(p.kalla)}</span><span aria-hidden="true">·</span>` : ''}<span>${esc(sedan(p.tid))}</span></p>`;
+  const nyhetStor = p => `<a class="nstor" href="${esc(nyhetLank(p))}" target="_blank" rel="noopener"><span class="nbild">${nyhetBild(p, true)}</span>${nyhetKalla(p)}<span class="nrubrik">${esc(p.titel)}</span></a>`;
+  const nyhetRad = p => `<li class="nrad"><a href="${esc(nyhetLank(p))}" target="_blank" rel="noopener"><span>${nyhetKalla(p)}<span class="nrubrik">${esc(p.titel)}</span></span><span class="ntumme">${nyhetBild(p, false)}</span></a></li>`;
+  const nyhetHarBild = p => !!(p.bild_tmdb || p.bild);
+
   function ritaNyheter() {
     // Facebook tas aldrig med. Roboten filtrerar redan, det här döljer äldre poster tills den har kört.
     const alla = poster().filter(p => p.typ === 'nyhet' && !/facebook/i.test(p.kalla || '')).sort((a, b) => b.tid.localeCompare(a.tid));
@@ -1250,8 +1317,6 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       ? `<button class="npers" type="button" data-nperson="" aria-pressed="${!st.nyhetPerson}"><span class="ring"><span class="port tom">ALLA</span></span>Alla</button>` +
         medNyheter.map(p => `<button class="npers" type="button" data-nperson="${esc(p.imdb)}" aria-pressed="${st.nyhetPerson === p.imdb}"><span class="ring">${portratt(p)}</span>${esc(p.namn)}</button>`).join('')
       : '';
-    const rad = p => `<li><a class="nrubrik" href="${esc(p.lank)}" target="_blank" rel="noopener">${esc(p.titel)}</a>
-      <p class="meta">${st.nya.has(p.id) ? '<span class="nytt">Ny</span>' : ''}${p.kalla ? esc(p.kalla) + ' · ' : ''}<span>${esc(sedan(p.tid))}</span></p></li>`;
     const huvud = (nm, antal, stor) => {
       const p = person(nm);
       const namn = p.tmdb ? `<a class="namn" href="#person-${esc(p.tmdb)}">${esc(p.namn)}</a>` : `<span class="namn">${esc(p.namn)}</span>`;
@@ -1261,27 +1326,30 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
 
     if (st.nyhetPerson) {
       const lista = perPerson.get(st.nyhetPerson) || [];
-      let html = `<div class="nblock">${huvud(st.nyhetPerson, lista.length, true)}`;
+      let html = `<div class="nblock nperson-vy">${huvud(st.nyhetPerson, lista.length, true)}`;
       if (!lista.length) html += '<p class="mut">Inga nyheter om den här personen än.</p>';
+      else html += nyhetStor(lista[0]);
       let dag = '';
-      for (const p of lista.slice(0, st.nyhetAntal)) {
+      for (const p of lista.slice(1, st.nyhetAntal)) {
         const r = dagRubrik(p.tid);
         if (r !== dag) { html += `${dag ? '</ul>' : ''}<p class="sekt-rubrik etikett ndag">${esc(r)}</p><ul class="nlista">`; dag = r; }
-        html += rad(p);
+        html += nyhetRad(p);
       }
       if (dag) html += '</ul>';
       if (lista.length > st.nyhetAntal) html += `<div class="mer"><button class="knapp ljus" type="button" data-nyhetfler>Visa fler</button></div>`;
       $('nyhet-lista').innerHTML = html + '</div>';
       return;
     }
-    // Alla: varje person med den viktigaste rubriken först och sedan de senaste
+    // Alla: varje person med den viktigaste rubriken som stort bildkort och sedan de senaste.
+    // En nyhet med bild väger lite tyngre, så att översikten blir mer levande.
     const grupper = [...perPerson.entries()].map(([nm, lista]) => {
       const nyligen = lista.filter(p => dagarSedan(p.tid) <= 14);
-      const topp = [...(nyligen.length ? nyligen : lista)].sort((a, b) => (b.vikt || 0) - (a.vikt || 0) || b.tid.localeCompare(a.tid))[0];
-      return {nm, lista, visa: [topp, ...lista.filter(p => p !== topp)].slice(0, 3), tid: lista[0].tid};
+      const topp = [...(nyligen.length ? nyligen : lista)].sort((a, b) => ((b.vikt || 0) + nyhetHarBild(b)) - ((a.vikt || 0) + nyhetHarBild(a)) || b.tid.localeCompare(a.tid))[0];
+      return {nm, lista, topp, ovriga: lista.filter(p => p !== topp).slice(0, 3), tid: lista[0].tid};
     }).sort((a, b) => b.tid.localeCompare(a.tid));
-    $('nyhet-lista').innerHTML = grupper.map(g => `<article class="nblock">${huvud(g.nm, g.lista.length)}<ul class="nlista">${g.visa.map(rad).join('')}</ul>
-      ${g.lista.length > g.visa.length ? `<button class="lank" type="button" data-nperson="${esc(g.nm)}">Alla ${g.lista.length} rubriker</button>` : ''}</article>`).join('');
+    $('nyhet-lista').innerHTML = grupper.map(g => `<article class="nblock">${huvud(g.nm, g.lista.length)}
+      <div class="ninnehall">${nyhetStor(g.topp)}${g.ovriga.length ? `<div><ul class="nlista">${g.ovriga.map(nyhetRad).join('')}</ul>
+      ${g.lista.length > g.ovriga.length + 1 ? `<button class="lank" type="button" data-nperson="${esc(g.nm)}">Alla ${g.lista.length} rubriker</button>` : ''}</div>` : ''}</div></article>`).join('');
   }
 
   function ritaFoljer() {
