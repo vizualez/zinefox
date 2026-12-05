@@ -198,18 +198,24 @@ a.affisch:hover{transform:translateY(-2px)}
 .affisch img{width:100%;height:100%;object-fit:cover}
 .affisch.tom{display:grid;place-items:center;box-shadow:none;border:1px solid var(--fin);color:var(--mut)}
 .affisch.tom svg{width:26px;height:26px;opacity:.5}
-/* Utan bild: fyra färger tolkade ur titeln flyter mjukt ihop under ett mörkt lager. Ovanpå står räven, Affisch saknas och titeln */
+/* Utan bild: fyra färger ur titeln med skrynkligt papper som struktur ovanpå. Pappret flyttar sig långsamt, så att vecken byter form.
+   Sedan filmkorn och ett mörkt lager.
+   Överst står räven, Affisch saknas och titeln */
 .affisch.typo{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;text-align:center;padding:16% 9% 11%;text-decoration:none;color:#f5f2ec;background:#101010;container-type:inline-size}
-.typo-fond{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit}
+.typo-fond{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit;isolation:isolate}
+.typo-fond b{position:absolute;inset:-25%;z-index:1;background:#808080 url(papper-vitt.jpg) center/cover;mix-blend-mode:overlay;filter:brightness(.62) contrast(2.8);scale:var(--vx,1) var(--vy,1);animation:typo-papper calc(var(--tid,24s) * 1.6) ease-in-out var(--fas,0s) infinite alternate;animation-play-state:paused}
 .typo-fond i{position:absolute;inset:-30%;animation:typo-flyt var(--tid,24s) ease-in-out var(--fas,0s) infinite alternate;animation-play-state:paused}
-.typo-fond i:first-child{background:radial-gradient(closest-side at 30% 32%,var(--f1),transparent),radial-gradient(closest-side at 72% 64%,var(--f2),transparent)}
+.typo-fond i:first-of-type{background:radial-gradient(closest-side at 30% 32%,var(--f1),transparent),radial-gradient(closest-side at 72% 64%,var(--f2),transparent),linear-gradient(135deg,var(--f1),var(--f4))}
 .typo-fond i+i{background:radial-gradient(closest-side at 70% 30%,var(--f3),transparent),radial-gradient(closest-side at 32% 72%,var(--f4),transparent);animation-name:typo-flyt2;animation-duration:calc(var(--tid,24s) * 1.35)}
-.typo-fond::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 95% at 50% 50%,rgba(8,8,8,.42),rgba(8,8,8,.68))}
-/* Färgerna rör sig bara när affischen syns, och inte alls för den som valt bort rörelse */
-.affisch.typo.syns .typo-fond i{animation-play-state:running}
+.typo-fond::before{content:"";position:absolute;inset:-50%;z-index:3;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='k'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23k)'/%3E%3C/svg%3E");opacity:.32;mix-blend-mode:overlay;animation:typo-korn .7s steps(7) infinite;animation-play-state:paused}
+.typo-fond::after{content:"";position:absolute;inset:0;z-index:2;background:radial-gradient(120% 95% at 50% 50%,rgba(8,8,8,.38),rgba(8,8,8,.64))}
+/* Allt rör sig bara när affischen syns, och inte alls för den som valt bort rörelse */
+.affisch.typo.syns .typo-fond b,.affisch.typo.syns .typo-fond i,.affisch.typo.syns .typo-fond::before{animation-play-state:running}
+@keyframes typo-papper{from{transform:translate(-7%,-5%) rotate(-4deg) scale(1.05)}to{transform:translate(6%,7%) rotate(5deg) scale(1.25)}}
 @keyframes typo-flyt{from{transform:translate(-10%,-8%) rotate(-10deg) scale(1)}to{transform:translate(9%,10%) rotate(16deg) scale(1.14)}}
 @keyframes typo-flyt2{from{transform:translate(9%,7%) rotate(12deg) scale(1.1)}to{transform:translate(-8%,-10%) rotate(-14deg) scale(.95)}}
-@media (prefers-reduced-motion:reduce){.typo-fond i{animation:none}}
+@keyframes typo-korn{0%{transform:translate(0,0)}15%{transform:translate(-6%,4%)}30%{transform:translate(5%,-7%)}45%{transform:translate(-3%,8%)}60%{transform:translate(8%,2%)}75%{transform:translate(-8%,-3%)}90%{transform:translate(3%,6%)}}
+@media (prefers-reduced-motion:reduce){.typo-fond b,.typo-fond i,.typo-fond::before{animation:none}}
 .affisch .typo-rav{display:block;flex:none;width:30%;max-width:64px;height:auto;object-fit:contain;margin:auto 0 6cqw}
 .typo-saknas{margin-bottom:.9em;font-size:clamp(7px,5.2cqw,10px);font-weight:700;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
 .typo-titel{font-size:clamp(9px,13cqw,27px);line-height:1.03;padding:.1em 0 .16em;font-weight:800;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:auto}
@@ -1254,7 +1260,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     // utan stämning: en grundton med en närliggande ton och två kontraster, så att det blir färgrikt men sammanhållet
     const toner = stamning ? stamning[1].map(t => (t + tal(25) - 12 + 360) % 360) : [bas, bas + 28 + tal(20), bas + 150 + tal(40), bas + 200 + tal(30)].map(t => t % 360);
     const farg = (t, i) => `hsl(${t} ${62 + tal(22)}% ${i % 2 ? 46 + tal(12) : 54 + tal(12)}%)`;
-    return toner.map((t, i) => `--f${i + 1}:${farg(t, i)}`).join(';') + `;--tid:${20 + tal(10)}s;--fas:-${tal(30)}s`;
+    // pappret vänds åt olika håll per titel, så att vecken inte ligger likadant på två affischer
+    return toner.map((t, i) => `--f${i + 1}:${farg(t, i)}`).join(';') + `;--tid:${20 + tal(10)}s;--fas:-${tal(30)}s;--vx:${tal(2) ? -1 : 1};--vy:${tal(2) ? -1 : 1}`;
   }
   function affisch(p, storlek = 'w342') {
     const a = (klass, inner, extra = '') => `<a class="affisch${klass}" href="${esc(p.lank)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"${extra}>${inner}</a>`;
@@ -1262,8 +1269,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const srcset = storlek === 'w185' ? ` srcset="${BILD}w185${esc(p.affisch)} 185w, ${BILD}w342${esc(p.affisch)} 342w" sizes="(min-width:960px) 136px, 72px"` : '';
     if (p.affisch) return a('', `<img src="${BILD}${storlek}${esc(p.affisch)}"${srcset} alt="" loading="lazy">`);
     if (p.bakgrund) return a('', `<img src="${BILD}w780${esc(p.bakgrund)}" alt="" loading="lazy">`);
-    // Ingen bild än (vanligt för projekt i tidigt skede): titelns färger, räven, titeln och året. Status står redan under affischen
-    return a(' typo', `<span class="typo-fond" aria-hidden="true"><i></i><i></i></span><img class="typo-rav" src="rav.svg?v=1" alt="" loading="lazy"><span class="typo-saknas">Affisch saknas</span><span class="typo-titel">${esc(p.titel)}</span><span class="typo-ar">${esc((p.datum || '').slice(0, 4))}</span>`, ` style="${titelfarger(p.titel)}"`);
+    // Ingen bild än (vanligt för projekt i tidigt skede): papper i titelns färger, räven, titeln och året. Status står redan under affischen
+    return a(' typo', `<span class="typo-fond" aria-hidden="true"><b></b><i></i><i></i></span><img class="typo-rav" src="rav.svg?v=1" alt="" loading="lazy"><span class="typo-saknas">Affisch saknas</span><span class="typo-titel">${esc(p.titel)}</span><span class="typo-ar">${esc((p.datum || '').slice(0, 4))}</span>`, ` style="${titelfarger(p.titel)}"`);
   }
   const namnKnapp = nm => `<button class="namn" type="button" data-person="${esc(nm)}">${esc(person(nm).namn)}</button>`;
   // Personerna man följer står i halvfet stil, så det syns varför titeln finns i flödet
