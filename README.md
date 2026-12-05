@@ -20,7 +20,7 @@ Sökfältet högst upp är navet. Skriv ett namn eller en titel så kommer förs
 
 Tryck på ett namn, i flödet, i sökningen eller under Följer, så öppnas personens sida med porträtt, bakgrund och hela filmografin år för år. Den hämtas direkt från TMDB och fungerar även för personer du inte följer.
 
-De stora blocken i Flöde visas i Netflix-stil: först scenbilden, sedan tonar en tyst trailer från YouTube in bakom titeln. Bara blocket som syns mest spelar, och en trailer laddas först när dess block kommer fram på skärmen. Ljudknappen uppe till höger slår på ljudet. Spela trailer öppnar den som en vanlig spelare med kontroller. Trailern pausas när du byter flik. Den startar inte av sig själv om enheten är inställd på reducerad rörelse eller datasparläge. Titlar utan affisch får en typografisk affisch med titel, status och år.
+De stora blocken i Flöde visas i Netflix-stil: först scenbilden, sedan tonar en tyst trailer från YouTube in bakom titeln. Bara blocket som syns mest spelar. En trailer laddas först när dess block kommer fram på skärmen. Ljudknappen uppe till höger slår på ljudet. Spela trailer öppnar den som en vanlig spelare med kontroller. Trailern pausas när du byter flik. Den startar inte av sig själv om enheten är inställd på reducerad rörelse eller datasparläge. Titlar utan affisch får en typografisk affisch med titel, status och år.
 
 Varje titel visar regi, manus och de största rollerna med sina rollfigurer. Alla namn går att trycka på för personsidan och har en egen liten Följ-knapp (+), som blir en bock när du följer personen. Följer du en skådespelare visas regi och manus först, följer du en regissör visas rollistan först. Titlar som är på gång hämtas om en gång i veckan, så att rollista och handling fylls på när projektet växer.
 
