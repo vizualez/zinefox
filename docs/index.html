@@ -45,7 +45,7 @@ img{display:block}
 .ikon:hover{background:var(--yta);color:var(--ink)}
 .ikon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .topp .sok{grid-area:sok}
-.flikar{position:fixed;z-index:20;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(2,1fr);background:var(--glas);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-top:1px solid var(--fin);padding-bottom:env(safe-area-inset-bottom)}
+.flikar{position:fixed;z-index:20;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);background:var(--glas);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-top:1px solid var(--fin);padding-bottom:env(safe-area-inset-bottom)}
 .flikar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:var(--nav);text-decoration:none;font-size:11px;font-weight:700;color:var(--mut);position:relative}
 .flikar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .flikar a[aria-current=page]{color:var(--ink)}
@@ -530,6 +530,14 @@ body.laddar-text .grind-ruta{opacity:0}
 .trivia-kalla a{color:var(--ink);font-weight:700}
 .trivia .stom{margin:0;font-size:14.5px;color:var(--mut)}
 
+/* Utforska: nytt utanför dem man följer */
+.utforska-info{display:flex;align-items:center;gap:12px;max-width:640px;margin:-8px 0 8px;padding:14px 16px;border-radius:14px;border:1px solid var(--fin);font-size:14.5px;line-height:1.5;color:var(--mut)}
+.utforska-info svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.urad{margin-top:38px}
+.urad>.sekt-rubrik{margin-bottom:16px}
+.urad .kortgrid{padding-top:22px}
+.ukort .team{margin-top:8px}
+
 /* loggan, egen eller standard */
 .egen-logga{display:block;height:26px;width:auto;max-width:200px;object-fit:contain}
 .valj-logga{display:flex;justify-content:center;align-items:center;gap:10px;font-size:13px;font-weight:800;letter-spacing:.28em}
@@ -606,6 +614,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     </a>
     <nav class="flikar" aria-label="Vyer">
       <a href="#nytt" id="f-nytt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.1 5.4L19.5 10l-5.4 2.1L12 17.5l-2.1-5.4L4.5 10l5.4-1.6z"/><path d="M18.5 16.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>För dig<span class="prick" id="prick" hidden></span></a>
+      <a href="#utforska" id="f-utforska"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Utforska</a>
       <a href="#foljer" id="f-foljer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/></svg>Följer</a>
     </nav>
     <div class="sok" data-sok>
@@ -630,6 +639,12 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       <div class="nfilter" id="nyhet-personer" role="group" aria-label="Visa nyheter om"></div>
       <div id="nyhet-lista"></div>
     </div>
+  </section>
+
+  <section id="v-utforska" hidden>
+    <div class="intro"><h1>Utforska</h1></div>
+    <p class="utforska-info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Nytt utanför dem du följer. Titta på trailers, hitta något att se och följ dem som gör det du gillar.</span></p>
+    <div id="utforska"></div>
   </section>
 
   <section id="v-foljer" hidden>
@@ -801,9 +816,9 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const TMDB = 'https://api.themoviedb.org/3';
   const NM = /\bnm\d{5,10}\b/;
   const SLAPPTA = ['släppt', 'avslutad', 'inställd'];
-  const VYER = ['nytt', 'foljer'];
+  const VYER = ['nytt', 'utforska', 'foljer'];
   // Kommande och Storfilmer är sammanslagna med För dig, gamla länkar hamnar där
-  const ALIAS = {flode: 'nytt', folj: 'foljer', kommande: 'nytt', storfilmer: 'nytt', historik: 'nyheter'};
+  const ALIAS = {flode: 'nytt', folj: 'foljer', kommande: 'nytt', storfilmer: 'utforska', upptack: 'utforska', historik: 'nyheter'};
   const KICKER = {projekt: 'Nytt projekt', kommande: 'Kommande', senaste: 'Senaste', nyhet: 'Nyhet'};
   const AVD = {Acting: 'skådespeleri', Directing: 'regi', Writing: 'manus', Production: 'produktion', Camera: 'foto', Editing: 'klippning', Sound: 'ljud', Art: 'scenografi', 'Costume & Make-Up': 'kostym och mask', Crew: 'filmteam', 'Visual Effects': 'visuella effekter', Lighting: 'ljus', Creator: 'skapare'};
   const FILM = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 9h18M3 15h18M8 5v4M16 5v4M8 15v4M16 15v4" stroke="currentColor" stroke-width="1.6"/></svg>';
@@ -1256,9 +1271,38 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     return `<article class="hero affischlage">${affisch(g)}${text}</article>`;
   }
   const tomt = (rubrik, text, knapp) => `<div class="tomt"><h2>${rubrik}</h2><p>${text}</p>${knapp || ''}</div>`;
-  const sokKnapp = '<button class="knapp" type="button" data-fokus-sok>Sök någon att följa</button>';
+  const sokKnapp = '<button class="knapp" type="button" data-fokus-sok>Sök någon att följa</button> <a class="knapp ljus" href="#utforska">Utforska nytt</a>';
 
   /* ---------- vyer ---------- */
+  /* ---------- Utforska: bio, omtalat och högst betyg, lika för alla ---------- */
+  const UETIKETT = {bio: 'Snart på bio', omtalat: 'Mest omtalat', betyg: 'Högst betyg'};
+  function uKort(g, radId) {
+    const datum = radId === 'bio' && g.datum ? datumText(g.datum, true) : [g.datum ? g.datum.slice(0, 4) : '', g.media === 'serie' ? 'serie' : ''].filter(Boolean).join(' · ');
+    const t = g.team || {};
+    const team = teamRad('Regi', t.regi?.length ? t.regi : t.skapare, {antal: 1}) + teamRad('Med', t.medverkande, {antal: 2, rader: true});
+    return `<article class="kort ukort">${affisch(g)}
+      <p class="datum etikett">${esc(datum)}${betyg(g.betyg, g.roster)}</p>
+      <h3>${titelRubrik(g)}</h3>
+      ${team ? `<dl class="team">${team}</dl>` : ''}
+    </article>`;
+  }
+  function ritaUtforska() {
+    const rader = (st.data?.utforska?.rader || []).filter(r => r.titlar?.length);
+    if (!rader.length) { sattHero('utforska', st.data ? tomt('Utforska fylls snart', 'Roboten hämtar premiärer, det mest omtalade och det med högst betyg en gång per dygn. Titta in igen om en stund.') : '', 'tom'); return; }
+    // Varje rad börjar med ett stort block med trailer och fortsätter med affischer
+    const html = rader.map(r => {
+      const titlar = r.titlar.map(t => ({...t, folk: [], ny: false}));
+      const forst = titlar.find(t => t.bakgrund) || null;
+      const ovriga = titlar.filter(t => t !== forst);
+      const block = forst ? filmHero(forst, {nyckel: 'u:' + r.id + ':' + titelNyckel(forst), etikett: UETIKETT[r.id] || r.rubrik, meta: metaText(forst),
+        team: teamHtml(forst, 'stor'), trivia: kortKnappar(forst, false)}) : '';
+      return `<div class="sektion urad"><p class="sekt-rubrik etikett">${esc(r.rubrik)}</p>${block}${ovriga.length ? `<div class="kortgrid">${ovriga.map(t => uKort(t, r.id)).join('')}</div>` : ''}</div>`;
+    }).join('');
+    // Byggs bara om när innehållet ändras, så att en trailer som spelar inte börjar om
+    sattHero('utforska', html, rader.map(r => r.id + ':' + r.titlar.map(t => t.id).join(',')).join('|'));
+    styrTrailers();
+  }
+
   function ritaNytt() {
     const n = personer().length;
     const antalNya = st.nya.size;
@@ -1660,7 +1704,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   function rita() {
     if (!st.data) return;
     $('prick').hidden = !st.nya.size;
-    ritaNytt(); ritaFoljer();
+    ritaNytt(); ritaUtforska(); ritaFoljer();
     styrTrailers();
   }
   function uppdateraAllt() {

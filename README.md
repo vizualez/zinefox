@@ -10,9 +10,10 @@ Följ skådespelare, regissörer och andra filmarbetare. Zinefox kollar var fjä
 - Nyheter hämtas från Google Nyheter och visas i flödet.
 - Flödessidan ligger på GitHub Pages: `https://DITT-ANVÄNDARNAMN.github.io/zinefox/`
 
-Sidan har två flikar:
+Sidan har tre flikar:
 
 - **För dig:** allt bygger på dem du följer och har två delar. *Filmer* visar överst upp till tre stora block med trailer: det senaste nya projektet och de närmaste premiärerna. Under dem kommer nya projekt från den senaste månaden och Premiärer framåt, alla kommande filmer och serier per år med filter för film och serie. *Nyheter* är för den som vill fördjupa sig: varje person du följer med den viktigaste nyheten som stort bildkort och de senaste rubrikerna bredvid, med källans ikon och en liten bild. Tryck på en person, i raden överst eller på Alla rubriker, för att se alla deras nyheter dag för dag.
+- **Utforska:** nytt utanför dem du följer, se avsnittet Utforska nedan.
 - **Följer:** alla du följer, med ett eget sökfält för att lägga till fler.
 
 Sökfältet högst upp är navet. Skriv ett namn eller en titel så kommer förslag från TMDB. Personer har en Följ-knapp till höger. Den som du redan följer är markerad med Följer. Tryck på Följer två gånger för att sluta följa. Söker du på en titel kan du fälla ut den och se regi, manus och de största rollerna. Du kan följa dem direkt.
@@ -131,6 +132,16 @@ Forka repot och följ installationsstegen med egna nycklar. Allt är personligt 
 Appen har en del som heter *Om Zinefox* längst ner i inställningarna. Dit kommer man också via länken i sidfoten. Där, i sidfoten och på startsidan står TMDB:s notis på engelska, exakt som de kräver, med en länk till themoviedb.org. TMDB:s officiella logga (den blå fyrkantiga) hämtas direkt från TMDB:s egen adress, så den är alltid oförändrad. Den visas mindre än Zinefox egen logga. Byter TMDB adress på loggan döljs den automatiskt tills adressen uppdateras.
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
+
+## Utforska
+
+Fliken *Utforska* visar nytt utanför dem du följer, för inspiration eller när du precis har börjat. Den är lika för alla profiler och har tre rader:
+
+- **Snart på bio i Sverige:** filmer med svensk biopremiär inom fyra månader, sorterade efter datum.
+- **Mest omtalat just nu:** det som trendar på TMDB den här veckan, filmer och serier.
+- **Högst betyg senaste året:** titlar med högt snitt och många röster. Rankningen väger in antalet röster, så att smala titlar med några hundra entusiastiska röster inte hamnar överst. Betyget är publikens på TMDB, inte kritikernas.
+
+Varje rad börjar med ett stort block med trailer och fortsätter med affischer. Regi och skådespelare har en följknapp, så Utforska blir en väg in till att följa nya personer. Det finns inga Nytt-märken och inga notiser här. Roboten hämtar raderna en gång per dygn.
 
 ## Bilder till nyheterna
 

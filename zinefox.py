@@ -993,6 +993,7 @@ def hamta_storfilmer(nu_dt):
 UTFORSKA_TIMMAR = 24        # raderna hämtas om en gång per dygn
 UTFORSKA_BIO_DAGAR = 120    # Snart på bio: premiärer i Sverige inom så här många dagar
 UTFORSKA_PER_RAD = 10
+UTFORSKA_VERSION = 2        # höjs när urvalet ändras, så hämtas raderna om direkt
 UTFORSKA_SKIPPA_GENRER = {10763, 10764, 10766, 10767}  # nyheter, dokusåpa, såpa och pratshow
 
 
@@ -1001,16 +1002,20 @@ def utforska_titel(media, r, nu_dt):
     d = tmdb(f"/{media}/{r['id']}", language=SPRAK, include_video_language="en,sv,null",
              append_to_response="external_ids,credits,videos" + (",release_dates" if media == "movie" else ""))
     oversikt = (d.get("overview") or "").strip()
-    if not oversikt:
+    titel = d.get("title") or d.get("name") or r.get("title") or r.get("name") or ""
+    # Saknas svensk text, eller är titeln skriven med till exempel japanska tecken, används den engelska
+    if not oversikt or not re.search(r"[A-Za-zÅÄÖåäö]", titel):
         try:
-            oversikt = (tmdb(f"/{media}/{r['id']}", language="en-US").get("overview") or "").strip()
+            en = tmdb(f"/{media}/{r['id']}", language="en-US")
+            oversikt = oversikt or (en.get("overview") or "").strip()
+            if not re.search(r"[A-Za-zÅÄÖåäö]", titel):
+                titel = en.get("title") or en.get("name") or titel
         except RuntimeError:
             pass
     if len(oversikt) > 360:
         oversikt = oversikt[:357].rsplit(" ", 1)[0] + " …"
     datum, svensk = svensk_premiar(d) if media == "movie" else (d.get("first_air_date") or "", False)
     imdb = d.get("imdb_id") or (d.get("external_ids") or {}).get("imdb_id") or ""
-    titel = d.get("title") or d.get("name") or r.get("title") or r.get("name") or ""
     original = d.get("original_title") or d.get("original_name") or ""
     return {
         "id": f"u:{media}:{r['id']}", "typ": "utforska", "media": "film" if media == "movie" else "serie",
@@ -1064,17 +1069,22 @@ def hamta_utforska(nu_dt, tidigare=None):
     trend = tmdb("/trending/all/week", language=SPRAK)
     rad_trend = fyll([(r.get("media_type"), r) for r in trend.get("results") or [] if r.get("media_type") in ("movie", "tv")])
 
+    # Högst betyg: de mest röstade titlarna med högt snitt, rankade så att många röster väger in.
+    # Annars hamnar smala titlar med några hundra entusiastiska röster överst.
     ett_ar = (nu_dt - timedelta(days=365)).strftime("%Y-%m-%d")
-    filmer = tmdb("/discover/movie", language=SPRAK, sort_by="vote_average.desc", include_adult="false",
-                  **{"primary_release_date.gte": ett_ar, "primary_release_date.lte": idag, "vote_count.gte": 400})
-    serier = tmdb("/discover/tv", language=SPRAK, sort_by="vote_average.desc", without_genres="10763,10764,10766,10767",
-                  **{"first_air_date.gte": ett_ar, "first_air_date.lte": idag, "vote_count.gte": 150})
-    basta = sorted([("movie", r) for r in filmer.get("results") or []] + [("tv", r) for r in serier.get("results") or []],
-                   key=lambda x: x[1].get("vote_average") or 0, reverse=True)
-    rad_betyg = fyll(basta)
-    rad_betyg.sort(key=lambda t: t["betyg"], reverse=True)
+    kandidater = []
+    for sida in (1, 2):
+        filmer = tmdb("/discover/movie", language=SPRAK, sort_by="vote_count.desc", include_adult="false", page=sida,
+                      **{"primary_release_date.gte": ett_ar, "primary_release_date.lte": idag, "vote_average.gte": 7.2, "vote_count.gte": 300})
+        serier = tmdb("/discover/tv", language=SPRAK, sort_by="vote_count.desc", page=sida, without_genres="10763,10764,10766,10767",
+                      **{"first_air_date.gte": ett_ar, "first_air_date.lte": idag, "vote_average.gte": 7.5, "vote_count.gte": 150})
+        kandidater += [("movie", r) for r in filmer.get("results") or []] + [("tv", r) for r in serier.get("results") or []]
+    def poang(r, m=800, snitt=6.8):
+        v, b = r.get("vote_count") or 0, r.get("vote_average") or 0
+        return v / (v + m) * b + m / (v + m) * snitt
+    rad_betyg = fyll(sorted(kandidater, key=lambda x: poang(x[1]), reverse=True))
 
-    return {"rader": [
+    return {"version": UTFORSKA_VERSION, "rader": [
         {"id": "bio", "rubrik": "Snart på bio i Sverige", "titlar": rad_bio},
         {"id": "omtalat", "rubrik": "Mest omtalat just nu", "titlar": rad_trend},
         {"id": "betyg", "rubrik": "Högst betyg senaste året", "titlar": rad_betyg},
@@ -1227,7 +1237,7 @@ def bevaka():
         u_gammal = idag_dt - u_tid >= timedelta(hours=UTFORSKA_TIMMAR)
     except ValueError:
         u_gammal = True
-    if u_gammal or not utforska.get("rader"):
+    if u_gammal or not utforska.get("rader") or utforska.get("version") != UTFORSKA_VERSION:
         try:
             utforska = hamta_utforska(idag_dt, utforska)
             tillstand["utforska_hamtad"] = tidpunkt
