@@ -22,9 +22,9 @@
    PICTURE: en utvald titel med stor bild överst, affischer i full färg, porträtt som runda bilder
    COLOUR and TYPE: vitt, nästan svart och gråtoner, rävorange bara i märket och som ny-prick; Manrope; spärrade versaler som etiketter
    LAYOUT: sökfältet är navet högst upp; flikarna Flöde (med Filmer och Nyheter) och Följer; flikrad nertill på mobil; två spalter från 1000px */
-:root{--bg:#ffffff;--ink:#161616;--mut:#6b6b6b;--fin:#ebebea;--yta:#f4f4f2;--glas:rgba(255,255,255,.88);--rav:#e8561b;--skugga:0 1px 2px rgba(0,0,0,.06),0 10px 28px rgba(0,0,0,.10);--flyt:0 2px 6px rgba(0,0,0,.06),0 24px 60px rgba(0,0,0,.16);--nav:72px;--tagg:#2f6a4b;--tagg-bg:rgba(46,139,87,.075)}
-html[data-tema=mork]{--bg:#0f0f0f;--ink:#f2f2f0;--mut:#9d9d99;--fin:#262625;--yta:#1a1a19;--glas:rgba(15,15,15,.88);--rav:#ff7436;--skugga:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.5);--flyt:0 2px 6px rgba(0,0,0,.5),0 24px 60px rgba(0,0,0,.6);--tagg:#a9d3ba;--tagg-bg:rgba(125,219,166,.075);color-scheme:dark}
-@media (prefers-color-scheme:dark){html[data-tema=system]{--bg:#0f0f0f;--ink:#f2f2f0;--mut:#9d9d99;--fin:#262625;--yta:#1a1a19;--glas:rgba(15,15,15,.88);--rav:#ff7436;--skugga:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.5);--flyt:0 2px 6px rgba(0,0,0,.5),0 24px 60px rgba(0,0,0,.6);--tagg:#a9d3ba;--tagg-bg:rgba(125,219,166,.075);color-scheme:dark}}
+:root{--bg:#ffffff;--ink:#161616;--mut:#6b6b6b;--fin:#ebebea;--yta:#f4f4f2;--glas:rgba(255,255,255,.88);--rav:#e8561b;--skugga:0 1px 2px rgba(0,0,0,.06),0 10px 28px rgba(0,0,0,.10);--flyt:0 2px 6px rgba(0,0,0,.06),0 24px 60px rgba(0,0,0,.16);--nav:72px}
+html[data-tema=mork]{--bg:#0f0f0f;--ink:#f2f2f0;--mut:#9d9d99;--fin:#262625;--yta:#1a1a19;--glas:rgba(15,15,15,.88);--rav:#ff7436;--skugga:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.5);--flyt:0 2px 6px rgba(0,0,0,.5),0 24px 60px rgba(0,0,0,.6);color-scheme:dark}
+@media (prefers-color-scheme:dark){html[data-tema=system]{--bg:#0f0f0f;--ink:#f2f2f0;--mut:#9d9d99;--fin:#262625;--yta:#1a1a19;--glas:rgba(15,15,15,.88);--rav:#ff7436;--skugga:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.5);--flyt:0 2px 6px rgba(0,0,0,.5),0 24px 60px rgba(0,0,0,.6);color-scheme:dark}}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:130px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 24px)}
@@ -239,11 +239,9 @@ h3 a:hover,.hero h2 a:hover{text-decoration:underline;text-decoration-thickness:
 .orig{display:block;font-size:14px;font-weight:500;color:var(--mut);margin-top:3px;letter-spacing:0}
 .vem{margin:9px 0 0;font-size:15px;line-height:1.6}
 .namn{border:0;background:none;padding:0;font-weight:700;cursor:pointer;color:var(--ink);text-align:left}
-/* Taggen är inline, så att kommatecken och roll följer direkt efter och långa namn radbryts snyggt i smala kort */
-.namn.foljd{display:inline;text-decoration:none;padding:.1em .62em .14em .5em;border-radius:999px;line-height:inherit;color:var(--tagg);background:var(--tagg-bg);-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background .15s ease}
-.namn.foljd::before{content:"";display:inline-block;width:.34em;height:.34em;margin:0 .5em .12em 0;border-radius:50%;background:currentColor;opacity:.75;vertical-align:middle}
-.kort .namn.foljd{padding:.06em .5em .1em .4em}
-.namn.foljd:hover{background:color-mix(in srgb,var(--tagg-bg) 100%,var(--tagg) 8%)}
+/* Följda namn står ut genom vikt och färg, rollen efter är dämpad */
+.namn.foljd{display:inline;text-decoration:none;color:var(--ink);font-weight:600}
+.vroll{color:var(--mut)}
 .namn:hover{text-decoration:underline;text-underline-offset:3px}
 .meta{margin:4px 0 0;font-size:14px;color:var(--mut)}
 .meta span{white-space:nowrap}
@@ -1071,10 +1069,10 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     return a(' typo', `<span class="typo-etikett">${esc(etikett)}</span><span class="typo-titel">${esc(p.titel)}</span><span class="typo-ar">${esc((p.datum || '').slice(0, 4))}</span>`, ` style="--ton:${ton(p.titel)}"`);
   }
   const namnKnapp = nm => `<button class="namn" type="button" data-person="${esc(nm)}">${esc(person(nm).namn)}</button>`;
-  // Personerna man följer visas som en liten tagg i accentfärg, så det syns varför titeln finns i flödet
+  // Personerna man följer står i halvfet stil, så det syns varför titeln finns i flödet
   // En länk och inte en knapp: bara länkar bryts som vanlig text, vilket behövs i smala kort
   const foljdTagg = nm => { const p = person(nm); return `<a class="namn foljd" href="#${p.tmdb ? 'person-' + esc(p.tmdb) : ''}" data-person="${esc(nm)}" title="Du följer ${esc(p.namn)}">${esc(p.namn)}</a>`; };
-  const folkText = g => g.folk.map(f => foljdTagg(f.person) + (f.roller.length ? ', ' + esc(f.roller.join(', ')) : '')).join(' · ');
+  const folkText = g => g.folk.map(f => foljdTagg(f.person) + (f.roller.length ? `<span class="vroll">, ${esc(f.roller.join(', '))}</span>` : '')).join('<span class="vroll"> · </span>');
   const metaText = g => [g.media, datumText(g.datum), g.status].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(' · ');
   const kicker = (ny, text) => `<p class="kicker etikett">${ny ? '<span class="ny">Ny</span>' : ''}<span>${esc(text)}</span></p>`;
   const ARSKADIS = r => r.startsWith('som ') || r === 'skådespelare';
