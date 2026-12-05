@@ -645,8 +645,19 @@ body.laddar-text .grind-ruta{opacity:0}
 .galleri-knappar .sett-knapp{margin-top:0}
 .bort-knapp{border:0;background:none;padding:6px 0;color:var(--mut);font-size:13px;font-weight:600;cursor:pointer}
 .bort-knapp:hover{color:var(--ink)}
-.galleri article.sett .affisch{opacity:.72;filter:saturate(.6)}
 .settlista{margin-top:56px}
+/* Sett: en kompakt lista med liten affisch i full färg */
+.settrader{list-style:none;margin:6px 0 0;padding:0}
+.sett-rad{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 0}
+.sett-rad+.sett-rad{border-top:1px solid var(--fin)}
+.sett-rad .saff{display:grid;place-items:center;width:48px;aspect-ratio:2/3;border-radius:6px;overflow:hidden;background:#111 url(papper.jpg) center/cover}
+.sett-rad .saff img{width:100%;height:100%;object-fit:cover}
+.sett-rad .saff .saff-rav{width:62%;height:auto;object-fit:contain}
+.sett-rad .sett-text{min-width:0}
+.sett-rad .sett-titel{display:block;color:var(--ink);font-size:15.5px;font-weight:700;line-height:1.3;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sett-rad .sett-titel:hover{text-decoration:underline;text-underline-offset:3px}
+.sett-rad .meta{margin:2px 0 0;font-size:13px}
+.sett-rad .meta .betyg{margin-left:0;font-size:inherit;vertical-align:0}
 @media (min-width:760px){.galleri{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:44px 28px}}
 
 /* loggan, egen eller standard */
@@ -3045,30 +3056,37 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
   const taBortSett = k => andraListor((attse, sett) => [attse, sett.filter(x => x.k !== k)], 'Borttagen från Sett.');
   const titelHash = k => { const [m, id] = String(k).split(':'); return id ? `#${m === 'tv' ? 'serie' : 'film'}-${id}` : ''; };
-  function galleriKort(t, sett) {
+  function galleriKort(t) {
     const ar = (t.datum || '').slice(0, 4);
     const kommer = t.datum && t.datum > idag();
-    const nar = sett && t.sett ? 'sett ' + new Date(t.sett).toLocaleDateString('sv-SE', {day: 'numeric', month: 'short'}) : '';
-    const meta = [kommer ? datumText(t.datum) : ar, t.media === 'serie' ? 'serie' : '', nar].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(' · ');
+    const meta = [kommer ? datumText(t.datum) : ar, t.media === 'serie' ? 'serie' : ''].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(' · ');
     const lank = titelHash(t.k) || t.lank;
-    const knappar = sett
-      ? `<button class="bort-knapp" type="button" data-sett-bort="${esc(t.k)}" aria-label="Ta bort ${esc(t.titel)} från Sett">Ta bort</button>`
-      : `<button class="sett-knapp" type="button" data-sett="${esc(t.k)}" aria-label="Sett, flytta ${esc(t.titel)} till Sett">✓ Sett</button>
-         <button class="bort-knapp" type="button" data-attse-bort="${esc(t.k)}" aria-label="Ta bort ${esc(t.titel)} från Att se">Ta bort</button>`;
-    return `<article${sett ? ' class="sett"' : ''}>${affisch({k: t.k, lank: t.lank, affisch: t.affisch, bakgrund: t.bakgrund, titel: t.titel, datum: t.datum, media: t.media}, 'w342')}
+    return `<article>${affisch({k: t.k, lank: t.lank, affisch: t.affisch, bakgrund: t.bakgrund, titel: t.titel, datum: t.datum, media: t.media}, 'w342')}
       <h3><a href="${esc(lank)}"${titelHash(t.k) ? '' : ' target="_blank" rel="noopener"'}>${esc(t.titel)}</a></h3>
       <p class="meta">${meta}${betyg(t.betyg, t.roster) ? ' · ' + betyg(t.betyg, t.roster) : ''}</p>
-      <div class="galleri-knappar">${knappar}</div></article>`;
+      <div class="galleri-knappar"><button class="sett-knapp" type="button" data-sett="${esc(t.k)}" aria-label="Sett, flytta ${esc(t.titel)} till Sett">✓ Sett</button>
+         <button class="bort-knapp" type="button" data-attse-bort="${esc(t.k)}" aria-label="Ta bort ${esc(t.titel)} från Att se">Ta bort</button></div></article>`;
+  }
+  function settRad(t) {
+    const ar = (t.datum || '').slice(0, 4);
+    const nar = t.sett ? 'sett ' + new Date(t.sett).toLocaleDateString('sv-SE', {day: 'numeric', month: 'short'}) : '';
+    const meta = [ar, t.media === 'serie' ? 'serie' : '', nar].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(' · ');
+    const intern = titelHash(t.k), lank = esc(intern || t.lank || '#'), ut = intern ? '' : ' target="_blank" rel="noopener"';
+    const bild = t.affisch ? `<img src="${BILD}w154${esc(t.affisch)}" alt="" loading="lazy">` : '<img class="saff-rav" src="rav.svg?v=1" alt="">';
+    return `<li class="sett-rad"><a class="saff" href="${lank}"${ut} tabindex="-1" aria-hidden="true">${bild}</a>
+      <div class="sett-text"><a class="sett-titel" href="${lank}"${ut}>${esc(t.titel)}</a>
+      <p class="meta">${meta}${betyg(t.betyg, t.roster) ? ' · ' + betyg(t.betyg, t.roster) : ''}</p></div>
+      <button class="bort-knapp" type="button" data-sett-bort="${esc(t.k)}" aria-label="Ta bort ${esc(t.titel)} från Sett">Ta bort</button></li>`;
   }
   function ritaAttSe() {
     const lista = attseLista(), sett = settLista();
     $('rapport-attse').textContent = lista.length ? plural(lista.length, 'titel', 'titlar') : '';
     let html = lista.length
-      ? `<div class="galleri">${lista.map(t => galleriKort(t, false)).join('')}</div>`
+      ? `<div class="galleri">${lista.map(t => galleriKort(t)).join('')}</div>`
       : tomt('Inget att se än', 'Tryck på bokmärket på en film eller serie, så hamnar den här. Här samlar du det du vill se vid tillfälle.', '<a class="knapp" href="#utforska">Utforska</a>');
     const tips = tipsHtml();
     if (tips) html = tips + `<div class="sektion attse-del"><p class="sekt-rubrik etikett">Att se${lista.length ? ' · ' + lista.length : ''}</p>${html}</div>`;
-    if (sett.length) html += `<div class="sektion settlista"><p class="sekt-rubrik etikett">Sett · ${plural(sett.length, 'titel', 'titlar')}</p><div class="galleri">${sett.map(t => galleriKort(t, true)).join('')}</div></div>`;
+    if (sett.length) html += `<div class="sektion settlista"><p class="sekt-rubrik etikett">Sett · ${plural(sett.length, 'titel', 'titlar')}</p><ol class="settrader">${sett.map(settRad).join('')}</ol></div>`;
     $('attse').innerHTML = html;
   }
 
