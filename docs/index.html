@@ -210,6 +210,9 @@ h3 a:hover,.hero h2 a:hover{text-decoration:underline;text-decoration-thickness:
 .orig{display:block;font-size:14px;font-weight:500;color:var(--mut);margin-top:3px;letter-spacing:0}
 .vem{margin:7px 0 0;font-size:15px;line-height:1.5}
 .namn{border:0;background:none;padding:0;font-weight:700;cursor:pointer;color:var(--ink);text-align:left}
+.namn.foljd{display:inline-flex;align-items:center;gap:6px;padding:1px 10px 2px 8px;border-radius:999px;line-height:1.45;color:color-mix(in srgb,var(--rav) 72%,var(--ink));background:color-mix(in srgb,var(--rav) 13%,transparent);transition:background .15s ease}
+.namn.foljd::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:currentColor}
+.namn.foljd:hover{background:color-mix(in srgb,var(--rav) 22%,transparent)}
 .namn:hover{text-decoration:underline;text-underline-offset:3px}
 .meta{margin:4px 0 0;font-size:14px;color:var(--mut)}
 .meta span{white-space:nowrap}
@@ -999,7 +1002,9 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     return a(' typo', `<span class="typo-etikett">${esc(etikett)}</span><span class="typo-titel">${esc(p.titel)}</span><span class="typo-ar">${esc((p.datum || '').slice(0, 4))}</span>`, ` style="--ton:${ton(p.titel)}"`);
   }
   const namnKnapp = nm => `<button class="namn" type="button" data-person="${esc(nm)}">${esc(person(nm).namn)}</button>`;
-  const folkText = g => g.folk.map(f => namnKnapp(f.person) + (f.roller.length ? ', ' + esc(f.roller.join(', ')) : '')).join(' · ');
+  // Personerna man följer visas som en liten tagg i accentfärg, så det syns varför titeln finns i flödet
+  const foljdTagg = nm => { const n = person(nm).namn; return `<button class="namn foljd" type="button" data-person="${esc(nm)}" title="Du följer ${esc(n)}">${esc(n)}</button>`; };
+  const folkText = g => g.folk.map(f => foljdTagg(f.person) + (f.roller.length ? ', ' + esc(f.roller.join(', ')) : '')).join(' · ');
   const metaText = g => [g.media, datumText(g.datum), g.status].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(' · ');
   const kicker = (ny, text) => `<p class="kicker etikett">${ny ? '<span class="ny">Ny</span>' : ''}<span>${esc(text)}</span></p>`;
   const ARSKADIS = r => r.startsWith('som ') || r === 'skådespelare';
