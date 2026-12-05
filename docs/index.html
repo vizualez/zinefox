@@ -528,24 +528,20 @@ body.laddar-text .grind-ruta{opacity:0}
 .trivia-knapp svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .trivia-knapp:hover,.ut-knapp:hover{border-color:var(--mut)}
 .trivia-knapp[aria-expanded=true]{background:var(--bg);border-color:var(--mut)}
-/* Lyssna på musiken: Qobuz som knapp och Spotify som en mindre länk, med tjänsternas egna webbikoner */
+/* Lyssna på musiken: Qobuz och Spotify som likadana länkar, med tjänsternas egna webbikoner */
 .musik{margin-top:16px}
 .musik-rubrik{margin:0 0 9px;color:var(--mut);font-size:10px}
-.musik-lankar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
-.musik-qobuz{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px 0 10px;border-radius:999px;border:1px solid var(--fin);background:var(--yta);color:var(--ink);font-size:13.5px;font-weight:700;text-decoration:none;transition:border-color .15s}
-.musik-qobuz:hover{border-color:var(--mut)}
-.musik-spotify{display:inline-flex;align-items:center;gap:6px;color:var(--mut);font-size:12.5px;font-weight:600;text-decoration:none;transition:color .15s}
-.musik-spotify:hover{color:var(--ink)}
-.musik-ikon{width:18px;height:18px;border-radius:4px;flex:none}
-.musik-spotify .musik-ikon{width:14px;height:14px;border-radius:50%}
+.musik-lankar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.musik-lank{display:inline-flex;align-items:center;gap:6px;color:var(--mut);font-size:12.5px;font-weight:600;text-decoration:none;transition:color .15s}
+.musik-lank:hover{color:var(--ink)}
+.musik-ikon{width:14px;height:14px;border-radius:3px;flex:none}
+.musik-spotify .musik-ikon{border-radius:50%}
 .musik .ut-ikon{width:11px;height:11px;margin-left:0}
 .musik.liten{margin-top:14px}
 .musik.liten .musik-rubrik{margin-bottom:7px;font-size:9.5px}
-.musik.liten .musik-lankar{gap:8px 12px}
-.musik.liten .musik-qobuz{min-height:32px;gap:6px;padding:0 11px 0 8px;font-size:12.5px}
-.musik.liten .musik-spotify{font-size:12px}
-.musik.liten .musik-ikon{width:15px;height:15px}
-.musik.liten .musik-spotify .musik-ikon{width:13px;height:13px}
+.musik.liten .musik-lankar{gap:6px 14px}
+.musik.liten .musik-lank{font-size:12px}
+.musik.liten .musik-ikon{width:13px;height:13px}
 .trivia{margin-top:12px;padding:18px 20px 16px;border-radius:14px;background:color-mix(in srgb,var(--ink) 5%,transparent);max-width:760px}
 .trivia ol{list-style:none;margin:0;padding:0;display:grid;gap:14px}
 .trivia li p{margin:0;font-size:15px;line-height:1.6}
@@ -1187,14 +1183,14 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   // Visste du? visas bara för titlar där roboten hittat en Wikipedia-artikel
   const GLODLAMPA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>';
   const wikiFor = new Map();
-  // Lyssna på musiken visas när roboten hittat filmens soundtrack. Qobuz först, Spotify som en mindre länk.
+  // Lyssna på musiken visas när roboten hittat filmens soundtrack. Qobuz först, sedan Spotify.
   const tjanstIkon = doman => `<img class="musik-ikon" src="https://www.google.com/s2/favicons?domain=${doman}&sz=64" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`;
   function musikRad(g, liten) {
     const m = g.musik;
     if (!m || !m.qobuz) return '';
     const namn = m.album ? ` title="${esc(m.album)}"` : '';
-    const spotify = m.spotify ? `<a class="musik-spotify" href="${esc(m.spotify)}" target="_blank" rel="noopener"${namn}>${tjanstIkon('spotify.com')}Spotify${UT}</a>` : '';
-    return `<div class="musik${liten ? ' liten' : ''}"><p class="musik-rubrik etikett">Lyssna på musiken</p><div class="musik-lankar"><a class="musik-qobuz" href="${esc(m.qobuz)}" target="_blank" rel="noopener"${namn}>${tjanstIkon('qobuz.com')}Qobuz${UT}</a>${spotify}</div></div>`;
+    const spotify = m.spotify ? `<a class="musik-lank musik-spotify" href="${esc(m.spotify)}" target="_blank" rel="noopener"${namn}>${tjanstIkon('spotify.com')}Spotify${UT}</a>` : '';
+    return `<div class="musik${liten ? ' liten' : ''}"><p class="musik-rubrik etikett">Lyssna på musiken</p><div class="musik-lankar"><a class="musik-lank musik-qobuz" href="${esc(m.qobuz)}" target="_blank" rel="noopener"${namn}>${tjanstIkon('qobuz.com')}Qobuz${UT}</a>${spotify}</div></div>`;
   }
   // Knapprad längst ner: Mer info på IMDb (i korten, de stora blocken har redan sin) och Visste du? när det finns en artikel
   function kortKnappar(g, medInfo) {
