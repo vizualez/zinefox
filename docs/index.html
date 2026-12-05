@@ -360,6 +360,25 @@ h3 a:hover,.hero h2 a:hover{text-decoration:underline;text-decoration-thickness:
 .frad .meta{margin-top:2px;font-size:13.5px}
 .frad .ar{font-size:13px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
 @media (max-width:420px){.phuvud{grid-template-columns:84px minmax(0,1fr);gap:16px}.phuvud .ring{width:84px;height:84px}}
+/* Personsidan tar plats på större skärmar: stort porträtt och namn, luftig biografi, filmografin i två spalter */
+@media (min-width:960px){
+  .phuvud{grid-template-columns:200px minmax(0,1fr);gap:44px;margin:28px 0 8px}
+  .phuvud .ring{width:200px;height:200px}
+  .phuvud h1{font-size:clamp(46px,5.2vw,72px)}
+  .phuvud .rapport{font-size:16.5px;margin-top:10px}
+  .pknappar{margin-top:18px;gap:8px 22px}
+  .pknappar .fknapp{min-height:46px;padding:0 28px;font-size:15px}
+  #person .bio{font-size:17.5px;line-height:1.7;max-width:72ch;margin-top:32px}
+  .filmografi{max-width:none}
+  .filmografi .kortgrid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+  .filmografi .frader{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px}
+  .filmografi .frader>.sekt-rubrik{grid-column:1/-1}
+  .filmografi .frad{grid-template-columns:64px minmax(0,1fr) auto;gap:18px;padding:14px 0;border-bottom:1px solid var(--fin)}
+  .filmografi .frad+.frad{border-top:0}
+  .filmografi .frad h3{font-size:18px}
+  .filmografi .frad .meta{font-size:14.5px}
+  .filmografi .frad .ar{font-size:14px}
+}
 
 /* profiler: Vem tittar? */
 .valjare{background:var(--bg);align-items:start;overflow-y:auto}
@@ -1367,10 +1386,18 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const foljd = minaAlla().find(p => String(p.tmdb) === String(d.id));
     const rad = t => {
       const lank = `https://www.themoviedb.org/${t.media}/${t.id}`;
-      const bild = t.affisch ? `<img src="${BILD}w92${esc(t.affisch)}" alt="" loading="lazy">` : FILM;
+      const bild = t.affisch ? `<img src="${BILD}w154${esc(t.affisch)}" alt="" loading="lazy">` : FILM;
       return `<div class="frad"><a class="affisch${t.affisch ? '' : ' tom'}" href="${lank}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">${bild}</a>
         <div><h3><a href="${lank}" target="_blank" rel="noopener">${esc(t.titel)}</a></h3><p class="meta">${esc(t.roller.slice(0, 3).join(', '))}${t.media === 'tv' ? ' · serie' : ''}</p></div>
         <span class="ar">${t.datum ? (arKom(t) ? esc(datumText(t.datum, true)) : t.datum.slice(0, 4)) : ''}</span></div>`;
+    };
+    // Kommande visas som stora affischer, eftersom det är det man oftast vill veta om en person
+    const pkort = t => {
+      const lank = `https://www.themoviedb.org/${t.media}/${t.id}`;
+      return `<article class="kort">${affisch({lank, affisch: t.affisch, titel: t.titel, datum: t.datum, media: t.media === 'tv' ? 'serie' : 'film'})}
+        <p class="datum etikett">${esc(t.datum ? datumText(t.datum, true) : 'datum ej satt')}</p>
+        <h3><a href="${lank}" target="_blank" rel="noopener">${esc(t.titel)}</a></h3>
+        <p class="vem">${esc(t.roller.slice(0, 2).join(', '))}${t.media === 'tv' ? ' · serie' : ''}</p></article>`;
     };
     let html = `<div class="phuvud"><span class="ring">${portratt({bild: d.profile_path, namn: d.name})}</span><div>
       <h1>${esc(d.name)}</h1>
@@ -1382,11 +1409,11 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if (d.biography) html += `<p class="bio${heltBio ? '' : ' kort'}">${esc(d.biography)}</p>${heltBio || d.biography.length < 380 ? '' : '<button class="lank" type="button" data-helbio>Läs mer</button>'}`;
     html += `<div class="sektion"><div class="chips">${[['alla', 'Allt'], ['film', 'Filmer'], ['serie', 'Serier']].map(([k, t]) => `<button class="chip" type="button" data-ptyp="${k}" aria-pressed="${typ === k}">${t}</button>`).join('')}</div></div>`;
     html += '<div class="filmografi">';
-    if (kom.length) html += `<div class="sektion" style="margin-top:22px"><p class="sekt-rubrik etikett">Kommande</p>${kom.map(rad).join('')}</div>`;
+    if (kom.length) html += `<div class="sektion" style="margin-top:22px"><p class="sekt-rubrik etikett">Kommande</p><div class="kortgrid">${kom.map(pkort).join('')}</div></div>`;
     let ar = '';
     for (const t of gamla) {
       const a = t.datum.slice(0, 4);
-      if (a !== ar) { html += `${ar ? '</div>' : ''}<div class="sektion" style="margin-top:30px"><p class="sekt-rubrik etikett">${a}</p>`; ar = a; }
+      if (a !== ar) { html += `${ar ? '</div>' : ''}<div class="sektion frader" style="margin-top:30px"><p class="sekt-rubrik etikett">${a}</p>`; ar = a; }
       html += rad(t);
     }
     if (ar) html += '</div>';
