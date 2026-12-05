@@ -611,6 +611,12 @@ body.laddar-text .grind-ruta{opacity:0}
 .galleri .meta .betyg{margin-left:0;font-size:inherit;vertical-align:0}
 .sett-knapp{justify-self:start;display:inline-flex;align-items:center;gap:6px;min-height:34px;margin-top:8px;padding:0 13px;border-radius:999px;border:1px solid var(--fin);background:transparent;color:var(--ink);font-size:13px;font-weight:700;cursor:pointer}
 .sett-knapp:hover{border-color:var(--mut)}
+.galleri-knappar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:8px}
+.galleri-knappar .sett-knapp{margin-top:0}
+.bort-knapp{border:0;background:none;padding:6px 0;color:var(--mut);font-size:13px;font-weight:600;cursor:pointer}
+.bort-knapp:hover{color:var(--ink)}
+.galleri article.sett .affisch{opacity:.72;filter:saturate(.6)}
+.settlista{margin-top:56px}
 @media (min-width:760px){.galleri{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:44px 28px}}
 
 /* loggan, egen eller standard */
@@ -2308,7 +2314,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const fragor = new WeakMap();
   document.addEventListener('click', e => {
     if (e.detail === 0) stangOvriga(traffadeSok(e));
-    const t = e.target.closest('[data-folj],[data-person],[data-hperson],[data-histtyp],[data-kom],[data-fler],[data-allanyheter],[data-oppna-inst],[data-stang-inst],[data-fokus-sok],[data-visa-foljer],[data-personid],[data-histperson],[data-tillbaka],[data-trivia],[data-attse],[data-sett],[data-ptyp],[data-helbio],[data-stor],[data-spela],[data-ljud],[data-stang-spelare],[data-oppna-profiler],[data-valj-profil],[data-ny-profil],[data-har-inbjudan],[data-stang-profiler],[data-byt-bild],[data-ta-bort-bild],[data-egen-kod],[data-kopiera-kod],[data-dela-kod],[data-ta-bort-inbjudan],[data-byt-logga],[data-aterstall-logga],[data-aterstall-texter],[data-pin-satt],[data-pin-bort],[data-pin-bort-for],[data-ta-bort-profil],[data-pin-avbryt],[data-oppna-om],[data-nperson],[data-nyhetfler],[data-fler-roller]');
+    const t = e.target.closest('[data-folj],[data-person],[data-hperson],[data-histtyp],[data-kom],[data-fler],[data-allanyheter],[data-oppna-inst],[data-stang-inst],[data-fokus-sok],[data-visa-foljer],[data-personid],[data-histperson],[data-tillbaka],[data-trivia],[data-attse],[data-sett],[data-attse-bort],[data-sett-bort],[data-ptyp],[data-helbio],[data-stor],[data-spela],[data-ljud],[data-stang-spelare],[data-oppna-profiler],[data-valj-profil],[data-ny-profil],[data-har-inbjudan],[data-stang-profiler],[data-byt-bild],[data-ta-bort-bild],[data-egen-kod],[data-kopiera-kod],[data-dela-kod],[data-ta-bort-inbjudan],[data-byt-logga],[data-aterstall-logga],[data-aterstall-texter],[data-pin-satt],[data-pin-bort],[data-pin-bort-for],[data-ta-bort-profil],[data-pin-avbryt],[data-oppna-om],[data-nperson],[data-nyhetfler],[data-fler-roller]');
     if (!t) return;
     const d = t.dataset;
     if ('folj' in d) {
@@ -2327,7 +2333,9 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     else if ('histperson' in d) { tillNyheter(d.histperson); }
     else if ('trivia' in d) { visaTrivia(t); }
     else if ('attse' in d) { vaxlaAttSe(d.attse, !harAttSe(d.attse)); }
-    else if ('sett' in d) { vaxlaAttSe(d.sett, false); }
+    else if ('sett' in d) { markeraSett(d.sett); }
+    else if ('attseBort' in d) { vaxlaAttSe(d.attseBort, false); }
+    else if ('settBort' in d) { taBortSett(d.settBort); }
     else if ('flerRoller' in d) { st.tdata.allaRoller = true; renderTitel(); }
     else if ('tillbaka' in d) { if (history.length > 1) history.back(); else location.hash = 'nytt'; }
     else if ('ptyp' in d) { st.pdata.typ = d.ptyp; renderPerson(); }
@@ -2781,43 +2789,64 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       if (b.classList.contains('attse-ikon')) { b.setAttribute('aria-label', (pa ? 'Ta bort från' : 'Lägg till i') + ' Att se'); b.title = (pa ? 'Sparad i' : 'Spara till') + ' Att se'; }
     });
   }
-  function vaxlaAttSe(k, lagg) {
+  // Det man sett sparas per profil under sett:<profil> i samma krypterade fil, så att historiken följer med mellan enheter
+  const SETT = profil => 'sett:' + profil;
+  const settLista = () => attseAlla()[SETT(st.profil || 'standard')] || [];
+  function andraListor(andring, text) {
     const profil = st.profil || 'standard';
-    const andra = lista => {
-      const utan = (lista || []).filter(x => x.k !== k);
-      return lagg ? [{...attseData.get(k), tillagd: new Date().toISOString()}, ...utan] : utan;
+    const gor = alla => {
+      const ny = {...alla};
+      const [attse, sett] = andring(alla[profil] || [], alla[SETT(profil)] || []);
+      ny[profil] = attse;
+      if (sett.length) ny[SETT(profil)] = sett; else delete ny[SETT(profil)];
+      return ny;
     };
     // Direkt på skärmen, sedan sparat i bakgrunden i tur och ordning
-    spara('zinefox-attse', {...attseAlla(), [profil]: andra(attseAlla()[profil])});
+    spara('zinefox-attse', gor(attseAlla()));
     uppdateraAttseKnappar(); ritaAttSe();
-    toast(lagg ? 'Sparad i Att se.' : 'Borttagen från Att se.');
+    if (text) toast(text);
     st.attseVantar = (st.attseVantar || 0) + 1;
     attseKo = attseKo.then(async () => {
       const fam = await familjNyckel();
-      await andraRepoFil(ATTSE, async fil => {
-        const alla = fil?.paket ? await dekryptera(fam, fil.paket) : {};
-        alla[profil] = andra(alla[profil]);
-        return {paket: await kryptera(fam, alla)};
-      }, 'Zinefox: lista uppdaterad');
+      await andraRepoFil(ATTSE, async fil => ({paket: await kryptera(fam, gor(fil?.paket ? await dekryptera(fam, fil.paket) : {}))}), 'Zinefox: lista uppdaterad');
     }).catch(() => toast('Listan kunde inte sparas just nu. Den finns kvar på den här enheten.'))
       .finally(() => { st.attseVantar--; });
   }
+  function vaxlaAttSe(k, lagg) {
+    andraListor((attse, sett) => [lagg ? [{...attseData.get(k), tillagd: new Date().toISOString()}, ...attse.filter(x => x.k !== k)] : attse.filter(x => x.k !== k), sett],
+      lagg ? 'Sparad i Att se.' : 'Borttagen från Att se.');
+  }
+  function markeraSett(k) {
+    andraListor((attse, sett) => {
+      const t = attse.find(x => x.k === k);
+      return [attse.filter(x => x.k !== k), t ? [{...t, sett: new Date().toISOString()}, ...sett.filter(x => x.k !== k)] : sett];
+    }, 'Flyttad till Sett.');
+  }
+  const taBortSett = k => andraListor((attse, sett) => [attse, sett.filter(x => x.k !== k)], 'Borttagen från Sett.');
+  const titelHash = k => { const [m, id] = String(k).split(':'); return id ? `#${m === 'tv' ? 'serie' : 'film'}-${id}` : ''; };
+  function galleriKort(t, sett) {
+    const ar = (t.datum || '').slice(0, 4);
+    const kommer = t.datum && t.datum > idag();
+    const nar = sett && t.sett ? 'sett ' + new Date(t.sett).toLocaleDateString('sv-SE', {day: 'numeric', month: 'short'}) : '';
+    const meta = [kommer ? datumText(t.datum) : ar, t.media === 'serie' ? 'serie' : '', nar].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(' · ');
+    const lank = titelHash(t.k) || t.lank;
+    const knappar = sett
+      ? `<button class="bort-knapp" type="button" data-sett-bort="${esc(t.k)}" aria-label="Ta bort ${esc(t.titel)} från Sett">Ta bort</button>`
+      : `<button class="sett-knapp" type="button" data-sett="${esc(t.k)}" aria-label="Sett, flytta ${esc(t.titel)} till Sett">✓ Sett</button>
+         <button class="bort-knapp" type="button" data-attse-bort="${esc(t.k)}" aria-label="Ta bort ${esc(t.titel)} från Att se">Ta bort</button>`;
+    return `<article${sett ? ' class="sett"' : ''}>${affisch({lank: t.lank, affisch: t.affisch, bakgrund: t.bakgrund, titel: t.titel, datum: t.datum, media: t.media}, 'w342')}
+      <h3><a href="${esc(lank)}"${titelHash(t.k) ? '' : ' target="_blank" rel="noopener"'}>${esc(t.titel)}</a></h3>
+      <p class="meta">${meta}${betyg(t.betyg, t.roster) ? ' · ' + betyg(t.betyg, t.roster) : ''}</p>
+      <div class="galleri-knappar">${knappar}</div></article>`;
+  }
   function ritaAttSe() {
-    const lista = attseLista();
+    const lista = attseLista(), sett = settLista();
     $('rapport-attse').textContent = lista.length ? plural(lista.length, 'titel', 'titlar') : '';
-    if (!lista.length) {
-      $('attse').innerHTML = tomt('Inget att se än', 'Tryck på bokmärket på en film eller serie, så hamnar den här. Här samlar du det du vill se vid tillfälle.', '<a class="knapp" href="#utforska">Utforska</a>');
-      return;
-    }
-    $('attse').innerHTML = `<div class="galleri">${lista.map(t => {
-      const ar = (t.datum || '').slice(0, 4);
-      const kommer = t.datum && t.datum > idag();
-      const meta = [kommer ? datumText(t.datum) : ar, t.media === 'serie' ? 'serie' : ''].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(' · ');
-      return `<article>${affisch({lank: t.lank, affisch: t.affisch, bakgrund: t.bakgrund, titel: t.titel, datum: t.datum, media: t.media}, 'w342')}
-        <h3><a href="${esc(t.lank)}" target="_blank" rel="noopener">${esc(t.titel)}</a></h3>
-        <p class="meta">${meta}${betyg(t.betyg, t.roster) ? ' · ' + betyg(t.betyg, t.roster) : ''}</p>
-        <button class="sett-knapp" type="button" data-sett="${esc(t.k)}" aria-label="Sett, ta bort ${esc(t.titel)} från Att se">✓ Sett</button></article>`;
-    }).join('')}</div>`;
+    let html = lista.length
+      ? `<div class="galleri">${lista.map(t => galleriKort(t, false)).join('')}</div>`
+      : tomt('Inget att se än', 'Tryck på bokmärket på en film eller serie, så hamnar den här. Här samlar du det du vill se vid tillfälle.', '<a class="knapp" href="#utforska">Utforska</a>');
+    if (sett.length) html += `<div class="sektion settlista"><p class="sekt-rubrik etikett">Sett · ${plural(sett.length, 'titel', 'titlar')}</p><div class="galleri">${sett.map(t => galleriKort(t, true)).join('')}</div></div>`;
+    $('attse').innerHTML = html;
   }
 
   async function laddaBilder() {
@@ -2939,13 +2968,13 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if (koder.length) await andraRepoFil(INBJUDNINGAR, fil => ({...fil, koder: (fil?.koder || []).filter(k => !koder.includes(k.id))}), 'Zinefox: inbjudan borttagen');
     if (st.bilder[id]) await sparaBild(id, null);
     if (harPin(id)) await sparaPin(id, '');
-    if (attseAlla()[id]) {
+    if (attseAlla()[id] || attseAlla()[SETT(id)]) {
       await andraRepoFil(ATTSE, async fil => {
         const alla = fil?.paket ? await dekryptera(fam, fil.paket) : {};
-        delete alla[id];
+        delete alla[id]; delete alla[SETT(id)];
         return {paket: await kryptera(fam, alla)};
       }, 'Zinefox: lista uppdaterad');
-      const lokalt = attseAlla(); delete lokalt[id]; spara('zinefox-attse', lokalt);
+      const lokalt = attseAlla(); delete lokalt[id]; delete lokalt[SETT(id)]; spara('zinefox-attse', lokalt);
     }
     spara('zinefox-borttagna-profiler', {...las('zinefox-borttagna-profiler', {}), [id]: Date.now()});
     spara('zinefox-nya-profiler', egnaProfiler().filter(p => p.id !== id));
