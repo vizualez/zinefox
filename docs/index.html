@@ -198,13 +198,23 @@ a.affisch:hover{transform:translateY(-2px)}
 .affisch img{width:100%;height:100%;object-fit:cover}
 .affisch.tom{display:grid;place-items:center;box-shadow:none;border:1px solid var(--fin);color:var(--mut)}
 .affisch.tom svg{width:26px;height:26px;opacity:.5}
-/* Utan bild: titeln på skrynkligt vitt papper. Varje titel får pappret vänt, inzoomat och flyttat på sitt eget sätt så att affischerna inte ser likadana ut */
-.affisch.typo{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;text-align:center;padding:10% 9% 11%;text-decoration:none;color:#161616;background:#d4d4d4;container-type:inline-size}
-.affisch.typo::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(0,0,0,.06),rgba(0,0,0,.06)),url(papper-vitt.jpg) var(--ox,50%) var(--oy,50%)/auto calc(var(--zoom,1) * 100%) no-repeat;transform:scale(var(--vx,1),var(--vy,1))}
-.typo-saknas{margin-top:auto;margin-bottom:.9em;font-size:clamp(7px,5.2cqw,10px);font-weight:700;letter-spacing:.2em;text-transform:uppercase;opacity:.55}
-.typo-titel{font-size:clamp(9px,13cqw,27px);line-height:1.03;padding:.1em 0 .16em;font-weight:800;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:auto}
-.typo-ar{position:absolute;left:0;right:0;bottom:7.5%;font-size:clamp(6px,7cqw,12px);font-weight:700;letter-spacing:.22em;opacity:.55}
-@container (max-width:100px){.typo-saknas,.typo-ar{display:none}.typo-titel{margin:auto 0}}
+/* Utan bild: fyra färger tolkade ur titeln flyter mjukt ihop under ett mörkt lager. Ovanpå står räven, Affisch saknas och titeln */
+.affisch.typo{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;text-align:center;padding:16% 9% 11%;text-decoration:none;color:#f5f2ec;background:#101010;container-type:inline-size}
+.typo-fond{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit}
+.typo-fond i{position:absolute;inset:-30%;animation:typo-flyt var(--tid,24s) ease-in-out var(--fas,0s) infinite alternate;animation-play-state:paused}
+.typo-fond i:first-child{background:radial-gradient(closest-side at 30% 32%,var(--f1),transparent),radial-gradient(closest-side at 72% 64%,var(--f2),transparent)}
+.typo-fond i+i{background:radial-gradient(closest-side at 70% 30%,var(--f3),transparent),radial-gradient(closest-side at 32% 72%,var(--f4),transparent);animation-name:typo-flyt2;animation-duration:calc(var(--tid,24s) * 1.35)}
+.typo-fond::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 95% at 50% 50%,rgba(8,8,8,.42),rgba(8,8,8,.68))}
+/* Färgerna rör sig bara när affischen syns, och inte alls för den som valt bort rörelse */
+.affisch.typo.syns .typo-fond i{animation-play-state:running}
+@keyframes typo-flyt{from{transform:translate(-10%,-8%) rotate(-10deg) scale(1)}to{transform:translate(9%,10%) rotate(16deg) scale(1.14)}}
+@keyframes typo-flyt2{from{transform:translate(9%,7%) rotate(12deg) scale(1.1)}to{transform:translate(-8%,-10%) rotate(-14deg) scale(.95)}}
+@media (prefers-reduced-motion:reduce){.typo-fond i{animation:none}}
+.affisch .typo-rav{display:block;flex:none;width:30%;max-width:64px;height:auto;object-fit:contain;margin:auto 0 6cqw}
+.typo-saknas{margin-bottom:.9em;font-size:clamp(7px,5.2cqw,10px);font-weight:700;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+.typo-titel{font-size:clamp(9px,13cqw,27px);line-height:1.03;padding:.1em 0 .16em;font-weight:800;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:auto}
+.typo-ar{position:absolute;left:0;right:0;bottom:7.5%;font-size:clamp(6px,7cqw,12px);font-weight:700;letter-spacing:.22em;opacity:.6}
+@container (max-width:100px){.affisch .typo-rav,.typo-saknas,.typo-ar{display:none}.typo-titel{margin:auto 0}}
 
 /* utvald titel i Netflix-stil: bild först, tyst trailer som tonar in bakom */
 .hero.film{background:var(--yta)}
@@ -1218,12 +1228,33 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
   const TONER = ['#2e3338', '#3a3746', '#36443b', '#4a3933', '#2c3b48', '#44374a', '#474232', '#33454a'];
   const ton = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return TONER[h % TONER.length]; };
-  // Vändning, zoom och var zoomen utgår från räknas fram ur titeln, så samma titel alltid ser likadan ut
-  function pappersvy(s) {
+  // Fyra färger tolkade ur titeln. Ord som natt, blod, hav eller rymd ger en stämning, och titeln själv
+  // ger variationen, så att samma titel alltid får samma färger och två titlar sällan blir lika.
+  const STAMNINGAR = [
+    ['blod blood röd red vampyr vampire devil djävul hell helvete eld fire flame burn krig war rage revenge hämnd', [352, 8, 18, 338]],
+    ['natt night midnight mörk mörker dark darkness shadow shadows skugga svart black noir nightmare mardröm', [232, 250, 268, 210]],
+    ['hav sea ocean vatten water wave våg whale whalefall fisk fish island strand beach regn rain river älv deep djup', [190, 205, 172, 220]],
+    ['sol sun sommar summer gold guld desert öken dune sand heat hetta fever feber', [38, 24, 48, 12]],
+    ['vinter winter snö snow ice frozen frost cold kall arctic polar', [198, 214, 186, 262]],
+    ['skog forest grön green garden trädgård jungle djungel leaf löv wild vild', [138, 98, 162, 70]],
+    ['kärlek love heart hjärta bride brud wedding bröllop kiss kyss rose ros romance valentine', [336, 350, 312, 18]],
+    ['rymd space star stjärna stars galaxy galax moon måne mars planet alien future framtid runner robot cyber', [278, 190, 300, 222]],
+    ['spöke ghost död death dead murder mord kill killer horror fear rädsla haunt haunting curse förbannelse', [100, 350, 72, 280]],
+    ['jul christmas santa tomte xmas snowman', [356, 140, 42, 4]],
+    ['stad city neon tokyo paris london street gata club klubb disco dance dans', [318, 186, 274, 336]],
+    ['monster godzilla dragon drake beast odjur kaiju', [150, 14, 172, 30]],
+  ].map(([ord, toner]) => [new Set(ord.split(' ')), toner]);
+  function titelfarger(titel) {
     let h = 2166136261;
-    for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    for (const c of String(titel)) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
     const tal = n => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) % n; };
-    return `--vx:${tal(2) ? -1 : 1};--vy:${tal(2) ? -1 : 1};--zoom:${(1 + tal(8) * .1).toFixed(1)};--ox:${tal(101)}%;--oy:${tal(101)}%`;
+    const ord = String(titel).toLowerCase().match(/[\p{L}\d]+/gu) || [];
+    const stamning = STAMNINGAR.find(([lista]) => ord.some(o => lista.has(o)));
+    const bas = tal(360);
+    // utan stämning: en grundton med en närliggande ton och två kontraster, så att det blir färgrikt men sammanhållet
+    const toner = stamning ? stamning[1].map(t => (t + tal(25) - 12 + 360) % 360) : [bas, bas + 28 + tal(20), bas + 150 + tal(40), bas + 200 + tal(30)].map(t => t % 360);
+    const farg = (t, i) => `hsl(${t} ${62 + tal(22)}% ${i % 2 ? 46 + tal(12) : 54 + tal(12)}%)`;
+    return toner.map((t, i) => `--f${i + 1}:${farg(t, i)}`).join(';') + `;--tid:${20 + tal(10)}s;--fas:-${tal(30)}s`;
   }
   function affisch(p, storlek = 'w342') {
     const a = (klass, inner, extra = '') => `<a class="affisch${klass}" href="${esc(p.lank)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"${extra}>${inner}</a>`;
@@ -1231,8 +1262,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const srcset = storlek === 'w185' ? ` srcset="${BILD}w185${esc(p.affisch)} 185w, ${BILD}w342${esc(p.affisch)} 342w" sizes="(min-width:960px) 136px, 72px"` : '';
     if (p.affisch) return a('', `<img src="${BILD}${storlek}${esc(p.affisch)}"${srcset} alt="" loading="lazy">`);
     if (p.bakgrund) return a('', `<img src="${BILD}w780${esc(p.bakgrund)}" alt="" loading="lazy">`);
-    // Ingen bild än (vanligt för projekt i tidigt skede): titel och år på papper. Status står redan under affischen
-    return a(' typo', `<span class="typo-saknas">Affisch saknas</span><span class="typo-titel">${esc(p.titel)}</span><span class="typo-ar">${esc((p.datum || '').slice(0, 4))}</span>`, ` style="${pappersvy(p.titel)}"`);
+    // Ingen bild än (vanligt för projekt i tidigt skede): titelns färger, räven, titeln och året. Status står redan under affischen
+    return a(' typo', `<span class="typo-fond" aria-hidden="true"><i></i><i></i></span><img class="typo-rav" src="rav.svg?v=1" alt="" loading="lazy"><span class="typo-saknas">Affisch saknas</span><span class="typo-titel">${esc(p.titel)}</span><span class="typo-ar">${esc((p.datum || '').slice(0, 4))}</span>`, ` style="${titelfarger(p.titel)}"`);
   }
   const namnKnapp = nm => `<button class="namn" type="button" data-person="${esc(nm)}">${esc(person(nm).namn)}</button>`;
   // Personerna man följer står i halvfet stil, så det syns varför titeln finns i flödet
@@ -1618,6 +1649,14 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
   // Flera block kan ha trailer. Bara det som syns mest spelar, och en trailer laddas först när dess block syns.
   const synlighet = new WeakMap();
+  // Affischer utan bild: färgerna rör sig bara medan affischen syns på skärmen
+  if ('IntersectionObserver' in window && 'MutationObserver' in window) {
+    const typoVakt = new IntersectionObserver(lista => { for (const x of lista) x.target.classList.toggle('syns', x.isIntersecting); });
+    const bevaka = rot => rot.querySelectorAll?.('.affisch.typo:not([data-bevakad])').forEach(el => { el.dataset.bevakad = ''; typoVakt.observe(el); });
+    new MutationObserver(andringar => { for (const a of andringar) for (const n of a.addedNodes) if (n.nodeType === 1) { if (n.matches('.affisch.typo')) bevaka(n.parentNode); else bevaka(n); } })
+      .observe(document.body, {childList: true, subtree: true});
+    bevaka(document);
+  }
   const trailerVakt = 'IntersectionObserver' in window
     ? new IntersectionObserver(lista => { for (const x of lista) synlighet.set(x.target, x.intersectionRatio); styrTrailers(); }, {threshold: [0, .2, .4, .6, .8, 1]})
     : null;
