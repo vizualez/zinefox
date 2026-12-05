@@ -198,11 +198,13 @@ a.affisch:hover{transform:translateY(-2px)}
 .affisch img{width:100%;height:100%;object-fit:cover}
 .affisch.tom{display:grid;place-items:center;box-shadow:none;border:1px solid var(--fin);color:var(--mut)}
 .affisch.tom svg{width:26px;height:26px;opacity:.5}
-.affisch.typo{display:flex;flex-direction:column;justify-content:space-between;padding:10% 9% 11%;text-decoration:none;color:#f3f1ec;background:linear-gradient(165deg,var(--ton) 0%,color-mix(in srgb,var(--ton) 50%,#000) 100%);container-type:inline-size}
+/* Utan bild: titeln på skrynkligt svart papper. Pappret vänds olika per titel så att affischerna inte ser likadana ut */
+.affisch.typo{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;padding:10% 9% 11%;text-decoration:none;color:#f3f1ec;background:#111;container-type:inline-size}
+.affisch.typo::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(0,0,0,.34),rgba(0,0,0,.34)),url(papper.jpg) center/cover;transform:scale(var(--vx,1),var(--vy,1))}
 .typo-etikett{font-size:clamp(6px,6.4cqw,11px);font-weight:700;letter-spacing:.26em;text-transform:uppercase;opacity:.72}
-.typo-titel{font-size:clamp(9px,13.5cqw,28px);line-height:1.03;font-weight:800;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.typo-titel{font-size:clamp(8px,11.5cqw,24px);line-height:1.03;font-weight:800;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 .typo-ar{font-size:clamp(6px,7cqw,12px);font-weight:700;letter-spacing:.22em;opacity:.65}
-@container (max-width:100px){.typo-etikett,.typo-ar{display:none}.affisch.typo{justify-content:center}}
+@container (max-width:100px){.typo-etikett,.typo-ar{display:none}.typo-titel{margin:auto 0}}
 
 /* utvald titel i Netflix-stil: bild först, tyst trailer som tonar in bakom */
 .hero.film{background:var(--yta)}
@@ -1180,6 +1182,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
   const TONER = ['#2e3338', '#3a3746', '#36443b', '#4a3933', '#2c3b48', '#44374a', '#474232', '#33454a'];
   const ton = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return TONER[h % TONER.length]; };
+  const VANDNINGAR = ['1,1', '-1,1', '1,-1', '-1,-1'];
+  const vandning = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; const [x, y] = VANDNINGAR[h % 4].split(','); return `--vx:${x};--vy:${y}`; };
   function affisch(p, storlek = 'w342') {
     const a = (klass, inner, extra = '') => `<a class="affisch${klass}" href="${esc(p.lank)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"${extra}>${inner}</a>`;
     // Små affischer i listorna blir större på dator, så de får en skarpare bild där
@@ -1188,7 +1192,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if (p.bakgrund) return a('', `<img src="${BILD}w780${esc(p.bakgrund)}" alt="" loading="lazy">`);
     // Ingen bild än (vanligt för projekt i tidigt skede): en typografisk affisch med titel, status och år
     const etikett = p.status || (p.media === 'serie' ? 'serie' : 'kommande');
-    return a(' typo', `<span class="typo-etikett">${esc(etikett)}</span><span class="typo-titel">${esc(p.titel)}</span><span class="typo-ar">${esc((p.datum || '').slice(0, 4))}</span>`, ` style="--ton:${ton(p.titel)}"`);
+    return a(' typo', `<span class="typo-etikett">${esc(etikett)}</span><span class="typo-titel">${esc(p.titel)}</span><span class="typo-ar">${esc((p.datum || '').slice(0, 4))}</span>`, ` style="${vandning(p.titel)}"`);
   }
   const namnKnapp = nm => `<button class="namn" type="button" data-person="${esc(nm)}">${esc(person(nm).namn)}</button>`;
   // Personerna man följer står i halvfet stil, så det syns varför titeln finns i flödet
