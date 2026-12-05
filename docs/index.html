@@ -1531,19 +1531,28 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const key = el.dataset.trailer;
     const q = new URLSearchParams({autoplay: 1, mute: tyst ? 1 : 0, controls: kontroller ? 1 : 0, playsinline: 1, rel: 0, iv_load_policy: 3,
       disablekb: kontroller ? 0 : 1, modestbranding: 1, fs: kontroller ? 1 : 0, enablejsapi: 1, origin: location.origin});
-    if (!kontroller) { q.set('loop', 1); q.set('playlist', key); }
+    // Tysta trailers bakom titeln visas utan undertexter. Spelaren med ljud och kontroller låter dem vara som man själv valt.
+    if (!kontroller) { q.set('loop', 1); q.set('playlist', key); q.set('cc_load_policy', 0); q.set('cc_lang_pref', 'xx'); }
     const f = document.createElement('iframe');
     f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(key)}?${q}`;
     f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     f.title = 'Trailer';
     if (!kontroller) { f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); }
-    f.addEventListener('load', () => { for (const ms of [0, 600, 1500]) setTimeout(() => f.contentWindow?.postMessage(JSON.stringify({event: 'listening', id: key, channel: 'widget'}), '*'), ms); });
+    f.addEventListener('load', () => {
+      for (const ms of [0, 600, 1500]) setTimeout(() => f.contentWindow?.postMessage(JSON.stringify({event: 'listening', id: key, channel: 'widget'}), '*'), ms);
+      if (!kontroller) for (const ms of [900, 2000, 4000]) setTimeout(() => utanText(el), ms);
+    });
     const box = el.querySelector('.film-video');
     box.innerHTML = '';
     box.appendChild(f);
     el.dataset.startad = '1';
     el.dataset.ljudlage = tyst ? 'av' : 'pa';
     visaLjud(el);
+  }
+  // YouTube slår ibland på undertexter för tysta videor. De stängs av så snart spelaren lyssnar.
+  function utanText(el) {
+    if (el.classList.contains('spelare')) return;
+    yt(el, 'unloadModule', ['captions']); yt(el, 'unloadModule', ['cc']);
   }
   function visaLjud(el) {
     const b = el.querySelector('.film-ljud');
@@ -1580,6 +1589,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if (!el || !d) return;
     const lage = d.event === 'onStateChange' ? d.info : d.event === 'infoDelivery' ? d.info?.playerState : undefined;
     if (lage === 1 && !el.classList.contains('spelar')) setTimeout(() => el.classList.add('spelar'), el.classList.contains('spelare') ? 0 : 900);
+    if (lage === 1) utanText(el);
     if (d.event === 'onError') { el.classList.remove('spelar'); el.querySelector('.film-video').innerHTML = ''; delete el.dataset.startad; el.dataset.fel = '1'; }
   });
   function spelaTrailer(el) {
