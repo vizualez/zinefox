@@ -181,6 +181,17 @@ a.affisch:hover{transform:translateY(-2px)}
 .film-under{padding:18px 20px 22px}
 .film-under:empty{display:none}
 @media (min-width:760px){.film-under{padding:22px 40px 28px}}
+/* På större skärmar läggs regi, manus och rollista bredvid varandra, så att rutan under filmen blir låg */
+@media (min-width:960px){
+  .film-under{padding:20px 40px 24px}
+  .film-under .team{display:flex;flex-wrap:wrap;gap:14px 56px;margin-top:14px;padding-top:16px}
+  .film-under .team div{display:block}
+  .film-under .team dt{margin:0 0 8px}
+  .film-under .team .rader{order:2;flex:1 1 420px}
+  .film-under .team .liten{font-size:inherit;color:inherit}
+  .film-under .tlista{display:flex;flex-wrap:wrap;gap:8px 32px;max-width:none}
+  .film-under .tlista .tp{display:inline-flex;justify-content:flex-start;gap:8px;padding:0}
+}
 .bara-dator{display:none}
 @media (min-width:760px){.bara-dator{display:block}.bara-mobil{display:none}}
 #nytt-hero:not(:empty),#stor-hero:not(:empty),#kom-hero:not(:empty){margin-bottom:8px}
@@ -999,7 +1010,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const l = (lista || []).map(tnorm).filter(x => !utan.has('id:' + x.id) && !utan.has('n:' + x.namn)).slice(0, opt.antal || 6);
     if (!l.length) return '';
     const inner = opt.rader ? `<span class="tlista">${l.map(x => tperson(x, true)).join('')}</span>` : `<span class="tchips">${l.map(x => tperson(x, false)).join('')}</span>`;
-    return `<div${opt.liten ? ' class="liten"' : ''}><dt class="etikett">${etikett}</dt><dd>${inner}</dd></div>`;
+    const klass = [opt.liten && 'liten', opt.rader && 'rader'].filter(Boolean).join(' ');
+    return `<div${klass ? ` class="${klass}"` : ''}><dt class="etikett">${etikett}</dt><dd>${inner}</dd></div>`;
   }
   function teamHtml(g, lage) {
     const t = g.team || {};
