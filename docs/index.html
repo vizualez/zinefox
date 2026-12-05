@@ -2263,7 +2263,10 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const s = String(text || '').trim();
     if (/inbjudan=/.test(s)) return lasInbjudan(s) ? {} : {fel: 'Det där ser inte ut som en inbjudan från Zinefox.'};
     const m = s.match(/kod=([0-9A-Za-z-]+)/);
-    const kod = kodRen(m ? decodeURIComponent(m[1]) : s);
+    // Följer det med annan text, till exempel en rubrik när koden kopierats, plockas själva koden ut
+    const kandidat = m ? decodeURIComponent(m[1]) : s;
+    const hittad = kandidat.match(/(?<![0-9A-Za-z])[0-9A-Za-z]{5}[\s-]?[0-9A-Za-z]{5}(?![0-9A-Za-z])/);
+    const kod = kodRen(hittad ? hittad[0] : kandidat);
     if (!kodOk(kod)) return {fel: txt('kod-form')};
     let fil;
     try { fil = (await lasRepoFil(INBJUDNINGAR)).json; } catch (e) { return {fel: 'Kunde inte nå Zinefox just nu. Försök igen om en stund.'}; }
@@ -2505,7 +2508,9 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const el = e.target, v = el.value, hint = $('grind-hint');
     if (hint.classList.contains('fel')) { hint.classList.remove('fel'); hint.textContent = txt('grind-hint'); }
     if (/[=:/]/.test(v)) return; // en hel länk får vara som den är
-    const ny = kodVisa(kodRen(v).slice(0, 10));
+    // Bindestrecket får skrivas själv, precis som koden visas, och läggs annars in automatiskt
+    const ren = kodRen(v).slice(0, 10);
+    const ny = kodVisa(ren) + (ren.length === 5 && /[-\s]$/.test(v) ? '-' : '');
     if (ny !== v) el.value = ny;
   });
 
