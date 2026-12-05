@@ -1432,7 +1432,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   // Samma lista som roboten: branschtidningarna och SVT och Svenska Filminstitutet
   const BETRODDA_KALLOR = {'deadline.com': ['deadline'], 'variety.com': ['variety'], 'hollywoodreporter.com': ['the hollywood reporter', 'hollywood reporter'],
     'indiewire.com': ['indiewire'], 'screendaily.com': ['screen daily', 'screendaily', 'screen international'], 'svt.se': ['svt', 'svt nyheter', 'svt.se'],
-    'filminstitutet.se': ['svenska filminstitutet', 'filminstitutet', 'swedish film institute']};
+    'filminstitutet.se': ['svenska filminstitutet', 'filminstitutet', 'swedish film institute'], 'theguardian.com': ['the guardian', 'guardian'],
+    'dn.se': ['dagens nyheter', 'dn', 'dn.se'], 'svd.se': ['svenska dagbladet', 'svd', 'svd.se']};
   function betroddKalla(kalla, doman) {
     const d = String(doman || '').toLowerCase().replace(/^www\./, '');
     if (d && Object.keys(BETRODDA_KALLOR).some(b => d === b || d.endsWith('.' + b))) return true;

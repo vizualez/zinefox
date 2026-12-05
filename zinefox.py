@@ -662,7 +662,7 @@ def namn_i_rubrik(rubrik, namn):
 # Källor som aldrig tas med i nyheterna, jämförs med källans namn och adress
 BLOCKERADE_KALLOR = ("facebook", "fb.com")
 
-# Nyheterna kommer bara från seriösa källor: de stora branschtidningarna och SVT och Svenska Filminstitutet.
+# Nyheterna kommer bara från seriösa källor: de stora branschtidningarna, The Guardian och svenska SVT, DN, SvD och Filminstitutet.
 # Allt annat, som skvallersajter och sajter som samlar ihop andras texter, hoppas över.
 BETRODDA_KALLOR = {
     "deadline.com": ("deadline",),
@@ -672,8 +672,11 @@ BETRODDA_KALLOR = {
     "screendaily.com": ("screen daily", "screendaily", "screen international"),
     "svt.se": ("svt", "svt nyheter", "svt.se"),
     "filminstitutet.se": ("svenska filminstitutet", "filminstitutet", "swedish film institute"),
+    "theguardian.com": ("the guardian", "guardian"),
+    "dn.se": ("dagens nyheter", "dn", "dn.se"),
+    "svd.se": ("svenska dagbladet", "svd", "svd.se"),
 }
-KALLVERSION = 3  # höjs när källorna ändras, så hämtas nyheterna om direkt och tidigare sedda rubriker får en ny chans
+KALLVERSION = 4  # höjs när källorna ändras, så hämtas nyheterna om direkt och tidigare sedda rubriker får en ny chans
 
 
 def blockerad_kalla(kalla, adress=""):
@@ -695,8 +698,8 @@ def betrodd_kalla(kalla, doman=""):
 def hamta_nyheter(namn):
     ut, sedda = [], set()
     sokningar = [(f'"{namn}" when:{NYHETER_DAGAR}d', hl, gl, ceid) for hl, gl, ceid in NYHETSKALLOR]
-    # SVT och Filminstitutet syns sällan i den vanliga sökningen, så de får en egen
-    sokningar.append((f'"{namn}" (site:svt.se OR site:filminstitutet.se) when:{NYHETER_DAGAR}d', "sv", "SE", "SE:sv"))
+    # De svenska källorna syns sällan i den vanliga sökningen, så de får en egen
+    sokningar.append((f'"{namn}" (site:svt.se OR site:filminstitutet.se OR site:dn.se OR site:svd.se) when:{NYHETER_DAGAR}d', "sv", "SE", "SE:sv"))
     for fraga, hl, gl, ceid in sokningar:
         q = urllib.parse.quote(fraga)
         url = f"https://news.google.com/rss/search?q={q}&hl={hl}&gl={gl}&ceid={ceid}"
