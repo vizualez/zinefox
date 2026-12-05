@@ -658,13 +658,20 @@ QOBUZ_ALBUMLANK = re.compile(r'/[a-z]{2}-[a-z]{2}/album/([a-z0-9-]+)/([a-z0-9]+)
 
 
 def hamta_mb(url):
-    # Upptagen (503) betyder oftast att för många anrop kommit från samma adress, då väntar http() och försöker igen
-    return http(url, headers={"User-Agent": MB_AGENT, "Accept": "application/json"}, forsok=3)[:2000000].decode("utf-8", "replace")
+    # Upptagen (503) betyder att för många anrop kommit från samma adress. GitHub delar adresser mellan många,
+    # så roboten väntar en stund och försöker igen innan den ger upp för den här gången.
+    for i in range(4):
+        try:
+            return http(url, headers={"User-Agent": MB_AGENT, "Accept": "application/json"}, forsok=1)[:2000000].decode("utf-8", "replace")
+        except RuntimeError as e:
+            if "HTTP 503" not in str(e) or i == 3:
+                raise
+            time.sleep(10 * (i + 1))
 
 
 def mb(sokvag, **param):
     """MusicBrainz vill ha högst ett anrop i sekunden och ett namn med kontaktadress som avsändare."""
-    time.sleep(1.1)
+    time.sleep(1.6)
     param["fmt"] = "json"
     text = hamta_mb(f"{MB_API}/{sokvag}?{urllib.parse.urlencode(param)}")
     try:
