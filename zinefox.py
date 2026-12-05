@@ -501,7 +501,7 @@ def titel_detaljer(media, tmdb_id):
         oversikt = oversikt[:357].rsplit(" ", 1)[0] + " …"
     return {"status": STATUS.get(d.get("status"), (d.get("status") or "").lower()), "imdb": imdb,
             "oversikt": oversikt, "bakgrund": d.get("backdrop_path") or "", "team": samla_team(d),
-            "trailer": valj_trailer(d)}
+            "trailer": valj_trailer(d), "wikidata": (d.get("external_ids") or {}).get("wikidata_id") or ""}
 
 
 def ar_kommande(t, idag):
@@ -544,6 +544,7 @@ def titelpost(imdb, t, typ, tid, info):
         "lank": lank,
         "betyg": t.get("betyg", 0),
         "roster": t.get("roster", 0),
+        "wikidata": info.get("wikidata", ""),
     }
 
 
@@ -578,7 +579,7 @@ def uppdatera_kommande(poster, idag, nu_dt, max_antal=40):
             print(f"  Kunde inte uppdatera en titel ({type(e).__name__})")
             continue
         info = cache[nyckel]
-        for falt in ("status", "oversikt", "bakgrund", "team"):
+        for falt in ("status", "oversikt", "bakgrund", "team", "wikidata"):
             if info.get(falt):
                 post[falt] = info[falt]
         post["trailer"] = info.get("trailer", "")
@@ -586,6 +587,55 @@ def uppdatera_kommande(poster, idag, nu_dt, max_antal=40):
         post["detaljer"] = iso(nu_dt)
     if antal:
         print(f"Uppdaterade detaljer för {antal} kommande titlar")
+
+
+# ---------- Wikipedia, för Visste du? i appen ----------
+WIKIDATA_API = "https://www.wikidata.org/w/api.php"
+WIKI_DAGAR = 7          # titlar utan artikel kollas igen efter så här många dagar
+MAX_WIKI_PER_KORNING = 40
+
+
+def wikipedia_lankar(poster, nu_dt, budget=MAX_WIKI_PER_KORNING):
+    """Tar reda på vilka titlar som har en artikel på svenska eller engelska Wikipedia, via Wikidata.
+    Appen visar Visste du? bara för dem, och hämtar själva texten först när man trycker."""
+    def kollad_nyss(post):
+        try:
+            senast = datetime.strptime(post.get("wiki_kollad") or "", "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+            return nu_dt - senast < timedelta(days=WIKI_DAGAR)
+        except ValueError:
+            return False
+    att_kolla = [p for p in poster if p.get("typ") != "nyhet" and not p.get("wiki") and not kollad_nyss(p)][:budget]
+    for post in att_kolla:
+        if "wikidata" in post:
+            continue
+        media, tmdb_id = titel_nyckel(post).split(":")
+        try:
+            post["wikidata"] = tmdb(f"/{media}/{tmdb_id}/external_ids").get("wikidata_id") or ""
+        except RuntimeError:
+            pass
+    id_lista = sorted({p["wikidata"] for p in att_kolla if p.get("wikidata")})
+    lankar, svarade = {}, set()
+    for i in range(0, len(id_lista), 50):
+        del_ = id_lista[i:i + 50]
+        try:
+            svar = json.loads(hamta_webb(WIKIDATA_API + "?" + urllib.parse.urlencode(
+                {"action": "wbgetentities", "ids": "|".join(del_), "props": "sitelinks", "sitefilter": "svwiki|enwiki", "format": "json"})))
+        except (RuntimeError, ValueError) as e:
+            print(f"Wikidata gick inte att nå ({type(e).__name__})")
+            continue
+        svarade.update(del_)
+        for q, ent in (svar.get("entities") or {}).items():
+            lankar[q] = {k[:2]: v["title"] for k, v in (ent.get("sitelinks") or {}).items() if k in ("svwiki", "enwiki") and v.get("title")}
+    hittade = 0
+    for post in att_kolla:
+        q = post.get("wikidata")
+        if "wikidata" in post and (not q or q in svarade):
+            post["wiki_kollad"] = iso(nu_dt)
+            if lankar.get(q):
+                post["wiki"] = lankar[q]
+                hittade += 1
+    if att_kolla:
+        print(f"Wikipedia: {hittade} av {len(att_kolla)} titlar har en artikel")
 
 
 # ---------- nyheter ----------
@@ -1051,6 +1101,7 @@ def bevaka():
         bildbudget = bildsatt_nyheter(poster, imdb, namn, kandidater, bildbudget)
 
     uppdatera_kommande(poster, idag, idag_dt)
+    wikipedia_lankar(poster, idag_dt)
     poster.sort(key=lambda x: x["tid"], reverse=True)
     kommande = [x for x in poster if ar_kommande_post(x, idag)]
     ovriga_titlar = [x for x in poster if x.get("typ") != "nyhet" and not ar_kommande_post(x, idag)]

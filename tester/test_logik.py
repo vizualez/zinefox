@@ -1,6 +1,7 @@
 """Kör roboten mot simulerad TMDB- och nyhetsdata. Ingen nätverkstrafik."""
 import base64
 import json
+import urllib.parse
 import os
 import shutil
 import sys
@@ -65,11 +66,14 @@ def falsk_tmdb(sokvag, **param):
         namn, avd = PERSONER[pid]
         return {"name": namn, "known_for_department": avd, "profile_path": f"/p{pid}.jpg",
                 "combined_credits": KREDITER[pid]}
+    if delar[0] in ("movie", "tv") and len(delar) == 3 and delar[2] == "external_ids":
+        return {"imdb_id": f"tt{int(delar[1]):07d}", "wikidata_id": f"Q{delar[1]}"}
     if delar[0] in ("movie", "tv"):
         tid = int(delar[1])
         return {"status": STATUS.get(tid, "Planned"), "imdb_id": f"tt{tid:07d}",
                 "overview": "" if param.get("language") == "sv-SE" else f"Engelsk text om {tid}",
                 "backdrop_path": f"/b{tid}.jpg",
+                "external_ids": {"wikidata_id": f"Q{tid}"} if "external_ids" in param.get("append_to_response", "") else {},
                 "videos": {"results": [{"site": "YouTube", "key": f"teaser{tid}", "type": "Teaser", "official": True, "iso_639_1": "en"},
                                        {"site": "YouTube", "key": f"trailer{tid}", "type": "Trailer", "official": True, "iso_639_1": "en"},
                                        {"site": "YouTube", "key": "bts", "type": "Behind the Scenes", "iso_639_1": "en"}]}
@@ -105,8 +109,13 @@ z.hamta_text = lambda url: NYHETS_RSS if "Sk%C3%A5dis" in url else "<rss><channe
 z.skicka_notis = lambda r, t, l="": notiser.append((r, t, l))
 webb = []
 ARTIKEL = '<html><head><meta property="og:site_name" content="X"><meta content="https://img.ex.com/foto.jpg?w=1200&amp;h=630" property="og:image"></head></html>'
+WIKI = {"Q2": {"enwiki": {"title": "Kommande film (2027 film)"}, "svwiki": {"title": "Kommande film"}, "dewiki": {"title": "Film"}},
+        "Q10": {"enwiki": {"title": "Hennes film"}}}
 def falsk_webb(url, data=None, headers=None):
     webb.append(url)
+    if url.startswith("https://www.wikidata.org/"):
+        q = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+        return json.dumps({"entities": {i: {"sitelinks": WIKI.get(i, {})} for i in q["ids"][0].split("|")}})
     if url == "https://ex.com/a":
         return ARTIKEL
     raise RuntimeError("HTTP 403 från " + url)
@@ -179,6 +188,13 @@ b = nyh["Skådis talks about Hennes film"]
 assert b["bild_tmdb"] == "/hennes.jpg" and b["bild_titel"] == "Hennes film" and "bild" not in b, b
 assert b["bild_provad"], "misslyckad artikel provas inte igen"
 antal_webb = len(webb)
+# Visste du?: titlar med en Wikipedia-artikel får länken, andra kollas igen om en vecka
+km = next(p for p in f2["poster"] if p["titel"] == "Kommande film")
+assert km["wikidata"] == "Q2" and km["wiki"] == {"en": "Kommande film (2027 film)", "sv": "Kommande film"}, km.get("wiki")
+hf = next(p for p in f2["poster"] if p["titel"] == "Hennes film")
+assert hf["wiki"] == {"en": "Hennes film"}, hf
+utan = [p for p in f2["poster"] if p["typ"] != "nyhet" and not p.get("wiki")]
+assert utan and all(p.get("wiki_kollad") for p in utan), [p["titel"] for p in utan if not p.get("wiki_kollad")]
 assert next(p for p in f2["poster"] if p["titel"].startswith("Testa Skådis cast"))["vikt"] == 3
 
 # 3. Tredje körningen utan förändring: inget nytt, och nyheter hämtas inte oftare än var 8:e timme
@@ -191,7 +207,7 @@ anrop.clear()
 z.bevaka()
 assert notiser == []
 assert hamtade == [], "inga nyhetsanrop inom 8 timmar"
-assert len(webb) == antal_webb, "artikelbilder letas bara en gång per nyhet"
+assert len(webb) == antal_webb, "artikelbilder letas bara en gång per nyhet, och Wikipedia kollas inte igen samma vecka"
 assert not any(a.startswith("/discover") for a in anrop), "storfilmer hämtas bara en gång per dygn"
 z.hamta_text = gammal_hamta
 z.NYHETER_TIMMAR = 0
