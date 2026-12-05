@@ -118,8 +118,50 @@ webb = []
 ARTIKEL = '<html><head><meta property="og:site_name" content="X"><meta content="https://img.ex.com/foto.jpg?w=1200&amp;h=630" property="og:image"></head></html>'
 WIKI = {"Q2": {"enwiki": {"title": "Kommande film (2027 film)"}, "svwiki": {"title": "Kommande film"}, "dewiki": {"title": "Film"}},
         "Q10": {"enwiki": {"title": "Hennes film"}}}
+# Musik: Wikidata kopplar Hennes film till sitt soundtrack, MusicBrainz har utgåvan med en Qobuz-länk
+WDQS_SVAR = {"Q10": {"album": "Q500", "titel": "Hennes film (2026 film soundtrack)", "spotify": "4aawyAB9vmqN3uQ7FjRGTy", "mb": "rg-hennes"}}
+MB_URL = {"https://www.imdb.com/title/tt0000777/": {"relations": [
+    {"target-type": "release_group", "release_group": {"id": "rg-imdb", "title": "Testfilmen (Music from the Film)", "secondary-types": ["Soundtrack"]}}]}}
+MB_SOK = {"Dune": {"release-groups": [
+    {"id": "rg-1984", "title": "Dune (Original Motion Picture Soundtrack)", "first-release-date": "1984-12-14"},
+    {"id": "rg-dune2", "title": "Dune: Part Two (Original Motion Picture Soundtrack)", "first-release-date": "2024-02-23"},
+    {"id": "rg-2021", "title": "Dune (Original Motion Picture Soundtrack)", "first-release-date": "2021-09-03"}]}}
+MB_UTGAVOR = {
+    "rg-hennes": [{"title": "Hennes film (Original Motion Picture Soundtrack)", "artist-credit": [{"name": "Kompositör K"}],
+                   "relations": [{"url": {"resource": "https://www.qobuz.com/us-en/album/hennes-film-original-motion-picture-soundtrack-kompositor-k/abc123xyz"}}]}],
+    "rg-2021": [{"title": "Dune (Original Motion Picture Soundtrack)", "artist-credit": [{"name": "Hans Zimmer"}],
+                 "relations": [{"url": {"resource": "https://www.discogs.com/release/1"}},
+                               {"url": {"resource": "https://open.spotify.com/album/0p6gGg9MYRBZ0fPUyBEOrF"}}]}],
+    "rg-imdb": [{"title": "Testfilmen (Music from the Film)", "artist-credit": [{"name": "Various Artists"}], "relations": []}],
+}
+QOBUZ_SIDOR = {"Dune (Original Motion Picture Soundtrack)":
+               '<a href="/se-en/album/dune-original-motion-picture-soundtrack-toto/aaa111">Toto</a>'
+               '<a href="/se-en/album/dune-original-motion-picture-soundtrack-hans-zimmer/bbb222">Zimmer</a>'}
 def falsk_webb(url, data=None, headers=None):
     webb.append(url)
+    if url.startswith("https://query.wikidata.org/"):
+        fraga = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)["query"][0]
+        assert headers and "Zinefox" in headers.get("User-Agent", "")
+        rader = [{"film": {"value": "http://www.wikidata.org/entity/" + q}, "album": {"value": "http://www.wikidata.org/entity/" + r["album"]},
+                  "titel": {"value": r["titel"]}, "spotify": {"value": r["spotify"]}, "mb": {"value": r["mb"]}}
+                 for q, r in WDQS_SVAR.items() if f"wd:{q} " in fraga]
+        return json.dumps({"results": {"bindings": rader}})
+    if url.startswith("https://musicbrainz.org/ws/2/"):
+        assert headers and headers.get("User-Agent", "").startswith("Zinefox/"), headers
+        u = urllib.parse.urlsplit(url)
+        q = urllib.parse.parse_qs(u.query)
+        assert q["fmt"] == ["json"]
+        if u.path.endswith("/url"):
+            if q["resource"][0] in MB_URL:
+                return json.dumps(MB_URL[q["resource"][0]])
+            raise RuntimeError("HTTP 404 från " + url)
+        if u.path.endswith("/release-group"):
+            assert "secondarytype:soundtrack" in q["query"][0]
+            return json.dumps(next((v for k, v in MB_SOK.items() if f'"{k}"' in q["query"][0]), {"release-groups": []}))
+        if u.path.endswith("/release"):
+            return json.dumps({"releases": MB_UTGAVOR.get(q["release-group"][0], [])})
+    if url.startswith("https://www.qobuz.com/se-en/search?"):
+        return QOBUZ_SIDOR.get(urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)["q"][0], "<html></html>")
     if url.startswith("https://www.wikidata.org/"):
         q = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
         return json.dumps({"entities": {i: {"sitelinks": WIKI.get(i, {})} for i in q["ids"][0].split("|")}})
@@ -214,6 +256,12 @@ km = next(p for p in f2["poster"] if p["titel"] == "Kommande film")
 assert km["wikidata"] == "Q2" and km["wiki"] == {"en": "Kommande film (2027 film)", "sv": "Kommande film"}, km.get("wiki")
 hf = next(p for p in f2["poster"] if p["titel"] == "Hennes film")
 assert hf["wiki"] == {"en": "Hennes film"}, hf
+# Lyssna på musiken: Qobuz-länken från MusicBrainz och Spotify-id från Wikidata, båda direkt till albumet
+assert hf["musik"] == {"album": "Hennes film (Original Motion Picture Soundtrack)", "qobuz": "https://open.qobuz.com/album/abc123xyz",
+                       "qobuz_direkt": True, "spotify": "https://open.spotify.com/album/4aawyAB9vmqN3uQ7FjRGTy", "spotify_direkt": True}, hf.get("musik")
+assert hf["musik_kollad"]
+assert not any(p.get("musik") for p in f2["poster"] if p["titel"] != "Hennes film"), "bara titlar med ett hittat album får musik"
+assert not next(p for p in f2["poster"] if p["titel"] == "Kommande film").get("musik_kollad"), "kommande titlar långt fram kollas inte"
 utan = [p for p in f2["poster"] if p["typ"] != "nyhet" and not p.get("wiki")]
 assert utan and all(p.get("wiki_kollad") for p in utan), [p["titel"] for p in utan if not p.get("wiki_kollad")]
 assert next(p for p in f2["poster"] if p["titel"].startswith("Testa Skådis cast"))["vikt"] == 3
@@ -448,6 +496,48 @@ except SystemExit:
 os.environ["TMDB_KEY_GAMMAL"] = "test"
 assert z.las_json(gammal, None) == {"poster": []}
 os.environ["TMDB_KEY"] = "test"; del os.environ["TMDB_KEY_GAMMAL"]
+
+# Musik: albumnamnet måste börja med filmens titel och följas av ord som Original Motion Picture Soundtrack
+assert z.ar_soundtrack_titel("Dune: Part Two (Original Motion Picture Soundtrack)", "Dune: Part Two")
+assert not z.ar_soundtrack_titel("Dune: Part Two (Original Motion Picture Soundtrack)", "Dune"), "en uppföljare är inte samma film"
+assert z.ar_soundtrack_titel("The Cell (Original Motion Picture Score)", "The Cell")
+assert z.ar_soundtrack_titel("Bishop", "Bishop") and not z.ar_soundtrack_titel("Bishop's Wife", "Bishop")
+assert z.ar_soundtrack_titel("Ängel (Musik från filmen)", "Ängel")
+assert z.sokfras("Frozen (2013 film soundtrack)") == "Frozen soundtrack"
+assert z.sokfras("Dune (Original Motion Picture Soundtrack)") == "Dune (Original Motion Picture Soundtrack)"
+for adress, aid in [("https://www.qobuz.com/us-en/album/in-rainbows-radiohead/0634904032432", "0634904032432"),
+                    ("https://open.qobuz.com/album/en3ecl1lc4axb", "en3ecl1lc4axb"),
+                    ("https://play.qobuz.com/album/xggxq5w5dmljb?x=1", "xggxq5w5dmljb")]:
+    assert z.QOBUZ_ID.search(adress).group(1) == aid, adress
+# sökning när varken Wikidata eller IMDb-kopplingen ger något: rätt år väljs, Qobuz hittas via sin egen sökning med rätt artist
+dune = z.hitta_musik({"titel": "Dune", "original": "", "datum": "2021-10-22", "lank": "https://www.imdb.com/title/tt1160419/"})
+assert dune == {"album": "Dune (Original Motion Picture Soundtrack)", "qobuz": "https://open.qobuz.com/album/bbb222", "qobuz_direkt": True,
+                "spotify": "https://open.spotify.com/album/0p6gGg9MYRBZ0fPUyBEOrF", "spotify_direkt": True}, dune
+assert z.hitta_musik({"titel": "Dune", "datum": "2030-01-01", "lank": ""}) is None, "inget soundtrack med rätt år"
+# kopplat via IMDb men utan länkar: båda blir sökningar på albumets namn
+tf = z.hitta_musik({"titel": "Testfilmen", "datum": "2026-01-01", "lank": "https://www.imdb.com/title/tt0000777/"})
+assert tf["album"] == "Testfilmen (Music from the Film)" and not tf["qobuz_direkt"] and not tf["spotify_direkt"], tf
+assert tf["qobuz"] == "https://www.qobuz.com/se-en/search?q=Testfilmen+%28Music+from+the+Film%29&i=boutique", tf["qobuz"]
+assert tf["spotify"] == "https://open.spotify.com/search/Testfilmen%20%28Music%20from%20the%20Film%29", tf["spotify"]
+# när titlar kollas igen
+nu_dt = datetime.now(timezone.utc)
+dagar = lambda n: z.iso(nu_dt - timedelta(days=n))
+kollade = []
+riktig = z.hitta_musik
+z.hitta_musik = lambda post, wd=None: kollade.append(post["titel"]) or None
+z.musik_till_titlar([
+    {"titel": "ny", "datum": nyligen},
+    {"titel": "klar", "datum": nyligen, "musik_kollad": dagar(400), "musik": {"qobuz_direkt": True, "spotify_direkt": True}},
+    {"titel": "sökning", "datum": nyligen, "musik_kollad": dagar(50), "musik": {"qobuz_direkt": False, "spotify_direkt": True}},
+    {"titel": "sökning nyss", "datum": nyligen, "musik_kollad": dagar(10), "musik": {"qobuz_direkt": False, "spotify_direkt": True}},
+    {"titel": "inget nyss", "datum": nyligen, "musik_kollad": dagar(5)},
+    {"titel": "inget förr", "datum": nyligen, "musik_kollad": dagar(20)},
+    {"titel": "långt fram", "datum": framtid},
+    {"titel": "nyhet", "datum": nyligen, "typ": "nyhet"},
+    {"titel": "utan datum", "datum": ""},
+], nu_dt)
+assert sorted(kollade) == ["inget förr", "ny", "sökning"], kollade
+z.hitta_musik = riktig
 
 print("Alla tester gick igenom")
 shutil.rmtree(tmp)

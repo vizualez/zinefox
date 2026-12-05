@@ -20,6 +20,7 @@ import os
 import re
 import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -638,6 +639,227 @@ def wikipedia_lankar(poster, nu_dt, budget=MAX_WIKI_PER_KORNING):
         print(f"Wikipedia: {hittade} av {len(att_kolla)} titlar har en artikel")
 
 
+# ---------- musik från filmen ----------
+
+MB_API = "https://musicbrainz.org/ws/2"
+MB_AGENT = "Zinefox/1.0 ( https://github.com/vizualez/zinefox )"
+MUSIK_DAGAR = 14            # titlar utan album kollas igen efter så här många dagar
+MUSIK_OM_DAGAR = 45         # hittade album utan direktlänk kollas om ibland, länkarna fylls på i MusicBrainz efter hand
+MUSIK_FORE_PREMIAR = 30     # soundtrack släpps ofta strax före premiären
+MAX_MUSIK_PER_KORNING = 20
+# Ord som får stå efter filmens titel i ett albumnamn, till exempel "Dune (Original Motion Picture Soundtrack)"
+SOUNDTRACKORD = {"original", "motion", "picture", "soundtrack", "soundtracks", "music", "from", "the", "score", "scores",
+                 "series", "film", "movie", "netflix", "amazon", "apple", "tv", "hbo", "max", "disney", "prime", "video",
+                 "official", "songs", "ost", "and", "inspired", "by", "deluxe", "edition", "expanded", "complete", "of",
+                 "a", "an", "vol", "volume", "limited", "musik", "fran", "filmen", "originalmusik", "soundtracket"}
+QOBUZ_ID = re.compile(r"qobuz\.com/(?:[a-z]{2}-[a-z]{2}/)?album/(?:[^/?#\s]+/)?([a-z0-9]+)/?(?:[?#]|$)", re.I)
+SPOTIFY_ID = re.compile(r"open\.spotify\.com/(?:intl-[a-z]+/)?album/([A-Za-z0-9]{22})")
+QOBUZ_ALBUMLANK = re.compile(r'/[a-z]{2}-[a-z]{2}/album/([a-z0-9-]+)/([a-z0-9]+)["\'?#]')
+
+
+def mb(sokvag, **param):
+    """MusicBrainz vill ha högst ett anrop i sekunden och ett namn med kontaktadress som avsändare."""
+    time.sleep(1.1)
+    param["fmt"] = "json"
+    text = hamta_webb(f"{MB_API}/{sokvag}?{urllib.parse.urlencode(param)}", headers={"User-Agent": MB_AGENT, "Accept": "application/json"})
+    try:
+        return json.loads(text)
+    except ValueError:
+        raise RuntimeError("MusicBrainz svarade med något annat än JSON") from None
+
+
+def slugga(s):
+    s = unicodedata.normalize("NFKD", (s or "").lower()).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+
+
+def ar_soundtrack_titel(album, film):
+    """Albumet heter som filmen, eventuellt följt av ord som Original Motion Picture Soundtrack. Dune: Part Two räknas inte till Dune."""
+    a = slugga(album).split("-")
+    f = slugga(film).split("-")
+    if not f or not f[0] or a[:len(f)] != f:
+        return False
+    return all(o in SOUNDTRACKORD or o.isdigit() for o in a[len(f):])
+
+
+def qobuz_sok_lank(fras):
+    return "https://www.qobuz.com/se-en/search?" + urllib.parse.urlencode({"q": fras, "i": "boutique"})
+
+
+def sokfras(album):
+    """Wikidata döper ibland album som Wikipedia, till exempel Frozen (2013 film soundtrack). Det söker sämre."""
+    m = re.match(r"^(.*?)\s*\(([^)]*\b(?:soundtrack|score)\b[^)]*)\)\s*$", album, re.I)
+    if m and re.search(r"\d{4}|\bfilm\b|\bseries\b", m.group(2), re.I):
+        return f"{m.group(1)} soundtrack"
+    return album
+
+
+WDQS = "https://query.wikidata.org/sparql"
+
+
+def wikidata_soundtrack(q_lista):
+    """Filmens soundtrack enligt Wikidata (egenskapen P406), med Spotify-id (P2205) och MusicBrainz-id (P436) när de finns.
+    En enda fråga till Wikidatas frågetjänst, så att hela filmernas uppgifter inte behöver hämtas."""
+    q_lista = sorted({q for q in q_lista if re.fullmatch(r"Q\d+", q or "")})
+    ut = {}
+    for i in range(0, len(q_lista), 50):
+        fraga = ("SELECT ?film ?album ?titel ?spotify ?mb WHERE { VALUES ?film { " + " ".join("wd:" + q for q in q_lista[i:i + 50])
+                 + " } ?film wdt:P406 ?album . OPTIONAL { ?album rdfs:label ?titel FILTER(LANG(?titel) = 'en') } "
+                 "OPTIONAL { ?album wdt:P2205 ?spotify } OPTIONAL { ?album wdt:P436 ?mb } }")
+        try:
+            svar = json.loads(hamta_webb(WDQS + "?" + urllib.parse.urlencode({"query": fraga, "format": "json"}),
+                                         headers={"User-Agent": MB_AGENT, "Accept": "application/sparql-results+json"}))
+        except (RuntimeError, ValueError) as e:
+            print(f"Wikidata gick inte att nå för musiken ({type(e).__name__})")
+            continue
+        for rad in (svar.get("results") or {}).get("bindings") or []:
+            film = rad["film"]["value"].rsplit("/", 1)[-1]
+            info = {"titel": (rad.get("titel") or {}).get("value", ""), "spotify": (rad.get("spotify") or {}).get("value", ""),
+                    "mbid": (rad.get("mb") or {}).get("value", "")}
+            tidigare = ut.get(film)
+            # helst ett album som går att länka till
+            if not tidigare or (not info["mbid"], not info["spotify"]) < (not tidigare["mbid"], not tidigare["spotify"]):
+                ut[film] = info
+    return ut
+
+
+def mb_via_imdb(lank):
+    """Soundtrack i MusicBrainz är ofta kopplade till filmens sida på IMDb."""
+    if "imdb.com/title/" not in (lank or ""):
+        return []
+    try:
+        svar = mb("url", resource=lank, inc="release-group-rels")
+    except RuntimeError as e:
+        if "HTTP 404" in str(e):
+            return []  # ingen har kopplat ihop filmen med något album
+        raise
+    ut = []
+    for r in svar.get("relations") or []:
+        rg = r.get("release_group") or {}
+        typer = rg.get("secondary-types")
+        if rg.get("id") and (typer is None or "Soundtrack" in typer):
+            ut.append((rg["id"], rg.get("title", "")))
+    return ut
+
+
+def mb_sok_soundtrack(titlar, ar):
+    """Sök efter ett soundtrack med filmens namn. Året måste stämma, så att nyinspelningar inte blandas ihop."""
+    if not ar:
+        return None
+    for t in titlar:
+        fras = t.replace("\\", " ").replace('"', " ")
+        svar = mb("release-group", query=f'releasegroup:"{fras}" AND secondarytype:soundtrack', limit=10)
+        for rg in svar.get("release-groups") or []:
+            rg_ar = (rg.get("first-release-date") or "")[:4]
+            if rg_ar.isdigit() and abs(int(rg_ar) - ar) <= 1 and ar_soundtrack_titel(rg.get("title", ""), t):
+                return rg["id"], rg.get("title", "")
+    return None
+
+
+def mb_lankar(rg_id):
+    """Länkar till Qobuz och Spotify från albumets utgåvor i MusicBrainz, plus albumets namn och artist."""
+    svar = mb("release", **{"release-group": rg_id, "inc": "url-rels artist-credits", "limit": 25})
+    qobuz = spotify = artist = titel = ""
+    for rel in svar.get("releases") or []:
+        titel = titel or rel.get("title", "")
+        if not artist and rel.get("artist-credit"):
+            artist = (rel["artist-credit"][0] or {}).get("name", "")
+        for r in rel.get("relations") or []:
+            url = (r.get("url") or {}).get("resource") or ""
+            m = QOBUZ_ID.search(url)
+            if m and not qobuz:
+                qobuz = m.group(1)
+            m = SPOTIFY_ID.search(url)
+            if m and not spotify:
+                spotify = m.group(1)
+    return qobuz, spotify, artist, titel
+
+
+def qobuz_direkt(album, artist):
+    """Letar upp albumet i Qobuz egen sökning. Bara om både albumnamn och artist stämmer."""
+    if not album or not artist:
+        return ""
+    sida = hamta_webb(qobuz_sok_lank(album))
+    a, k = slugga(album), slugga(artist)
+    for slug, aid in QOBUZ_ALBUMLANK.findall(sida):
+        if slug.startswith(a + "-") and k in slug[len(a):]:
+            return aid
+    return ""
+
+
+def hitta_musik(post, wd=None):
+    titlar = [t for t in (post.get("original"), post.get("titel")) if t]
+    ar = int(post["datum"][:4]) if (post.get("datum") or "")[:4].isdigit() else 0
+    album = (wd or {}).get("titel", "")
+    spotify = (wd or {}).get("spotify", "")
+    rg = (wd or {}).get("mbid", "")
+    fras = sokfras(album) if album else ""
+    if not rg:
+        kandidater = mb_via_imdb(post.get("lank", ""))
+        if not kandidater and not wd:
+            traff = mb_sok_soundtrack(titlar, ar)
+            kandidater = [traff] if traff else []
+        if kandidater:
+            rg = kandidater[0][0]
+            album = album or kandidater[0][1]
+    if not album and not rg:
+        return None
+    qobuz = artist = ""
+    if rg:
+        qobuz, s, artist, rel_titel = mb_lankar(rg)
+        spotify = spotify or s
+        if rel_titel:  # utgåvans riktiga namn söker bäst
+            album = fras = rel_titel
+    fras = fras or album
+    if not album:
+        return None
+    if not qobuz and artist:
+        try:
+            qobuz = qobuz_direkt(fras, artist)
+        except RuntimeError:
+            pass
+    return {"album": album,
+            "qobuz": f"https://open.qobuz.com/album/{qobuz}" if qobuz else qobuz_sok_lank(fras),
+            "qobuz_direkt": bool(qobuz),
+            "spotify": f"https://open.spotify.com/album/{spotify}" if spotify else "https://open.spotify.com/search/" + urllib.parse.quote(fras),
+            "spotify_direkt": bool(spotify)}
+
+
+def musik_till_titlar(poster, nu_dt, budget=MAX_MUSIK_PER_KORNING):
+    """Hittar soundtrack till släppta titlar och titlar som snart har premiär. Appen visar Lyssna på musiken för dem."""
+    grans = (nu_dt + timedelta(days=MUSIK_FORE_PREMIAR)).strftime("%Y-%m-%d")
+
+    def dags(post):
+        if post.get("typ") == "nyhet" or not post.get("datum") or post["datum"] > grans:
+            return False
+        try:
+            senast = datetime.strptime(post.get("musik_kollad") or "", "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        except ValueError:
+            return True
+        m = post.get("musik")
+        if m and m.get("qobuz_direkt") and m.get("spotify_direkt"):
+            return False
+        return nu_dt - senast >= timedelta(days=MUSIK_OM_DAGAR if m else MUSIK_DAGAR)
+
+    att_kolla = sorted((p for p in poster if dags(p)), key=lambda p: p.get("datum") or "", reverse=True)[:budget]
+    if not att_kolla:
+        return
+    album_for = wikidata_soundtrack([p["wikidata"] for p in att_kolla if p.get("wikidata")])
+    hittade = kollade = 0
+    for post in att_kolla:
+        try:
+            m = hitta_musik(post, album_for.get(post.get("wikidata")))
+        except RuntimeError as e:
+            print(f"MusicBrainz svarade inte, resten kollas nästa gång ({type(e).__name__})")
+            break
+        post["musik_kollad"] = iso(nu_dt)
+        kollade += 1
+        if m:
+            post["musik"] = m
+            hittade += 1
+    print(f"Musik: {hittade} av {kollade} titlar har ett album")
+
+
 # ---------- nyheter ----------
 
 def normalisera(s):
@@ -1081,7 +1303,7 @@ def hamta_utforska(nu_dt, tidigare=None):
                 continue
             if not villkor(t):
                 continue
-            for falt in ("wiki", "wiki_kollad"):  # Wikipedia kollas inte om varje dygn
+            for falt in ("wiki", "wiki_kollad", "musik", "musik_kollad"):  # Wikipedia och musiken kollas inte om varje dygn
                 if falt in gamla.get(t["id"], {}):
                     t[falt] = gamla[t["id"]][falt]
             sett.add(nyckel)
@@ -1239,6 +1461,7 @@ def bevaka():
 
     uppdatera_kommande(poster, idag, idag_dt)
     wikipedia_lankar(poster, idag_dt)
+    musik_till_titlar(poster, idag_dt)
     poster.sort(key=lambda x: x["tid"], reverse=True)
     kommande = [x for x in poster if ar_kommande_post(x, idag)]
     ovriga_titlar = [x for x in poster if x.get("typ") != "nyhet" and not ar_kommande_post(x, idag)]
@@ -1280,6 +1503,7 @@ def bevaka():
         except RuntimeError as e:
             print(f"Utforska gick inte att hämta ({type(e).__name__})")
     wikipedia_lankar([t for r in utforska.get("rader") or [] for t in r["titlar"]], idag_dt)
+    musik_till_titlar([t for r in utforska.get("rader") or [] for t in r["titlar"]], idag_dt, budget=10)
 
     flode = {
         "uppdaterad": tidpunkt,

@@ -173,6 +173,12 @@ Titlar som har en artikel på Wikipedia får knappen *Visste du?* i de stora blo
 
 Roboten tar reda på vilka titlar som har en artikel, via Wikidata, och kollar titlar utan artikel igen en gång i veckan. Texten från Wikipedia får användas fritt (CC BY-SA), och rutan visar alltid var den kommer från med en länk till artikeln.
 
+## Lyssna på musiken
+
+Filmer och serier som har ett soundtrack får sektionen *Lyssna på musiken* med en knapp till Qobuz och en mindre länk till Spotify, båda med tjänstens egen lilla webbikon. Sektionen syns på korten, i de stora blocken och i Utforska.
+
+Roboten letar efter albumet för titlar som har haft premiär eller har premiär inom en månad. Först frågar den Wikidata, där filmer kan vara kopplade till sitt soundtrack. Annars letar den i MusicBrainz, en öppen musikdatabas, efter ett album som är kopplat till filmens sida på IMDb eller som heter som filmen och kom ut samma år. Länkarna till Qobuz och Spotify går direkt till albumet när databaserna har dem. Saknas en direktlänk till Qobuz letar roboten upp albumet i Qobuz egen sökning, och hittar den inget blir länken en sökning på albumets namn. Titlar utan album kollas igen efter två veckor. Inga nycklar eller konton behövs.
+
 ## Betyg
 
 Filmer och serier visar publikbetyget från TMDB, till exempel ★ 7,4, när minst 25 personer har röstat. Det syns på korten, i de stora blocken, på personsidan och i sökningen. Kommande titlar har oftast inget betyg än.
