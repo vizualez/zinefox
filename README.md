@@ -33,18 +33,18 @@ Zinefox är bara öppet för inbjudna. Den som öppnar adressen utan inbjudan se
 
 **Din egen telefon:** *Skapa en kod till din egen telefon* ger en kod som loggar in dig som admin.
 
-**Admin och gäster:** den som har loggat in med nycklarna eller med en egen kod är admin och ser Bjud in, Utseende och Nycklar. Inbjudna ser bara sin profil och temat.
+**Admin och gäster:** den som har loggat in med nycklarna eller med en egen kod är admin och ser Bjud in, Utseende och Nycklar. Inbjudna ser bara sin profil.
 
 **Så skyddas nycklarna:** koderna sparas krypterade i `familj/inbjudningar.json`. Bara rätt kod låser upp nycklarna (PBKDF2 och AES-GCM). Listan med namn och koder är krypterad med GitHub-nyckeln, som bara inloggade har.
 
 *Logga ut på den här enheten* längst ner i inställningarna tar bort nycklarna från enheten.
 
-## Profil, tema och utseende
+## Profil och utseende
 
 - **Namn och bild:** under *Din profil* byter var och en namn och laddar upp en profilbild. Bilderna sparas krypterade i `familj/bilder.json`, så de syns inte publikt.
-- **Tema:** Mörkt, Ljust eller Som enheten. Mörkt är förvalt. Valet sparas per profil på enheten.
+- **Mörkt:** Zinefox finns bara i mörkt utseende, oavsett vad enheten är inställd på.
 - **Pinkod:** varje profil kan låsas med fyra siffror. Det erbjuds direkt när profilen skapas och kan ändras eller tas bort under *Din profil*. Pinkoden behövs när någon byter till en låst profil, till exempel på en surfplatta som familjen delar. Glömmer någon sin pinkod tar admin bort den under *Låsta profiler*. Det är ett enkelt lås mellan familjemedlemmar, inget starkt skydd.
-- **Utseende (admin):** byt logga för mörk och ljus bakgrund. SVG är bäst. Annars PNG med genomskinlig bakgrund, minst 120 pixlar hög, till exempel 600 × 120, högst 1 MB. Laddar du bara upp en används den för båda.
+- **Utseende (admin):** byt loggan. Den visas på mörk bakgrund, så den ska vara ljus. SVG är bäst. Annars PNG med genomskinlig bakgrund, minst 120 pixlar hög, till exempel 600 × 120, högst 1 MB.
 - **Texter (admin):** rubriken och beskrivningen på startsidan, frågan om kod, hjälptexten, märkningen och texten längst ner, hälsningen när någon kommer in och sms:et med inbjudan. Loggan och texterna sparas öppet i `docs/data/sajt.json`, eftersom startsidan behöver dem. Raden om TMDB går inte att ändra.
 
 ## Kryptering

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sv" data-tema="mork">
+<html lang="sv">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,7 +12,6 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Zinefox">
-<script>try{var z=JSON.parse(localStorage.getItem('zinefox-teman')||'{}')[localStorage.getItem('zinefox-profil')||''];if(z)document.documentElement.dataset.tema=z}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -20,11 +19,9 @@
 /* VOICE: lugn, personlig och stilren, i samma anda som vizualez.se
    IDEA: en fotografisk portfolio där folket bakom filmerna får samma ro som ett eget arbete
    PICTURE: en utvald titel med stor bild överst, affischer i full färg, porträtt som runda bilder
-   COLOUR and TYPE: vitt, nästan svart och gråtoner, rävorange bara i märket och som ny-prick; Manrope; spärrade versaler som etiketter
+   COLOUR and TYPE: bara mörkt, nästan svart med ljus text och gråtoner, rävorange bara i märket och som ny-prick; Manrope; spärrade versaler som etiketter
    LAYOUT: sökfältet är navet högst upp; flikarna Flöde (med Filmer och Nyheter) och Följer; flikrad nertill på mobil; två spalter från 1000px */
-:root{--bg:#ffffff;--ink:#161616;--mut:#6b6b6b;--fin:#ebebea;--yta:#f4f4f2;--glas:rgba(255,255,255,.88);--rav:#e8561b;--skugga:0 1px 2px rgba(0,0,0,.06),0 10px 28px rgba(0,0,0,.10);--flyt:0 2px 6px rgba(0,0,0,.06),0 24px 60px rgba(0,0,0,.16);--nav:72px}
-html[data-tema=mork]{--bg:#0f0f0f;--ink:#f2f2f0;--mut:#9d9d99;--fin:#262625;--yta:#1a1a19;--glas:rgba(15,15,15,.88);--rav:#ff7436;--skugga:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.5);--flyt:0 2px 6px rgba(0,0,0,.5),0 24px 60px rgba(0,0,0,.6);color-scheme:dark}
-@media (prefers-color-scheme:dark){html[data-tema=system]{--bg:#0f0f0f;--ink:#f2f2f0;--mut:#9d9d99;--fin:#262625;--yta:#1a1a19;--glas:rgba(15,15,15,.88);--rav:#ff7436;--skugga:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.5);--flyt:0 2px 6px rgba(0,0,0,.5),0 24px 60px rgba(0,0,0,.6);color-scheme:dark}}
+:root{--bg:#0f0f0f;--ink:#f2f2f0;--mut:#9d9d99;--fin:#262625;--yta:#1a1a19;--glas:rgba(15,15,15,.88);--rav:#ff7436;--skugga:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.5);--flyt:0 2px 6px rgba(0,0,0,.5),0 24px 60px rgba(0,0,0,.6);--nav:72px;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:130px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 24px)}
@@ -506,10 +503,8 @@ body.laddar-text .grind-ruta{opacity:0}
 .tidig{justify-self:start;margin-bottom:4px;padding:5px 11px;border-radius:999px;border:1px solid var(--fin);color:var(--ink);font-size:10.5px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
 [data-text]{white-space:pre-line}
 
-/* loggan, egen eller standard, per tema */
+/* loggan, egen eller standard */
 .egen-logga{display:block;height:26px;width:auto;max-width:200px;object-fit:contain}
-html[data-tema=mork] .for-ljus,html[data-tema=ljus] .for-mork,html[data-tema=system] .for-mork{display:none}
-@media (prefers-color-scheme:dark){html[data-tema=system] .for-mork{display:block}html[data-tema=system] .for-ljus{display:none}}
 .valj-logga{display:flex;justify-content:center;align-items:center;gap:10px;font-size:13px;font-weight:800;letter-spacing:.28em}
 .valj-logga svg{width:34px;height:34px}
 .valj-logga .egen-logga{height:40px;max-width:280px}
@@ -538,12 +533,10 @@ details[open]>summary::after{content:"\2212"}
 .kodlista{list-style:none;margin:0;padding:0}
 .kodlista li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--fin);font-size:14.5px;line-height:1.35}
 .kodlista .kod{font-size:13px;color:var(--mut);letter-spacing:.06em;font-variant-numeric:tabular-nums}
-.loggor{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-@media (max-width:420px){.loggor{grid-template-columns:1fr}}
+.loggor{display:grid;gap:12px;max-width:340px;margin-top:12px}
 .loggaprov{display:flex;align-items:center;justify-content:center;gap:9px;min-height:72px;padding:12px;border-radius:12px;border:1px solid var(--fin);font-size:12px;font-weight:800;letter-spacing:.28em}
 .loggaprov svg{width:24px;height:24px}
 .loggaprov.mork{background:#0f0f0f;color:#f2f2f0}
-.loggaprov.ljus{background:#fff;color:#161616}
 .loggaval .lankar{margin-top:4px}
 .ruta textarea{width:100%;min-height:96px;padding:12px 14px;font:inherit;font-size:16px;line-height:1.5;color:inherit;border:1px solid var(--fin);background:var(--yta);border-radius:12px;resize:vertical}
 .ruta textarea:focus{outline:none;border-color:var(--ink);background:var(--bg)}
@@ -656,11 +649,6 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       <p class="lankar" style="margin:0"><button class="lank" type="button" data-pin-satt id="pin-satt">Lägg till pinkod</button><button class="lank dampad" type="button" data-pin-bort id="pin-bort" hidden>Ta bort pinkod</button></p>
     </section>
 
-    <section class="inst-del" id="inst-tema">
-      <h3>Tema</h3>
-      <div class="val" role="group" aria-label="Tema"><button type="button" data-tema-val="mork">Mörkt</button><button type="button" data-tema-val="ljus">Ljust</button><button type="button" data-tema-val="system">Som enheten</button></div>
-    </section>
-
     <section class="inst-del" id="inbjud" hidden>
       <h3>Bjud in</h3>
       <p class="hint" data-text="inbjud-hjalp"></p>
@@ -679,12 +667,10 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       <h3>Utseende</h3>
       <p class="hint">Gäller hela Zinefox, även startsidan som alla ser. Bara du ser den här delen.</p>
       <div class="loggor">
-        <div class="loggaval"><div class="loggaprov mork" data-logga-prov="mork"></div>
-          <span class="lankar"><button class="lank" type="button" data-byt-logga="mork">Logga för mörk bakgrund</button><button class="lank dampad" type="button" data-aterstall-logga="mork" hidden>Återställ</button></span></div>
-        <div class="loggaval"><div class="loggaprov ljus" data-logga-prov="ljus"></div>
-          <span class="lankar"><button class="lank" type="button" data-byt-logga="ljus">Logga för ljus bakgrund</button><button class="lank dampad" type="button" data-aterstall-logga="ljus" hidden>Återställ</button></span></div>
+        <div class="loggaval"><div class="loggaprov mork" data-logga-prov></div>
+          <span class="lankar"><button class="lank" type="button" data-byt-logga>Byt logga</button><button class="lank dampad" type="button" data-aterstall-logga hidden>Återställ</button></span></div>
       </div>
-      <p class="hint"><b>Rekommenderat:</b> SVG, som blir skarp i alla storlekar. Annars PNG med genomskinlig bakgrund, minst 120 pixlar hög, till exempel 600 × 120. Loggan visas 26 pixlar hög i sidhuvudet och 36 pixlar på startsidan. Högst 1 MB. Laddar du bara upp en logga används den på båda bakgrunderna.</p>
+      <p class="hint"><b>Rekommenderat:</b> SVG, som blir skarp i alla storlekar. Annars PNG med genomskinlig bakgrund, minst 120 pixlar hög, till exempel 600 × 120. Loggan visas på mörk bakgrund, så den ska vara ljus. Den visas 26 pixlar hög i sidhuvudet och 36 pixlar på startsidan. Högst 1 MB.</p>
       <input type="file" id="logga-fil" accept=".svg,image/svg+xml,image/png,image/webp,image/jpeg" hidden>
       <details class="texter" id="texter">
         <summary>Texter</summary>
@@ -1643,7 +1629,6 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     st.profil = id;
     try { localStorage.setItem('zinefox-profil', id); } catch (e) {}
     laddaVantar();
-    tillampaTema();
     st.nyhetPerson = '';
     $('profiler').hidden = true;
     document.body.style.overflow = '';
@@ -1730,7 +1715,6 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     $('inst-nycklar').open = !inst.tmdb || !inst.gh;
     $('ny-kod').hidden = true;
     $('inst-tmdb').value = inst.tmdb; $('inst-gh').value = inst.gh;
-    tillampaTema();
     $('inst').hidden = false;
     if (admin) { visaInbjudningar(); ritaPinlista(); ritaTexter(); tillampaSajt(); }
     if (arAdmin()) kollaNyckel();
@@ -1747,14 +1731,14 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     st.bilder = {}; spara('zinefox-bilder', {});
     st.pinkoder = {}; spara('zinefox-pinkoder', {});
     st.profil = ''; try { localStorage.removeItem('zinefox-profil'); } catch (e) {}
-    tillampaTema(); $('inst-tmdb').value = ''; $('inst-gh').value = ''; stangInst(); visaGrind(); });
+    $('inst-tmdb').value = ''; $('inst-gh').value = ''; stangInst(); visaGrind(); });
   $('inst').addEventListener('click', e => { if (e.target === $('inst')) stangInst(); });
 
   /* ---------- klick ---------- */
   const fragor = new WeakMap();
   document.addEventListener('click', e => {
     if (e.detail === 0) stangOvriga(traffadeSok(e));
-    const t = e.target.closest('[data-folj],[data-person],[data-hperson],[data-histtyp],[data-kom],[data-fler],[data-allanyheter],[data-oppna-inst],[data-stang-inst],[data-fokus-sok],[data-visa-foljer],[data-personid],[data-histperson],[data-tillbaka],[data-ptyp],[data-helbio],[data-stor],[data-spela],[data-ljud],[data-stang-spelare],[data-oppna-profiler],[data-valj-profil],[data-ny-profil],[data-har-inbjudan],[data-stang-profiler],[data-byt-bild],[data-ta-bort-bild],[data-tema-val],[data-egen-kod],[data-kopiera-kod],[data-dela-kod],[data-ta-bort-inbjudan],[data-byt-logga],[data-aterstall-logga],[data-aterstall-texter],[data-pin-satt],[data-pin-bort],[data-pin-bort-for],[data-pin-avbryt],[data-oppna-om],[data-nperson],[data-nyhetfler]');
+    const t = e.target.closest('[data-folj],[data-person],[data-hperson],[data-histtyp],[data-kom],[data-fler],[data-allanyheter],[data-oppna-inst],[data-stang-inst],[data-fokus-sok],[data-visa-foljer],[data-personid],[data-histperson],[data-tillbaka],[data-ptyp],[data-helbio],[data-stor],[data-spela],[data-ljud],[data-stang-spelare],[data-oppna-profiler],[data-valj-profil],[data-ny-profil],[data-har-inbjudan],[data-stang-profiler],[data-byt-bild],[data-ta-bort-bild],[data-egen-kod],[data-kopiera-kod],[data-dela-kod],[data-ta-bort-inbjudan],[data-byt-logga],[data-aterstall-logga],[data-aterstall-texter],[data-pin-satt],[data-pin-bort],[data-pin-bort-for],[data-pin-avbryt],[data-oppna-om],[data-nperson],[data-nyhetfler]');
     if (!t) return;
     const d = t.dataset;
     if ('folj' in d) {
@@ -1803,7 +1787,6 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     else if ('stangProfiler' in d) { $('profiler').hidden = true; document.body.style.overflow = ''; }
     else if ('bytBild' in d) { $('bild-fil').click(); }
     else if ('taBortBild' in d) { const p = aktivProfil(); if (p) sparaBild(p.id, '').then(() => toast('Bilden är borttagen.'), err => toast('Kunde inte ta bort bilden: ' + err.message)); }
-    else if ('temaVal' in d) { spara('zinefox-teman', {...teman(), [st.profil]: d.temaVal}); tillampaTema(); }
     else if ('egenKod' in d) {
       const p = aktivProfil(); if (!p) return;
       t.disabled = true;
@@ -1819,8 +1802,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       t.disabled = true;
       taBortInbjudan(d.taBortInbjudan).then(() => { toast('Inbjudan är borttagen. Koden fungerar inte längre.'); visaInbjudningar(); }, err => { toast('Kunde inte ta bort: ' + err.message); t.disabled = false; });
     }
-    else if ('bytLogga' in d) { st.loggaPlats = d.bytLogga; $('logga-fil').click(); }
-    else if ('aterstallLogga' in d) { sparaSajt({[d.aterstallLogga === 'mork' ? 'loggaMork' : 'loggaLjus']: ''}, 'Zinefox: standardlogga').then(() => toast('Standardloggan är tillbaka.'), err => toast('Kunde inte spara: ' + err.message)); }
+    else if ('bytLogga' in d) { $('logga-fil').click(); }
+    else if ('aterstallLogga' in d) { sparaSajt({loggaMork: '', loggaLjus: ''}, 'Zinefox: standardlogga').then(() => toast('Standardloggan är tillbaka.'), err => toast('Kunde inte spara: ' + err.message)); }
     else if ('aterstallTexter' in d) { sparaSajt({texter: {}}, 'Zinefox: standardtexter').then(() => { ritaTexter(); toast('Texterna är återställda.'); }, err => toast('Kunde inte spara: ' + err.message)); }
 
     else if ('oppnaInst' in d) { oppnaInst(); }
@@ -1875,18 +1858,18 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const SAJT = 'docs/data/sajt.json';
   const LOGGA_OK = /^data:image\/(svg\+xml|png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
   const STD_LOGGA = document.querySelector('.topp .logga').innerHTML;
-  const loggaNyckel = plats => plats === 'mork' ? 'loggaMork' : 'loggaLjus';
-  function loggaFor(plats) {
-    const egen = st.sajt[loggaNyckel(plats)] || st.sajt[loggaNyckel(plats === 'mork' ? 'ljus' : 'mork')];
+  // En logga för mörk bakgrund. En äldre logga för ljus bakgrund används bara om ingen annan finns.
+  function loggaFor() {
+    const egen = st.sajt.loggaMork || st.sajt.loggaLjus;
     return LOGGA_OK.test(egen || '') ? egen : '';
   }
   function tillampaSajt() {
     document.querySelectorAll('[data-text]').forEach(el => { if (!el.classList.contains('fel')) el.textContent = txt(el.dataset.text); });
-    const m = loggaFor('mork'), l = loggaFor('ljus');
-    const html = m ? `<img class="egen-logga for-mork" src="${m}" alt=""><img class="egen-logga for-ljus" src="${l}" alt="">` : STD_LOGGA;
+    const u = loggaFor();
+    const html = u ? `<img class="egen-logga" src="${u}" alt="">` : STD_LOGGA;
     document.querySelectorAll('[data-logga]').forEach(el => { el.innerHTML = html; });
-    document.querySelectorAll('[data-logga-prov]').forEach(el => { const u = loggaFor(el.dataset.loggaProv); el.innerHTML = u ? `<img class="egen-logga" src="${u}" alt="">` : STD_LOGGA; });
-    document.querySelectorAll('[data-aterstall-logga]').forEach(b => { b.hidden = !LOGGA_OK.test(st.sajt[loggaNyckel(b.dataset.aterstallLogga)] || ''); });
+    document.querySelectorAll('[data-logga-prov]').forEach(el => { el.innerHTML = html; });
+    document.querySelectorAll('[data-aterstall-logga]').forEach(b => { b.hidden = !u; });
   }
   async function hamtaSajt() {
     try {
@@ -1923,7 +1906,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       i.src = url;
     });
   }
-  async function bytLogga(fil, plats) {
+  async function bytLogga(fil) {
     if (fil.size > 1024 * 1024) { toast('Filen är större än 1 MB. Prova en mindre.'); return; }
     try {
       let url;
@@ -1940,22 +1923,14 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
         url = c.toDataURL('image/png');
       }
-      await sparaSajt({[loggaNyckel(plats)]: url}, 'Zinefox: ny logga');
+      await sparaSajt({loggaMork: url, loggaLjus: ''}, 'Zinefox: ny logga');
       toast('Loggan är bytt. Alla ser den inom någon minut.');
     } catch (e) { toast('Kunde inte byta loggan: ' + e.message); }
   }
-  $('logga-fil').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) bytLogga(f, st.loggaPlats || 'mork'); });
+  $('logga-fil').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) bytLogga(f); });
 
-  /* ---------- tema per profil, mörkt är förvalt ---------- */
-  function teman() { return las('zinefox-teman', {}); }
-  function tillampaTema() {
-    const t = teman()[st.profil] || 'mork';
-    document.documentElement.dataset.tema = t;
-    const mork = t === 'mork' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-    $('temafarg').content = mork ? '#0f0f0f' : '#ffffff';
-    document.querySelectorAll('[data-tema-val]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.temaVal === t)));
-  }
-  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', tillampaTema);
+  // Zinefox finns bara i mörkt. Ett gammalt temaval från när det gick att välja ljust städas bort.
+  try { localStorage.removeItem('zinefox-teman'); } catch (e) {}
 
   /* ---------- krypterade filer i repot ---------- */
   // Repot är publikt. Inbjudningar låses upp med koden, profilbilder och listan över koder med GitHub-nyckeln, som bara inloggade har.
@@ -2368,7 +2343,6 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
   if (!las('zinefox-sajt', null)) document.body.classList.add('laddar-text');
   setTimeout(() => document.body.classList.remove('laddar-text'), 1500);
-  tillampaTema();
   tillampaSajt();
   hamtaSajt();
   visaVy();
