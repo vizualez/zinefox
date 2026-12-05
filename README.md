@@ -10,10 +10,9 @@ Följ skådespelare, regissörer och andra filmarbetare. Zinefox kollar var fjä
 - Nyheter hämtas från Google Nyheter och visas i flödet.
 - Flödessidan ligger på GitHub Pages: `https://DITT-ANVÄNDARNAMN.github.io/zinefox/`
 
-Sidan har tre flikar:
+Sidan har två flikar:
 
-- **Flöde:** allt bygger på dem du följer och har två delar. *Filmer* visar överst upp till tre stora block med trailer: det senaste nya projektet och de närmaste premiärerna. Under dem kommer nya projekt från den senaste månaden och Premiärer framåt, alla kommande filmer och serier per år med filter för film och serie. *Nyheter* samlar de senaste två veckornas rubriker per person, för den som vill fördjupa sig.
-- **Historik:** allt som har hänt dag för dag, både projekt och nyheter, med filter per person och typ.
+- **Flöde:** allt bygger på dem du följer och har två delar. *Filmer* visar överst upp till tre stora block med trailer: det senaste nya projektet och de närmaste premiärerna. Under dem kommer nya projekt från den senaste månaden och Premiärer framåt, alla kommande filmer och serier per år med filter för film och serie. *Nyheter* är för den som vill fördjupa sig: varje person du följer med stort porträtt och de viktigaste rubrikerna först. Tryck på en person, i raden överst eller på Alla rubriker, för att se alla deras nyheter dag för dag.
 - **Följer:** alla du följer, med ett eget sökfält för att lägga till fler.
 
 Sökfältet högst upp är navet. Skriv ett namn eller en titel så kommer förslag från TMDB. Personer har en Följ-knapp till höger. Den som du redan följer är markerad med Följer. Tryck på Följer två gånger för att sluta följa. Söker du på en titel kan du fälla ut den och se regi, manus och de största rollerna. Du kan följa dem direkt.
@@ -57,13 +56,13 @@ Repot är publikt, men följlistorna, flödet och robotens minne sparas kryptera
 - `data/tillstand.krypt`: robotens minne
 - `familj/`: inbjudningskoder, profilbilder och pinkoder, krypterade med GitHub-nyckeln
 
-Det som syns öppet är koden, filnamnen (profilernas id), loggan och texterna i `docs/data/sajt.json`. Commit-meddelanden och robotens loggar innehåller inga namn. Äldre versioner från innan krypteringen finns kvar i repots historik.
+Det som syns öppet är koden, loggan och texterna i `docs/data/sajt.json`. Commit-meddelanden och robotens loggar innehåller inga namn. Äldre versioner från innan krypteringen finns kvar i repots historik.
 
 **Byter du TMDB-nyckel:** lägg först den gamla som hemligheten `TMDB_KEY_GAMMAL` och den nya som `TMDB_KEY`. Kör roboten en gång så krypteras allt om med den nya. Sätt sedan in den nya nyckeln i appen.
 
 ## Familjeprofiler
 
-Zinefox har profiler, ungefär som "Vem tittar?" på Netflix. Varje profil har en egen följlista i mappen `profiler/`, till exempel `profiler/kristian.krypt`. Flöde, Historik och Följer är personliga. Roboten hämtar varje person en gång, även om flera profiler följer samma.
+Zinefox har profiler, ungefär som "Vem tittar?" på Netflix. Varje profil har en egen följlista i mappen `profiler/`, till exempel `profiler/kristian.krypt`. Flöde och Följer är personliga. Roboten hämtar varje person en gång, även om flera profiler följer samma.
 
 **På hemskärmen:** öppna Zinefox i Safari och välj Dela, *Lägg till på hemskärmen*. På iPhone har appen på hemskärmen eget minne, så koden skrivs in en gång i appen. Byt profil med den runda knappen bredvid kugghjulet.
 

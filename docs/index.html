@@ -21,7 +21,7 @@
    IDEA: en fotografisk portfolio där folket bakom filmerna får samma ro som ett eget arbete
    PICTURE: en utvald titel med stor bild överst, affischer i full färg, porträtt som runda bilder
    COLOUR and TYPE: vitt, nästan svart och gråtoner, rävorange bara i märket och som ny-prick; Manrope; spärrade versaler som etiketter
-   LAYOUT: sökfältet är navet högst upp; flikarna Nytt, Kommande, Historik, Följer; flikrad nertill på mobil; två spalter från 1000px */
+   LAYOUT: sökfältet är navet högst upp; flikarna Flöde (med Filmer och Nyheter) och Följer; flikrad nertill på mobil; två spalter från 1000px */
 :root{--bg:#ffffff;--ink:#161616;--mut:#6b6b6b;--fin:#ebebea;--yta:#f4f4f2;--glas:rgba(255,255,255,.88);--rav:#e8561b;--skugga:0 1px 2px rgba(0,0,0,.06),0 10px 28px rgba(0,0,0,.10);--flyt:0 2px 6px rgba(0,0,0,.06),0 24px 60px rgba(0,0,0,.16);--nav:72px;--tagg:#1d6b43;--tagg-bg:rgba(46,139,87,.13)}
 html[data-tema=mork]{--bg:#0f0f0f;--ink:#f2f2f0;--mut:#9d9d99;--fin:#262625;--yta:#1a1a19;--glas:rgba(15,15,15,.88);--rav:#ff7436;--skugga:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.5);--flyt:0 2px 6px rgba(0,0,0,.5),0 24px 60px rgba(0,0,0,.6);--tagg:#7ddba6;--tagg-bg:rgba(79,209,139,.14);color-scheme:dark}
 @media (prefers-color-scheme:dark){html[data-tema=system]{--bg:#0f0f0f;--ink:#f2f2f0;--mut:#9d9d99;--fin:#262625;--yta:#1a1a19;--glas:rgba(15,15,15,.88);--rav:#ff7436;--skugga:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.5);--flyt:0 2px 6px rgba(0,0,0,.5),0 24px 60px rgba(0,0,0,.6);--tagg:#7ddba6;--tagg-bg:rgba(79,209,139,.14);color-scheme:dark}}
@@ -48,7 +48,7 @@ img{display:block}
 .ikon:hover{background:var(--yta);color:var(--ink)}
 .ikon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .topp .sok{grid-area:sok}
-.flikar{position:fixed;z-index:20;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);background:var(--glas);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-top:1px solid var(--fin);padding-bottom:env(safe-area-inset-bottom)}
+.flikar{position:fixed;z-index:20;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(2,1fr);background:var(--glas);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-top:1px solid var(--fin);padding-bottom:env(safe-area-inset-bottom)}
 .flikar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:var(--nav);text-decoration:none;font-size:11px;font-weight:700;color:var(--mut);position:relative}
 .flikar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .flikar a[aria-current=page]{color:var(--ink)}
@@ -116,7 +116,31 @@ body[data-vy=foljer] .rad1{padding-bottom:0}
 .undernav a{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 18px;border-radius:999px;color:var(--mut);font-weight:700;font-size:14.5px;text-decoration:none}
 .undernav a[aria-current=page]{background:var(--bg);color:var(--ink);box-shadow:var(--skugga)}
 .unav-antal{min-width:20px;padding:0 6px;border-radius:999px;background:var(--fin);color:var(--ink);font-size:12px;line-height:20px;text-align:center}
-#flode-nyheter{max-width:760px}
+#flode-nyheter{max-width:880px}
+/* Nyheter: stora porträtt och rubriker som är lätta att läsa, filter per person */
+.nfilter{display:flex;gap:18px;overflow-x:auto;padding:4px 2px 18px;margin:0 0 6px;scrollbar-width:none}
+.nfilter::-webkit-scrollbar{display:none}
+.nfilter:empty{display:none}
+.npers{flex:none;width:84px;border:0;background:none;padding:0;cursor:pointer;text-align:center;font-size:13px;line-height:1.3;color:var(--mut);font-weight:700}
+.npers .ring{width:72px;height:72px}
+.npers[aria-pressed=true]{color:var(--ink)}
+.npers[aria-pressed=true] .ring{box-shadow:0 0 0 2px var(--ink)}
+.nblock{padding:28px 0}
+.nblock+.nblock{border-top:1px solid var(--fin)}
+.nhuvud{display:flex;align-items:center;gap:18px;margin-bottom:10px}
+.nhuvud .ring{width:72px;height:72px;margin:0;flex:none}
+.nhuvud .namn{font-size:22px;font-weight:800;line-height:1.2;text-decoration:none}
+.nhuvud .antal{display:block;margin-top:3px;font-size:14px;color:var(--mut)}
+.nhuvud.stor .ring{width:112px;height:112px}
+.nhuvud.stor .namn{font-size:clamp(28px,4vw,40px);letter-spacing:-.02em}
+.nlista{list-style:none;margin:0;padding:0}
+.nlista li{padding:16px 0}
+.nlista li+li{border-top:1px solid var(--fin)}
+.nrubrik{font-size:19px;font-weight:700;line-height:1.38;color:var(--ink);text-decoration:none;text-wrap:pretty}
+.nrubrik:hover{text-decoration:underline;text-underline-offset:3px}
+.nlista .meta{margin-top:6px;font-size:14.5px}
+.ndag{margin:28px 0 0}
+@media (min-width:960px){.nrubrik{font-size:21px}.nhuvud .ring{width:84px;height:84px}.nhuvud.stor .ring{width:140px;height:140px}.npers{width:96px}.npers .ring{width:84px;height:84px}}
 
 /* utvald */
 .hero{border-radius:16px;overflow:hidden;background:var(--yta)}
@@ -507,7 +531,6 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     </a>
     <nav class="flikar" aria-label="Vyer">
       <a href="#nytt" id="f-nytt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.1 5.4L19.5 10l-5.4 2.1L12 17.5l-2.1-5.4L4.5 10l5.4-1.6z"/><path d="M18.5 16.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>Flöde<span class="prick" id="prick" hidden></span></a>
-      <a href="#historik" id="f-historik"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Historik</a>
       <a href="#foljer" id="f-foljer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/></svg>Följer</a>
     </nav>
     <div class="sok" data-sok>
@@ -528,20 +551,9 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       <a href="#nyheter" id="u-nyheter">Nyheter<span class="unav-antal" id="nyheter-antal" hidden></span></a>
     </nav>
     <div id="flode-filmer"><div id="nytt-hero"></div><div id="nytt"></div></div>
-    <div id="flode-nyheter" hidden></div>
-  </section>
-
-  <section id="v-historik" hidden>
-    <div class="intro"><h1>Historik</h1><p class="rapport" id="rapport-historik"></p></div>
-    <div class="hist">
-      <div class="hist-sida">
-        <p class="etikett mut" style="margin:0">Personer</p>
-        <div class="personer" id="personer" role="group" aria-label="Visa en person"></div>
-      </div>
-      <div>
-        <div class="chips" id="chips-historik" role="group" aria-label="Typ av inlägg"></div>
-        <div id="historik"></div>
-      </div>
+    <div id="flode-nyheter" hidden>
+      <div class="nfilter" id="nyhet-personer" role="group" aria-label="Visa nyheter om"></div>
+      <div id="nyhet-lista"></div>
     </div>
   </section>
 
@@ -721,9 +733,9 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const TMDB = 'https://api.themoviedb.org/3';
   const NM = /\bnm\d{5,10}\b/;
   const SLAPPTA = ['släppt', 'avslutad', 'inställd'];
-  const VYER = ['nytt', 'historik', 'foljer'];
+  const VYER = ['nytt', 'foljer'];
   // Kommande och Storfilmer är sammanslagna med Flöde, gamla länkar hamnar där
-  const ALIAS = {flode: 'nytt', folj: 'foljer', kommande: 'nytt', storfilmer: 'nytt'};
+  const ALIAS = {flode: 'nytt', folj: 'foljer', kommande: 'nytt', storfilmer: 'nytt', historik: 'nyheter'};
   const KICKER = {projekt: 'Nytt projekt', kommande: 'Kommande', senaste: 'Senaste', nyhet: 'Nyhet'};
   const AVD = {Acting: 'skådespeleri', Directing: 'regi', Writing: 'manus', Production: 'produktion', Camera: 'foto', Editing: 'klippning', Sound: 'ljud', Art: 'scenografi', 'Costume & Make-Up': 'kostym och mask', Crew: 'filmteam', 'Visual Effects': 'visuella effekter', Lighting: 'ljus', Creator: 'skapare'};
   const FILM = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 9h18M3 15h18M8 5v4M16 5v4M8 15v4M16 15v4" stroke="currentColor" stroke-width="1.6"/></svg>';
@@ -741,7 +753,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const arende = (titel, text) => agare ? `https://github.com/${agare}/${repo}/issues/new?title=${encodeURIComponent(titel)}&body=${encodeURIComponent(text)}` : '';
 
   const inst = Object.assign({tmdb: '', gh: ''}, las('zinefox-inst', {}));
-  const st = {data: null, senast: null, nya: new Set(), hist: {typ: 'alla', person: '', antal: 50}, kom: 'alla', allaNyheter: false, filter: '',
+  const st = {data: null, senast: null, nya: new Set(), nyhetPerson: '', nyhetAntal: 40, kom: 'alla', allaNyheter: false, filter: '',
               vantar: {folj: {}, sluta: {}}, profil: '', inbjuden: false,
               bilder: las('zinefox-bilder', {}), pinkoder: las('zinefox-pinkoder', {}), sajt: Object.assign({loggaLjus: '', loggaMork: '', texter: {}}, las('zinefox-sajt', {}))};
   try { st.profil = localStorage.getItem('zinefox-profil') || ''; } catch (e) {}
@@ -1176,60 +1188,57 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       html += '</div>';
     }
     ritaNyheter();
-    if (!html && !block.length) { $('nytt').innerHTML = tomt('Lugnt just nu', 'Inga nya projekt eller kommande premiärer just nu. Roboten kollar var fjärde timme.', '<a class="knapp ljus" href="#historik">Se historiken</a>'); return; }
+    if (!html && !block.length) { $('nytt').innerHTML = tomt('Lugnt just nu', 'Inga nya projekt eller kommande premiärer just nu. Roboten kollar var fjärde timme.', '<a class="knapp ljus" href="#nyheter">Läs nyheterna</a>'); return; }
     $('nytt').innerHTML = html;
   }
 
-  // Nyheterna ligger under en egen flik i Flöde, grupperade per person med den viktigaste rubriken först
+  // Nyheterna ligger under en egen flik i Flöde. Alla personer visas med sina senaste rubriker,
+  // och ett tryck på en person visar alla deras nyheter dag för dag.
   function ritaNyheter() {
-    const nyheter = poster().filter(p => p.typ === 'nyhet' && dagarSedan(p.tid) <= 14);
-    const perPerson = new Map();
-    for (const p of nyheter) { if (!perPerson.has(p.person)) perPerson.set(p.person, []); perPerson.get(p.person).push(p); }
-    const grupper = [...perPerson.entries()].map(([nm, lista]) => {
-      lista.sort((a, b) => b.tid.localeCompare(a.tid));
-      const topp = [...lista].sort((a, b) => (b.vikt || 0) - (a.vikt || 0) || b.tid.localeCompare(a.tid))[0];
-      return {nm, lista, topp, tid: lista[0].tid, ny: lista.some(p => st.nya.has(p.id))};
-    }).sort((a, b) => b.tid.localeCompare(a.tid));
-    const nyaNyheter = nyheter.filter(p => st.nya.has(p.id)).length;
+    const alla = poster().filter(p => p.typ === 'nyhet').sort((a, b) => b.tid.localeCompare(a.tid));
+    const nyaNyheter = alla.filter(p => st.nya.has(p.id)).length;
     $('nyheter-antal').textContent = nyaNyheter || '';
     $('nyheter-antal').hidden = !nyaNyheter;
-    if (!grupper.length) { $('flode-nyheter').innerHTML = tomt('Inga nyheter just nu', 'Inga nyheter om dem du följer de senaste två veckorna. Äldre nyheter finns i historiken.', '<a class="knapp ljus" href="#historik" data-histtyp="nyhet">Se äldre nyheter</a>'); return; }
-    const visade = st.allaNyheter ? grupper : grupper.slice(0, 12);
-    $('flode-nyheter').innerHTML = visade.map(g => {
-      const resten = g.lista.filter(p => p !== g.topp);
-      return `<article class="ngrupp">
-        <div class="ngrupp-topp"><span class="mini">${portratt(person(g.nm))}</span><div>${namnKnapp(g.nm)}<span class="antal">${g.ny ? '<span class="ny">ny</span> · ' : ''}${plural(g.lista.length, 'rubrik', 'rubriker')} senaste två veckorna</span></div></div>
-        <h3><a href="${esc(g.topp.lank)}" target="_blank" rel="noopener">${esc(g.topp.titel)}</a></h3>
-        <p class="meta">${g.topp.kalla ? esc(g.topp.kalla) + ' · ' : ''}<span>${esc(sedan(g.topp.tid))}</span></p>
-        ${resten.length ? `<details><summary>${plural(resten.length, 'rubrik', 'rubriker')} till</summary><ul>${resten.map(p => `<li><a href="${esc(p.lank)}" target="_blank" rel="noopener">${esc(p.titel)}</a><p class="meta">${p.kalla ? esc(p.kalla) + ' · ' : ''}<span>${esc(sedan(p.tid))}</span></p></li>`).join('')}</ul></details>` : ''}
-      </article>`;
-    }).join('') + (grupper.length > visade.length ? `<div class="mer"><button class="knapp ljus" type="button" data-allanyheter>Visa alla ${grupper.length} personer</button></div>` : '')
-      + '<p class="mer"><a class="knapp ljus" href="#historik" data-histtyp="nyhet">Äldre nyheter i historiken</a></p>';
-  }
+    const perPerson = new Map();
+    for (const p of alla) { if (!perPerson.has(p.person)) perPerson.set(p.person, []); perPerson.get(p.person).push(p); }
+    const medNyheter = [...perPerson.keys()].map(nm => person(nm));
+    if (st.nyhetPerson && !perPerson.has(st.nyhetPerson) && !personer().some(p => p.imdb === st.nyhetPerson)) st.nyhetPerson = '';
+    $('nyhet-personer').innerHTML = medNyheter.length > 1
+      ? `<button class="npers" type="button" data-nperson="" aria-pressed="${!st.nyhetPerson}"><span class="ring"><span class="port tom">ALLA</span></span>Alla</button>` +
+        medNyheter.map(p => `<button class="npers" type="button" data-nperson="${esc(p.imdb)}" aria-pressed="${st.nyhetPerson === p.imdb}"><span class="ring">${portratt(p)}</span>${esc(p.namn)}</button>`).join('')
+      : '';
+    const rad = p => `<li><a class="nrubrik" href="${esc(p.lank)}" target="_blank" rel="noopener">${esc(p.titel)}</a>
+      <p class="meta">${st.nya.has(p.id) ? '<span class="nytt">Ny</span>' : ''}${p.kalla ? esc(p.kalla) + ' · ' : ''}<span>${esc(sedan(p.tid))}</span></p></li>`;
+    const huvud = (nm, antal, stor) => {
+      const p = person(nm);
+      const namn = p.tmdb ? `<a class="namn" href="#person-${esc(p.tmdb)}">${esc(p.namn)}</a>` : `<span class="namn">${esc(p.namn)}</span>`;
+      return `<div class="nhuvud${stor ? ' stor' : ''}"><span class="ring">${portratt(p)}</span><div>${namn}<span class="antal">${plural(antal, 'rubrik', 'rubriker')}${p.tmdb && stor ? ` · <a class="lank" href="#person-${esc(p.tmdb)}">Filmografi</a>` : ''}</span></div></div>`;
+    };
+    if (!alla.length) { $('nyhet-lista').innerHTML = tomt('Inga nyheter än', 'När någon du följer syns i nyheterna samlas rubrikerna här. Roboten letar var åttonde timme.'); return; }
 
-  function ritaHistorik() {
-    const h = st.hist;
-    $('personer').innerHTML = personer().length ? `<button class="pers" type="button" data-hperson="" aria-pressed="${!h.person}"><span class="ring"><span class="port tom">ALLA</span></span>Alla</button>` +
-      personer().map(p => `<button class="pers" type="button" data-hperson="${esc(p.imdb)}" aria-pressed="${h.person === p.imdb}"><span class="ring">${portratt(p)}</span>${esc(p.namn)}</button>`).join('') : '';
-    $('chips-historik').innerHTML = [['alla', 'Allt'], ['projekt', 'Projekt'], ['nyhet', 'Nyheter']].map(([k, t]) => `<button class="chip" type="button" data-histtyp="${k}" aria-pressed="${h.typ === k}">${t}</button>`).join('');
-    const lista = poster().filter(p => (h.typ === 'alla' || (h.typ === 'nyhet' ? p.typ === 'nyhet' : p.typ !== 'nyhet')) && (!h.person || p.person === h.person));
-    $('rapport-historik').textContent = (h.person ? person(h.person).namn + ' · ' : '') + plural(lista.length, 'inlägg', 'inlägg');
-    if (!lista.length) { $('historik').innerHTML = tomt('Inget här än', 'Roboten kollar var fjärde timme och fyller på när något händer.', personer().length ? '' : sokKnapp); return; }
-    let html = '';
-    const dagar = [];
-    for (const p of lista.slice(0, h.antal)) {
-      const r = dagRubrik(p.tid);
-      if (!dagar.length || dagar[dagar.length - 1].r !== r) dagar.push({r, titlar: [], nyheter: []});
-      const d = dagar[dagar.length - 1];
-      if (p.typ === 'nyhet') d.nyheter.push(p); else d.titlar.push({...p, folk: [{person: p.person, roller: p.roller || []}], ny: st.nya.has(p.id)});
+    if (st.nyhetPerson) {
+      const lista = perPerson.get(st.nyhetPerson) || [];
+      let html = `<div class="nblock">${huvud(st.nyhetPerson, lista.length, true)}`;
+      if (!lista.length) html += '<p class="mut">Inga nyheter om den här personen än.</p>';
+      let dag = '';
+      for (const p of lista.slice(0, st.nyhetAntal)) {
+        const r = dagRubrik(p.tid);
+        if (r !== dag) { html += `${dag ? '</ul>' : ''}<p class="sekt-rubrik etikett ndag">${esc(r)}</p><ul class="nlista">`; dag = r; }
+        html += rad(p);
+      }
+      if (dag) html += '</ul>';
+      if (lista.length > st.nyhetAntal) html += `<div class="mer"><button class="knapp ljus" type="button" data-nyhetfler>Visa fler</button></div>`;
+      $('nyhet-lista').innerHTML = html + '</div>';
+      return;
     }
-    dagar.forEach((d, i) => {
-      html += `<p class="sekt-rubrik etikett" style="margin-top:${i ? 36 : 8}px">${esc(d.r)}</p>`;
-      if (d.titlar.length) html += kortGrupp(d.titlar, {typ: true});
-      html += d.nyheter.map(nyhetPost).join('');
-    });
-    if (lista.length > h.antal) html += `<div class="mer"><button class="knapp ljus" type="button" data-fler>Visa fler</button></div>`;
-    $('historik').innerHTML = html;
+    // Alla: varje person med den viktigaste rubriken först och sedan de senaste
+    const grupper = [...perPerson.entries()].map(([nm, lista]) => {
+      const nyligen = lista.filter(p => dagarSedan(p.tid) <= 14);
+      const topp = [...(nyligen.length ? nyligen : lista)].sort((a, b) => (b.vikt || 0) - (a.vikt || 0) || b.tid.localeCompare(a.tid))[0];
+      return {nm, lista, visa: [topp, ...lista.filter(p => p !== topp)].slice(0, 3), tid: lista[0].tid};
+    }).sort((a, b) => b.tid.localeCompare(a.tid));
+    $('nyhet-lista').innerHTML = grupper.map(g => `<article class="nblock">${huvud(g.nm, g.lista.length)}<ul class="nlista">${g.visa.map(rad).join('')}</ul>
+      ${g.lista.length > g.visa.length ? `<button class="lank" type="button" data-nperson="${esc(g.nm)}">Alla ${g.lista.length} rubriker</button>` : ''}</article>`).join('');
   }
 
   function ritaFoljer() {
@@ -1251,7 +1260,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
         <h3>${p.tmdb ? `<button class="namn" type="button" data-personid="${esc(p.tmdb)}" style="font-weight:800">${esc(p.namn)}</button>` : esc(p.namn)}</h3><p>${esc(info)}</p>
         <div class="lankar">
           ${p.tmdb ? `<button class="lank" type="button" data-personid="${esc(p.tmdb)}">Filmografi</button>` : ''}
-          ${p.vantar ? '' : `<button class="lank" type="button" data-histperson="${esc(p.imdb)}">Historik</button>`}
+          ${p.vantar ? '' : `<button class="lank" type="button" data-histperson="${esc(p.imdb)}">Nyheter</button>`}
           ${lank ? `<a class="lank dampad" href="${esc(lank)}" target="_blank" rel="noopener">${p.imdb_id ? 'IMDb' : 'TMDB'}</a>` : ''}
         </div></div>
         ${p.tmdb ? foljKnapp({id: p.tmdb, namn: p.namn, bild: p.bild, avd: p.avdelning}) : ''}</li>`;
@@ -1402,7 +1411,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       <p class="rapport">${esc([AVD[d.known_for_department], fodd, plural(filmer, 'film', 'filmer'), plural(serier, 'serie', 'serier')].filter(Boolean).join(' · '))}</p>
       <div class="pknappar">${foljKnapp({id: d.id, namn: d.name, bild: d.profile_path || '', avd: AVD[d.known_for_department] || ''})}
         ${d.imdb_id ? `<a class="lank dampad" href="https://www.imdb.com/name/${esc(d.imdb_id)}/" target="_blank" rel="noopener">IMDb</a>` : ''}
-        ${foljd ? `<button class="lank dampad" type="button" data-histperson="${esc(foljd.imdb)}">Historik i flödet</button>` : ''}</div>
+        ${foljd ? `<button class="lank dampad" type="button" data-histperson="${esc(foljd.imdb)}">Nyheter</button>` : ''}</div>
     </div></div>`;
     if (d.biography) html += `<p class="bio${heltBio ? '' : ' kort'}">${esc(d.biography)}</p>${heltBio || d.biography.length < 380 ? '' : '<button class="lank" type="button" data-helbio>Läs mer</button>'}`;
     html += `<div class="sektion"><div class="chips">${[['alla', 'Allt'], ['film', 'Filmer'], ['serie', 'Serier']].map(([k, t]) => `<button class="chip" type="button" data-ptyp="${k}" aria-pressed="${typ === k}">${t}</button>`).join('')}</div></div>`;
@@ -1421,7 +1430,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   function rita() {
     if (!st.data) return;
     $('prick').hidden = !st.nya.size;
-    ritaNytt(); ritaHistorik(); ritaFoljer();
+    ritaNytt(); ritaFoljer();
     styrTrailers();
   }
   function uppdateraAllt() {
@@ -1523,7 +1532,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     try { localStorage.setItem('zinefox-profil', id); } catch (e) {}
     laddaVantar();
     tillampaTema();
-    st.hist.person = '';
+    st.nyhetPerson = '';
     $('profiler').hidden = true;
     document.body.style.overflow = '';
     visaProfilknapp();
@@ -1633,7 +1642,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const fragor = new WeakMap();
   document.addEventListener('click', e => {
     if (!e.target.closest('[data-sok]')) sokfalt.forEach(s => { if (s.dataset.inline === undefined) s.stang(); });
-    const t = e.target.closest('[data-folj],[data-person],[data-hperson],[data-histtyp],[data-kom],[data-fler],[data-allanyheter],[data-oppna-inst],[data-stang-inst],[data-fokus-sok],[data-visa-foljer],[data-personid],[data-histperson],[data-tillbaka],[data-ptyp],[data-helbio],[data-stor],[data-spela],[data-ljud],[data-stang-spelare],[data-oppna-profiler],[data-valj-profil],[data-ny-profil],[data-har-inbjudan],[data-stang-profiler],[data-byt-bild],[data-ta-bort-bild],[data-tema-val],[data-egen-kod],[data-kopiera-kod],[data-dela-kod],[data-ta-bort-inbjudan],[data-byt-logga],[data-aterstall-logga],[data-aterstall-texter],[data-pin-satt],[data-pin-bort],[data-pin-bort-for],[data-pin-avbryt],[data-oppna-om]');
+    const t = e.target.closest('[data-folj],[data-person],[data-hperson],[data-histtyp],[data-kom],[data-fler],[data-allanyheter],[data-oppna-inst],[data-stang-inst],[data-fokus-sok],[data-visa-foljer],[data-personid],[data-histperson],[data-tillbaka],[data-ptyp],[data-helbio],[data-stor],[data-spela],[data-ljud],[data-stang-spelare],[data-oppna-profiler],[data-valj-profil],[data-ny-profil],[data-har-inbjudan],[data-stang-profiler],[data-byt-bild],[data-ta-bort-bild],[data-tema-val],[data-egen-kod],[data-kopiera-kod],[data-dela-kod],[data-ta-bort-inbjudan],[data-byt-logga],[data-aterstall-logga],[data-aterstall-texter],[data-pin-satt],[data-pin-bort],[data-pin-bort-for],[data-pin-avbryt],[data-oppna-om],[data-nperson],[data-nyhetfler]');
     if (!t) return;
     const d = t.dataset;
     if ('folj' in d) {
@@ -1646,15 +1655,15 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       }
       t.classList.remove('fraga'); slutaFolja(p.id, p.namn); return;
     }
-    const tillHistorik = nyckel => { sokfalt.forEach(s => s.stang()); st.hist.person = nyckel; st.hist.typ = 'alla'; st.hist.antal = 50; ritaHistorik(); if (location.hash !== '#historik') location.hash = 'historik'; else window.scrollTo(0, 0); };
-    if ('person' in d) { e.preventDefault(); const p = person(d.person); if (p.tmdb) location.hash = 'person-' + p.tmdb; else tillHistorik(d.person); }
+    const tillNyheter = nyckel => { sokfalt.forEach(s => s.stang()); st.nyhetPerson = nyckel; st.nyhetAntal = 40; ritaNyheter(); if (location.hash !== '#nyheter') location.hash = 'nyheter'; else window.scrollTo(0, 0); };
+    if ('person' in d) { e.preventDefault(); const p = person(d.person); if (p.tmdb) location.hash = 'person-' + p.tmdb; else tillNyheter(d.person); }
     else if ('personid' in d) { location.hash = 'person-' + d.personid; }
-    else if ('histperson' in d) { tillHistorik(d.histperson); }
+    else if ('histperson' in d) { tillNyheter(d.histperson); }
     else if ('tillbaka' in d) { if (history.length > 1) history.back(); else location.hash = 'nytt'; }
     else if ('ptyp' in d) { st.pdata.typ = d.ptyp; renderPerson(); }
     else if ('helbio' in d) { st.pdata.heltBio = true; renderPerson(); }
-    else if ('hperson' in d) { st.hist.person = d.hperson; st.hist.antal = 50; ritaHistorik(); }
-    else if ('histtyp' in d) { st.hist.typ = d.histtyp; st.hist.antal = 50; if (t.tagName === 'A') st.hist.person = ''; ritaHistorik(); }
+    else if ('nperson' in d) { st.nyhetPerson = d.nperson; st.nyhetAntal = 40; ritaNyheter(); const topp = $('flode-nyheter').getBoundingClientRect().top + window.scrollY - 140; if (window.scrollY > topp) window.scrollTo(0, Math.max(0, topp)); }
+    else if ('nyhetfler' in d) { st.nyhetAntal += 40; ritaNyheter(); }
     else if ('kom' in d) { st.kom = d.kom; ritaNytt(); styrTrailers(); }
     else if ('spela' in d) { const el = t.closest('.film'); spelaTrailer(el); el.scrollIntoView({behavior: 'smooth', block: 'nearest'}); }
     else if ('ljud' in d) {
@@ -1701,8 +1710,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     else if ('bytLogga' in d) { st.loggaPlats = d.bytLogga; $('logga-fil').click(); }
     else if ('aterstallLogga' in d) { sparaSajt({[d.aterstallLogga === 'mork' ? 'loggaMork' : 'loggaLjus']: ''}, 'Zinefox: standardlogga').then(() => toast('Standardloggan är tillbaka.'), err => toast('Kunde inte spara: ' + err.message)); }
     else if ('aterstallTexter' in d) { sparaSajt({texter: {}}, 'Zinefox: standardtexter').then(() => { ritaTexter(); toast('Texterna är återställda.'); }, err => toast('Kunde inte spara: ' + err.message)); }
-    else if ('fler' in d) { st.hist.antal += 50; ritaHistorik(); }
-    else if ('allanyheter' in d) { st.allaNyheter = true; ritaNytt(); }
+
     else if ('oppnaInst' in d) { oppnaInst(); }
     else if ('stangInst' in d) { stangInst(); }
     else if ('fokusSok' in d || 'visaFoljer' in d) { const i = sokfalt[0].querySelector('input'); i.focus(); sokfalt[0].visa(); }
