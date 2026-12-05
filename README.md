@@ -12,7 +12,7 @@ Följ skådespelare, regissörer och andra filmarbetare. Zinefox kollar var fjä
 
 Sidan har två flikar:
 
-- **För dig:** allt bygger på dem du följer och har två delar. *Filmer* visar överst upp till tre stora block med trailer: det senaste nya projektet och de närmaste premiärerna. Under dem kommer nya projekt från den senaste månaden och Premiärer framåt, alla kommande filmer och serier per år med filter för film och serie. *Nyheter* är för den som vill fördjupa sig: varje person du följer med stort porträtt och de viktigaste rubrikerna först. Tryck på en person, i raden överst eller på Alla rubriker, för att se alla deras nyheter dag för dag.
+- **För dig:** allt bygger på dem du följer och har två delar. *Filmer* visar överst upp till tre stora block med trailer: det senaste nya projektet och de närmaste premiärerna. Under dem kommer nya projekt från den senaste månaden och Premiärer framåt, alla kommande filmer och serier per år med filter för film och serie. *Nyheter* är för den som vill fördjupa sig: varje person du följer med den viktigaste nyheten som stort bildkort och de senaste rubrikerna bredvid, med källans ikon och en liten bild. Tryck på en person, i raden överst eller på Alla rubriker, för att se alla deras nyheter dag för dag.
 - **Följer:** alla du följer, med ett eget sökfält för att lägga till fler.
 
 Sökfältet högst upp är navet. Skriv ett namn eller en titel så kommer förslag från TMDB. Personer har en Följ-knapp till höger. Den som du redan följer är markerad med Följer. Tryck på Följer två gånger för att sluta följa. Söker du på en titel kan du fälla ut den och se regi, manus och de största rollerna. Du kan följa dem direkt.
@@ -131,3 +131,17 @@ Forka repot och följ installationsstegen med egna nycklar. Allt är personligt 
 Appen har en del som heter *Om Zinefox* längst ner i inställningarna. Dit kommer man också via länken i sidfoten. Där, i sidfoten och på startsidan står TMDB:s notis på engelska, exakt som de kräver, med en länk till themoviedb.org. TMDB:s officiella logga (den blå fyrkantiga) hämtas direkt från TMDB:s egen adress, så den är alltid oförändrad. Den visas mindre än Zinefox egen logga. Byter TMDB adress på loggan döljs den automatiskt tills adressen uppdateras.
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
+
+## Bilder till nyheterna
+
+Google Nyheters flöde har inga bilder, så roboten letar själv i tre lager:
+
+1. **TMDB:** nämner rubriken en titel som personen är med i, till exempel Dune, används filmens scenbild. Titeln står i ett litet märke på bilden.
+2. **Artikelns delningsbild:** roboten följer Googles länk till artikeln och läser bilden som syns när länken delas i en chatt. Den letar efter högst 30 artiklar per körning och provar varje artikel en gång. Länken i appen går sedan direkt till artikeln.
+3. **Porträttet:** saknas bild, eller går den inte att ladda, visas personens porträtt.
+
+Källans ikon hämtas från Googles ikontjänst.
+
+## Betyg
+
+Filmer och serier visar publikbetyget från TMDB, till exempel ★ 7,4, när minst 25 personer har röstat. Det syns på korten, i de stora blocken, på personsidan och i sökningen. Kommande titlar har oftast inget betyg än.

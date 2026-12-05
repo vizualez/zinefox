@@ -38,7 +38,8 @@ KREDITER = {
          "department": "Production", "poster_path": "/stor.jpg", "popularity": 40},
     ]},
     202: {"cast": [
-        {"media_type": "movie", "id": 10, "title": "Hennes film", "release_date": nyligen, "character": "Anna", "backdrop_path": "/hennes.jpg"},
+        {"media_type": "movie", "id": 10, "title": "Hennes film", "release_date": nyligen, "character": "Anna", "backdrop_path": "/hennes.jpg",
+         "vote_average": 7.4567, "vote_count": 312},
         {"media_type": "tv", "id": 11, "name": "Kvällsshowen", "character": "", "genre_ids": [10767]},
         {"media_type": "movie", "id": 12, "title": "Dokumentär", "release_date": nyligen, "character": "Herself"},
     ], "crew": []},
@@ -125,6 +126,9 @@ assert not any(t in ("Kvällsshowen", "Dokumentär") for _, t in typer)
 assert not any(t == "Studentfilm" for _, t in typer), "brus: fotojobb utan affisch utanför yrket"
 assert ("kommande", "Stor film") in typer, "produktion med affisch räknas"
 assert ("senaste", "Hennes film") in typer, "det senaste personen gjort visas direkt"
+hennes = next(p for p in f1["poster"] if p["titel"] == "Hennes film")
+assert hennes["betyg"] == 7.5 and hennes["roster"] == 312, hennes
+assert next(p for p in f1["poster"] if p["titel"] == "Kommande film")["roster"] == 0
 stor = f1["storfilmer"]
 assert [f["titel"] for f in stor] == ["Storfilm 0", "Storfilm 1", "Storfilm 3", "Storfilm 4", "Storfilm 6", "Storfilm 7"], [f["titel"] for f in stor]
 assert stor[0]["trailer"].startswith("trailer"), stor[0].get("trailer")

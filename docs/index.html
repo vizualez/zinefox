@@ -348,6 +348,12 @@ h3 a:hover,.hero h2 a:hover{text-decoration:underline;text-decoration-thickness:
 @media (max-width:600px){.bredkort>div{display:contents}.bredkort>.affisch,.bredkort .bk-huvud{grid-row:1}.bredkort>div>.oversikt,.bredkort>div>.team{grid-column:1/-1;margin-top:4px}.bredkort .tlista .tp{justify-content:flex-start}}
 @media (max-width:600px){.bredkort{grid-template-columns:118px minmax(0,1fr);gap:14px;padding:14px;border-radius:14px}.bredkort h3{font-size:18px}.bredkort .oversikt{font-size:14px}}
 .kort .datum{margin:0 0 4px;color:var(--mut);font-size:10.5px}
+/* publikbetyget från TMDB, litet och lugnt bredvid datumet */
+.betyg{display:inline-flex;align-items:center;gap:3px;margin-left:10px;font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink);font-variant-numeric:tabular-nums;vertical-align:1px;white-space:nowrap}
+.betyg svg{width:11px;height:11px;fill:currentColor;opacity:.7}
+.betyg.forst{margin-left:0}
+.film-meta .betyg,.meta .betyg,.ssub .betyg{margin-left:0;font-size:inherit;vertical-align:0}
+.film-meta .betyg{color:#fff}
 .kort h3{font-size:16px;line-height:1.3}
 .kort .vem{font-size:13.5px;margin-top:7px;color:var(--mut)}
 
@@ -1008,7 +1014,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
           const ar = (r.release_date || r.first_air_date || '').slice(0, 4);
           const nyckel = r.media_type + ':' + r.id;
           return `<div class="srad" data-titel="${esc(nyckel)}" aria-expanded="false"><span class="saff">${r.poster_path ? `<img src="${BILD}w92${esc(r.poster_path)}" alt="" loading="lazy">` : ''}</span>
-            <div><button class="snamn" type="button" data-titel-knapp>${esc(r.title || r.name)}</button><span class="ssub">${esc([ar, r.media_type === 'tv' ? 'serie' : 'film'].filter(Boolean).join(' · '))}. Visa vilka som är med</span></div>${PIL}</div>
+            <div><button class="snamn" type="button" data-titel-knapp>${esc(r.title || r.name)}</button><span class="ssub">${esc([ar, r.media_type === 'tv' ? 'serie' : 'film'].filter(Boolean).join(' · '))}${betyg(r.vote_average, r.vote_count) ? ' · ' + betyg(r.vote_average, r.vote_count) : ''}. Visa vilka som är med</span></div>${PIL}</div>
             <div class="sfolk" data-folk="${esc(nyckel)}" hidden></div>`;
         }).join('');
         panel.innerHTML = html || `<p class="stom">Inga träffar på "${esc(q)}".</p>`;
@@ -1090,7 +1096,15 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   // En länk och inte en knapp: bara länkar bryts som vanlig text, vilket behövs i smala kort
   const foljdTagg = nm => { const p = person(nm); return `<a class="namn foljd" href="#${p.tmdb ? 'person-' + esc(p.tmdb) : ''}" data-person="${esc(nm)}" title="Du följer ${esc(p.namn)}">${esc(p.namn)}</a>`; };
   const folkText = g => g.folk.map(f => foljdTagg(f.person) + (f.roller.length ? `<span class="vroll">, ${esc(f.roller.join(', '))}</span>` : '')).join('<span class="vroll"> · </span>');
-  const metaText = g => [g.media, datumText(g.datum), g.status].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(' · ');
+  // Publikbetyget på TMDB visas bara när tillräckligt många har röstat, så att några enstaka röster inte ger ett missvisande betyg
+  const MIN_ROSTER = 25;
+  const STJARNA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 17l-5.8 3.3 1.4-6.4-4.9-4.4 6.5-.7z"/></svg>';
+  function betyg(b, roster, forst) {
+    if (!b || (roster || 0) < MIN_ROSTER) return '';
+    const v = (Math.round(b * 10) / 10).toFixed(1).replace('.', ',');
+    return `<span class="betyg${forst ? ' forst' : ''}" title="Publikbetyg på TMDB, ${Number(roster).toLocaleString('sv-SE')} röster" aria-label="Betyg ${v} av 10">${STJARNA}${v}</span>`;
+  }
+  const metaText = g => [g.media, datumText(g.datum), g.status].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(' · ') + (betyg(g.betyg, g.roster) ? ' · ' + betyg(g.betyg, g.roster) : '');
   const kicker = (ny, text) => `<p class="kicker etikett">${ny ? '<span class="ny">Ny</span>' : ''}<span>${esc(text)}</span></p>`;
   const ARSKADIS = r => r.startsWith('som ') || r === 'skådespelare';
   /* Regi, manus och rollista: varje namn leder till personsidan och har en egen följ-knapp */
@@ -1141,7 +1155,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const datum = g.datum ? datumText(g.datum, true) : 'datum ej satt';
     const forst = opt.typ ? (KICKER[g.typ] ? esc(KICKER[g.typ]) + ' · ' : '') : nyttMarke(g);
     return `<article class="bredkort">${affisch(g)}<div>
-      <div class="bk-huvud"><p class="datum etikett">${forst}${esc(datum)}${g.status ? ' · ' + esc(g.status) : ''}</p>
+      <div class="bk-huvud"><p class="datum etikett">${forst}${esc(datum)}${g.status ? ' · ' + esc(g.status) : ''}${betyg(g.betyg, g.roster)}</p>
       <h3>${titelRubrik(g)}</h3>
       <p class="vem">${folkText(g)}</p></div>
       ${g.oversikt ? `<p class="oversikt">${esc(g.oversikt)}</p>` : ''}
@@ -1156,7 +1170,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const datum = g.datum ? datumText(g.datum, true) : (g.status || 'datum ej satt');
     const forst = opt.typ ? (KICKER[g.typ] ? esc(KICKER[g.typ]) + ' · ' : '') : nyttMarke(g);
     return `<article class="kort">${affisch(g)}
-      <p class="datum etikett">${forst}${esc(datum)}</p>
+      <p class="datum etikett">${forst}${esc(datum)}${betyg(g.betyg, g.roster)}</p>
       <h3>${titelRubrik(g)}</h3>
       <p class="vem">${folkText(g)}</p>
       ${teamHtml(g, 'kort')}
@@ -1463,7 +1477,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
         }
         const k = c.media_type + ':' + c.id;
         let t = m.get(k);
-        if (!t) { t = {media: c.media_type, id: c.id, titel: c.title || c.name || '', datum: c.release_date || c.first_air_date || '', affisch: c.poster_path || '', roller: []}; m.set(k, t); }
+        if (!t) { t = {media: c.media_type, id: c.id, titel: c.title || c.name || '', datum: c.release_date || c.first_air_date || '', affisch: c.poster_path || '', roller: [], betyg: c.vote_average, roster: c.vote_count}; m.set(k, t); }
         if (roll && !t.roller.includes(roll)) t.roller.push(roll);
       }
     }
@@ -1500,7 +1514,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const pkort = t => {
       const lank = `https://www.themoviedb.org/${t.media}/${t.id}`;
       return `<article class="kort">${affisch({lank, affisch: t.affisch, titel: t.titel, datum: t.datum, media: t.media === 'tv' ? 'serie' : 'film'})}
-        <p class="datum etikett">${esc(!t.datum ? 'datum ej satt' : arKom(t) ? datumText(t.datum, true) : t.datum.slice(0, 4))}</p>
+        <p class="datum etikett">${esc(!t.datum ? 'datum ej satt' : arKom(t) ? datumText(t.datum, true) : t.datum.slice(0, 4))}${betyg(t.betyg, t.roster)}</p>
         <h3><a href="${lank}" target="_blank" rel="noopener">${esc(t.titel)}</a></h3>
         <p class="vem">${esc(t.roller.slice(0, 2).join(', '))}${t.media === 'tv' ? ' · serie' : ''}</p></article>`;
     };

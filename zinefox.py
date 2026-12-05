@@ -424,6 +424,8 @@ def samla_titlar(credits, avdelning=""):
                 "datum": c.get("release_date") or c.get("first_air_date") or "",
                 "affisch": c.get("poster_path") or "",
                 "roller": [],
+                "betyg": round(c.get("vote_average") or 0, 1),
+                "roster": c.get("vote_count") or 0,
             })
             if text and text not in t["roller"]:
                 t["roller"].append(text)
@@ -540,6 +542,8 @@ def titelpost(imdb, t, typ, tid, info):
         "trailer": info.get("trailer", ""),
         "detaljer": iso(nu()),
         "lank": lank,
+        "betyg": t.get("betyg", 0),
+        "roster": t.get("roster", 0),
     }
 
 
@@ -988,6 +992,7 @@ def bevaka():
                     post["affisch"] = t["affisch"] or post.get("affisch", "")
                     post["titel"] = t["titel"] or post.get("titel", "")
                     post["roller"] = t["roller"][:4] or post.get("roller", [])
+                    post["betyg"], post["roster"] = t.get("betyg", 0), t.get("roster", 0)  # publikbetyget på TMDB
         bort += [x["id"] for x in poster if x.get("person") == imdb and x.get("typ") == "nyhet"
                  and (not namn_i_rubrik(x.get("titel", ""), namn) or blockerad_kalla(x.get("kalla", "")))]
         if bort and (titlar or all(b.startswith("n:") for b in bort)):
