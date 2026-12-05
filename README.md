@@ -180,7 +180,7 @@ Sök på en film eller serie, tryck på den och sedan på *Visa filmen*. Sidan h
 
 ## Filmtips
 
-Knappen *Tipsa en Zinefox* finns i de stora blocken och på filmsidan. Välj vem i familjen som ska få tipset och skriv en hälsning om du vill. Tipset sparas krypterat i `docs/familj/tips.json`. Den som får ett tips ser en prick på Att se och ett meddelande med en länk dit, där listan *Tips till dig* går att fälla ut för att se mer om titeln. *Dela som bild* gör en bild av affischen med titeln, som du kan skicka till vem du vill med telefonens delning. På en dator laddas bilden ner och texten kopieras.
+Knappen *Tipsa en Zinefox* finns i de stora blocken och på filmsidan. Välj vem i familjen som ska få tipset och skriv en hälsning om du vill. Tipset sparas krypterat i `docs/familj/tips.json`. Den som får ett tips ser en prick på Att se och ett meddelande med en länk dit, där listan *Tips till dig* går att fälla ut för att se mer om titeln. Lägger man till en tipsad titel i Att se försvinner tipset ur Tips till dig, men vem som tipsade och hälsningen följer med till Att se och vidare till Sett. *Dela som bild* gör en bild av affischen med titeln, som du kan skicka till vem du vill med telefonens delning. På en dator laddas bilden ner och texten kopieras.
 
 ## Lyssna på musiken
 

@@ -647,6 +647,13 @@ body.laddar-text .grind-ruta{opacity:0}
 .bort-knapp{border:0;background:none;padding:6px 0;color:var(--mut);font-size:13px;font-weight:600;cursor:pointer}
 .bort-knapp:hover{color:var(--ink)}
 .settlista{margin-top:56px}
+/* vem som tipsade, i Att se och Sett */
+.tips-fran{display:flex;gap:7px;align-items:flex-start;margin:6px 0 0;font-size:13px;line-height:1.4;color:var(--mut)}
+.tips-fran svg{width:14px;height:14px;flex:none;margin-top:2px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tips-fran b{color:var(--ink);font-weight:700}
+.tips-fran .kommentar{display:block;margin-top:1px;color:var(--ink);font-style:italic}
+.sett-rad .tips-fran{margin-top:4px}
+.sett-rad .tips-fran .kommentar{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* Sett: en kompakt lista med liten affisch i full färg */
 .settrader{list-style:none;margin:6px 0 0;padding:0}
 .sett-rad{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 0}
@@ -2388,7 +2395,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const fragor = new WeakMap();
   document.addEventListener('click', e => {
     if (e.detail === 0) stangOvriga(traffadeSok(e));
-    const t = e.target.closest('[data-folj],[data-person],[data-hperson],[data-histtyp],[data-kom],[data-fler],[data-allanyheter],[data-oppna-inst],[data-stang-inst],[data-fokus-sok],[data-visa-foljer],[data-personid],[data-histperson],[data-tillbaka],[data-trivia],[data-attse],[data-sett],[data-attse-bort],[data-sett-bort],[data-tipsa],[data-mottagare],[data-skicka-tips],[data-dela-tips],[data-stang-tips],[data-tips-rad],[data-tips-bort],[data-ptyp],[data-helbio],[data-stor],[data-spela],[data-ljud],[data-stang-spelare],[data-oppna-profiler],[data-valj-profil],[data-ny-profil],[data-har-inbjudan],[data-stang-profiler],[data-byt-bild],[data-ta-bort-bild],[data-egen-kod],[data-kopiera-kod],[data-dela-kod],[data-ta-bort-inbjudan],[data-byt-logga],[data-aterstall-logga],[data-aterstall-texter],[data-pin-satt],[data-pin-bort],[data-pin-bort-for],[data-ta-bort-profil],[data-pin-avbryt],[data-oppna-om],[data-nperson],[data-nyhetfler],[data-fler-roller]');
+    const t = e.target.closest('[data-folj],[data-person],[data-hperson],[data-histtyp],[data-kom],[data-fler],[data-allanyheter],[data-oppna-inst],[data-stang-inst],[data-fokus-sok],[data-visa-foljer],[data-personid],[data-histperson],[data-tillbaka],[data-trivia],[data-attse],[data-sett],[data-attse-bort],[data-sett-bort],[data-tipsa],[data-mottagare],[data-skicka-tips],[data-dela-tips],[data-stang-tips],[data-tips-rad],[data-tips-bort],[data-tips-attse],[data-ptyp],[data-helbio],[data-stor],[data-spela],[data-ljud],[data-stang-spelare],[data-oppna-profiler],[data-valj-profil],[data-ny-profil],[data-har-inbjudan],[data-stang-profiler],[data-byt-bild],[data-ta-bort-bild],[data-egen-kod],[data-kopiera-kod],[data-dela-kod],[data-ta-bort-inbjudan],[data-byt-logga],[data-aterstall-logga],[data-aterstall-texter],[data-pin-satt],[data-pin-bort],[data-pin-bort-for],[data-ta-bort-profil],[data-pin-avbryt],[data-oppna-om],[data-nperson],[data-nyhetfler],[data-fler-roller]');
     if (!t) return;
     const d = t.dataset;
     if ('folj' in d) {
@@ -2414,6 +2421,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     else if ('stangTips' in d) { stangTipsa(); }
     else if ('tipsRad' in d) { const box = t.closest('.tips'), oppen = box.getAttribute('aria-expanded') === 'true'; box.setAttribute('aria-expanded', String(!oppen)); box.querySelector('.tips-mer').hidden = oppen; }
     else if ('tipsBort' in d) { taBortTips(d.tipsBort); }
+    else if ('tipsAttse' in d) { vaxlaAttSe(d.tipsAttse, true); }
     else if ('sett' in d) { markeraSett(d.sett); }
     else if ('attseBort' in d) { vaxlaAttSe(d.attseBort, false); }
     else if ('settBort' in d) { taBortSett(d.settBort); }
@@ -3017,7 +3025,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
           ${t.text ? `<p class="tips-halsning">”${esc(t.text)}” · ${esc(t.franNamn || '')}</p>` : ''}
           <p class="meta">${[t.media, (t.datum || '').slice(0, 4)].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(' · ')}${betyg(t.betyg, t.roster) ? ' · ' + betyg(t.betyg, t.roster) : ''}</p>
           ${t.oversikt ? `<p class="oversikt">${esc(t.oversikt)}</p>` : ''}
-          <div class="kort-knappar">${hash ? `<a class="ut-knapp" href="${hash}">Visa ${t.media === 'serie' ? 'serien' : 'filmen'}</a>` : ''}${attseKnapp(t, 'liten', t.k)}<button class="bort-knapp" type="button" data-tips-bort="${esc(t.id)}">Ta bort</button></div>
+          <div class="kort-knappar">${hash ? `<a class="ut-knapp" href="${hash}">Visa ${t.media === 'serie' ? 'serien' : 'filmen'}</a>` : ''}<button class="trivia-knapp attse-knapp" type="button" data-tips-attse="${esc(t.k)}">${BOKMARKE}<span>${t.media === 'serie' ? 'Lägg till serie' : 'Lägg till film'}</span></button><button class="bort-knapp" type="button" data-tips-bort="${esc(t.id)}">Ta bort</button></div>
         </div></div></div>`;
     }).join('')}</div></div>`;
   }
@@ -3045,10 +3053,32 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     }).catch(() => toast('Listan kunde inte sparas just nu. Den finns kvar på den här enheten.'))
       .finally(() => { st.attseVantar--; });
   }
-  function vaxlaAttSe(k, lagg) {
-    andraListor((attse, sett) => [lagg ? [{...attseData.get(k), tillagd: new Date().toISOString()}, ...attse.filter(x => x.k !== k)] : attse.filter(x => x.k !== k), sett],
-      lagg ? 'Sparad i Att se.' : 'Borttagen från Att se.');
+  // Tips om en titel följer med till Att se, och vidare till Sett: vem som tipsade och vad hen skrev.
+  // Själva tipset försvinner då ur Tips till dig.
+  const tipsOm = k => minaTips().filter(t => t.k === k).map(t => ({fran: t.fran || '', franNamn: t.franNamn || '', text: t.text || ''}));
+  function slaIhopTips(gamla, nya) {
+    const ut = [...(gamla || [])];
+    for (const n of nya) { const i = ut.findIndex(x => (x.fran || x.franNamn) === (n.fran || n.franNamn)); if (i < 0) ut.push(n); else ut[i] = n; }
+    return ut;
   }
+  function vaxlaAttSe(k, lagg) {
+    const tips = lagg ? tipsOm(k) : [];
+    if (tips.length) {
+      const profil = st.profil || 'standard';
+      andraTips(alla => ({...alla, [profil]: (alla[profil] || []).filter(t => t.k !== k)})).catch(() => {});
+      $('prick-tips').hidden = !minaTips().some(t => !t.last);
+    }
+    andraListor((attse, sett) => {
+      if (!lagg) return [attse.filter(x => x.k !== k), sett];
+      const fore = attse.find(x => x.k === k);
+      const post = {...(fore || attseData.get(k) || attseUppgifter(tipsData.get(k), k)), tillagd: fore?.tillagd || new Date().toISOString()};
+      const allaTips = slaIhopTips(fore?.tips, tips);
+      if (allaTips.length) post.tips = allaTips;
+      return [[post, ...attse.filter(x => x.k !== k)], sett];
+    }, lagg ? (tips.length ? 'Sparad i Att se, tipset följer med.' : 'Sparad i Att se.') : 'Borttagen från Att se.');
+  }
+  // Raden som visar vem som tipsade, med kommentaren under
+  const tipsFran = t => (t.tips || []).map(x => `<p class="tips-fran">${PAPPERSPLAN}<span>Tips från <b>${esc(x.franNamn || 'någon')}</b>${x.text ? `<span class="kommentar">”${esc(x.text)}”</span>` : ''}</span></p>`).join('');
   function markeraSett(k) {
     andraListor((attse, sett) => {
       const t = attse.find(x => x.k === k);
@@ -3064,7 +3094,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const lank = titelHash(t.k) || t.lank;
     return `<article>${affisch({k: t.k, lank: t.lank, affisch: t.affisch, bakgrund: t.bakgrund, titel: t.titel, datum: t.datum, media: t.media}, 'w342')}
       <h3><a href="${esc(lank)}"${titelHash(t.k) ? '' : ' target="_blank" rel="noopener"'}>${esc(t.titel)}</a></h3>
-      <p class="meta">${meta}${betyg(t.betyg, t.roster) ? ' · ' + betyg(t.betyg, t.roster) : ''}</p>
+      <p class="meta">${meta}${betyg(t.betyg, t.roster) ? ' · ' + betyg(t.betyg, t.roster) : ''}</p>${tipsFran(t)}
       <div class="galleri-knappar"><button class="sett-knapp" type="button" data-sett="${esc(t.k)}" aria-label="Sett, flytta ${esc(t.titel)} till Sett">✓ Sett</button>
          <button class="bort-knapp" type="button" data-attse-bort="${esc(t.k)}" aria-label="Ta bort ${esc(t.titel)} från Att se">Ta bort</button></div></article>`;
   }
@@ -3076,7 +3106,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const bild = t.affisch ? `<img src="${BILD}w154${esc(t.affisch)}" alt="" loading="lazy">` : '<img class="saff-rav" src="rav.svg?v=1" alt="">';
     return `<li class="sett-rad"><a class="saff" href="${lank}"${ut} tabindex="-1" aria-hidden="true">${bild}</a>
       <div class="sett-text"><a class="sett-titel" href="${lank}"${ut}>${esc(t.titel)}</a>
-      <p class="meta">${meta}${betyg(t.betyg, t.roster) ? ' · ' + betyg(t.betyg, t.roster) : ''}</p></div>
+      <p class="meta">${meta}${betyg(t.betyg, t.roster) ? ' · ' + betyg(t.betyg, t.roster) : ''}</p>${tipsFran(t)}</div>
       <button class="bort-knapp" type="button" data-sett-bort="${esc(t.k)}" aria-label="Ta bort ${esc(t.titel)} från Sett">Ta bort</button></li>`;
   }
   function ritaAttSe() {
