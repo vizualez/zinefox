@@ -1306,8 +1306,9 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const antal = lage === 'stor' ? 6 : 4;
     let html;
     if (lage === 'kort') {
-      html = skadis ? (t.regi?.length ? teamRad('Regi', t.regi, {utan, antal: 2}) : teamRad('Skapad av', t.skapare, {utan, antal: 2}))
-                    : teamRad('Med', t.medverkande, {utan, antal: 2, rader: true});
+      // Regissören står alltid med. Följer man någon bakom kameran visas också vilka som är med.
+      const ledning = t.regi?.length ? teamRad('Regi', t.regi, {utan, antal: 2}) : teamRad('Skapad av', t.skapare, {utan, antal: 2});
+      html = ledning + (skadis ? '' : teamRad('Med', t.medverkande, {utan, antal: 2, rader: true}));
     } else if (skadis) {
       html = teamRad('Regi', t.regi, {utan}) + teamRad('Skapad av', t.skapare, {utan}) + teamRad('Manus', t.manus, {utan}) + teamRad('Med', t.medverkande, {utan, antal, rader: true});
     } else {
@@ -1399,13 +1400,27 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   /* ---------- vyer ---------- */
   /* ---------- Utforska: bio, omtalat och högst betyg, lika för alla ---------- */
   const UETIKETT = {bio: 'Snart på bio', omtalat: 'Mest omtalat', betyg: 'Högst betyg'};
+  // Utforska visar det som är aktuellt, men är någon man följer med i titeln står det, så att man ser kopplingen
+  function kopplingar(g) {
+    const t = g.team || {}, foljda = new Map(minaAlla().filter(p => p.tmdb).map(p => [String(p.tmdb), p])), ut = new Map();
+    const lagg = (lista, roll) => (lista || []).map(tnorm).forEach(x => {
+      const p = x.id && foljda.get(String(x.id));
+      if (!p) return;
+      if (!ut.has(p.imdb)) ut.set(p.imdb, {person: p.imdb, roller: []});
+      ut.get(p.imdb).roller.push(roll || (x.roll ? 'som ' + x.roll : 'skådespelare'));
+    });
+    lagg(t.regi, 'regi'); lagg(t.skapare, 'skapare'); lagg(t.manus, 'manus'); lagg(t.medverkande, '');
+    return [...ut.values()];
+  }
   function uKort(g, radId) {
     const datum = radId === 'bio' && g.datum ? datumText(g.datum, true) : [g.datum ? g.datum.slice(0, 4) : '', g.media === 'serie' ? 'serie' : ''].filter(Boolean).join(' · ');
     const t = g.team || {};
-    const team = teamRad('Regi', t.regi?.length ? t.regi : t.skapare, {antal: 1}) + teamRad('Med', t.medverkande, {antal: 2, rader: true});
+    const utan = new Set(g.folk.flatMap(f => { const p = person(f.person); return ['n:' + p.namn, 'id:' + p.tmdb]; }));
+    const team = (t.regi?.length ? teamRad('Regi', t.regi, {antal: 1, utan}) : teamRad('Skapad av', t.skapare, {antal: 1, utan})) + teamRad('Med', t.medverkande, {antal: 2, rader: true, utan});
     return `<article class="kort ukort">${affisch(g)}${attseKnapp(g, 'ikon')}
       <p class="datum etikett">${esc(datum)}${betyg(g.betyg, g.roster)}</p>
       <h3>${titelRubrik(g)}</h3>
+      ${g.folk.length ? `<p class="vem">${folkText(g)}</p>` : ''}
       ${team ? `<dl class="team">${team}</dl>` : ''}
       ${musikRad(g, true)}
     </article>`;
@@ -1415,15 +1430,15 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if (!rader.length) { sattHero('utforska', st.data ? tomt('Utforska fylls snart', 'Roboten hämtar premiärer, det mest omtalade och det med högst betyg en gång per dygn. Titta in igen om en stund.') : '', 'tom'); return; }
     // Varje rad börjar med ett stort block med trailer och fortsätter med affischer
     const html = rader.map(r => {
-      const titlar = r.titlar.map(t => ({...t, folk: [], ny: false}));
+      const titlar = r.titlar.map(t => ({...t, folk: kopplingar(t), ny: false}));
       const forst = titlar.find(t => t.bakgrund) || null;
       const ovriga = titlar.filter(t => t !== forst);
       const block = forst ? filmHero(forst, {nyckel: 'u:' + r.id + ':' + titelNyckel(forst), etikett: UETIKETT[r.id] || r.rubrik, meta: metaText(forst),
-        team: teamHtml(forst, 'stor'), trivia: kortKnappar(forst, false)}) : '';
+        vem: forst.folk.length ? `<p class="vem">${folkText(forst)}</p>` : '', team: teamHtml(forst, 'stor'), trivia: kortKnappar(forst, false)}) : '';
       return `<div class="sektion urad"><p class="sekt-rubrik etikett">${esc(r.rubrik)}</p>${block}${ovriga.length ? `<div class="kortgrid">${ovriga.map(t => uKort(t, r.id)).join('')}</div>` : ''}</div>`;
     }).join('');
     // Byggs bara om när innehållet ändras, så att en trailer som spelar inte börjar om
-    sattHero('utforska', html, rader.map(r => r.id + ':' + r.titlar.map(t => t.id).join(',')).join('|'));
+    sattHero('utforska', html, rader.map(r => r.id + ':' + r.titlar.map(t => t.id).join(',')).join('|') + '|' + minaAlla().map(p => p.tmdb).join(','));
     styrTrailers();
   }
 
