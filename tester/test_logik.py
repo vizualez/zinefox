@@ -169,6 +169,7 @@ def falsk_webb(url, data=None, headers=None):
         return ARTIKEL
     raise RuntimeError("HTTP 403 från " + url)
 z.hamta_webb = falsk_webb
+z.hamta_mb = lambda url: falsk_webb(url, headers={"User-Agent": z.MB_AGENT})
 z.time.sleep = lambda s: None
 z.NYHETER_TIMMAR = 0
 z.UTFORSKA_BIO_DAGAR = 365

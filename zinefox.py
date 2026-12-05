@@ -657,11 +657,16 @@ SPOTIFY_ID = re.compile(r"open\.spotify\.com/(?:intl-[a-z]+/)?album/([A-Za-z0-9]
 QOBUZ_ALBUMLANK = re.compile(r'/[a-z]{2}-[a-z]{2}/album/([a-z0-9-]+)/([a-z0-9]+)["\'?#]')
 
 
+def hamta_mb(url):
+    # Upptagen (503) betyder oftast att för många anrop kommit från samma adress, då väntar http() och försöker igen
+    return http(url, headers={"User-Agent": MB_AGENT, "Accept": "application/json"}, forsok=3)[:2000000].decode("utf-8", "replace")
+
+
 def mb(sokvag, **param):
     """MusicBrainz vill ha högst ett anrop i sekunden och ett namn med kontaktadress som avsändare."""
     time.sleep(1.1)
     param["fmt"] = "json"
-    text = hamta_webb(f"{MB_API}/{sokvag}?{urllib.parse.urlencode(param)}", headers={"User-Agent": MB_AGENT, "Accept": "application/json"})
+    text = hamta_mb(f"{MB_API}/{sokvag}?{urllib.parse.urlencode(param)}")
     try:
         return json.loads(text)
     except ValueError:
@@ -850,7 +855,7 @@ def musik_till_titlar(poster, nu_dt, budget=MAX_MUSIK_PER_KORNING):
         try:
             m = hitta_musik(post, album_for.get(post.get("wikidata")))
         except RuntimeError as e:
-            print(f"MusicBrainz svarade inte, resten kollas nästa gång ({type(e).__name__})")
+            print(f"MusicBrainz svarade inte, resten kollas nästa gång ({str(e)[:160]})")
             break
         post["musik_kollad"] = iso(nu_dt)
         kollade += 1
