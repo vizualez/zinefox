@@ -20,7 +20,7 @@
    IDEA: en fotografisk portfolio där folket bakom filmerna får samma ro som ett eget arbete
    PICTURE: en utvald titel med stor bild överst, affischer i full färg, porträtt som runda bilder
    COLOUR and TYPE: bara mörkt, nästan svart med ljus text och gråtoner, rävorange bara i märket och som ny-prick; Manrope; spärrade versaler som etiketter
-   LAYOUT: sökfältet är navet högst upp; flikarna Flöde (med Filmer och Nyheter) och Följer; flikrad nertill på mobil; två spalter från 1000px */
+   LAYOUT: sökfältet är navet högst upp; flikarna För dig (med Filmer och Nyheter) och Följer; flikrad nertill på mobil; två spalter från 1000px */
 :root{--bg:#0f0f0f;--ink:#f2f2f0;--mut:#9d9d99;--fin:#262625;--yta:#1a1a19;--glas:rgba(15,15,15,.88);--rav:#ff7436;--skugga:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.5);--flyt:0 2px 6px rgba(0,0,0,.5),0 24px 60px rgba(0,0,0,.6);--nav:72px;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:130px}
@@ -109,7 +109,7 @@ body[data-vy=foljer] .rad1{padding-bottom:0}
 .sekt-rubrik a{order:2;font-size:13px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink);text-decoration:none;white-space:nowrap}
 .sekt-rubrik a:hover{text-decoration:underline;text-underline-offset:3px}
 .premiar-ar{margin:22px 0 10px}
-/* Undernavigation i Flöde: filmer först, nyheter för den som vill fördjupa sig */
+/* Undernavigation i För dig: filmer först, nyheter för den som vill fördjupa sig */
 .undernav{display:inline-flex;gap:4px;padding:4px;margin:0 0 22px;border-radius:999px;background:var(--yta)}
 .undernav a{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 18px;border-radius:999px;color:var(--mut);font-weight:700;font-size:14.5px;text-decoration:none}
 .undernav a[aria-current=page]{background:var(--bg);color:var(--ink);box-shadow:var(--skugga)}
@@ -573,12 +573,12 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
 <body>
 <header class="topp">
   <div class="sida rad1">
-    <a class="logga" href="#nytt" aria-label="Zinefox, till Flöde" data-logga>
+    <a class="logga" href="#nytt" aria-label="Zinefox, till För dig" data-logga>
       <svg viewBox="0 0 32 32" aria-hidden="true"><polygon points="2,3 11,10 21,10 30,3 27,18 16,30 5,18" fill="#e8561b"/><polygon points="5,18 16,22.5 27,18 16,30" fill="#fff"/><circle cx="16" cy="27.4" r="1.9" fill="#161616"/><ellipse cx="11.4" cy="15.2" rx="1.3" ry="1.6" fill="#161616"/><ellipse cx="20.6" cy="15.2" rx="1.3" ry="1.6" fill="#161616"/></svg>
       <span>ZINEFOX</span>
     </a>
     <nav class="flikar" aria-label="Vyer">
-      <a href="#nytt" id="f-nytt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.1 5.4L19.5 10l-5.4 2.1L12 17.5l-2.1-5.4L4.5 10l5.4-1.6z"/><path d="M18.5 16.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>Flöde<span class="prick" id="prick" hidden></span></a>
+      <a href="#nytt" id="f-nytt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.1 5.4L19.5 10l-5.4 2.1L12 17.5l-2.1-5.4L4.5 10l5.4-1.6z"/><path d="M18.5 16.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>För dig<span class="prick" id="prick" hidden></span></a>
       <a href="#foljer" id="f-foljer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/></svg>Följer</a>
     </nav>
     <div class="sok" data-sok>
@@ -593,8 +593,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
 
 <main class="sida">
   <section id="v-nytt">
-    <div class="intro"><h1>Flöde</h1><p class="rapport" id="rapport-nytt">Hämtar flödet…</p></div>
-    <nav class="undernav" aria-label="Visa i flödet">
+    <div class="intro"><h1>För dig</h1><p class="rapport" id="rapport-nytt">Hämtar flödet…</p></div>
+    <nav class="undernav" aria-label="Filmer eller nyheter">
       <a href="#nytt" id="u-filmer">Filmer</a>
       <a href="#nyheter" id="u-nyheter">Nyheter<span class="unav-antal" id="nyheter-antal" hidden></span></a>
     </nav>
@@ -775,7 +775,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const NM = /\bnm\d{5,10}\b/;
   const SLAPPTA = ['släppt', 'avslutad', 'inställd'];
   const VYER = ['nytt', 'foljer'];
-  // Kommande och Storfilmer är sammanslagna med Flöde, gamla länkar hamnar där
+  // Kommande och Storfilmer är sammanslagna med För dig, gamla länkar hamnar där
   const ALIAS = {flode: 'nytt', folj: 'foljer', kommande: 'nytt', storfilmer: 'nytt', historik: 'nyheter'};
   const KICKER = {projekt: 'Nytt projekt', kommande: 'Kommande', senaste: 'Senaste', nyhet: 'Nyhet'};
   const AVD = {Acting: 'skådespeleri', Directing: 'regi', Writing: 'manus', Production: 'produktion', Camera: 'foto', Editing: 'klippning', Sound: 'ljud', Art: 'scenografi', 'Costume & Make-Up': 'kostym och mask', Crew: 'filmteam', 'Visual Effects': 'visuella effekter', Lighting: 'ljus', Creator: 'skapare'};
@@ -1251,7 +1251,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     $('nytt').innerHTML = html;
   }
 
-  // Nyheterna ligger under en egen flik i Flöde. Alla personer visas med sina senaste rubriker,
+  // Nyheterna ligger under en egen flik i För dig. Alla personer visas med sina senaste rubriker,
   // och ett tryck på en person visar alla deras nyheter dag för dag.
   // Nyhetsbilder i tre lager: TMDB-bild när rubriken nämner en titel, artikelns delningsbild och porträttet som reserv.
   // Går en bild inte att ladda prövas nästa, och till sist visas porträttet.
