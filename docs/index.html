@@ -1939,7 +1939,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
 
   /* ---------- inställningar ---------- */
   if (agare) $('skapa-gh').href = 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({name: 'Zinefox', description: 'Följ och sluta följa från Zinefox', target_name: agare, expires_in: '365', contents: 'write'});
-  function oppnaInst() {
+  async function oppnaInst() {
+    if (enhetAdmin() && !adminLaddad) await laddaAdminProfiler();
     const p = aktivProfil(), inne = kanSkapa(), admin = inne && arAdmin();
     $('inst-profil').hidden = !(p && inne);
     if (p) { $('profil-namn').value = p.namn; ritaMinProfil(); }
@@ -2028,7 +2029,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     else if ('egenKod' in d) {
       const p = aktivProfil(); if (!p) return;
       t.disabled = true;
-      skapaInbjudan(p.namn, p.id, true).then(kod => { visaNyKod(p.namn, kod, '', true); visaInbjudningar(); }, err => toast('Kunde inte skapa koden: ' + err.message)).finally(() => { t.disabled = false; });
+      skapaInbjudan(p.namn, p.id, true).then(kod => { adminProfiler.add(p.id); spara('zinefox-adminprofiler', [...adminProfiler]); visaNyKod(p.namn, kod, '', true); visaInbjudningar(); }, err => toast('Kunde inte skapa koden: ' + err.message)).finally(() => { t.disabled = false; });
     }
     else if ('kopieraKod' in d) {
       const text = d.baraKod !== undefined ? kodVisa(d.kopieraKod) : inbjudanText(d.namn, d.kopieraKod);
@@ -2303,8 +2304,21 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
 
   /* ---------- personliga inbjudningskoder ---------- */
-  // Admin är den som loggat in med en adminkod. Äldre enheter utan uppgift räknas som admin bara om de inte är gäster.
-  const arAdmin = () => inst.admin === true || (inst.admin === undefined && !inst.gast);
+  // Admin är en adminenhet som visar en adminprofil. Enheten är admin om den loggat in med en adminkod (äldre enheter
+  // utan uppgift räknas som admin om de inte är gäster). Profilen är admin om den har en adminkod, i dag Kristian.
+  // Byter admin till en annan profil på sin enhet, till exempel en testprofil, försvinner allt som rör admin.
+  const enhetAdmin = () => inst.admin === true || (inst.admin === undefined && !inst.gast);
+  let adminProfiler = new Set(las('zinefox-adminprofiler', [])), adminLaddad = false;
+  async function laddaAdminProfiler() {
+    if (!agare || !inst.gh || !enhetAdmin()) return;
+    try {
+      const ut = (await listaInbjudningar()).filter(k => k.admin && k.profil).map(k => k.profil);
+      // En borttagen adminkod tar inte bort adminprofilen, listan växer bara
+      if (ut.length) { adminProfiler = new Set([...adminProfiler, ...ut]); spara('zinefox-adminprofiler', [...adminProfiler]); }
+      adminLaddad = true;
+    } catch (e) { /* prövas igen nästa gång inställningarna öppnas */ }
+  }
+  const arAdmin = () => enhetAdmin() && (adminProfiler.size ? adminProfiler.has(st.profil) : true);
   async function skapaInbjudan(namn, profil, admin) {
     const kod = nyKod(), fam = await familjNyckel();
     await andraRepoFil(INBJUDNINGAR, async fil => {
@@ -2617,6 +2631,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     document.body.classList.remove('utloggad');
     $('grind').hidden = true;
     hamta();
+    laddaAdminProfiler();
     laddaAttSe();
     laddaBilder();
     laddaPinkoder();
@@ -2655,7 +2670,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   hamtaSajt();
   visaVy();
   if (kodFranLank) { visaGrind(); $('grind-kod').value = kodVisa(kodRen(kodFranLank)); grindKod(kodFranLank); }
-  else if (inloggad()) { hamta(); laddaAttSe(); laddaBilder(); laddaPinkoder(); }
+  else if (inloggad()) { hamta(); laddaAdminProfiler(); laddaAttSe(); laddaBilder(); laddaPinkoder(); }
   else visaGrind();
 }
 </script>
