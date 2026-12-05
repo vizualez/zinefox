@@ -140,7 +140,7 @@ This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 ## Att se
 
-Varje titel har ett bokmärke. På affischerna sitter det i hörnet, i de stora blocken och på de breda korten är det en knapp som heter *Att se*. Trycker man hamnar titeln i fliken *Att se*, ett galleri med affischer där det senast sparade ligger först. När du har sett något trycker du *✓ Sett*, så flyttas det till listan *Sett* längre ner. *Ta bort* tar bort en titel ur Att se utan att den räknas som sedd, och titlar i Sett går också att ta bort.
+Varje titel har ett bokmärke. På affischerna sitter det i hörnet, i de stora blocken och på de breda korten är det en knapp som heter *Lägg till film*, eller *Lägg till serie*. Trycker man hamnar titeln i fliken *Att se*, ett galleri med affischer där det senast sparade ligger först. När du har sett något trycker du *✓ Sett*, så flyttas det till listan *Sett* längre ner. *Ta bort* tar bort en titel ur Att se utan att den räknas som sedd, och titlar i Sett går också att ta bort.
 
 Listan är personlig för varje profil och följer med mellan enheter. Den sparas krypterad i `familj/att-se.json`, med samma nyckel som profilbilderna.
 

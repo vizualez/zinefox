@@ -1273,12 +1273,14 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     return {k, titel: g.titel, affisch: g.affisch || '', bakgrund: g.bakgrund || '', datum: g.datum || '', media: g.media === 'tv' || g.media === 'serie' ? 'serie' : 'film',
       lank: g.lank || `https://www.themoviedb.org/${k.replace(':', '/')}`, betyg: g.betyg || 0, roster: g.roster || 0};
   }
+  // Knappen säger vad den gör: Lägg till film, eller Lägg till serie. När titeln finns i Att se står det Sparad.
+  const attseText = (k, pa) => pa ? 'Sparad' : attseData.get(k)?.media === 'serie' || String(k).startsWith('tv:') ? 'Lägg till serie' : 'Lägg till film';
   function attseKnapp(g, typ, nyckel) {
     const k = nyckel || titelNyckel(g);
     attseData.set(k, attseUppgifter(g, k));
     const pa = harAttSe(k);
     if (typ === 'ikon') return `<button class="attse-ikon" type="button" data-attse="${esc(k)}" aria-pressed="${pa}" aria-label="${pa ? 'Ta bort från' : 'Lägg till i'} Att se" title="${pa ? 'Sparad i' : 'Spara till'} Att se">${BOKMARKE}</button>`;
-    return `<button class="${typ === 'stor' ? 'knapp glas' : 'trivia-knapp'} attse-knapp" type="button" data-attse="${esc(k)}" aria-pressed="${pa}">${BOKMARKE}<span>${pa ? 'Sparad' : 'Att se'}</span></button>`;
+    return `<button class="${typ === 'stor' ? 'knapp glas' : 'trivia-knapp'} attse-knapp" type="button" data-attse="${esc(k)}" aria-pressed="${pa}">${BOKMARKE}<span>${attseText(k, pa)}</span></button>`;
   }
   // Visste du? visas bara för titlar där roboten hittat en Wikipedia-artikel
   const GLODLAMPA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>';
@@ -2852,7 +2854,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       const pa = harAttSe(b.dataset.attse);
       b.setAttribute('aria-pressed', String(pa));
       const text = b.querySelector('span');
-      if (text) text.textContent = pa ? 'Sparad' : 'Att se';
+      if (text) text.textContent = attseText(b.dataset.attse, pa);
       if (b.classList.contains('attse-ikon')) { b.setAttribute('aria-label', (pa ? 'Ta bort från' : 'Lägg till i') + ' Att se'); b.title = (pa ? 'Sparad i' : 'Spara till') + ' Att se'; }
     });
   }
