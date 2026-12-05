@@ -349,11 +349,22 @@ h3 a:hover,.hero h2 a:hover{text-decoration:underline;text-decoration-thickness:
 /* följer */
 .filter{width:100%;max-width:640px;min-height:46px;margin:10px 0 4px;padding:0 16px;font-size:16px;border:1px solid var(--fin);background:var(--bg);border-radius:12px}
 .filter:focus{outline:none;border-color:var(--ink)}
-.foljare{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:0 40px}
-.foljare li{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--fin)}
-.foljare .ring{width:60px;height:60px;margin:0}
-.foljare h3{font-size:17px}
-.foljare p{margin:1px 0 0;font-size:13.5px;color:var(--mut)}
+.foljare{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:0 48px}
+.foljare li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:18px;align-items:center;padding:18px 0;border-bottom:1px solid var(--fin)}
+.foljare .ring{width:92px;height:92px;margin:0;padding:3px;border:0;background:none;cursor:pointer;transition:box-shadow .15s}
+.foljare .ring:hover,.foljare .ring:focus-visible{box-shadow:0 0 0 2px var(--ink);outline:none}
+span.ring{cursor:default}
+.fhuvud{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.foljare h3{font-size:18.5px;line-height:1.25;padding-top:4px}
+.foljare p{margin:3px 0 4px;font-size:14px;color:var(--mut)}
+.foljare .fknapp{flex:none}
+@media (min-width:760px){.foljare{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:960px){
+  .foljare li{grid-template-columns:120px minmax(0,1fr);gap:24px;padding:24px 0}
+  .foljare .ring{width:120px;height:120px}
+  .foljare h3{font-size:21px}
+  .foljare p{font-size:15px}
+}
 .lankar{display:flex;flex-wrap:wrap;gap:0 16px}
 
 /* inställningar och meddelanden */
@@ -518,7 +529,7 @@ footer a,.grind-fot a,.tmdb-ruta a{color:inherit;text-decoration:underline;text-
 .tomt p{margin:0 0 22px;color:var(--mut)}
 footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-size:12.5px;line-height:1.6;color:var(--mut)}
 @media (max-width:600px){.post .oversikt{-webkit-line-clamp:2}.tlista .troll{display:block;margin-left:0;font-size:13.5px;line-height:1.35}.team div{grid-template-columns:62px minmax(0,1fr);gap:10px}}
-@media (max-width:420px){.post{grid-template-columns:64px minmax(0,1fr);gap:15px}h3{font-size:18px}.hero-text{padding:18px 18px 22px}.foljare{grid-template-columns:minmax(0,1fr)}.foljare li{grid-template-columns:52px minmax(0,1fr) auto;gap:12px}.foljare .ring{width:52px;height:52px}}
+@media (max-width:420px){.post{grid-template-columns:64px minmax(0,1fr);gap:15px}h3{font-size:18px}.hero-text{padding:18px 18px 22px}.foljare li{grid-template-columns:76px minmax(0,1fr);gap:14px}.foljare .ring{width:76px;height:76px}.foljare h3{font-size:17px}}
 @media (prefers-reduced-motion:no-preference){main>section:not([hidden]){animation:in .35s ease-out both}.sokpanel:not(.inline){animation:in .18s ease-out both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 </style>
 </head>
@@ -1009,8 +1020,9 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   sokfalt.forEach(koppla);
 
   /* ---------- byggstenar ---------- */
-  function portratt(p) {
-    if (p.bild) return `<img class="port" src="${BILD}w185${esc(p.bild)}" alt="" loading="lazy">`;
+  function portratt(p, skarp) {
+    // skarp ger en större bild på skärmar med hög upplösning, för de större porträtten
+    if (p.bild) return `<img class="port" src="${BILD}w185${esc(p.bild)}"${skarp ? ` srcset="${BILD}w185${esc(p.bild)} 1x, ${BILD}h632${esc(p.bild)} 2x"` : ''} alt="" loading="lazy">`;
     const init = !p.namn || NM.test(p.namn) || p.namn.startsWith('tmdb:') ? '?' : p.namn.split(' ').map(x => x[0]).join('').slice(0, 2);
     return `<span class="port tom">${esc(init)}</span>`;
   }
@@ -1257,14 +1269,15 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       const info = p.vantar ? 'Läggs till, syns här om någon minut' : p.hittad === false ? 'Finns inte på TMDB än, roboten fortsätter leta'
         : [p.avdelning, `${kom} kommande`, plural(nyh, 'nyhet', 'nyheter')].filter(Boolean).join(' · ');
       const lank = imdbLank(p);
-      return `<li><span class="ring">${portratt(p)}</span><div>
-        <h3>${p.tmdb ? `<button class="namn" type="button" data-personid="${esc(p.tmdb)}" style="font-weight:800">${esc(p.namn)}</button>` : esc(p.namn)}</h3><p>${esc(info)}</p>
+      const ring = p.tmdb ? `<button class="ring" type="button" data-personid="${esc(p.tmdb)}" aria-label="Öppna ${esc(p.namn)}">${portratt(p, true)}</button>` : `<span class="ring">${portratt(p, true)}</span>`;
+      return `<li>${ring}<div>
+        <div class="fhuvud"><h3>${p.tmdb ? `<button class="namn" type="button" data-personid="${esc(p.tmdb)}" style="font-weight:800">${esc(p.namn)}</button>` : esc(p.namn)}</h3>
+        ${p.tmdb ? foljKnapp({id: p.tmdb, namn: p.namn, bild: p.bild, avd: p.avdelning}) : ''}</div><p>${esc(info)}</p>
         <div class="lankar">
           ${p.tmdb ? `<button class="lank" type="button" data-personid="${esc(p.tmdb)}">Filmografi</button>` : ''}
           ${p.vantar ? '' : `<button class="lank" type="button" data-histperson="${esc(p.imdb)}">Nyheter</button>`}
           ${lank ? `<a class="lank dampad" href="${esc(lank)}" target="_blank" rel="noopener">${p.imdb_id ? 'IMDb' : 'TMDB'}</a>` : ''}
-        </div></div>
-        ${p.tmdb ? foljKnapp({id: p.tmdb, namn: p.namn, bild: p.bild, avd: p.avdelning}) : ''}</li>`;
+        </div></div></li>`;
     }).join('');
   }
 
