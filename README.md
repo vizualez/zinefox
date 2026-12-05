@@ -74,7 +74,7 @@ Zinefox har profiler, ungefär som "Vem tittar?" på Netflix. Varje profil har e
 3. **Hemligheter i GitHub.** I repot: Settings, Secrets and variables, Actions, New repository secret. Lägg in två hemligheter:
    - `TMDB_KEY` med nyckeln från steg 1
    - `NTFY_TOPIC` med ämnet från steg 2, bara om du vill ha notiser
-4. **GitHub Pages.** Settings, Pages. Under Build and deployment väljer du *Deploy from a branch*, sedan grenen `main` och mappen `/docs`. Spara.
+4. **GitHub Pages.** Settings, Pages. Under Build and deployment väljer du *Deploy from a branch*, sedan grenen `main` och mappen `/ (root)`. Spara. Adressen leder vidare till appen i `docs/`.
 5. **Första körningen.** Fliken Actions, välj Zinefox och tryck *Run workflow*. Om GitHub frågar om du vill aktivera workflows, säg ja.
 6. **Lägg sidan på hemskärmen.** Öppna flödessidan i Safari, tryck Dela och sedan Lägg till på hemskärmen. Då får den en egen ikon och öppnas som en app.
 
