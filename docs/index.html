@@ -983,6 +983,14 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const idag = () => new Date().toLocaleDateString('sv-SE');
   const dagarSedan = iso => (Date.now() - new Date(iso)) / 864e5;
   const titelNyckel = p => p.id.split(':').slice(-2).join(':');
+  // Varje film och serie har en egen sida i appen. IMDb nås därifrån.
+  const sidaFor = g => {
+    const [m, id] = String(g?.k || (g?.id ? titelNyckel(g) : '')).split(':');
+    return /^\d+$/.test(id || '') && (m === 'movie' || m === 'tv') ? `#${m === 'tv' ? 'serie' : 'film'}-${id}` : '';
+  };
+  const merOm = g => `Mer om ${g.media === 'serie' || String(g.k || g.id || '').includes('tv:') ? 'serien' : 'filmen'}`;
+  // Länk till filmsidan när den finns, annars ut till IMDb eller TMDB
+  const titelHref = g => { const h = sidaFor(g); return h ? `href="${h}"` : `href="${esc(g.lank)}" target="_blank" rel="noopener"`; };
   const arKommande = p => p.typ !== 'nyhet' && (!p.datum || p.datum >= idag()) && !SLAPPTA.includes(p.status);
   /* ---------- profiler ---------- */
   const egnaProfiler = () => las('zinefox-nya-profiler', []);
@@ -1286,7 +1294,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
   // Knapprad längst ner: Mer info på IMDb (i korten, de stora blocken har redan sin) och Visste du? när det finns en artikel
   function kortKnappar(g, medInfo) {
-    const info = medInfo && g.lank ? `<a class="ut-knapp" href="${esc(g.lank)}" target="_blank" rel="noopener">Mer info${sajtNamn(g.lank) ? ' på ' + sajtNamn(g.lank) : ''}${UT}</a>` : '';
+    const info = !medInfo ? '' : sidaFor(g) ? `<a class="ut-knapp" href="${sidaFor(g)}">${merOm(g)}</a>`
+      : g.lank ? `<a class="ut-knapp" href="${esc(g.lank)}" target="_blank" rel="noopener">Mer info${sajtNamn(g.lank) ? ' på ' + sajtNamn(g.lank) : ''}${UT}</a>` : '';
     let fraga = '';
     if (g.wiki && (g.wiki.sv || g.wiki.en)) {
       const k = titelNyckel(g);
@@ -1310,7 +1319,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     return `--vx:${tal(2) ? -1 : 1};--vy:${tal(2) ? -1 : 1};--zoom:${(1 + tal(9) * .1).toFixed(1)};--ox:${tal(101)}%;--oy:${tal(101)}%;--tid:${20 + tal(10)}s;--fas:-${tal(30)}s`;
   }
   function affisch(p, storlek = 'w342') {
-    const a = (klass, inner, extra = '') => `<a class="affisch${klass}" href="${esc(p.lank)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"${extra}>${inner}</a>`;
+    const a = (klass, inner, extra = '') => `<a class="affisch${klass}" ${titelHref(p)} tabindex="-1" aria-hidden="true"${extra}>${inner}</a>`;
     // Små affischer i listorna blir större på dator, så de får en skarpare bild där
     const srcset = storlek === 'w185' ? ` srcset="${BILD}w185${esc(p.affisch)} 185w, ${BILD}w342${esc(p.affisch)} 342w" sizes="(min-width:960px) 136px, 72px"` : '';
     if (p.affisch) return a('', `<img src="${BILD}${storlek}${esc(p.affisch)}"${srcset} alt="" loading="lazy">`);
@@ -1367,7 +1376,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     }
     return html ? `<dl class="team">${html}</dl>` : '';
   }
-  const titelRubrik = g => `<a href="${esc(g.lank)}" target="_blank" rel="noopener">${esc(g.titel)}</a>${g.original ? `<span class="orig">${esc(g.original)}</span>` : ''}`;
+  const titelRubrik = g => `<a ${titelHref(g)}>${esc(g.titel)}</a>${g.original ? `<span class="orig">${esc(g.original)}</span>` : ''}`;
 
   function nyhetPost(p) {
     const vem = person(p.person);
@@ -1412,7 +1421,9 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const LJUD_PA = `<svg viewBox="0 0 24 24" aria-hidden="true">${HOGTALARE}<path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`;
   const KRYSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
   function filmHero(it, o) {
-    const knappar = `<div class="film-knappar">${it.trailer ? `<button class="knapp vit" type="button" data-spela>${PLAY}Spela trailer</button>` : ''}<a class="knapp glas" href="${esc(it.lank)}" target="_blank" rel="noopener">Mer info${sajtNamn(it.lank) ? ' på ' + sajtNamn(it.lank) : ''}${UT}</a>${it.id ? attseKnapp(it, 'stor') : ''}</div>`;
+    const sida = o.filmsida ? '' : sidaFor(it);
+    const mer = sida ? `<a class="knapp glas" href="${sida}">${merOm(it)}</a>` : `<a class="knapp glas" href="${esc(it.lank)}" target="_blank" rel="noopener">Mer info${sajtNamn(it.lank) ? ' på ' + sajtNamn(it.lank) : ''}${UT}</a>`;
+    const knappar = `<div class="film-knappar">${it.trailer ? `<button class="knapp vit" type="button" data-spela>${PLAY}Spela trailer</button>` : ''}${mer}${it.id ? attseKnapp(it, 'stor') : ''}</div>`;
     const over = it.oversikt ? `<p class="oversikt">${esc(it.oversikt)}</p>` : '';
     return `<article class="hero film" data-nyckel="${esc(o.nyckel)}"${it.trailer ? ` data-trailer="${esc(it.trailer)}"` : ''}>
       <div class="film-media">
@@ -1421,7 +1432,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
         ${it.trailer ? `<button class="film-ljud" type="button" data-ljud aria-label="Slå på ljudet">${LJUD_AV}</button><button class="film-stang" type="button" data-stang-spelare aria-label="Stäng trailern">${KRYSS}</button>` : ''}
         <div class="film-overlay">
           ${kicker(o.ny, o.etikett)}
-          <h2 class="film-titel"><a href="${esc(it.lank)}" target="_blank" rel="noopener">${esc(it.titel)}</a></h2>
+          <h2 class="film-titel"><a ${sida ? `href="${sida}"` : `href="${esc(it.lank)}" target="_blank" rel="noopener"`}>${esc(it.titel)}</a></h2>
           <div class="bara-dator">${o.meta ? `<p class="film-meta">${o.meta}</p>` : ''}${over}${knappar}</div>
         </div>
       </div>
@@ -1440,7 +1451,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       ${kortKnappar(g, true)}
     </div>`;
     if (g.bakgrund) {
-      return `<article class="hero"><a class="hero-bild" href="${esc(g.lank)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+      return `<article class="hero"><a class="hero-bild" ${titelHref(g)} tabindex="-1" aria-hidden="true">
         <img src="${BILD}w780${esc(g.bakgrund)}" srcset="${BILD}w780${esc(g.bakgrund)} 780w, ${BILD}w1280${esc(g.bakgrund)} 1280w" sizes="(min-width:1000px) 680px, 100vw" alt=""></a>${text}</article>`;
     }
     return `<article class="hero affischlage">${affisch(g)}${text}</article>`;
@@ -1920,7 +1931,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     // Kommande visas som stora affischer, eftersom det är det man oftast vill veta om en person
     const pkort = t => {
       const lank = `https://www.themoviedb.org/${t.media}/${t.id}`;
-      const tg = {lank, affisch: t.affisch, titel: t.titel, datum: t.datum, media: t.media === 'tv' ? 'serie' : 'film', betyg: t.betyg, roster: t.roster};
+      const tg = {k: t.media + ':' + t.id, lank, affisch: t.affisch, titel: t.titel, datum: t.datum, media: t.media === 'tv' ? 'serie' : 'film', betyg: t.betyg, roster: t.roster};
       return `<article class="kort">${affisch(tg)}${attseKnapp(tg, 'ikon', t.media + ':' + t.id)}
         <p class="datum etikett">${esc(!t.datum ? 'datum ej satt' : arKom(t) ? datumText(t.datum, true) : t.datum.slice(0, 4))}${betyg(t.betyg, t.roster)}</p>
         <h3><a href="#${t.media === 'tv' ? 'serie' : 'film'}-${esc(t.id)}">${esc(t.titel)}</a></h3>
@@ -2067,8 +2078,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const extra = `<div id="titel-extra">${kortKnappar(it, false)}</div>`;
     const etikett = media === 'tv' ? 'Serie' : 'Film';
     let html = it.bakgrund
-      ? filmHero(it, {nyckel: 'titelsida:' + st.tdata.nyckel, etikett, meta, team, trivia: extra})
-      : `<article class="hero affischlage">${affisch(it)}<div class="hero-text">${kicker(false, etikett)}<h2>${titelRubrik(it)}</h2><p class="meta">${meta}</p>
+      ? filmHero(it, {nyckel: 'titelsida:' + st.tdata.nyckel, etikett, meta, team, trivia: extra, filmsida: true})
+      : `<article class="hero affischlage">${affisch({...it, id: ''})}<div class="hero-text">${kicker(false, etikett)}<h2><a href="${esc(it.lank)}" target="_blank" rel="noopener">${esc(it.titel)}</a>${it.original ? `<span class="orig">${esc(it.original)}</span>` : ''}</h2><p class="meta">${meta}</p>
           ${it.oversikt ? `<p class="oversikt">${esc(it.oversikt)}</p>` : ''}${team}<div class="kort-knappar" style="margin-top:16px">${attseKnapp(it, 'liten')}<a class="ut-knapp" href="${esc(it.lank)}" target="_blank" rel="noopener">Mer info${sajtNamn(it.lank) ? ' på ' + sajtNamn(it.lank) : ''}${UT}</a></div>${extra}</div></article>`;
     // Fakta
     const se = media === 'movie' ? svenskPremiar(d) : null;
@@ -3041,7 +3052,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       ? `<button class="bort-knapp" type="button" data-sett-bort="${esc(t.k)}" aria-label="Ta bort ${esc(t.titel)} från Sett">Ta bort</button>`
       : `<button class="sett-knapp" type="button" data-sett="${esc(t.k)}" aria-label="Sett, flytta ${esc(t.titel)} till Sett">✓ Sett</button>
          <button class="bort-knapp" type="button" data-attse-bort="${esc(t.k)}" aria-label="Ta bort ${esc(t.titel)} från Att se">Ta bort</button>`;
-    return `<article${sett ? ' class="sett"' : ''}>${affisch({lank: t.lank, affisch: t.affisch, bakgrund: t.bakgrund, titel: t.titel, datum: t.datum, media: t.media}, 'w342')}
+    return `<article${sett ? ' class="sett"' : ''}>${affisch({k: t.k, lank: t.lank, affisch: t.affisch, bakgrund: t.bakgrund, titel: t.titel, datum: t.datum, media: t.media}, 'w342')}
       <h3><a href="${esc(lank)}"${titelHash(t.k) ? '' : ' target="_blank" rel="noopener"'}>${esc(t.titel)}</a></h3>
       <p class="meta">${meta}${betyg(t.betyg, t.roster) ? ' · ' + betyg(t.betyg, t.roster) : ''}</p>
       <div class="galleri-knappar">${knappar}</div></article>`;
