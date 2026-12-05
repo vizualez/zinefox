@@ -22,9 +22,9 @@
    PICTURE: en utvald titel med stor bild överst, affischer i full färg, porträtt som runda bilder
    COLOUR and TYPE: vitt, nästan svart och gråtoner, rävorange bara i märket och som ny-prick; Manrope; spärrade versaler som etiketter
    LAYOUT: sökfältet är navet högst upp; flikarna Flöde (med Filmer och Nyheter) och Följer; flikrad nertill på mobil; två spalter från 1000px */
-:root{--bg:#ffffff;--ink:#161616;--mut:#6b6b6b;--fin:#ebebea;--yta:#f4f4f2;--glas:rgba(255,255,255,.88);--rav:#e8561b;--skugga:0 1px 2px rgba(0,0,0,.06),0 10px 28px rgba(0,0,0,.10);--flyt:0 2px 6px rgba(0,0,0,.06),0 24px 60px rgba(0,0,0,.16);--nav:72px;--tagg:#1d6b43;--tagg-bg:rgba(46,139,87,.13)}
-html[data-tema=mork]{--bg:#0f0f0f;--ink:#f2f2f0;--mut:#9d9d99;--fin:#262625;--yta:#1a1a19;--glas:rgba(15,15,15,.88);--rav:#ff7436;--skugga:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.5);--flyt:0 2px 6px rgba(0,0,0,.5),0 24px 60px rgba(0,0,0,.6);--tagg:#7ddba6;--tagg-bg:rgba(79,209,139,.14);color-scheme:dark}
-@media (prefers-color-scheme:dark){html[data-tema=system]{--bg:#0f0f0f;--ink:#f2f2f0;--mut:#9d9d99;--fin:#262625;--yta:#1a1a19;--glas:rgba(15,15,15,.88);--rav:#ff7436;--skugga:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.5);--flyt:0 2px 6px rgba(0,0,0,.5),0 24px 60px rgba(0,0,0,.6);--tagg:#7ddba6;--tagg-bg:rgba(79,209,139,.14);color-scheme:dark}}
+:root{--bg:#ffffff;--ink:#161616;--mut:#6b6b6b;--fin:#ebebea;--yta:#f4f4f2;--glas:rgba(255,255,255,.88);--rav:#e8561b;--skugga:0 1px 2px rgba(0,0,0,.06),0 10px 28px rgba(0,0,0,.10);--flyt:0 2px 6px rgba(0,0,0,.06),0 24px 60px rgba(0,0,0,.16);--nav:72px;--tagg:#2f6a4b;--tagg-bg:rgba(46,139,87,.075)}
+html[data-tema=mork]{--bg:#0f0f0f;--ink:#f2f2f0;--mut:#9d9d99;--fin:#262625;--yta:#1a1a19;--glas:rgba(15,15,15,.88);--rav:#ff7436;--skugga:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.5);--flyt:0 2px 6px rgba(0,0,0,.5),0 24px 60px rgba(0,0,0,.6);--tagg:#a9d3ba;--tagg-bg:rgba(125,219,166,.075);color-scheme:dark}
+@media (prefers-color-scheme:dark){html[data-tema=system]{--bg:#0f0f0f;--ink:#f2f2f0;--mut:#9d9d99;--fin:#262625;--yta:#1a1a19;--glas:rgba(15,15,15,.88);--rav:#ff7436;--skugga:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.5);--flyt:0 2px 6px rgba(0,0,0,.5),0 24px 60px rgba(0,0,0,.6);--tagg:#a9d3ba;--tagg-bg:rgba(125,219,166,.075);color-scheme:dark}}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:130px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 24px)}
@@ -228,37 +228,38 @@ a.affisch:hover{transform:translateY(-2px)}
 .bara-dator{display:none}
 @media (min-width:760px){.bara-dator{display:block}.bara-mobil{display:none}}
 #nytt-hero:not(:empty){display:grid;gap:28px;margin-bottom:8px}
-.kicker{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:2px 0 6px;color:var(--mut)}
+.kicker{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:2px 0 9px;color:var(--mut)}
 .ny{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
-.nytt{display:inline-block;margin-right:8px;padding:2px 7px 1px;border-radius:999px;background:var(--rav);color:#111;font-size:9.5px;letter-spacing:.16em;vertical-align:1px}
+.nytt{display:inline-block;margin-right:10px;padding:2px 8px 1px;border-radius:999px;background:color-mix(in srgb,var(--rav) 13%,transparent);color:color-mix(in srgb,var(--rav) 80%,var(--ink));font-size:9.5px;letter-spacing:.16em;vertical-align:1px}
 .ny::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--rav)}
 h3{margin:0;font-size:19px;line-height:1.28;font-weight:800;letter-spacing:-.012em;text-wrap:balance}
 h3 a{text-decoration:none}
 h3 a:hover,.hero h2 a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .post.nyhet h3,.ngrupp h3{font-size:16.5px;font-weight:700;line-height:1.38;letter-spacing:-.005em}
 .orig{display:block;font-size:14px;font-weight:500;color:var(--mut);margin-top:3px;letter-spacing:0}
-.vem{margin:7px 0 0;font-size:15px;line-height:1.5}
+.vem{margin:9px 0 0;font-size:15px;line-height:1.6}
 .namn{border:0;background:none;padding:0;font-weight:700;cursor:pointer;color:var(--ink);text-align:left}
 /* Taggen är inline, så att kommatecken och roll följer direkt efter och långa namn radbryts snyggt i smala kort */
 .namn.foljd{display:inline;text-decoration:none;padding:.1em .62em .14em .5em;border-radius:999px;line-height:inherit;color:var(--tagg);background:var(--tagg-bg);-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background .15s ease}
-.namn.foljd::before{content:"";display:inline-block;width:.38em;height:.38em;margin:0 .45em .12em 0;border-radius:50%;background:currentColor;vertical-align:middle}
+.namn.foljd::before{content:"";display:inline-block;width:.34em;height:.34em;margin:0 .5em .12em 0;border-radius:50%;background:currentColor;opacity:.75;vertical-align:middle}
 .kort .namn.foljd{padding:.06em .5em .1em .4em}
-.namn.foljd:hover{background:color-mix(in srgb,var(--tagg-bg) 100%,var(--tagg) 10%)}
+.namn.foljd:hover{background:color-mix(in srgb,var(--tagg-bg) 100%,var(--tagg) 8%)}
 .namn:hover{text-decoration:underline;text-underline-offset:3px}
 .meta{margin:4px 0 0;font-size:14px;color:var(--mut)}
 .meta span{white-space:nowrap}
 .oversikt{margin:10px 0 0;font-size:15px;line-height:1.6;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:64ch}
 
 /* team: regi, manus och medverkande */
-.team{display:grid;gap:3px;margin:12px 0 0;font-size:14.5px;line-height:1.5}
+.team{display:grid;gap:5px;margin:14px 0 0;font-size:14.5px;line-height:1.5}
 .team div{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:baseline}
 .team dt{color:var(--mut);font-size:10px}
 .team dd{margin:0}
 .team .liten{font-size:13.5px;color:var(--mut)}
 .hero .team{font-size:15.5px;margin-top:16px;padding-top:14px;border-top:1px solid var(--fin)}
-.kort .team{margin-top:6px;font-size:13px}
+.kort .team{margin-top:14px;font-size:13px}
+.kort .team div:first-child dt{margin-top:0}
 .kort .team div{display:block}
-.kort .team dt{display:block;font-size:9.5px;margin:6px 0 2px}
+.kort .team dt{display:block;font-size:9.5px;margin:9px 0 4px}
 .kort .team dd{display:block}
 .tchips{display:flex;flex-wrap:wrap;gap:4px 16px}
 .tlista{display:grid;gap:2px;max-width:560px}
@@ -310,7 +311,7 @@ h3 a:hover,.hero h2 a:hover{text-decoration:underline;text-decoration-thickness:
 @media (max-width:600px){.bredkort{grid-template-columns:118px minmax(0,1fr);gap:14px;padding:14px;border-radius:14px}.bredkort h3{font-size:18px}.bredkort .oversikt{font-size:14px}}
 .kort .datum{margin:0 0 4px;color:var(--mut);font-size:10.5px}
 .kort h3{font-size:16px;line-height:1.3}
-.kort .vem{font-size:13.5px;margin-top:4px;color:var(--mut)}
+.kort .vem{font-size:13.5px;margin-top:7px;color:var(--mut)}
 
 /* reglage */
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px;margin:0 0 6px}
