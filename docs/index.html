@@ -490,7 +490,7 @@ body.utloggad>header,body.utloggad>main{display:none}
 body.laddar-text .grind-ruta{opacity:0}
 .grind-logga{display:flex;align-items:center;gap:10px;min-height:44px;font-size:13px;font-weight:800;letter-spacing:.28em}
 .grind-logga svg{width:30px;height:30px}
-.grind-logga .egen-logga{height:56px;max-width:320px}
+.grind-logga .egen-logga{height:60px;max-width:340px}
 .grind-innehall{margin:max(40px,10vh) 0 0;padding-bottom:48px}
 .grind h1{margin:0;font-size:clamp(36px,8vw,64px);line-height:1.02;font-weight:800;letter-spacing:-.035em;text-wrap:balance}
 .grind-text{margin:20px 0 0;font-size:17px;line-height:1.6;color:var(--mut);max-width:52ch}
@@ -558,8 +558,8 @@ body.laddar-text .grind-ruta{opacity:0}
 @media (min-width:760px){.galleri{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:44px 28px}}
 
 /* loggan, egen eller standard */
-.egen-logga{display:block;height:34px;width:auto;max-width:220px;object-fit:contain}
-@media (min-width:760px){.topp .egen-logga{height:40px}}
+.egen-logga{display:block;height:37px;width:auto;max-width:240px;object-fit:contain}
+@media (min-width:760px){.topp .egen-logga{height:44px}}
 .valj-logga{display:flex;justify-content:center;align-items:center;gap:10px;font-size:13px;font-weight:800;letter-spacing:.28em}
 .valj-logga svg{width:34px;height:34px}
 .valj-logga .egen-logga{height:52px;max-width:320px}
@@ -629,7 +629,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
 <header class="topp">
   <div class="sida rad1">
     <a class="logga" href="#nytt" aria-label="Zinefox, till För dig" data-logga>
-      <img class="egen-logga std-logga" src="logga.svg" width="2484" height="626" alt="">
+      <img class="egen-logga std-logga" src="logga.svg?v=2" width="2550" height="626" alt="">
     </a>
     <nav class="flikar" aria-label="Vyer">
       <a href="#nytt" id="f-nytt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.1 5.4L19.5 10l-5.4 2.1L12 17.5l-2.1-5.4L4.5 10l5.4-1.6z"/><path d="M18.5 16.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>För dig<span class="prick" id="prick" hidden></span></a>
@@ -720,7 +720,6 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       <p class="hint" data-text="inbjud-hjalp"></p>
       <form class="inbjud-form" id="inbjud-form" novalidate>
         <input id="inbjud-namn" type="text" maxlength="24" autocomplete="off" placeholder="Namn" aria-label="Namn">
-        <input id="inbjud-tel" type="tel" autocomplete="off" placeholder="Mobilnummer, valfritt" aria-label="Mobilnummer">
         <button class="knapp" type="submit">Skapa inbjudan</button>
       </form>
       <div class="ny-kod" id="ny-kod" hidden></div>
@@ -736,7 +735,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
         <div class="loggaval"><div class="loggaprov mork" data-logga-prov></div>
           <span class="lankar"><button class="lank" type="button" data-byt-logga>Byt logga</button><button class="lank dampad" type="button" data-aterstall-logga hidden>Återställ</button></span></div>
       </div>
-      <p class="hint"><b>Rekommenderat:</b> SVG, som blir skarp i alla storlekar. Annars PNG med genomskinlig bakgrund, minst 120 pixlar hög, till exempel 600 × 120. Loggan visas på mörk bakgrund, så den ska vara ljus. Den visas 34 till 40 pixlar hög i sidhuvudet och 56 pixlar på startsidan. Högst 1 MB.</p>
+      <p class="hint"><b>Rekommenderat:</b> SVG, som blir skarp i alla storlekar. Annars PNG med genomskinlig bakgrund, minst 120 pixlar hög, till exempel 600 × 120. Loggan visas på mörk bakgrund, så den ska vara ljus. Den visas 37 till 44 pixlar hög i sidhuvudet och 60 pixlar på startsidan. Högst 1 MB.</p>
       <input type="file" id="logga-fil" accept=".svg,image/svg+xml,image/png,image/webp,image/jpeg" hidden>
       <details class="texter" id="texter">
         <summary>Texter</summary>
@@ -879,7 +878,9 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const fran = st.data?.profiler || [];
     const ids = new Set(fran.map(p => p.id));
     const byten = las('zinefox-namnbyten', {});
+    const borttagna = las('zinefox-borttagna-profiler', {});
     return [...fran, ...egnaProfiler().filter(p => !ids.has(p.id)).map(p => ({...p, folj: [], ny: true}))]
+      .filter(p => !(borttagna[p.id] && Date.now() - borttagna[p.id] < 2 * 864e5))
       .map(p => byten[p.id] ? {...p, namn: byten[p.id].namn} : p);
   }
   const aktivProfil = () => profiler().find(p => p.id === st.profil);
@@ -1974,7 +1975,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const fragor = new WeakMap();
   document.addEventListener('click', e => {
     if (e.detail === 0) stangOvriga(traffadeSok(e));
-    const t = e.target.closest('[data-folj],[data-person],[data-hperson],[data-histtyp],[data-kom],[data-fler],[data-allanyheter],[data-oppna-inst],[data-stang-inst],[data-fokus-sok],[data-visa-foljer],[data-personid],[data-histperson],[data-tillbaka],[data-trivia],[data-attse],[data-sett],[data-ptyp],[data-helbio],[data-stor],[data-spela],[data-ljud],[data-stang-spelare],[data-oppna-profiler],[data-valj-profil],[data-ny-profil],[data-har-inbjudan],[data-stang-profiler],[data-byt-bild],[data-ta-bort-bild],[data-egen-kod],[data-kopiera-kod],[data-dela-kod],[data-ta-bort-inbjudan],[data-byt-logga],[data-aterstall-logga],[data-aterstall-texter],[data-pin-satt],[data-pin-bort],[data-pin-bort-for],[data-pin-avbryt],[data-oppna-om],[data-nperson],[data-nyhetfler]');
+    const t = e.target.closest('[data-folj],[data-person],[data-hperson],[data-histtyp],[data-kom],[data-fler],[data-allanyheter],[data-oppna-inst],[data-stang-inst],[data-fokus-sok],[data-visa-foljer],[data-personid],[data-histperson],[data-tillbaka],[data-trivia],[data-attse],[data-sett],[data-ptyp],[data-helbio],[data-stor],[data-spela],[data-ljud],[data-stang-spelare],[data-oppna-profiler],[data-valj-profil],[data-ny-profil],[data-har-inbjudan],[data-stang-profiler],[data-byt-bild],[data-ta-bort-bild],[data-egen-kod],[data-kopiera-kod],[data-dela-kod],[data-ta-bort-inbjudan],[data-byt-logga],[data-aterstall-logga],[data-aterstall-texter],[data-pin-satt],[data-pin-bort],[data-pin-bort-for],[data-ta-bort-profil],[data-pin-avbryt],[data-oppna-om],[data-nperson],[data-nyhetfler]');
     if (!t) return;
     const d = t.dataset;
     if ('folj' in d) {
@@ -2018,6 +2019,14 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     }
     else if ('pinSatt' in d) { visaPin({typ: 'ny', id: st.profil}); }
     else if ('pinBort' in d) { sparaPin(st.profil, '').then(() => toast('Pinkoden är borttagen.'), err => toast('Kunde inte ta bort pinkoden: ' + err.message)); }
+    else if ('taBortProfil' in d) {
+      if (!arAdmin()) return;
+      const p = profiler().find(x => x.id === d.taBortProfil);
+      if (!t.dataset.sakert) { t.dataset.sakert = '1'; t.textContent = `Tryck igen för att ta bort ${p?.namn || 'profilen'}`; t.classList.remove('dampad'); setTimeout(() => { delete t.dataset.sakert; t.textContent = 'Ta bort profil'; t.classList.add('dampad'); }, 5000); return; }
+      t.disabled = true; t.textContent = 'Tar bort…';
+      taBortProfil(d.taBortProfil).then(() => { toast(`${p?.namn || 'Profilen'} är borttagen.`); ritaPinlista(); visaInbjudningar(); uppdateraAllt(); },
+        err => { toast('Kunde inte ta bort profilen: ' + err.message); t.disabled = false; t.textContent = 'Ta bort profil'; });
+    }
     else if ('pinBortFor' in d) { sparaPin(d.pinBortFor, '').then(() => toast('Pinkoden är borttagen.'), err => toast('Kunde inte ta bort pinkoden: ' + err.message)); }
     else if ('pinAvbryt' in d) { stangPin(); }
     else if ('oppnaOm' in d) { oppnaInst(); setTimeout(() => $('om').scrollIntoView({block: 'start'}), 60); }
@@ -2083,7 +2092,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     'grind-fot': {grupp: 'Startsidan', etikett: 'Text längst ner', flerrad: true, std: 'Zinefox byggs fortfarande. Funktioner kan ändras och ibland saknas något.'},
     'sms': {grupp: 'Inbjudan', etikett: 'Inbjudan i sms', flerrad: true, std: 'Hej {namn}! Här är din inbjudan till Zinefox. Öppna länken så kommer du in direkt:\n{lank}\n\nEller gå till {adress} och skriv koden {kod}.', hjalp: '{namn}, {kod}, {lank} och {adress} fylls i automatiskt.'},
     'valkommen': {grupp: 'Inbjudan', etikett: 'Hälsning när någon kommer in', std: 'Välkommen {namn}! Sök efter någon att följa.', hjalp: '{namn} byts ut mot personens namn.'},
-    'inbjud-hjalp': {grupp: 'Inbjudan', etikett: 'Hjälptext när du bjuder in', flerrad: true, std: 'Skriv namnet och gärna mobilnumret. Zinefox skapar en personlig kod och gör i ordning ett sms. Numret sparas inte.'},
+    'inbjud-hjalp': {grupp: 'Inbjudan', etikett: 'Hjälptext när du bjuder in', flerrad: true, std: 'Skriv namnet. Zinefox skapar en personlig kod som du kan skicka med sms eller dela på annat sätt.'},
     'egen-kod': {grupp: 'Inbjudan', etikett: 'Text till din egen kod', flerrad: true, std: 'Öppna Zinefox på telefonen och skriv in koden. Du loggas in som admin, precis som här.'},
     'pin-ny-rubrik': {grupp: 'Profil', etikett: 'Rubrik när pinkod erbjuds', std: 'Lås din profil med en pinkod'},
     'pin-ny': {grupp: 'Profil', etikett: 'Text när pinkod erbjuds', flerrad: true, std: 'Välj fyra siffror. Pinkoden behövs när någon byter till din profil, till exempel på en surfplatta som ni delar. Du kan ändra den under kugghjulet.'},
@@ -2387,16 +2396,15 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
   $('inbjud-form').addEventListener('submit', async e => {
     e.preventDefault();
-    const namn = $('inbjud-namn').value.trim().replace(/\s+/g, ' ').slice(0, 24), tel = $('inbjud-tel').value.trim();
+    const namn = $('inbjud-namn').value.trim().replace(/\s+/g, ' ').slice(0, 24);
     if (!namn) { toast('Skriv namnet på den du bjuder in.'); $('inbjud-namn').focus(); return; }
     const knapp = e.target.querySelector('button'); knapp.disabled = true; knapp.textContent = 'Skapar…';
     try {
       const fanns = profiler().find(p => p.namn.toLowerCase() === namn.toLowerCase());
       const kod = await skapaInbjudan(namn, fanns ? fanns.id : profilId(namn), false);
-      $('inbjud-namn').value = ''; $('inbjud-tel').value = '';
-      visaNyKod(namn, kod, tel);
+      $('inbjud-namn').value = '';
+      visaNyKod(namn, kod, '');
       visaInbjudningar();
-      if (tel && matchMedia('(pointer: coarse)').matches) location.href = smsLank(tel, namn, kod);
     } catch (err) { toast('Kunde inte skapa inbjudan: ' + err.message); }
     finally { knapp.disabled = false; knapp.textContent = 'Skapa inbjudan'; }
   });
@@ -2572,10 +2580,41 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     ritaMinProfil(); ritaPinlista();
     if (!$('profiler').hidden) visaProfiler();
   }
+  // Alla profiler utom adminprofilerna, med pinkod och möjlighet att ta bort profilen helt
   function ritaPinlista() {
-    const lasta = profiler().filter(p => harPin(p.id) && p.id !== st.profil);
-    $('pinlista').innerHTML = lasta.length ? `<p class="etikett" style="margin:20px 0 4px">Låsta profiler</p><ul class="kodlista">${lasta.map(p => `<li><b>${esc(p.namn)}</b>
-      <button class="lank dampad" type="button" data-pin-bort-for="${esc(p.id)}">Ta bort pinkod</button></li>`).join('')}</ul>` : '';
+    const andra = profiler().filter(p => p.id !== st.profil && !adminProfiler.has(p.id));
+    $('pinlista').innerHTML = andra.length ? `<p class="etikett" style="margin:20px 0 4px">Profiler</p><ul class="kodlista">${andra.map(p => `<li>
+      <span><b>${esc(p.namn)}</b>${harPin(p.id) ? ' <span class="kod">låst</span>' : ''}</span>
+      <span class="lankar">${harPin(p.id) ? `<button class="lank" type="button" data-pin-bort-for="${esc(p.id)}">Ta bort pinkod</button>` : ''}<button class="lank dampad" type="button" data-ta-bort-profil="${esc(p.id)}">Ta bort profil</button></span></li>`).join('')}</ul>` : '';
+  }
+  // Tar bort profilens följlista, koder, bild, pinkod och Att se. Roboten tar bort den ur flödet vid nästa körning,
+  // som startar direkt eftersom en följlista ändras. Fram till dess döljs profilen här på enheten.
+  async function taBortProfil(id) {
+    if (id === st.profil || adminProfiler.has(id)) throw new Error('adminprofilen kan inte tas bort');
+    for (const sti of [await profilSti(id), `profiler/${id}.krypt`, `profiler/${id}.txt`]) {
+      const r = await fetch(`${ghUrl(sti)}?ref=main&t=${Date.now()}`, {cache: 'no-store', headers: ghHuvud()});
+      if (r.status === 404) continue;
+      if (!r.ok) throw new Error('GitHub svarade ' + r.status);
+      const d = await r.json();
+      const bort = await fetch(ghUrl(sti), {method: 'DELETE', headers: ghHuvud({'Content-Type': 'application/json'}),
+        body: JSON.stringify({message: 'Zinefox: profil borttagen', branch: 'main', sha: d.sha})});
+      if (!bort.ok) throw new Error('GitHub svarade ' + bort.status);
+    }
+    const fam = await familjNyckel();
+    const koder = (await listaInbjudningar()).filter(k => k.profil === id && !k.admin).map(k => k.id);
+    if (koder.length) await andraRepoFil(INBJUDNINGAR, fil => ({...fil, koder: (fil?.koder || []).filter(k => !koder.includes(k.id))}), 'Zinefox: inbjudan borttagen');
+    if (st.bilder[id]) await sparaBild(id, null);
+    if (harPin(id)) await sparaPin(id, '');
+    if (attseAlla()[id]) {
+      await andraRepoFil(ATTSE, async fil => {
+        const alla = fil?.paket ? await dekryptera(fam, fil.paket) : {};
+        delete alla[id];
+        return {paket: await kryptera(fam, alla)};
+      }, 'Zinefox: lista uppdaterad');
+      const lokalt = attseAlla(); delete lokalt[id]; spara('zinefox-attse', lokalt);
+    }
+    spara('zinefox-borttagna-profiler', {...las('zinefox-borttagna-profiler', {}), [id]: Date.now()});
+    spara('zinefox-nya-profiler', egnaProfiler().filter(p => p.id !== id));
   }
   let pinLage = null;
   function visaPin(lage) {

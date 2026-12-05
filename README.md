@@ -29,13 +29,15 @@ Varje titel visar regi, manus och de största rollerna med sina rollfigurer. All
 
 Zinefox är bara öppet för inbjudna. Den som öppnar adressen utan inbjudan ser loggan, en kort beskrivning, frågan *Har du en inbjudningskod?* och en rad om att det är en tidig version. Inga flöden, sökningar eller nycklar syns förrän en giltig kod har skrivits in.
 
-**Bjud in någon:** kugghjulet, *Bjud in*. Skriv namnet och gärna mobilnumret och tryck *Skapa inbjudan*. Zinefox skapar en personlig kod, till exempel `7K2P9-QXM4H`. Den läggs i ett färdigt sms tillsammans med en länk. Numret sparas inte. Den inbjudna skriver in koden eller trycker på länken och hamnar direkt på sin egen profil. Samma kod fungerar på fler enheter och i hemskärmsappen.
+**Bjud in någon:** kugghjulet, *Bjud in*. Skriv namnet och tryck *Skapa inbjudan*. Zinefox skapar en personlig kod, till exempel `7K2P9-QXM4H`, som du skickar med sms, kopierar eller delar tillsammans med en länk. Den inbjudna skriver in koden eller trycker på länken och hamnar direkt på sin egen profil. Samma kod fungerar på fler enheter och i hemskärmsappen.
 
 **Aktiva koder** listas under Bjud in. *Ta bort* gör att koden slutar fungera, men den som redan är inloggad förblir det. Vill du stänga ute alla skapar du en ny GitHub-nyckel och tar bort den gamla.
 
 **Din egen telefon:** *Skapa en kod till din egen telefon* ger en kod som loggar in dig som admin.
 
-**Admin och gäster:** den som har loggat in med nycklarna eller med en egen kod är admin och ser Bjud in, Utseende och Nycklar. Inbjudna ser bara sin profil.
+**Admin och gäster:** bara adminprofilen, den profil som har en adminkod, ser Bjud in, Profiler, Utseende och Nycklar under kugghjulet. Det gäller även på adminens egna enheter: byter admin till en annan profil syns inget av det. Alla andra ser sin profil och Om Zinefox.
+
+**Ta bort en profil:** under *Bjud in* listas alla profiler utom adminprofilen. *Ta bort profil*, och ett andra tryck för att bekräfta, tar bort profilens följlista, inbjudningskoder, profilbild, pinkod och Att se. Roboten tar bort profilen ur flödet inom några minuter. Den som redan är inloggad på en enhet loggas inte ut, men kan inte längre komma in med sin gamla kod.
 
 **Så skyddas nycklarna:** koderna sparas krypterade i `familj/inbjudningar.json`. Bara rätt kod låser upp nycklarna (PBKDF2 och AES-GCM). Listan med namn och koder är krypterad med GitHub-nyckeln, som bara inloggade har.
 
