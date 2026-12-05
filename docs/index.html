@@ -111,6 +111,12 @@ body[data-vy=foljer] .rad1{padding-bottom:0}
 .sekt-rubrik a{order:2;font-size:13px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink);text-decoration:none;white-space:nowrap}
 .sekt-rubrik a:hover{text-decoration:underline;text-underline-offset:3px}
 .premiar-ar{margin:22px 0 10px}
+/* Undernavigation i Flöde: filmer först, nyheter för den som vill fördjupa sig */
+.undernav{display:inline-flex;gap:4px;padding:4px;margin:0 0 22px;border-radius:999px;background:var(--yta)}
+.undernav a{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 18px;border-radius:999px;color:var(--mut);font-weight:700;font-size:14.5px;text-decoration:none}
+.undernav a[aria-current=page]{background:var(--bg);color:var(--ink);box-shadow:var(--skugga)}
+.unav-antal{min-width:20px;padding:0 6px;border-radius:999px;background:var(--fin);color:var(--ink);font-size:12px;line-height:20px;text-align:center}
+#flode-nyheter{max-width:760px}
 
 /* utvald */
 .hero{border-radius:16px;overflow:hidden;background:var(--yta)}
@@ -495,8 +501,12 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
 <main class="sida">
   <section id="v-nytt">
     <div class="intro"><h1>Flöde</h1><p class="rapport" id="rapport-nytt">Hämtar flödet…</p></div>
-    <div id="nytt-hero"></div>
-    <div id="nytt"></div>
+    <nav class="undernav" aria-label="Visa i flödet">
+      <a href="#nytt" id="u-filmer">Filmer</a>
+      <a href="#nyheter" id="u-nyheter">Nyheter<span class="unav-antal" id="nyheter-antal" hidden></span></a>
+    </nav>
+    <div id="flode-filmer"><div id="nytt-hero"></div><div id="nytt"></div></div>
+    <div id="flode-nyheter" hidden></div>
   </section>
 
   <section id="v-historik" hidden>
@@ -1148,8 +1158,36 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       if (!lista.length) html += `<p class="mut">Inga ${st.kom === 'film' ? 'filmer' : 'serier'} på gång just nu.</p>`;
       html += '</div>';
     }
+    ritaNyheter();
     if (!html && !block.length) { $('nytt').innerHTML = tomt('Lugnt just nu', 'Inga nya projekt eller kommande premiärer just nu. Roboten kollar var fjärde timme.', '<a class="knapp ljus" href="#historik">Se historiken</a>'); return; }
     $('nytt').innerHTML = html;
+  }
+
+  // Nyheterna ligger under en egen flik i Flöde, grupperade per person med den viktigaste rubriken först
+  function ritaNyheter() {
+    const nyheter = poster().filter(p => p.typ === 'nyhet' && dagarSedan(p.tid) <= 14);
+    const perPerson = new Map();
+    for (const p of nyheter) { if (!perPerson.has(p.person)) perPerson.set(p.person, []); perPerson.get(p.person).push(p); }
+    const grupper = [...perPerson.entries()].map(([nm, lista]) => {
+      lista.sort((a, b) => b.tid.localeCompare(a.tid));
+      const topp = [...lista].sort((a, b) => (b.vikt || 0) - (a.vikt || 0) || b.tid.localeCompare(a.tid))[0];
+      return {nm, lista, topp, tid: lista[0].tid, ny: lista.some(p => st.nya.has(p.id))};
+    }).sort((a, b) => b.tid.localeCompare(a.tid));
+    const nyaNyheter = nyheter.filter(p => st.nya.has(p.id)).length;
+    $('nyheter-antal').textContent = nyaNyheter || '';
+    $('nyheter-antal').hidden = !nyaNyheter;
+    if (!grupper.length) { $('flode-nyheter').innerHTML = tomt('Inga nyheter just nu', 'Inga nyheter om dem du följer de senaste två veckorna. Äldre nyheter finns i historiken.', '<a class="knapp ljus" href="#historik" data-histtyp="nyhet">Se äldre nyheter</a>'); return; }
+    const visade = st.allaNyheter ? grupper : grupper.slice(0, 12);
+    $('flode-nyheter').innerHTML = visade.map(g => {
+      const resten = g.lista.filter(p => p !== g.topp);
+      return `<article class="ngrupp">
+        <div class="ngrupp-topp"><span class="mini">${portratt(person(g.nm))}</span><div>${namnKnapp(g.nm)}<span class="antal">${g.ny ? '<span class="ny">ny</span> · ' : ''}${plural(g.lista.length, 'rubrik', 'rubriker')} senaste två veckorna</span></div></div>
+        <h3><a href="${esc(g.topp.lank)}" target="_blank" rel="noopener">${esc(g.topp.titel)}</a></h3>
+        <p class="meta">${g.topp.kalla ? esc(g.topp.kalla) + ' · ' : ''}<span>${esc(sedan(g.topp.tid))}</span></p>
+        ${resten.length ? `<details><summary>${plural(resten.length, 'rubrik', 'rubriker')} till</summary><ul>${resten.map(p => `<li><a href="${esc(p.lank)}" target="_blank" rel="noopener">${esc(p.titel)}</a><p class="meta">${p.kalla ? esc(p.kalla) + ' · ' : ''}<span>${esc(sedan(p.tid))}</span></p></li>`).join('')}</ul></details>` : ''}
+      </article>`;
+    }).join('') + (grupper.length > visade.length ? `<div class="mer"><button class="knapp ljus" type="button" data-allanyheter>Visa alla ${grupper.length} personer</button></div>` : '')
+      + '<p class="mer"><a class="knapp ljus" href="#historik" data-histtyp="nyhet">Äldre nyheter i historiken</a></p>';
   }
 
   function ritaHistorik() {
@@ -1374,6 +1412,12 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   function visaVy() {
     let vy = location.hash.slice(1);
     vy = ALIAS[vy] || vy;
+    const nyhetsdel = vy === 'nyheter';
+    if (nyhetsdel) vy = 'nytt';
+    $('flode-nyheter').hidden = !nyhetsdel;
+    $('flode-filmer').hidden = nyhetsdel;
+    $('u-nyheter').toggleAttribute('aria-current', nyhetsdel); if (nyhetsdel) $('u-nyheter').setAttribute('aria-current', 'page');
+    $('u-filmer').toggleAttribute('aria-current', !nyhetsdel); if (!nyhetsdel) $('u-filmer').setAttribute('aria-current', 'page');
     const pm = vy.match(/^person-(\d+)$/);
     if (pm) vy = 'person';
     else if (!VYER.includes(vy)) vy = 'nytt';

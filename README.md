@@ -12,7 +12,7 @@ Följ skådespelare, regissörer och andra filmarbetare. Zinefox kollar var fjä
 
 Sidan har tre flikar:
 
-- **Flöde:** allt bygger på dem du följer. Överst upp till tre stora block med trailer: det senaste nya projektet och de närmaste premiärerna. Under dem nya projekt från den senaste månaden och Premiärer framåt, alla kommande filmer och serier per år med filter för film och serie.
+- **Flöde:** allt bygger på dem du följer och har två delar. *Filmer* visar överst upp till tre stora block med trailer: det senaste nya projektet och de närmaste premiärerna. Under dem kommer nya projekt från den senaste månaden och Premiärer framåt, alla kommande filmer och serier per år med filter för film och serie. *Nyheter* samlar de senaste två veckornas rubriker per person, för den som vill fördjupa sig.
 - **Historik:** allt som har hänt dag för dag, både projekt och nyheter, med filter per person och typ.
 - **Följer:** alla du följer, med ett eget sökfält för att lägga till fler.
 
