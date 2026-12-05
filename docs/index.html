@@ -191,6 +191,10 @@ a.affisch:hover{transform:translateY(-2px)}
   .film-under .team .liten{font-size:inherit;color:inherit}
   .film-under .tlista{display:flex;flex-wrap:wrap;gap:8px 32px;max-width:none}
   .film-under .tlista .tp{display:inline-flex;justify-content:flex-start;gap:8px;padding:0}
+  /* Större affisch och lite kortare textrader i listorna */
+  .post:not(.nyhet){grid-template-columns:136px minmax(0,1fr);gap:32px;padding:28px 0}
+  .post:not(.nyhet)>div{max-width:620px}
+  .post .tlista .tp{justify-content:flex-start}
 }
 .bara-dator{display:none}
 @media (min-width:760px){.bara-dator{display:block}.bara-mobil{display:none}}
@@ -986,7 +990,9 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const ton = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return TONER[h % TONER.length]; };
   function affisch(p, storlek = 'w342') {
     const a = (klass, inner, extra = '') => `<a class="affisch${klass}" href="${esc(p.lank)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"${extra}>${inner}</a>`;
-    if (p.affisch) return a('', `<img src="${BILD}${storlek}${esc(p.affisch)}" alt="" loading="lazy">`);
+    // Små affischer i listorna blir större på dator, så de får en skarpare bild där
+    const srcset = storlek === 'w185' ? ` srcset="${BILD}w185${esc(p.affisch)} 185w, ${BILD}w342${esc(p.affisch)} 342w" sizes="(min-width:960px) 136px, 72px"` : '';
+    if (p.affisch) return a('', `<img src="${BILD}${storlek}${esc(p.affisch)}"${srcset} alt="" loading="lazy">`);
     if (p.bakgrund) return a('', `<img src="${BILD}w780${esc(p.bakgrund)}" alt="" loading="lazy">`);
     // Ingen bild än (vanligt för projekt i tidigt skede): en typografisk affisch med titel, status och år
     const etikett = p.status || (p.media === 'serie' ? 'serie' : 'kommande');
