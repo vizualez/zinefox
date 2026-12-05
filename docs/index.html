@@ -1848,11 +1848,19 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
   setInterval(kollaNytt, 30000);
   // Loggan tar en högst upp på För dig och hämtar det senaste, även om man redan är där
-  document.querySelector('.topp .logga').addEventListener('click', e => {
+  // Sidan ritas om när det nya har hämtats, och då kan Safari i iPhone flytta sidan. Därför hamnar man högst upp
+  // både direkt och igen när det nya är på plats, så länge man inte själv har hunnit börja scrolla.
+  let egenScroll = false;
+  ['touchstart', 'wheel', 'keydown'].forEach(h => addEventListener(h, () => { egenScroll = true; }, {passive: true}));
+  document.querySelector('.topp .logga').addEventListener('click', async e => {
     e.preventDefault();
+    egenScroll = false;
     if (location.hash !== '#nytt') location.hash = 'nytt';
-    else window.scrollTo({top: 0, behavior: 'smooth'});
-    if (inloggad()) { hamta(); laddaAttSe(); }
+    window.scrollTo(0, 0);
+    if (!inloggad()) return;
+    laddaAttSe();
+    await hamta();
+    if (!egenScroll) requestAnimationFrame(() => window.scrollTo(0, 0));
   });
 
   async function hamta() {
