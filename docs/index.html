@@ -210,8 +210,9 @@ a.affisch:hover{transform:translateY(-2px)}
 @media (min-width:760px){.film-media{aspect-ratio:2.35/1;min-height:380px}}
 .film-bild{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .film-video{position:absolute;inset:0;pointer-events:none}
-.film-video iframe{position:absolute;top:50%;left:50%;width:100%;height:auto;aspect-ratio:16/9;border:0;transform:translate(-50%,-50%) scale(1.25);opacity:0;transition:opacity 1.2s ease}
-.film.spelar .film-video iframe{opacity:1}
+.film-video iframe{position:absolute;top:50%;left:50%;width:100%;height:auto;aspect-ratio:16/9;border:0;transform:translate(-50%,-50%) scale(1.25);opacity:0;transition:opacity .5s ease}
+/* Tonar in långsamt, men ut snabbt, så att YouTubes egen grafik aldrig hinner synas */
+.film.spelar .film-video iframe{opacity:1;transition:opacity 1.2s ease}
 .film-skugga{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.8) 0%,rgba(0,0,0,.35) 40%,transparent 68%),linear-gradient(to right,rgba(0,0,0,.5) 0%,transparent 58%);transition:opacity .4s}
 .film-overlay{position:absolute;left:0;right:0;bottom:0;padding:20px;transition:opacity .4s}
 @media (min-width:760px){.film-overlay{padding:0 40px 36px;max-width:680px}}
@@ -1533,6 +1534,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       disablekb: kontroller ? 0 : 1, modestbranding: 1, fs: kontroller ? 1 : 0, enablejsapi: 1, origin: location.origin});
     // Tysta trailers bakom titeln visas utan undertexter. Spelaren med ljud och kontroller låter dem vara som man själv valt.
     if (!kontroller) { q.set('loop', 1); q.set('playlist', key); q.set('cc_load_policy', 0); q.set('cc_lang_pref', 'xx'); }
+    el._tid = el._langd = el._lage = undefined;  // ny spelare, nytt läge
+    if (!kontroller) el.classList.remove('spelar');
     const f = document.createElement('iframe');
     f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(key)}?${q}`;
     f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
@@ -1588,10 +1591,28 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const el = [...document.querySelectorAll('.film[data-startad]')].find(x => x.querySelector('iframe')?.contentWindow === e.source);
     if (!el || !d) return;
     const lage = d.event === 'onStateChange' ? d.info : d.event === 'infoDelivery' ? d.info?.playerState : undefined;
-    if (lage === 1 && !el.classList.contains('spelar')) setTimeout(() => el.classList.add('spelar'), el.classList.contains('spelare') ? 0 : 900);
+    const info = d.event === 'infoDelivery' && d.info && typeof d.info === 'object' ? d.info : {};
+    if (typeof info.currentTime === 'number') el._tid = info.currentTime;
+    if (typeof info.duration === 'number' && info.duration > 0) el._langd = info.duration;
+    if (lage !== undefined && lage !== el._lage) {
+      el._lage = lage;
+      if (lage === 1) { el._spelarSedan = Date.now(); setTimeout(() => visaBakgrund(el), 3100); }
+    }
     if (lage === 1) utanText(el);
+    if (el.classList.contains('spelare')) { if (lage === 1) el.classList.add('spelar'); }
+    else visaBakgrund(el);
     if (d.event === 'onError') { el.classList.remove('spelar'); el.querySelector('.film-video').innerHTML = ''; delete el.dataset.startad; el.dataset.fel = '1'; }
   });
+  // En tyst trailer bakom titeln syns bara när den spelar ordentligt: inte de första sekunderna när YouTube visar titel och logga,
+  // inte när den laddar eller står still och inte sista sekunden innan den börjar om. Då syns scenbilden i stället.
+  function visaBakgrund(el) {
+    if (el.classList.contains('spelare')) return;
+    const spelar = el._lage === 1, t = el._tid, langd = el._langd;
+    const visa = typeof t === 'number'
+      ? spelar && t >= 2.8 && (!langd || langd - t > 1.4)
+      : spelar && Date.now() - (el._spelarSedan || Date.now()) >= 3000;
+    el.classList.toggle('spelar', Boolean(visa));
+  }
   function spelaTrailer(el) {
     el.classList.add('spelare');
     laddaTrailer(el, {tyst: false, kontroller: true});
