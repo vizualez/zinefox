@@ -142,6 +142,12 @@ Google Nyheters flöde har inga bilder, så roboten letar själv i tre lager:
 
 Källans ikon hämtas från Googles ikontjänst.
 
+## Visste du?
+
+Titlar som har en artikel på Wikipedia får knappen *Visste du?* i de stora blocken och på de breda korten. Trycker man fälls en ruta ut med tre eller fyra korta fakta om hur filmen kom till, till exempel utveckling, rollbesättning och inspelning. Fakta hämtas från avsnitten om produktionen, i första hand på svenska Wikipedia och annars på engelska. Inget hämtas förrän man trycker.
+
+Roboten tar reda på vilka titlar som har en artikel, via Wikidata, och kollar titlar utan artikel igen en gång i veckan. Texten från Wikipedia får användas fritt (CC BY-SA), och rutan visar alltid var den kommer från med en länk till artikeln.
+
 ## Betyg
 
 Filmer och serier visar publikbetyget från TMDB, till exempel ★ 7,4, när minst 25 personer har röstat. Det syns på korten, i de stora blocken, på personsidan och i sökningen. Kommande titlar har oftast inget betyg än.

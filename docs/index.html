@@ -513,6 +513,20 @@ body.laddar-text .grind-ruta{opacity:0}
 .ut-ikon{display:inline-block;width:.78em;height:.78em;margin-left:.3em;vertical-align:-.02em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
 .knapp .ut-ikon{width:13px;height:13px;margin-left:7px;opacity:.9}
 
+/* Visste du?: trivia från Wikipedia, fälls ut på plats */
+.trivia-knapp{display:inline-flex;align-items:center;gap:7px;min-height:34px;margin-top:16px;padding:0 14px 0 12px;border-radius:999px;border:1px solid var(--fin);background:transparent;color:var(--ink);font-size:13.5px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
+.trivia-knapp svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.trivia-knapp:hover{border-color:var(--mut)}
+.trivia-knapp[aria-expanded=true]{background:var(--bg);border-color:var(--mut)}
+.trivia{margin-top:12px;padding:18px 20px 16px;border-radius:14px;background:color-mix(in srgb,var(--ink) 5%,transparent);max-width:760px}
+.trivia ol{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.trivia li p{margin:0;font-size:15px;line-height:1.6}
+.trivia li .etikett{margin-bottom:3px;font-size:10px;color:var(--mut)}
+.trivia-kalla{margin:14px 0 0;font-size:13px;color:var(--mut)}
+.trivia-kalla a{color:var(--ink);font-weight:700}
+.trivia .stom{margin:0;font-size:14.5px;color:var(--mut)}
+.bredkort .trivia-knapp{margin-top:14px}
+
 /* loggan, egen eller standard */
 .egen-logga{display:block;height:26px;width:auto;max-width:200px;object-fit:contain}
 .valj-logga{display:flex;justify-content:center;align-items:center;gap:10px;font-size:13px;font-weight:800;letter-spacing:.28em}
@@ -874,7 +888,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       g.folk.push({person: p.person, roller: p.roller || []});
       if (st.nya.has(p.id)) g.ny = true;
       if (p.tid > g.tid) g.tid = p.tid;
-      for (const f of ['bakgrund', 'affisch', 'oversikt', 'status', 'team']) if (!g[f] && p[f]) g[f] = p[f];
+      for (const f of ['bakgrund', 'affisch', 'oversikt', 'status', 'team', 'wiki']) if (!g[f] && p[f]) g[f] = p[f];
     }
     return [...m.values()];
   }
@@ -1086,6 +1100,15 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   // Knappar ut från Zinefox säger vilken sajt de leder till och har en pil
   const UT = '<svg class="ut-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>';
   const sajtNamn = url => /imdb\.com/.test(url) ? 'IMDb' : /themoviedb\.org/.test(url) ? 'TMDB' : '';
+  // Visste du? visas bara för titlar där roboten hittat en Wikipedia-artikel
+  const GLODLAMPA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>';
+  const wikiFor = new Map();
+  function triviaPlats(g) {
+    if (!g.wiki || !(g.wiki.sv || g.wiki.en)) return '';
+    const k = titelNyckel(g);
+    wikiFor.set(k, {wiki: g.wiki, titel: g.titel});
+    return `<div class="trivia-plats"><button class="trivia-knapp" type="button" data-trivia="${esc(k)}" aria-expanded="false">${GLODLAMPA}Visste du?</button><div class="trivia" hidden></div></div>`;
+  }
   const TONER = ['#2e3338', '#3a3746', '#36443b', '#4a3933', '#2c3b48', '#44374a', '#474232', '#33454a'];
   const ton = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return TONER[h % TONER.length]; };
   function affisch(p, storlek = 'w342') {
@@ -1167,6 +1190,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       <p class="vem">${folkText(g)}</p></div>
       ${g.oversikt ? `<p class="oversikt">${esc(g.oversikt)}</p>` : ''}
       ${teamHtml(g)}
+      ${triviaPlats(g)}
     </div></article>`;
   }
   const FA = 2; // så här få titlar i en grupp ger breda kort
@@ -1202,11 +1226,11 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
           <div class="bara-dator">${o.meta ? `<p class="film-meta">${o.meta}</p>` : ''}${over}${knappar}</div>
         </div>
       </div>
-      <div class="hero-text film-under">${o.vem || ''}<div class="bara-mobil">${o.meta ? `<p class="meta">${o.meta}</p>` : ''}${over}${knappar}</div>${o.foljda || ''}${o.team || ''}</div>
+      <div class="hero-text film-under">${o.vem || ''}<div class="bara-mobil">${o.meta ? `<p class="meta">${o.meta}</p>` : ''}${over}${knappar}</div>${o.foljda || ''}${o.team || ''}${o.trivia || ''}</div>
     </article>`;
   }
   function hero(g, etikett) {
-    if (g.bakgrund) return filmHero(g, {nyckel: titelNyckel(g) + ':' + etikett, etikett, ny: g.ny, meta: metaText(g), vem: `<p class="vem">${folkText(g)}</p>`, team: teamHtml(g, 'stor')});
+    if (g.bakgrund) return filmHero(g, {nyckel: titelNyckel(g) + ':' + etikett, etikett, ny: g.ny, meta: metaText(g), vem: `<p class="vem">${folkText(g)}</p>`, team: teamHtml(g, 'stor'), trivia: triviaPlats(g)});
     const text = `<div class="hero-text">
       ${kicker(g.ny, etikett)}
       <h2>${titelRubrik(g)}</h2>
@@ -1214,6 +1238,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       ${metaText(g) ? `<p class="meta">${metaText(g)}</p>` : ''}
       ${g.oversikt ? `<p class="oversikt">${esc(g.oversikt)}</p>` : ''}
       ${teamHtml(g, 'stor')}
+      ${triviaPlats(g)}
     </div>`;
     if (g.bakgrund) {
       return `<article class="hero"><a class="hero-bild" href="${esc(g.lank)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
@@ -1490,6 +1515,83 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     }
     return [...m.values()];
   }
+  /* ---------- Visste du?: korta fakta om produktionen från Wikipedia, hämtas först när man trycker ---------- */
+  const TRIVIA_AVSNITT = {
+    sv: /^(produktion|inspelning(en)?|bakgrund|utveckling|förproduktion|rollbesättning|rollsättning|casting|musik|filmmusik|specialeffekter|om filmen|tillkomst)$/i,
+    en: /^(production|development|pre-?production|writing|casting|filming|principal photography|post-?production|music|soundtrack|score|visual effects|design|costume design|background|origins)$/i,
+  };
+  const AVSNITT_SV = {production: 'Produktion', development: 'Utveckling', 'pre-production': 'Förproduktion', preproduction: 'Förproduktion', writing: 'Manus',
+    casting: 'Rollbesättning', filming: 'Inspelning', 'principal photography': 'Inspelning', 'post-production': 'Efterarbete', postproduction: 'Efterarbete',
+    music: 'Musik', soundtrack: 'Musik', score: 'Musik', 'visual effects': 'Specialeffekter', design: 'Design', 'costume design': 'Kostym', background: 'Bakgrund', origins: 'Bakgrund'};
+  const trivia = new Map();
+  async function wikiApi(sprak, param) {
+    const q = new URLSearchParams({format: 'json', formatversion: '2', origin: '*', redirects: '1', ...param});
+    const r = await fetch(`https://${sprak}.wikipedia.org/w/api.php?${q}`);
+    if (!r.ok) throw new Error('Wikipedia svarade ' + r.status);
+    const j = await r.json();
+    if (j.error) throw new Error(j.error.info || 'Wikipedia svarade med fel');
+    return j;
+  }
+  // Första meningen eller två i avsnittets första riktiga stycke
+  function forstaFakta(html) {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    doc.querySelectorAll('sup, .mw-editsection, table, figure, style, .hatnote, .reflist, .thumb, .navbox, .metadata, .mw-empty-elt').forEach(x => x.remove());
+    for (const p of doc.querySelectorAll('p')) {
+      const text = p.textContent.replace(/\[[^\]]{1,12}\]/g, '').replace(/\s+/g, ' ').trim();
+      if (text.length < 50) continue;
+      const meningar = text.split(/(?<=[a-zåäö0-9)”"'][.!?])\s+(?=[A-ZÅÄÖ0-9"“(])/);
+      let ut = meningar[0];
+      if (ut.length < 90 && meningar[1] && (ut + ' ' + meningar[1]).length <= 300) ut += ' ' + meningar[1];
+      return ut.length > 320 ? ut.slice(0, 317).replace(/\s+\S*$/, '') + ' …' : ut;
+    }
+    return '';
+  }
+  async function triviaFran(sprak, sida) {
+    const {parse} = await wikiApi(sprak, {action: 'parse', page: sida, prop: 'sections'});
+    const traff = (parse.sections || []).filter(x => TRIVIA_AVSNITT[sprak].test(x.line.replace(/<[^>]+>/g, '').trim()));
+    // Ett avsnitt med egna underavsnitt som också matchar hoppas över, annars blir det dubbelt
+    const lov = traff.filter(x => !traff.some(y => y !== x && y.number.startsWith(x.number + '.'))).slice(0, 4);
+    const fakta = await Promise.all(lov.map(async x => {
+      try {
+        const svar = await wikiApi(sprak, {action: 'parse', page: sida, prop: 'text', section: x.index, disableeditsection: '1', disablelimitreport: '1'});
+        const rubrik = x.line.replace(/<[^>]+>/g, '').trim();
+        return {rubrik: sprak === 'en' ? (AVSNITT_SV[rubrik.toLowerCase()] || rubrik) : rubrik, text: forstaFakta(svar.parse.text)};
+      } catch (e) { return null; }
+    }));
+    return {sprak, sida: parse.title || sida, fakta: fakta.filter(f => f && f.text)};
+  }
+  async function hamtaTrivia(k) {
+    if (trivia.has(k)) return trivia.get(k);
+    const {wiki} = wikiFor.get(k);
+    let bast = null;
+    for (const sprak of ['sv', 'en']) {
+      if (!wiki[sprak]) continue;
+      try {
+        const r = await triviaFran(sprak, wiki[sprak]);
+        if (!bast || r.fakta.length > bast.fakta.length) bast = r;
+        if (r.fakta.length >= 2) break;
+      } catch (e) { /* prova nästa språk */ }
+    }
+    if (!bast) bast = {sprak: wiki.sv ? 'sv' : 'en', sida: wiki.sv || wiki.en, fakta: []};
+    trivia.set(k, bast);
+    return bast;
+  }
+  async function visaTrivia(knapp) {
+    const ruta = knapp.parentElement.querySelector('.trivia');
+    const oppen = knapp.getAttribute('aria-expanded') === 'true';
+    knapp.setAttribute('aria-expanded', String(!oppen));
+    ruta.hidden = oppen;
+    if (oppen || ruta.dataset.klar) return;
+    ruta.innerHTML = '<p class="stom">Hämtar från Wikipedia…</p>';
+    const t = await hamtaTrivia(knapp.dataset.trivia);
+    const url = `https://${t.sprak}.wikipedia.org/wiki/${encodeURIComponent(t.sida.replace(/ /g, '_'))}`;
+    const kalla = `<p class="trivia-kalla">Från ${t.sprak === 'sv' ? 'svenska' : 'engelska'} Wikipedia, CC BY-SA · <a href="${esc(url)}" target="_blank" rel="noopener">Läs mer på Wikipedia${UT}</a></p>`;
+    ruta.innerHTML = t.fakta.length
+      ? `<ol>${t.fakta.map(f => `<li><p class="etikett">${esc(f.rubrik)}</p><p>${esc(f.text)}</p></li>`).join('')}</ol>${kalla}`
+      : `<p class="stom">Wikipedia berättar inget om hur den här titeln kom till än.</p>${kalla}`;
+    ruta.dataset.klar = '1';
+  }
+
   async function ritaPerson(id) {
     if (!inst.tmdb) { $('person').innerHTML = tomt('Lägg in TMDB-nyckeln', 'Personsidan hämtar hela filmografin direkt från TMDB och behöver nyckeln, som du lägger in under kugghjulet.', '<button class="knapp" type="button" data-oppna-inst>Lägg in nyckeln</button>'); return; }
     if (st.pdata?.id !== id) {
@@ -1759,7 +1861,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const fragor = new WeakMap();
   document.addEventListener('click', e => {
     if (e.detail === 0) stangOvriga(traffadeSok(e));
-    const t = e.target.closest('[data-folj],[data-person],[data-hperson],[data-histtyp],[data-kom],[data-fler],[data-allanyheter],[data-oppna-inst],[data-stang-inst],[data-fokus-sok],[data-visa-foljer],[data-personid],[data-histperson],[data-tillbaka],[data-ptyp],[data-helbio],[data-stor],[data-spela],[data-ljud],[data-stang-spelare],[data-oppna-profiler],[data-valj-profil],[data-ny-profil],[data-har-inbjudan],[data-stang-profiler],[data-byt-bild],[data-ta-bort-bild],[data-egen-kod],[data-kopiera-kod],[data-dela-kod],[data-ta-bort-inbjudan],[data-byt-logga],[data-aterstall-logga],[data-aterstall-texter],[data-pin-satt],[data-pin-bort],[data-pin-bort-for],[data-pin-avbryt],[data-oppna-om],[data-nperson],[data-nyhetfler]');
+    const t = e.target.closest('[data-folj],[data-person],[data-hperson],[data-histtyp],[data-kom],[data-fler],[data-allanyheter],[data-oppna-inst],[data-stang-inst],[data-fokus-sok],[data-visa-foljer],[data-personid],[data-histperson],[data-tillbaka],[data-trivia],[data-ptyp],[data-helbio],[data-stor],[data-spela],[data-ljud],[data-stang-spelare],[data-oppna-profiler],[data-valj-profil],[data-ny-profil],[data-har-inbjudan],[data-stang-profiler],[data-byt-bild],[data-ta-bort-bild],[data-egen-kod],[data-kopiera-kod],[data-dela-kod],[data-ta-bort-inbjudan],[data-byt-logga],[data-aterstall-logga],[data-aterstall-texter],[data-pin-satt],[data-pin-bort],[data-pin-bort-for],[data-pin-avbryt],[data-oppna-om],[data-nperson],[data-nyhetfler]');
     if (!t) return;
     const d = t.dataset;
     if ('folj' in d) {
@@ -1776,6 +1878,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if ('person' in d) { e.preventDefault(); const p = person(d.person); if (p.tmdb) location.hash = 'person-' + p.tmdb; else tillNyheter(d.person); }
     else if ('personid' in d) { location.hash = 'person-' + d.personid; }
     else if ('histperson' in d) { tillNyheter(d.histperson); }
+    else if ('trivia' in d) { visaTrivia(t); }
     else if ('tillbaka' in d) { if (history.length > 1) history.back(); else location.hash = 'nytt'; }
     else if ('ptyp' in d) { st.pdata.typ = d.ptyp; renderPerson(); }
     else if ('helbio' in d) { st.pdata.heltBio = true; renderPerson(); }
