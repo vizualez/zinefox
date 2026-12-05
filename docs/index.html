@@ -1847,6 +1847,13 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     finally { kollar = false; }
   }
   setInterval(kollaNytt, 30000);
+  // Loggan tar en högst upp på För dig och hämtar det senaste, även om man redan är där
+  document.querySelector('.topp .logga').addEventListener('click', e => {
+    e.preventDefault();
+    if (location.hash !== '#nytt') location.hash = 'nytt';
+    else window.scrollTo({top: 0, behavior: 'smooth'});
+    if (inloggad()) { hamta(); laddaAttSe(); }
+  });
 
   async function hamta() {
     const t = Date.now();
