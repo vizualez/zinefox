@@ -198,13 +198,14 @@ a.affisch:hover{transform:translateY(-2px)}
   /* Större affisch och lite kortare textrader i listorna */
   .post:not(.nyhet){grid-template-columns:136px minmax(0,1fr);gap:32px;padding:28px 0}
   .post:not(.nyhet)>div{max-width:620px}
-  .post .tlista .tp{justify-content:flex-start}
+  .post .tlista .tp,.bredkort .tlista .tp{justify-content:flex-start}
 }
 .bara-dator{display:none}
 @media (min-width:760px){.bara-dator{display:block}.bara-mobil{display:none}}
 #nytt-hero:not(:empty){display:grid;gap:28px;margin-bottom:8px}
 .kicker{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:2px 0 6px;color:var(--mut)}
 .ny{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+.nytt{display:inline-block;margin-right:8px;padding:2px 7px 1px;border-radius:999px;background:var(--rav);color:#111;font-size:9.5px;letter-spacing:.16em;vertical-align:1px}
 .ny::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--rav)}
 h3{margin:0;font-size:19px;line-height:1.28;font-weight:800;letter-spacing:-.012em;text-wrap:balance}
 h3 a{text-decoration:none}
@@ -274,12 +275,14 @@ h3 a:hover,.hero h2 a:hover{text-decoration:underline;text-decoration-thickness:
 /* Få titlar i en grupp: breda kort med affisch och detaljer sida vid sida i stället för ett ensamt litet kort */
 .kortgrid.bred{grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:20px 28px}
 .kortgrid.bred>:only-child{max-width:780px}
-.bredkort{display:grid;grid-template-columns:clamp(104px,30%,168px) minmax(0,1fr);gap:22px;align-items:start;padding:18px;border-radius:16px;background:var(--yta)}
+.bredkort{display:grid;grid-template-columns:clamp(120px,34%,220px) minmax(0,1fr);gap:22px;align-items:start;padding:18px;border-radius:16px;background:var(--yta)}
 .bredkort .datum{margin:2px 0 6px;color:var(--mut);font-size:10.5px}
 .bredkort h3{font-size:21px}
 .bredkort .vem{font-size:15px}
 .bredkort .oversikt{-webkit-line-clamp:3}
-@media (max-width:600px){.bredkort{grid-template-columns:96px minmax(0,1fr);gap:14px;padding:14px;border-radius:14px}.bredkort h3{font-size:18px}.bredkort .oversikt{font-size:14px}}
+/* I mobilen står affisch och rubrik bredvid varandra, handling och medverkande tar hela bredden under */
+@media (max-width:600px){.bredkort>div{display:contents}.bredkort>.affisch,.bredkort .bk-huvud{grid-row:1}.bredkort>div>.oversikt,.bredkort>div>.team{grid-column:1/-1;margin-top:4px}.bredkort .tlista .tp{justify-content:flex-start}}
+@media (max-width:600px){.bredkort{grid-template-columns:118px minmax(0,1fr);gap:14px;padding:14px;border-radius:14px}.bredkort h3{font-size:18px}.bredkort .oversikt{font-size:14px}}
 .kort .datum{margin:0 0 4px;color:var(--mut);font-size:10.5px}
 .kort h3{font-size:16px;line-height:1.3}
 .kort .vem{font-size:13.5px;margin-top:4px;color:var(--mut)}
@@ -1053,16 +1056,6 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
   const titelRubrik = g => `<a href="${esc(g.lank)}" target="_blank" rel="noopener">${esc(g.titel)}</a>${g.original ? `<span class="orig">${esc(g.original)}</span>` : ''}`;
 
-  function titelPost(g) {
-    return `<article class="post">${affisch(g, 'w185')}<div>
-      ${kicker(g.ny, KICKER[g.typ] || '')}
-      <h3>${titelRubrik(g)}</h3>
-      <p class="vem">${folkText(g)}</p>
-      ${metaText(g) ? `<p class="meta">${metaText(g)}</p>` : ''}
-      ${g.oversikt ? `<p class="oversikt">${esc(g.oversikt)}</p>` : ''}
-      ${teamHtml(g)}
-    </div></article>`;
-  }
   function nyhetPost(p) {
     const vem = person(p.person);
     return `<article class="post nyhet"><span class="mini">${portratt(vem)}</span><div>
@@ -1071,21 +1064,28 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       <p class="meta">${namnKnapp(p.person)}${p.kalla ? ' · ' + esc(p.kalla) : ''} · <span>${esc(sedan(p.tid))}</span></p>
     </div></article>`;
   }
-  function bredKort(g) {
+  // Titlar som tillkommit den senaste månaden märks med Nytt i listan
+  const nyttMarke = g => (g.ny || dagarSedan(g.tid) <= 30) ? '<span class="nytt">Nytt</span>' : '';
+  function bredKort(g, opt = {}) {
     const datum = g.datum ? datumText(g.datum, true) : 'datum ej satt';
+    const forst = opt.typ ? (KICKER[g.typ] ? esc(KICKER[g.typ]) + ' · ' : '') : nyttMarke(g);
     return `<article class="bredkort">${affisch(g)}<div>
-      <p class="datum etikett">${g.ny ? '<span class="ny">Ny</span> ' : ''}${esc(datum)}${g.status ? ' · ' + esc(g.status) : ''}</p>
+      <div class="bk-huvud"><p class="datum etikett">${forst}${esc(datum)}${g.status ? ' · ' + esc(g.status) : ''}</p>
       <h3>${titelRubrik(g)}</h3>
-      <p class="vem">${folkText(g)}</p>
+      <p class="vem">${folkText(g)}</p></div>
       ${g.oversikt ? `<p class="oversikt">${esc(g.oversikt)}</p>` : ''}
       ${teamHtml(g)}
     </div></article>`;
   }
   const FA = 2; // så här få titlar i en grupp ger breda kort
-  function kort(g) {
+  const kortGrupp = (lista, opt = {}) => lista.length <= FA
+    ? `<div class="kortgrid bred">${lista.map(g => bredKort(g, opt)).join('')}</div>`
+    : `<div class="kortgrid">${lista.map(g => kort(g, opt)).join('')}</div>`;
+  function kort(g, opt = {}) {
     const datum = g.datum ? datumText(g.datum, true) : (g.status || 'datum ej satt');
+    const forst = opt.typ ? (KICKER[g.typ] ? esc(KICKER[g.typ]) + ' · ' : '') : nyttMarke(g);
     return `<article class="kort">${affisch(g)}
-      <p class="datum etikett">${g.ny ? '<span class="ny">Ny</span> ' : ''}${esc(datum)}</p>
+      <p class="datum etikett">${forst}${esc(datum)}</p>
       <h3>${titelRubrik(g)}</h3>
       <p class="vem">${folkText(g)}</p>
       ${teamHtml(g, 'kort')}
@@ -1158,8 +1158,6 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const iBlock = new Set(block.map(b => b.g));
 
     let html = '';
-    const nya = nyaTitlar.filter(g => !iBlock.has(g));
-    if (nya.length) html += `<div class="sektion"><p class="sekt-rubrik etikett">Nya projekt <a href="#historik" data-histtyp="projekt">Alla</a></p>${nya.slice(0, 8).map(titelPost).join('')}</div>`;
 
     // Premiärer framåt, per år, med filter för film och serie
     const framat = kommande.filter(g => !iBlock.has(g));
@@ -1170,7 +1168,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       const datum = lista.filter(g => g.datum).sort((a, b) => a.datum.localeCompare(b.datum));
       const utan = lista.filter(g => !g.datum).sort((a, b) => b.tid.localeCompare(a.tid));
       let ar = '', grupp = [];
-      const tom = () => { if (grupp.length) html += `<p class="sekt-rubrik etikett mut premiar-ar">${esc(ar)}</p>${grupp.length <= FA ? `<div class="kortgrid bred">${grupp.map(bredKort).join('')}</div>` : `<div class="kortgrid">${grupp.map(kort).join('')}</div>`}`; grupp = []; };
+      const tom = () => { if (grupp.length) html += `<p class="sekt-rubrik etikett mut premiar-ar">${esc(ar)}</p>${kortGrupp(grupp)}`; grupp = []; };
       for (const g of datum) { const a = g.datum.slice(0, 4); if (a !== ar) { tom(); ar = a; } grupp.push(g); }
       tom();
       if (utan.length) { ar = 'Datum inte satt'; grupp = utan; tom(); }
@@ -1217,12 +1215,19 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const lista = poster().filter(p => (h.typ === 'alla' || (h.typ === 'nyhet' ? p.typ === 'nyhet' : p.typ !== 'nyhet')) && (!h.person || p.person === h.person));
     $('rapport-historik').textContent = (h.person ? person(h.person).namn + ' · ' : '') + plural(lista.length, 'inlägg', 'inlägg');
     if (!lista.length) { $('historik').innerHTML = tomt('Inget här än', 'Roboten kollar var fjärde timme och fyller på när något händer.', personer().length ? '' : sokKnapp); return; }
-    let html = '', dag = '';
+    let html = '';
+    const dagar = [];
     for (const p of lista.slice(0, h.antal)) {
       const r = dagRubrik(p.tid);
-      if (r !== dag) { html += `<p class="sekt-rubrik etikett" style="margin-top:${dag ? 36 : 8}px">${esc(r)}</p>`; dag = r; }
-      html += p.typ === 'nyhet' ? nyhetPost(p) : titelPost({...p, folk: [{person: p.person, roller: p.roller || []}], ny: st.nya.has(p.id)});
+      if (!dagar.length || dagar[dagar.length - 1].r !== r) dagar.push({r, titlar: [], nyheter: []});
+      const d = dagar[dagar.length - 1];
+      if (p.typ === 'nyhet') d.nyheter.push(p); else d.titlar.push({...p, folk: [{person: p.person, roller: p.roller || []}], ny: st.nya.has(p.id)});
     }
+    dagar.forEach((d, i) => {
+      html += `<p class="sekt-rubrik etikett" style="margin-top:${i ? 36 : 8}px">${esc(d.r)}</p>`;
+      if (d.titlar.length) html += kortGrupp(d.titlar, {typ: true});
+      html += d.nyheter.map(nyhetPost).join('');
+    });
     if (lista.length > h.antal) html += `<div class="mer"><button class="knapp ljus" type="button" data-fler>Visa fler</button></div>`;
     $('historik').innerHTML = html;
   }
@@ -1384,18 +1389,11 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const filmer = alla.filter(t => t.media === 'movie').length, serier = alla.length - filmer;
     const fodd = d.birthday ? 'född ' + d.birthday.slice(0, 4) + (d.place_of_birth ? ' i ' + d.place_of_birth.split(',').slice(-1)[0].trim() : '') : '';
     const foljd = minaAlla().find(p => String(p.tmdb) === String(d.id));
-    const rad = t => {
-      const lank = `https://www.themoviedb.org/${t.media}/${t.id}`;
-      const bild = t.affisch ? `<img src="${BILD}w154${esc(t.affisch)}" alt="" loading="lazy">` : FILM;
-      return `<div class="frad"><a class="affisch${t.affisch ? '' : ' tom'}" href="${lank}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">${bild}</a>
-        <div><h3><a href="${lank}" target="_blank" rel="noopener">${esc(t.titel)}</a></h3><p class="meta">${esc(t.roller.slice(0, 3).join(', '))}${t.media === 'tv' ? ' · serie' : ''}</p></div>
-        <span class="ar">${t.datum ? (arKom(t) ? esc(datumText(t.datum, true)) : t.datum.slice(0, 4)) : ''}</span></div>`;
-    };
     // Kommande visas som stora affischer, eftersom det är det man oftast vill veta om en person
     const pkort = t => {
       const lank = `https://www.themoviedb.org/${t.media}/${t.id}`;
       return `<article class="kort">${affisch({lank, affisch: t.affisch, titel: t.titel, datum: t.datum, media: t.media === 'tv' ? 'serie' : 'film'})}
-        <p class="datum etikett">${esc(t.datum ? datumText(t.datum, true) : 'datum ej satt')}</p>
+        <p class="datum etikett">${esc(!t.datum ? 'datum ej satt' : arKom(t) ? datumText(t.datum, true) : t.datum.slice(0, 4))}</p>
         <h3><a href="${lank}" target="_blank" rel="noopener">${esc(t.titel)}</a></h3>
         <p class="vem">${esc(t.roller.slice(0, 2).join(', '))}${t.media === 'tv' ? ' · serie' : ''}</p></article>`;
     };
@@ -1410,13 +1408,11 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     html += `<div class="sektion"><div class="chips">${[['alla', 'Allt'], ['film', 'Filmer'], ['serie', 'Serier']].map(([k, t]) => `<button class="chip" type="button" data-ptyp="${k}" aria-pressed="${typ === k}">${t}</button>`).join('')}</div></div>`;
     html += '<div class="filmografi">';
     if (kom.length) html += `<div class="sektion" style="margin-top:22px"><p class="sekt-rubrik etikett">Kommande</p><div class="kortgrid">${kom.map(pkort).join('')}</div></div>`;
-    let ar = '';
-    for (const t of gamla) {
-      const a = t.datum.slice(0, 4);
-      if (a !== ar) { html += `${ar ? '</div>' : ''}<div class="sektion frader" style="margin-top:30px"><p class="sekt-rubrik etikett">${a}</p>`; ar = a; }
-      html += rad(t);
-    }
-    if (ar) html += '</div>';
+    // Tidigare titlar per decennium, med året på varje kort, så att rutnätet blir tätt även när ett år har få titlar
+    let ar = '', grupp = [];
+    const tom = () => { if (grupp.length) html += `<div class="sektion" style="margin-top:30px"><p class="sekt-rubrik etikett">${ar}</p><div class="kortgrid">${grupp.map(pkort).join('')}</div></div>`; grupp = []; };
+    for (const t of gamla) { const a = t.datum.slice(0, 3) + '0-talet'; if (a !== ar) { tom(); ar = a; } grupp.push(t); }
+    tom();
     if (!kom.length && !gamla.length) html += '<p class="rapport" style="margin-top:20px">Inget i den här kategorin.</p>';
     html += '</div>';
     $('person').innerHTML = html;
