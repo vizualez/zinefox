@@ -9,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 HAR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HAR))
 import zinefox as z  # noqa: E402
+z.STORFILMER_PA = True  # topplistans logik testas fortfarande, även om den är avstängd i appen
 
 tmp = tempfile.mkdtemp()
 z.FOLJ_FIL = os.path.join(tmp, "folj.txt")
@@ -292,6 +293,14 @@ json.dump({"issue": {"number": 9, "title": "Följ nm0000101", "body": "profil: e
 z.hantera_arende()
 assert "nm0000101" in z.las_lista(os.path.join(z.PROFIL_MAPP, z.profil_filnamn("elsa")))[0]
 assert "nm0000101" not in z.las_lista(os.path.join(z.PROFIL_MAPP, z.profil_filnamn("kristian")))[0]
+
+# ---------- storfilmer avstängt ----------
+z.STORFILMER_PA = False
+anrop.clear()
+z.bevaka()
+assert z.las_json(z.FLODE_FIL, None)["storfilmer"] == [], "inga storfilmer när de är avstängda"
+assert not any(a.startswith("/discover") for a in anrop), "topplistan hämtas inte"
+z.STORFILMER_PA = True
 
 # ---------- kryptering ----------
 filer = sorted(os.listdir(z.PROFIL_MAPP))

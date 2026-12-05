@@ -695,6 +695,9 @@ def senaste_poster(imdb, titlar, nu_dt, tidpunkt, max_antal=3):
     return ut
 
 
+# Storfilmer (årets mest väntade filmer) är avstängt: appen ska bara visa det som rör dem man följer.
+# Sätt till True för att börja hämta topplistan igen.
+STORFILMER_PA = False
 STORFILMER_TIMMAR = 24
 ANTAL_STORFILMER = 24
 
@@ -887,6 +890,9 @@ def bevaka():
         gammal = True
     if stor and any(gammalt_team(f) for f in stor):
         gammal = True
+    if not STORFILMER_PA:
+        stor, gammal = [], False
+        tillstand.pop("storfilmer_hamtade", None)
     if gammal and os.environ.get("TMDB_KEY"):
         try:
             stor = hamta_storfilmer(idag_dt) or stor
