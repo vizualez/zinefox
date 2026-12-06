@@ -180,11 +180,11 @@ Sök på en film eller serie, tryck på den och sedan på *Visa filmen*. Sidan h
 
 ## Sparat: Att se, Delat med mig och Sett
 
-Fliken *Sparat* har tre flöden i en undermeny, som För dig: *Att se* (det man sparat), *Delat med mig* (tips från andra i familjen) och *Sett*. Rubriken Sparat står still när man byter flöde, och antalet till höger gäller flödet man är i. Har man tips man inte sett står antalet i orange på Delat med mig och som "2 nya" vid rubriken. Trycker man ✓ Sett blir knappen turkos och kortet lyfts bort. Sedan glider markören i undermenyn över till Sett, Sett-flödet glider in från höger och titeln man nyss sett lyser upp en stund.
+Fliken *Sparat* har tre flöden i en undermeny, som För dig: *Att se* (det man sparat), *Delat med mig* (tips från andra i familjen) och *Sett*. Rubriken Sparat står still när man byter flöde, och antalet till höger gäller flödet man är i. Har man tips man inte sett står antalet i orange på Delat med mig och som "2 nya" vid rubriken. Lägger man till ett tips i Att se stannar man kvar i Delat med mig om det finns fler tips. Var det det sista byter sidan till Att se, där titeln lyser upp. Trycker man ✓ Sett blir knappen turkos och kortet lyfts bort. Sedan glider markören i undermenyn över till Sett, Sett-flödet glider in från höger och titeln man nyss sett lyser upp en stund.
 
 ## Mätaren under Sett
 
-Överst i Sett finns en smal turkos mätare som fylls på för varje titel man sett, upp till 100 (målet skrivs inte ut). Efter ✓ Sett byter sidan till Sett, och mätaren fylls på, pulserar och lyser med en liten komet med glitter längst fram, och en pratbubbla fälls ner från stapelns undersida, under kometen, med hur många filmer man sett och en liten belöning i text. När man stänger bubblan tonar mätaren ner en aning. Texterna finns i `NIVA_TEXT` i `docs/index.html`. Nivåer utan text lyser en stund och tonar sedan ner av sig själva.
+Överst i Sett finns en smal turkos mätare som fylls på för varje titel man sett, upp till 100 (målet skrivs inte ut). Efter ✓ Sett byter sidan till Sett, och mätaren fylls på, pulserar och lyser med en liten komet med glitter längst fram, och en pratbubbla fälls ner från stapelns undersida, under kometen, med hur många filmer man sett och en liten belöning i text. När man stänger bubblan tonar mätaren ner en aning. Texterna finns i `NIVA_TEXT` i `docs/index.html`. Nivåer utan egen text får en bubbla som bara säger hur många filmer man sett.
 
 I profilöversikten står under varje namn, med en liten turkos progressring, hur många filmer profilen har sett.
 

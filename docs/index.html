@@ -665,6 +665,8 @@ body.laddar-text .grind-ruta{opacity:0}
 @keyframes sett-pop{50%{transform:scale(1.12)}}
 @keyframes till-sett{0%,25%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-18px) scale(.9)}}
 /* titeln man nyss sett lyser upp i Sett */
+.galleri article.nyss .affisch{animation:nyss-kort 2.6s ease-out .45s backwards}
+@keyframes nyss-kort{0%{box-shadow:0 0 0 3px rgba(80,235,215,.85),0 0 26px rgba(80,235,215,.45)}100%{box-shadow:0 0 0 3px rgba(80,235,215,0),0 0 26px rgba(80,235,215,0)}}
 .sett-rad.nyss{border-radius:6px;animation:nyss-sett 2.6s ease-out .5s backwards}
 @keyframes nyss-sett{0%{background:rgba(80,235,215,.16);box-shadow:0 0 0 10px rgba(80,235,215,.16)}100%{background:transparent;box-shadow:0 0 0 10px transparent}}
 .bort-knapp{border:0;background:none;padding:6px 0;color:var(--mut);font-size:13px;font-weight:600;cursor:pointer}
@@ -2530,7 +2532,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     else if ('stangNiva' in d) { stangNiva(); }
     else if ('tipsRad' in d) { const box = t.closest('.tips'), oppen = box.getAttribute('aria-expanded') === 'true'; box.setAttribute('aria-expanded', String(!oppen)); box.querySelector('.tips-mer').hidden = oppen; }
     else if ('tipsBort' in d) { taBortTips(d.tipsBort); }
-    else if ('tipsAttse' in d) { vaxlaAttSe(d.tipsAttse, true); }
+    else if ('tipsAttse' in d) { tipsTillAttSe(d.tipsAttse); }
     else if ('sett' in d) { settMedRorelse(t, d.sett); }
     else if ('attseBort' in d) { vaxlaAttSe(d.attseBort, false); }
     else if ('settBort' in d) { taBortSett(d.settBort); }
@@ -3178,6 +3180,13 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     for (const n of nya) { const i = ut.findIndex(x => (x.fran || x.franNamn) === (n.fran || n.franNamn)); if (i < 0) ut.push(n); else ut[i] = n; }
     return ut;
   }
+  // Från Delat med mig: finns det fler tips stannar man kvar, var det sista byter sidan till Att se där titeln lyser upp
+  function tipsTillAttSe(k) {
+    const kvar = minaTips().filter(t => t.k !== k).length;
+    if (!kvar) st.nyssAttse = k;
+    vaxlaAttSe(k, true);
+    if (!kvar && location.hash !== '#attse') location.hash = '#attse';
+  }
   function vaxlaAttSe(k, lagg) {
     const tips = lagg ? tipsOm(k) : [];
     if (tips.length) {
@@ -3216,7 +3225,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const bar = `<div class="niva-bar${g ? ' glans' : ''}" role="progressbar" aria-label="Sett ${n} av ${NIVA_MAL}" aria-valuemin="0" aria-valuemax="${NIVA_MAL}" aria-valuenow="${Math.min(n, NIVA_MAL)}"><span class="niva-fyll"></span><span class="niva-spets" aria-hidden="true"><b></b>${GLITTER}</span></div>`;
     const r = st.nivaRuta;
     const ruta = r ? `<div class="niva-ruta${r.vantar ? ' vantar' : ''}" role="status" aria-live="polite"><span class="niva-pil" aria-hidden="true"></span>
-      <div class="niva-bubbla"><div><p class="niva-etikett etikett">Du har sett ${plural(r.n, 'film', 'filmer')}</p><p class="niva-medd">${esc(NIVA_TEXT[r.n])}</p></div>
+      <div class="niva-bubbla"><div>${NIVA_TEXT[r.n] ? `<p class="niva-etikett etikett">Du har sett ${plural(r.n, 'film', 'filmer')}</p><p class="niva-medd">${esc(NIVA_TEXT[r.n])}</p>` : `<p class="niva-medd">Du har sett ${plural(r.n, 'film', 'filmer')}.</p>`}</div>
       <button class="niva-stang" type="button" data-stang-niva aria-label="Stäng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>` : '';
     return `<div class="niva" data-mal="${nivaPst(n)}" style="--pst:${g?.vantar ? nivaPst(g.fran) : nivaPst(n)}">${bar}${ruta}</div>`;
   }
@@ -3228,8 +3237,6 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const ruta = document.querySelector('#attse .niva-ruta.vantar');
     if (st.nivaRuta) st.nivaRuta.vantar = false;
     if (ruta) setTimeout(() => { ruta.classList.remove('vantar'); ruta.classList.add('in'); }, 1000);
-    // nivåer utan text lyser en stund och tonar sedan ner av sig själva
-    else if (st.nivaGlans && !st.nivaRuta) { const g = st.nivaGlans; setTimeout(() => { if (st.nivaGlans === g && !st.nivaRuta) stangNiva(); }, 3200); }
   }
   function stangNiva() {
     st.nivaGlans = null; st.nivaRuta = null;
@@ -3248,14 +3255,14 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   function markeraSett(k) {
     st.nyssSett = k;
     const fore = settLista().filter(x => x.k !== k).length, n = fore + 1;
-    const prata = Boolean(NIVA_TEXT[n]);
+    // pratbubblan kommer varje gång. Nivåer utan egen text säger bara hur många filmer man sett.
     st.nivaGlans = {fran: fore, vantar: true};
-    st.nivaRuta = prata ? {n, vantar: true} : null;
+    st.nivaRuta = {n, vantar: true};
     andraListor((attse, sett) => {
       const t = attse.find(x => x.k === k);
       return [attse.filter(x => x.k !== k), t ? [{...t, sett: new Date().toISOString()}, ...sett.filter(x => x.k !== k)] : sett];
-    }, prata ? '' : 'Flyttad till Sett.');
-    if (prata) $('toast').hidden = true; // pratbubblan säger det i stället
+    }, '');
+    $('toast').hidden = true; // pratbubblan säger det i stället
     // man flyttas till Sett-flödet, där mätaren fylls på och pratbubblan fälls ner
     if (location.hash !== '#sett') location.hash = '#sett'; else setTimeout(nivaFram, 450);
   }
@@ -3266,7 +3273,9 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const kommer = t.datum && t.datum > idag();
     const meta = [kommer ? datumText(t.datum) : ar, t.media === 'serie' ? 'serie' : ''].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(' · ');
     const lank = titelHash(t.k) || t.lank;
-    return `<article>${affisch({k: t.k, lank: t.lank, affisch: t.affisch, bakgrund: t.bakgrund, titel: t.titel, datum: t.datum, media: t.media}, 'w342')}
+    const nyss = st.nyssAttse === t.k;
+    if (nyss) st.nyssAttse = null;
+    return `<article${nyss ? ' class="nyss"' : ''}>${affisch({k: t.k, lank: t.lank, affisch: t.affisch, bakgrund: t.bakgrund, titel: t.titel, datum: t.datum, media: t.media}, 'w342')}
       <h3><a href="${esc(lank)}"${titelHash(t.k) ? '' : ' target="_blank" rel="noopener"'}>${esc(t.titel)}</a></h3>
       <p class="meta">${meta}${betyg(t.betyg, t.roster) ? ' · ' + betyg(t.betyg, t.roster) : ''}</p>${tipsFran(t)}
       <div class="galleri-knappar"><button class="sett-knapp" type="button" data-sett="${esc(t.k)}" aria-label="Sett, flytta ${esc(t.titel)} till Sett">✓ Sett</button>
