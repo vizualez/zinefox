@@ -178,6 +178,10 @@ Roboten tar reda på vilka titlar som har en artikel, via Wikidata, och kollar t
 
 Sök på en film eller serie, tryck på den och sedan på *Visa filmen*. Sidan har trailern, fakta som längd, premiär i Sverige, genre, betyg, musik och foto, vilka som regisserat och skrivit, hela rollistan med följ-knappar, *Visste du?* och *Lyssna på musiken*. Alla titlar och affischer i appen leder hit, och knappen *Mer om filmen* i blocken och på de breda korten också. Härifrån går *Mer info på IMDb* vidare till IMDb. Adressen är till exempel `#film-693134` eller `#serie-1399`, så att Tillbaka och länkar fungerar som vanligt.
 
+## Mätaren under Sett
+
+Under rubriken Sett i Att se finns en smal turkos mätare som fylls på för varje titel man sett, upp till 30. Vid de första nivåerna dyker räven upp i en liten ruta och säger något. Mätaren glänser när man når en ny nivå och tonar ner en aning när rutan stängs. Texterna finns i `NIVA_TEXT` i `docs/index.html`, och vilken nivå räven senast pratat om sparas per profil på enheten.
+
 ## Filmtips
 
 Knappen *Tipsa en Zinefox* finns i de stora blocken och på filmsidan. Välj vem i familjen som ska få tipset och skriv en hälsning om du vill. Tipset sparas krypterat i `docs/familj/tips.json`. Den som får ett tips ser en prick på Att se och ett meddelande med en länk dit, där listan *Tips till dig* går att fälla ut för att se mer om titeln. Lägger man till en tipsad titel i Att se försvinner tipset ur Tips till dig, men vem som tipsade och hälsningen följer med till Att se och vidare till Sett. *Dela som bild* gör en bild av affischen med titeln, som du kan skicka till vem du vill med telefonens delning. På en dator laddas bilden ner och texten kopieras.
