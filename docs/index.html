@@ -649,20 +649,30 @@ body.laddar-text .grind-ruta{opacity:0}
 /* Mätaren under Sett: en smal, blank turkos stapel som i The Sims. Den glänser när man når en ny nivå
    och tonar ner en aning när räven har sagt sitt */
 .settlista .sekt-rubrik::after{display:none}
-.niva-bar{position:relative;height:10px;margin:10px 0 18px;border-radius:999px;background:#2a2a29;box-shadow:inset 0 1px 2px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.04)}
-.niva-fyll{position:absolute;left:0;top:0;bottom:0;min-width:10px;border-radius:inherit;overflow:hidden;background:linear-gradient(180deg,#9af7ec,#3fdcc9 52%,#1bb4a4);filter:saturate(.95) brightness(.84);transition:filter 1.2s ease,box-shadow 1.2s ease}
+.niva-bar{--pst:0%;position:relative;height:10px;margin:10px 0 18px;border-radius:999px;background:#2a2a29;box-shadow:inset 0 1px 2px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.04)}
+.niva-fyll{position:absolute;left:0;top:0;bottom:0;width:var(--pst);min-width:10px;border-radius:inherit;overflow:hidden;background:linear-gradient(180deg,#9af7ec,#3fdcc9 52%,#1bb4a4);filter:saturate(.95) brightness(.84);transition:width 1.3s cubic-bezier(.22,.9,.25,1),filter 1.2s ease,box-shadow 1.2s ease}
 .niva-fyll::after{content:"";position:absolute;left:5px;right:5px;top:1px;height:42%;border-radius:999px;background:linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,.08))}
-.niva-fyll::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.75) 50%,transparent 70%) no-repeat;background-size:60% 100%;background-position:-120% 0;opacity:0}
-.niva-bar.glans .niva-fyll{filter:none;box-shadow:0 0 10px rgba(80,235,215,.75),0 0 26px rgba(80,235,215,.35)}
-.niva-bar.glans .niva-fyll::before{opacity:1;animation:niva-glans 1.9s ease-in-out .5s infinite}
-.niva-bar.fyller .niva-fyll{animation:niva-fyll 1.1s cubic-bezier(.2,.8,.2,1) .55s backwards}
-@keyframes niva-fyll{from{width:var(--fran,0%)}}
-@keyframes niva-glans{0%{background-position:-120% 0}60%,100%{background-position:220% 0}}
-@media (min-width:760px){.niva-bar{height:12px}.niva-fyll{min-width:12px}}
-/* Räven säger något när man når en ny nivå */
-.niva-ruta{position:fixed;z-index:58;left:50%;bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 14px);display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:12px;align-items:center;width:min(440px,calc(100vw - 28px));padding:14px 10px 14px 14px;border-radius:20px;background:#050505;border:1px solid var(--fin);box-shadow:var(--flyt),0 0 0 1px rgba(80,235,215,.12);transform:translateX(-50%);animation:niva-in .5s cubic-bezier(.2,1.4,.4,1)}
-.niva-ruta[hidden]{display:none}
-.niva-rav{width:58px;height:58px;object-fit:contain;animation:niva-nick 1.6s ease-in-out .5s 2}
+/* svans: ljusare mot spetsen när den lyser */
+.niva-fyll::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(225,255,250,0) 30%,rgba(225,255,250,.6));opacity:0;transition:opacity 1s ease}
+.niva-bar.glans .niva-fyll{filter:none;animation:niva-puls 1.7s ease-in-out infinite}
+.niva-bar.glans .niva-fyll::before{opacity:1}
+@keyframes niva-puls{0%,100%{box-shadow:0 0 6px rgba(80,235,215,.55),0 0 16px rgba(80,235,215,.18);filter:brightness(1)}50%{box-shadow:0 0 12px rgba(130,250,235,.95),0 0 32px rgba(80,235,215,.45);filter:brightness(1.14)}}
+/* kometen längst fram: ett svalt, pulserande ljus med lite glitter som stänker bakåt */
+.niva-spets{position:absolute;top:50%;left:max(5px,calc(var(--pst) - 5px));width:0;height:0;pointer-events:none;opacity:0;transition:left 1.3s cubic-bezier(.22,.9,.25,1),opacity .9s ease}
+.niva-bar.glans .niva-spets{opacity:1}
+.niva-spets b{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle,#fff 0 16%,#d4fffa 30%,rgba(120,248,230,.6) 50%,rgba(80,235,215,0) 72%);animation:niva-karna 1.7s ease-in-out infinite}
+.niva-spets i{position:absolute;left:var(--x);top:var(--y);width:var(--s,2px);height:var(--s,2px);border-radius:50%;background:#eafffc;box-shadow:0 0 4px 1px rgba(150,255,240,.8);opacity:0;animation:niva-glitter var(--t,1.6s) ease-out var(--d,0s) infinite}
+.niva-spets i.stjarna{--s:7px;border-radius:0;background:#f2fffd;box-shadow:none;filter:drop-shadow(0 0 3px rgba(150,255,240,.9));clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+@keyframes niva-karna{0%,100%{transform:scale(.85);opacity:.85}50%{transform:scale(1.2);opacity:1}}
+@keyframes niva-glitter{0%{opacity:0;transform:translate(0,0) scale(.4)}25%{opacity:1;transform:translate(-3px,calc(var(--dy,0px) * .4)) scale(1)}100%{opacity:0;transform:translate(-16px,var(--dy,0px)) scale(.2)}}
+@media (min-width:760px){.niva-bar{height:12px}.niva-fyll{min-width:12px}.niva-spets{left:max(6px,calc(var(--pst) - 6px))}}
+/* Räven säger något, direkt under mätaren */
+.niva-ruta{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:12px;align-items:center;max-width:560px;margin:-2px 0 24px;padding:14px 10px 14px 14px;border-radius:20px;background:#050505;border:1px solid var(--fin);box-shadow:0 0 0 1px rgba(80,235,215,.1),0 14px 36px rgba(0,0,0,.45)}
+.niva-ruta.vantar{opacity:0;transform:translateY(12px) scale(.96)}
+.niva-ruta.in{animation:niva-in .6s cubic-bezier(.2,1.4,.4,1)}
+.niva-ruta.in .niva-rav{animation:niva-nick 1.6s ease-in-out .5s 2}
+.niva-ruta.ut{animation:niva-ut .3s ease forwards}
+.niva-rav{width:58px;height:58px;object-fit:contain}
 .niva-bubbla{position:relative;padding:10px 13px 11px;border-radius:14px;background:#1b1b1a}
 .niva-bubbla::before{content:"";position:absolute;left:-6px;top:50%;width:12px;height:12px;background:inherit;transform:translateY(-50%) rotate(45deg);border-radius:2px}
 .niva-etikett{position:relative;margin:0 0 3px;font-size:10px;color:#5fe6d4}
@@ -670,10 +680,10 @@ body.laddar-text .grind-ruta{opacity:0}
 .niva-stang{align-self:start;display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:50%;background:none;color:var(--mut);cursor:pointer}
 .niva-stang:hover{color:var(--ink);background:var(--yta)}
 .niva-stang svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-@keyframes niva-in{from{opacity:0;transform:translate(-50%,24px) scale(.94)}}
+@keyframes niva-in{from{opacity:0;transform:translateY(14px) scale(.95)}}
+@keyframes niva-ut{to{opacity:0;transform:translateY(6px) scale(.97)}}
 @keyframes niva-nick{0%,100%{transform:rotate(0)}30%{transform:rotate(-8deg)}60%{transform:rotate(5deg)}}
-@media (min-width:760px){.niva-ruta{bottom:28px}}
-@media (prefers-reduced-motion:reduce){.niva-ruta,.niva-rav,.niva-bar.fyller .niva-fyll,.niva-bar.glans .niva-fyll::before{animation:none}}
+@media (prefers-reduced-motion:reduce){.niva-ruta.in,.niva-ruta.in .niva-rav,.niva-bar.glans .niva-fyll,.niva-spets b,.niva-spets i{animation:none}.niva-fyll,.niva-spets{transition:none}}
 /* vem som tipsade, i Att se och Sett */
 .tips-fran{display:flex;gap:7px;align-items:flex-start;margin:6px 0 0;font-size:13px;line-height:1.4;color:var(--mut)}
 .tips-fran svg{width:14px;height:14px;flex:none;margin-top:2px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -991,11 +1001,6 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-<div class="niva-ruta" id="niva" role="status" aria-live="polite" hidden>
-  <img class="niva-rav" src="rav.svg?v=1" alt="">
-  <div class="niva-bubbla"><p class="niva-etikett etikett" id="niva-etikett"></p><p class="niva-medd" id="niva-medd"></p></div>
-  <button class="niva-stang" type="button" data-stang-niva aria-label="Stäng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-</div>
 
 <script>
 {
@@ -3113,8 +3118,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   // Raden som visar vem som tipsade, med kommentaren under
   const tipsFran = t => (t.tips || []).map(x => `<p class="tips-fran">${PAPPERSPLAN}<span>Tips från <b>${esc(x.franNamn || 'någon')}</b>${x.text ? `<span class="kommentar">”${esc(x.text)}”</span>` : ''}</span></p>`).join('');
   // Mätaren under Sett: varje sedd titel är en nivå, upp till NIVA_MAL (skrivs inte ut). Vid en ny nivå säger räven något.
-  // Vilken nivå räven senast pratat om sparas per profil på enheten, så att samma text inte kommer igen.
-  const NIVA_MAL = 100;
+    const NIVA_MAL = 100;
   const NIVA_TEXT = {
     1: 'Bra jobbat! Du är nu med i filmnerdsgänget 😘',
     2: 'Snyggt val! Ingen dog väl i slutet?',
@@ -3124,47 +3128,73 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     6: 'Har du inte ett jobb att gå till?',
     7: 'Hoppas du hade en bra filmkväll'
   };
+  const GLITTER = [[-6, -6, 2, 1.5, 0, -7], [-12, 3, 2, 1.8, .4, 6], [-3, 4, 3, 1.4, .8, 5], [-18, -2, 2, 2.1, 1.1, -5], [-9, -9, 0, 1.9, .25, -6, 'stjarna'], [-14, 6, 0, 2.3, 1.3, 5, 'stjarna']]
+    .map(([x, y, sz, t, d, dy, typ]) => `<i${typ ? ` class="${typ}"` : ''} style="--x:${x}px;--y:${y}px;${sz ? `--s:${sz}px;` : ''}--t:${t}s;--d:${d}s;--dy:${dy}px"></i>`).join('');
+  const nivaPst = v => (Math.min(v, NIVA_MAL) / NIVA_MAL * 100).toFixed(2) + '%';
   function nivaBar(n) {
-    const g = st.nivaGlans, pst = v => (Math.min(v, NIVA_MAL) / NIVA_MAL * 100).toFixed(2) + '%';
-    const html = `<div class="niva-bar${g ? ' glans' : ''}${g?.nytt ? ' fyller' : ''}" role="progressbar" aria-label="Sett ${n} av ${NIVA_MAL}" aria-valuemin="0" aria-valuemax="${NIVA_MAL}" aria-valuenow="${Math.min(n, NIVA_MAL)}"><span class="niva-fyll" style="width:${pst(n)}${g?.nytt ? `;--fran:${pst(g.fran)}` : ''}"></span></div>`;
-    if (g) g.nytt = false;
-    return html;
+    const g = st.nivaGlans;
+    // en ny nivå ritas först där den var, och fylls på när sidan har glidit ner
+    const html = `<div class="niva-bar${g ? ' glans' : ''}" role="progressbar" aria-label="Sett ${n} av ${NIVA_MAL}" aria-valuemin="0" aria-valuemax="${NIVA_MAL}" aria-valuenow="${Math.min(n, NIVA_MAL)}" data-mal="${nivaPst(n)}" style="--pst:${g?.vantar ? nivaPst(g.fran) : nivaPst(n)}"><span class="niva-fyll"></span><span class="niva-spets" aria-hidden="true"><b></b>${GLITTER}</span></div>`;
+    const r = st.nivaRuta;
+    const ruta = r ? `<div class="niva-ruta${r.vantar ? ' vantar' : ''}" role="status" aria-live="polite"><img class="niva-rav" src="rav.svg?v=1" alt="">
+      <div class="niva-bubbla"><p class="niva-etikett etikett">Du har sett ${plural(r.n, 'film', 'filmer')}</p><p class="niva-medd">${esc(NIVA_TEXT[r.n])}</p></div>
+      <button class="niva-stang" type="button" data-stang-niva aria-label="Stäng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>` : '';
+    return html + ruta;
   }
-  function visaNiva(n) {
-    $('niva-etikett').textContent = `Du har sett ${plural(n, 'film', 'filmer')}`;
-    $('niva-medd').textContent = NIVA_TEXT[n];
-    $('toast').hidden = true; // båda ligger längst ner, räven går före
-    const ruta = $('niva');
-    ruta.hidden = true; void ruta.offsetWidth; ruta.hidden = false;
+  // När sidan kommit fram: mätaren fylls på och räven dyker upp
+  function nivaFram() {
+    const bar = document.querySelector('#attse .niva-bar');
+    if (st.nivaGlans) st.nivaGlans.vantar = false;
+    if (bar) bar.style.setProperty('--pst', bar.dataset.mal);
+    const ruta = document.querySelector('#attse .niva-ruta.vantar');
+    if (st.nivaRuta) st.nivaRuta.vantar = false;
+    if (ruta) setTimeout(() => { ruta.classList.remove('vantar'); ruta.classList.add('in'); }, 350);
+    // nivåer utan text lyser en stund och tonar sedan ner av sig själva
+    else if (st.nivaGlans && !st.nivaRuta) { const g = st.nivaGlans; setTimeout(() => { if (st.nivaGlans === g && !st.nivaRuta) stangNiva(); }, 3200); }
   }
   function stangNiva() {
-    $('niva').hidden = true;
-    st.nivaGlans = null;
-    document.querySelectorAll('.niva-bar.glans').forEach(b => b.classList.remove('glans'));
+    st.nivaGlans = null; st.nivaRuta = null;
+    document.querySelectorAll('#attse .niva-bar.glans').forEach(b => b.classList.remove('glans'));
+    const ruta = document.querySelector('#attse .niva-ruta');
+    if (ruta) { ruta.classList.add('ut'); setTimeout(() => ruta.remove(), 300); }
+  }
+  // Mjuk scroll som accelererar och bromsar in. Tar man själv över sidan avbryts den.
+  let glidNr = 0;
+  function glidTill(y, klar) {
+    const start = scrollY, maxY = document.documentElement.scrollHeight - innerHeight;
+    const mal = Math.max(0, Math.min(y, maxY)), langd = mal - start, nr = ++glidNr;
+    if (Math.abs(langd) < 4 || matchMedia('(prefers-reduced-motion: reduce)').matches) { scrollTo(0, mal); klar(); return; }
+    const tid = Math.min(1500, Math.max(800, Math.abs(langd) * .8)), t0 = performance.now();
+    const avbryt = () => { glidNr++; };
+    addEventListener('wheel', avbryt, {once: true, passive: true});
+    addEventListener('touchstart', avbryt, {once: true, passive: true});
+    const steg = nu => {
+      const p = Math.min(1, (nu - t0) / tid);
+      if (nr === glidNr) scrollTo(0, start + langd * (p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2));
+      if (p < 1 && nr === glidNr) return requestAnimationFrame(steg);
+      removeEventListener('wheel', avbryt); removeEventListener('touchstart', avbryt);
+      klar();
+    };
+    requestAnimationFrame(steg);
   }
   // Efter ✓ Sett glider sidan ner till mätaren, så att man ser var titeln hamnade
   function visaSettlista() {
     const del = document.querySelector('#attse .settlista');
-    if (!del) return;
+    if (!del) return nivaFram();
     const topp = document.querySelector('.topp')?.getBoundingClientRect().bottom || 0;
-    const mal = del.getBoundingClientRect().top + scrollY - Math.max(topp, 0) - 20;
-    const lugn = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    scrollTo({top: Math.max(mal, 0), behavior: lugn ? 'auto' : 'smooth'});
+    glidTill(del.getBoundingClientRect().top + scrollY - Math.max(topp, 0) - 20, nivaFram);
   }
   function markeraSett(k) {
-    const profil = st.profil || 'standard';
     const fore = settLista().filter(x => x.k !== k).length, n = fore + 1;
-    const visade = las('zinefox-nivaer', {});
-    const ny = n > (visade[profil] || 0), prata = ny && Boolean(NIVA_TEXT[n]);
-    if (ny) { spara('zinefox-nivaer', {...visade, [profil]: n}); st.nivaGlans = {fran: fore, nytt: true}; }
+    const prata = Boolean(NIVA_TEXT[n]);
+    st.nivaGlans = {fran: fore, vantar: true};
+    st.nivaRuta = prata ? {n, vantar: true} : null;
     andraListor((attse, sett) => {
       const t = attse.find(x => x.k === k);
       return [attse.filter(x => x.k !== k), t ? [{...t, sett: new Date().toISOString()}, ...sett.filter(x => x.k !== k)] : sett];
     }, prata ? '' : 'Flyttad till Sett.');
+    if (prata) $('toast').hidden = true; // räven säger det i stället
     visaSettlista();
-    if (prata) visaNiva(n);
-    // nivåer utan text glänser en stund och tonar sedan ner av sig själva
-    else if (ny) setTimeout(() => { if (st.nivaGlans && $('niva').hidden) stangNiva(); }, 2800);
   }
   const taBortSett = k => andraListor((attse, sett) => [attse, sett.filter(x => x.k !== k)], 'Borttagen från Sett.');
   const titelHash = k => { const [m, id] = String(k).split(':'); return id ? `#${m === 'tv' ? 'serie' : 'film'}-${id}` : ''; };
