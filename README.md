@@ -182,11 +182,23 @@ Sök på en film eller serie, tryck på den och sedan på *Visa filmen*. Sidan h
 
 Fliken *Sparat* har tre flöden i en undermeny, som För dig: *Att se* (det man sparat), *Delat med mig* (tips från andra i familjen) och *Sett*. Rubriken Sparat står still när man byter flöde, och antalet till höger gäller flödet man är i. Har man tips man inte sett står antalet i orange på Delat med mig och som "2 nya" vid rubriken. Lägger man till ett tips i Att se stannar man kvar i Delat med mig om det finns fler tips. Var det det sista byter sidan till Att se, där titeln lyser upp. Trycker man ✓ Sett blir knappen turkos och kortet lyfts bort. Sedan glider markören i undermenyn över till Sett, Sett-flödet glider in från höger och titeln man nyss sett lyser upp en stund.
 
-## Mätaren under Sett
+## Mätaren och nivåer
 
-Överst i Sett finns mätaren, en turkos stapel som fylls på för varje titel man sett, upp till 100 (målet skrivs inte ut). Efter ✓ Sett byter sidan till Sett, och mätaren fylls på, pulserar och lyser med en liten komet med glitter längst fram, och en pratbubbla fälls ner från stapelns undersida, under kometen, med hur många filmer man sett och en liten belöning i text. Bubblan ligger ovanpå innehållet med en skugga. Den stängs med krysset eller ett tryck utanför, och då tonar mätaren ner en aning. Texterna finns i `NIVA_TEXT` i `docs/index.html`. Nivåer utan egen text får en bubbla som bara säger hur många filmer man sett. Trycker man på stapeln förklarar den sig själv i samma bubbla.
+Överst i Sett finns mätaren, en turkos stapel som visar hur långt man kommit mot nästa nivå. Nivåerna räknas från listan Sett, så tar man bort titlar sjunker nivån igen.
 
-I profilöversikten står under varje namn, med en liten turkos progressring, hur många filmer profilen har sett. Samma ring och siffra står ovanför mätaren i Sett. Har man inte sett något än är siffran ljusgrå och ringen tom.
+| Nivå | Sedda titlar totalt | Steg |
+|---|---|---|
+| 1 | 5 | 5 |
+| 2–4 | 15, 25, 35 | 10 per nivå |
+| 5–9 | 55, 75, 95, 115, 135 | 20 per nivå |
+| 10 | 175 | 40 |
+| 11 och uppåt | 225, 275, … | 50 per nivå |
+
+Varje nivå har en egen färg (turkos, grön, gul, orange, rosa, lila, blå, röd, silver, guld och holografisk från nivå 10). När man når en ny nivå fylls stapeln ända ut, blixtrar, byter färg och börjar om ovanpå ett dämpat spår i förra nivåns färg.
+
+Efter ✓ Sett byter sidan till Sett, mätaren fylls på och en pratbubbla fälls ner från stapelns undersida, under kometen längst fram. Bubblan säger hur många man sett eller att man nått en ny nivå, och hur många som är kvar till nästa. Texterna finns i `NIVA_TEXT` i `docs/index.html`. Trycker man på stapeln förklarar den sig själv. Bubblan ligger ovanpå innehållet och stängs med krysset eller ett tryck utanför.
+
+Nivån står med en liten progressring under varje namn i profilöversikten, uppe vid profilknappen och ovanför mätaren. Har man inte sett något än är den ljusgrå.
 
 ## Filmtips
 
