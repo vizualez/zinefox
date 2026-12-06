@@ -3232,7 +3232,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   let tipsKo = Promise.resolve();
   function tipsKnapp(g) {
     const k = titelNyckel(g);
-    tipsData.set(k, {...attseUppgifter(g, k), oversikt: g.oversikt || ''});
+    tipsData.set(k, {...attseUppgifter(g, k), oversikt: g.oversikt || '', regi: g.team?.regi?.[0]?.namn || '', skapare: g.team?.skapare?.[0]?.namn || ''});
     return `<button class="trivia-knapp" type="button" data-tipsa="${esc(k)}" aria-label="Dela ${esc(g.titel || '')}">${DELA_IKON}Dela</button>`;
   }
   async function laddaTips() {
@@ -3321,30 +3321,77 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   function laddaBild(src) {
     return new Promise((ok, fel) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = fel; i.src = src; });
   }
-  async function tipsBild(t) {
-    const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
-    const x = c.getContext('2d');
-    x.fillStyle = '#0f0f0f'; x.fillRect(0, 0, c.width, c.height);
-    const bredd = 600, hojd = 900, vanster = (c.width - bredd) / 2, topp = 110;
-    if (t.affisch) {
-      const bild = await laddaBild(`${BILD}w780${t.affisch}`);
-      x.save(); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 60; x.shadowOffsetY = 20;
-      x.beginPath(); x.roundRect(vanster, topp, bredd, hojd, 18); x.fillStyle = '#000'; x.fill(); x.restore();
-      x.save(); x.beginPath(); x.roundRect(vanster, topp, bredd, hojd, 18); x.clip(); x.drawImage(bild, vanster, topp, bredd, hojd); x.restore();
-    }
-    x.fillStyle = '#f5f2ec'; x.textAlign = 'center';
-    x.font = '800 56px Inter, "Helvetica Neue", Arial, sans-serif';
-    const rader = [], ord = t.titel.split(' ');
+  // Bilden att dela: 9:16 som en story, i hög upplösning (1440 × 2560). Affischen, titeln, uppgifter och en kort
+  // beskrivning ligger inom den del av bilden som Instagram inte täcker med sina knappar.
+  function radbryt(x, text, bredd, max) {
+    const rader = [];
     let rad = '';
-    for (const o of ord) { const prov = rad ? rad + ' ' + o : o; if (x.measureText(prov).width > 920 && rad) { rader.push(rad); rad = o; } else rad = prov; }
-    rader.push(rad);
-    const y0 = t.affisch ? topp + hojd + 92 : 560;
-    rader.slice(0, 2).forEach((r, i) => x.fillText(r, c.width / 2, y0 + i * 64));
-    x.font = '700 26px Inter, "Helvetica Neue", Arial, sans-serif'; x.fillStyle = 'rgba(245,242,236,.55)';
-    x.fillText([(t.datum || '').slice(0, 4), t.media].filter(Boolean).join(' · ').toUpperCase().split('').join(String.fromCharCode(8202)), c.width / 2, y0 + Math.min(rader.length, 2) * 64 + 8);
-    x.font = '700 22px Inter, "Helvetica Neue", Arial, sans-serif'; x.fillStyle = 'rgba(245,242,236,.4)';
-    x.fillText('FILMTIPS FRÅN ZINEFOX'.split('').join(String.fromCharCode(8202)), c.width / 2, c.height - 48);
-    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .9));
+    for (const o of String(text).split(/[ \n\t]+/).filter(Boolean)) {
+      const prov = rad ? rad + ' ' + o : o;
+      if (x.measureText(prov).width > bredd && rad) { rader.push(rad); rad = o; } else rad = prov;
+    }
+    if (rad) rader.push(rad);
+    if (rader.length > max) {
+      rader.length = max;
+      let sista = rader[max - 1];
+      while (sista && x.measureText(sista + ' …').width > bredd) sista = sista.replace(/ *[^ ]+$/, '');
+      rader[max - 1] = sista + ' …';
+    }
+    return rader;
+  }
+  // Glesa versaler: hårfina mellanrum mellan bokstäverna, vanliga mellanslag mellan orden
+  const glesa = text => text.toUpperCase().split(' ').map(o => o.split('').join(String.fromCharCode(8202))).join(' \u2009');
+  async function tipsBild(t) {
+    const B = 1080, H = 1920, SKALA = 4 / 3;
+    const c = document.createElement('canvas'); c.width = B * SKALA; c.height = H * SKALA;
+    const x = c.getContext('2d');
+    x.scale(SKALA, SKALA);
+    try { await Promise.all(['800 72px Manrope', '700 30px Manrope', '500 34px Manrope'].map(f => document.fonts.load(f))); } catch (e) { /* standardtypsnitt duger */ }
+    const typsnitt = (vikt, px) => `${vikt} ${px}px Manrope, "Helvetica Neue", Arial, sans-serif`;
+    // Bakgrund: affischen eller bakgrundsbilden kraftigt suddig (förminskad och uppförstorad), mörkad nedåt
+    x.fillStyle = '#0f0f0f'; x.fillRect(0, 0, B, H);
+    const affisch = t.affisch ? await laddaBild(`${BILD}w780${t.affisch}`).catch(() => null) : null;
+    const fond = affisch || (t.bakgrund ? await laddaBild(`${BILD}w780${t.bakgrund}`).catch(() => null) : null);
+    if (fond) {
+      const liten = document.createElement('canvas'); liten.width = 18; liten.height = 32;
+      const lx = liten.getContext('2d');
+      const k = Math.max(18 / fond.width, 32 / fond.height);
+      lx.drawImage(fond, (18 - fond.width * k) / 2, (32 - fond.height * k) / 2, fond.width * k, fond.height * k);
+      x.save(); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.globalAlpha = .75;
+      x.drawImage(liten, -60, -60, B + 120, H + 120); x.restore();
+    }
+    const morker = x.createLinearGradient(0, 0, 0, H);
+    morker.addColorStop(0, 'rgba(10,10,10,.55)'); morker.addColorStop(.45, 'rgba(10,10,10,.45)'); morker.addColorStop(1, 'rgba(10,10,10,.92)');
+    x.fillStyle = morker; x.fillRect(0, 0, B, H);
+    // Affischen
+    const ab = 560, ah = 840, av = (B - ab) / 2, at = 290;
+    if (affisch) {
+      x.save(); x.shadowColor = 'rgba(0,0,0,.65)'; x.shadowBlur = 80; x.shadowOffsetY = 30;
+      x.beginPath(); x.roundRect(av, at, ab, ah, 26); x.fillStyle = '#000'; x.fill(); x.restore();
+      x.save(); x.beginPath(); x.roundRect(av, at, ab, ah, 26); x.clip(); x.drawImage(affisch, av, at, ab, ah); x.restore();
+    }
+    // Titel, uppgifter och beskrivning
+    x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+    let y = affisch ? at + ah + 112 : 720;
+    x.fillStyle = '#f5f2ec'; x.font = typsnitt(800, 70);
+    const titel = radbryt(x, t.titel, 900, 2);
+    titel.forEach(r => { x.fillText(r, B / 2, y); y += 80; });
+    const betygText = t.betyg && (t.roster || 0) >= MIN_ROSTER ? '★ ' + (Math.round(t.betyg * 10) / 10).toFixed(1).replace('.', ',') : '';
+    const vem = t.regi ? 'Regi ' + t.regi : t.skapare ? 'Skapad av ' + t.skapare : '';
+    const meta = [(t.datum || '').slice(0, 4), t.media === 'serie' ? 'Serie' : 'Film', betygText, vem].filter(Boolean).join(' \u2002·\u2002 ');
+    x.font = typsnitt(700, 26); x.fillStyle = 'rgba(245,242,236,.62)';
+    radbryt(x, glesa(meta), 940, 2).forEach(r => { x.fillText(r, B / 2, y - 4); y += 40; });
+    if (t.oversikt) {
+      y += 30;
+      x.font = typsnitt(500, 33); x.fillStyle = 'rgba(245,242,236,.86)';
+      radbryt(x, t.oversikt, 880, affisch ? 4 : 7).forEach(r => { x.fillText(r, B / 2, y); y += 48; });
+    }
+    // Räven och avsändaren längst ner, inom den säkra ytan
+    const rav = await laddaBild('rav.svg?v=1').catch(() => null);
+    if (rav) { x.save(); x.globalAlpha = .9; x.drawImage(rav, B / 2 - 40, H - 380, 80, 80 * (rav.height / rav.width || 1)); x.restore(); }
+    x.font = typsnitt(700, 22); x.fillStyle = 'rgba(245,242,236,.5)';
+    x.fillText(glesa('Filmtips från Zinefox'), B / 2, H - 260);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .92));
     if (!blob) throw new Error('bild');
     return new File([blob], `filmtips-${t.titel.toLowerCase().replace(/[^a-z0-9åäö]+/gi, '-').replace(/^-|-$/g, '')}.jpg`, {type: 'image/jpeg'});
   }

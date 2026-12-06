@@ -211,6 +211,8 @@ Varje nivå har en titel som står smått bredvid siffran ovanför mätaren och 
 
 Knappen *Dela* finns i de stora blocken och på filmsidan. Välj vem i familjen som ska få tipset och skriv en hälsning om du vill. Tipset sparas krypterat i `docs/familj/tips.json`. Den som får ett tips ser en prick på Att se och ett meddelande med en länk dit, där listan *Tips till dig* går att fälla ut för att se mer om titeln. Lägger man till en tipsad titel i Att se försvinner tipset ur Tips till dig, men vem som tipsade och hälsningen följer med till Att se och vidare till Sett. *Dela som bild* gör en bild av affischen med titeln, som du kan skicka till vem du vill med telefonens delning. På en dator laddas bilden ner och texten kopieras.
 
+*Dela som bild* gör en bild i storyformat, 9:16 i hög upplösning (1440 × 2560 pixlar), med affischen, titeln, år, film eller serie, betyg, regissör och en kort beskrivning över en suddig bakgrund i titelns egna färger, med räven och *Filmtips från Zinefox* längst ner. Allt viktigt ligger inom den del av bilden som Instagram inte täcker med sina knappar. På telefonen öppnas telefonens egen delning, där bilden kan sparas, annars laddas den ner.
+
 ## Lyssna på musiken
 
 Filmer och serier som har ett soundtrack får sektionen *Lyssna på musiken* med en knapp till Qobuz och en mindre länk till Spotify, båda med tjänstens egen lilla webbikon. Sektionen syns på korten, i de stora blocken och i Utforska.
