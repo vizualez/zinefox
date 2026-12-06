@@ -556,6 +556,8 @@ span.ring{cursor:default}
 .pniva.tom,.toppniva.tom{color:#b4b4af}
 .pniva.tom svg,.toppniva.tom svg{fill:none;stroke:#8f8f8a;stroke-width:1.8;stroke-linejoin:round}
 .pniva.niva-tal{justify-content:flex-start;margin:4px 0 0;font-size:14px}
+.niva-titel{margin-left:5px;font-size:.86em;font-weight:600;color:var(--mut);white-space:nowrap}
+.ptile .pniva{flex-wrap:wrap;row-gap:0}
 .pniva.niva-tal svg{width:17px;height:17px}
 .toppniva{display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 4px;color:var(--ink);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap;font-variant-numeric:tabular-nums}
 /* nivån uppe vid profilknappen */
@@ -770,7 +772,8 @@ body.laddar-text .grind-ruta{opacity:0}
 .niva.har-historik .niva-fyll::after{left:0;border-radius:0 999px 999px 0}
 /* svans: ljusare mot spetsen när den lyser */
 /* ett mjukt ljus som glider genom stapeln då och då, inom dess ramar */
-.niva-fyll::before,.niva-historik::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.42) 48%,rgba(255,255,255,.12) 56%,transparent 70%) no-repeat;background-size:220% 100%;background-position:160% 0;animation:niva-skimmer 5.5s ease-in-out infinite}
+.niva-ljus{position:absolute;z-index:1;left:0;top:0;bottom:0;width:max(calc(var(--r) * 2),var(--pst));border-radius:999px;overflow:hidden;pointer-events:none;transition:width 1.3s cubic-bezier(.22,.9,.25,1)}
+.niva-ljus::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.42) 48%,rgba(255,255,255,.12) 56%,transparent 70%) no-repeat;background-size:220% 100%;background-position:160% 0;animation:niva-skimmer 5.5s ease-in-out infinite}
 @keyframes niva-skimmer{0%,45%{background-position:160% 0}85%,100%{background-position:-60% 0}}
 @keyframes niva-andas{0%,100%{filter:saturate(1.05) brightness(.98)}50%{filter:saturate(1.18) brightness(1.1)}}
 .niva-bar.glans .niva-fyll,.niva-bar.glans .niva-historik{animation:niva-puls 1.7s ease-in-out infinite}
@@ -809,7 +812,7 @@ body.laddar-text .grind-ruta{opacity:0}
 .niva-stang svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 @keyframes niva-in{from{opacity:0;transform:translateY(-10px) scale(.85,.35)}}
 @keyframes niva-ut{to{opacity:0;transform:translateY(-6px) scale(.96,.6)}}
-@media (prefers-reduced-motion:reduce){.niva-fyll,.niva-historik,.niva-fyll::before,.niva-historik::before{animation:none!important}.niva.nyniva .niva-bar,.niva.nyniva .niva-tal,.niva-ruta.in,.niva-bar.glans .niva-fyll,.niva-spets b,.niva-spets i{animation:none}.niva-fyll,.niva-spets{transition:none}}
+@media (prefers-reduced-motion:reduce){.niva-fyll,.niva-historik,.niva-ljus::before{animation:none!important}.niva.nyniva .niva-bar,.niva.nyniva .niva-tal,.niva-ruta.in,.niva-bar.glans .niva-fyll,.niva-spets b,.niva-spets i{animation:none}.niva-fyll,.niva-spets{transition:none}}
 /* vem som tipsade, i Att se och Sett */
 .tips-fran{display:flex;gap:7px;align-items:flex-start;margin:6px 0 0;font-size:13px;line-height:1.4;color:var(--mut)}
 .tips-fran svg{width:14px;height:14px;flex:none;margin-top:2px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -2605,8 +2608,11 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
   // Var stapeln slutar, räknat på hela bredden: efter de gamla nivåerna och så långt man kommit i den nuvarande
   const nivaSlut = info => { const h = nivaHist(info.niva); return (h + (100 - h) * Math.min(Math.max(info.andel, 0), 1)).toFixed(2) + '%'; };
-  // Nivån skrivs som en liten stjärna och en siffra, ungefär som ett betyg på IMDb
-  const nivaVisning = info => `<i class="stjarna-glimt">${STJARNA}</i><span>${info.niva}</span>`;
+  // Titlarna som hör till nivåerna. 100 sedda ger en egen titel, oavsett nivå.
+  const NIVA_TITLAR = ['', 'Statist', 'Biobesökare', 'Filmnörd', 'Cineast', 'Kritiker', 'Manusförfattare', 'Regiassistent'];
+  const nivaTitel = info => info.n >= 100 ? 'Demonregissör' : NIVA_TITLAR[Math.min(info.niva, NIVA_TITLAR.length - 1)];
+  // Nivån skrivs som en liten stjärna och en siffra, ungefär som ett betyg på IMDb, och titeln smått bredvid
+  const nivaVisning = (info, medTitel) => `<i class="stjarna-glimt">${STJARNA}</i><span>${info.niva}</span>${medTitel && nivaTitel(info) ? `<span class="niva-titel">${nivaTitel(info)}</span>` : ''}`;
   const settAntal = id => (attseAlla()['sett:' + id] || []).length;
   // Nivån under namnet i profilöversikten och vid profilknappen
   function nivaMarke(el, id) {
@@ -2615,12 +2621,13 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     el.setAttribute('style', nivaStil(info.niva));
     el.classList.toggle('tom', !info.n);
     el.title = `Nivå ${info.niva}, har sett ${plural(info.n, 'film', 'filmer')}`;
-    el.setAttribute('aria-label', `Nivå ${info.niva}`);
-    el.innerHTML = nivaVisning(info);
+    const medTitel = el.classList.contains('pniva');
+    el.setAttribute('aria-label', `Nivå ${info.niva}` + (medTitel && nivaTitel(info) ? ', ' + nivaTitel(info) : ''));
+    el.innerHTML = nivaVisning(info, medTitel);
   }
   const profilNiva = id => {
     const info = nivaFor(settAntal(id));
-    return `<span class="pniva${info.n ? '' : ' tom'}" data-pniva="${esc(id)}" style="${nivaStil(info.niva)}" title="Nivå ${info.niva}, har sett ${plural(info.n, 'film', 'filmer')}" aria-label="Nivå ${info.niva}">${nivaVisning(info)}</span>`;
+    return `<span class="pniva${info.n ? '' : ' tom'}" data-pniva="${esc(id)}" style="${nivaStil(info.niva)}" title="Nivå ${info.niva}, har sett ${plural(info.n, 'film', 'filmer')}" aria-label="Nivå ${info.niva}${nivaTitel(info) ? ', ' + nivaTitel(info) : ''}">${nivaVisning(info, true)}</span>`;
   };
   function uppdateraProfilNivaer() {
     document.querySelectorAll('[data-pniva]').forEach(el => nivaMarke(el, el.dataset.pniva));
@@ -3462,11 +3469,13 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     // efter ✓ Sett ritas mätaren först som den var, och fylls på när Sett-flödet har kommit fram
     const visa = g?.vantar ? nivaFor(g.fran) : nu;
     const mal = g?.upp ? '100%' : nivaSlut(nu);
-    const tal = `<p class="pniva niva-tal" title="Nivå ${visa.niva}, du har sett ${plural(n, 'film', 'filmer')}" aria-label="Nivå ${visa.niva}">${nivaVisning(visa)}</p>`;
-    const bar = `<div class="niva-bar${g ? ' glans' : ''}" role="progressbar" aria-label="Nivå ${nu.niva}, ${nu.n - nu.fran} av ${nu.till - nu.fran} mot nivå ${nu.niva + 1}" aria-valuemin="0" aria-valuemax="${nu.till - nu.fran}" aria-valuenow="${nu.n - nu.fran}"><span class="niva-historik"></span><span class="niva-fyll"></span><span class="niva-spets" aria-hidden="true"><b></b>${GLITTER}</span><button class="niva-tryck" type="button" data-niva-info tabindex="-1" aria-hidden="true"></button></div>`;
+    const tal = `<p class="pniva niva-tal" title="Nivå ${visa.niva}, du har sett ${plural(n, 'film', 'filmer')}" aria-label="Nivå ${visa.niva}">${nivaVisning(visa, true)}</p>`;
+    const bar = `<div class="niva-bar${g ? ' glans' : ''}" role="progressbar" aria-label="Nivå ${nu.niva}, ${nu.n - nu.fran} av ${nu.till - nu.fran} mot nivå ${nu.niva + 1}" aria-valuemin="0" aria-valuemax="${nu.till - nu.fran}" aria-valuenow="${nu.n - nu.fran}"><span class="niva-historik"></span><span class="niva-fyll"></span><span class="niva-ljus" aria-hidden="true"></span><span class="niva-spets" aria-hidden="true"><b></b>${GLITTER}</span><button class="niva-tryck" type="button" data-niva-info tabindex="-1" aria-hidden="true"></button></div>`;
     const r = st.nivaRuta;
     let text = '';
-    if (r?.upp) text = NIVA_TEXT[r.n] ? `<p class="niva-etikett etikett">Nivå ${r.upp} uppnådd!</p><p class="niva-medd">${esc(NIVA_TEXT[r.n])}</p>` : `<p class="niva-etikett etikett">Ny nivå</p><p class="niva-medd">Nivå ${r.upp}!</p>`;
+    const nyTitel = r && nivaTitel(nivaFor(r.n)) !== nivaTitel(nivaFor(r.n - 1)) ? nivaTitel(nivaFor(r.n)) : '';
+    if (r?.upp) text = NIVA_TEXT[r.n] ? `<p class="niva-etikett etikett">Nivå ${r.upp} uppnådd${nyTitel ? ' · ' + nyTitel : ''}!</p><p class="niva-medd">${esc(NIVA_TEXT[r.n])}</p>` : `<p class="niva-etikett etikett">Ny nivå</p><p class="niva-medd">Nivå ${r.upp}${nyTitel ? ': ' + nyTitel : ''}!</p>`;
+    else if (r && nyTitel) text = `<p class="niva-etikett etikett">Ny titel · ${nyTitel}</p><p class="niva-medd">${esc(NIVA_TEXT[r.n] || `Du har sett ${plural(r.n, 'film', 'filmer')}.`)}</p>`;
     else if (r && NIVA_TEXT[r.n]) text = `<p class="niva-etikett etikett">Du har sett ${plural(r.n, 'film', 'filmer')}</p><p class="niva-medd">${esc(NIVA_TEXT[r.n])}</p>`;
     else if (r) text = `<p class="niva-medd">Du har sett ${plural(r.n, 'film', 'filmer')}.</p>`;
     const ruta = r ? `<div class="niva-ruta${r.vantar ? ' vantar' : r.ny ? ' in' : ''}" role="status" aria-live="polite"><span class="niva-pil" aria-hidden="true"></span>
@@ -3488,13 +3497,13 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if (!g?.upp) return visaRuta(1000);
     setTimeout(() => {
       const nu = nivaFor(settLista().length);
-      const delar = [niva.querySelector('.niva-fyll'), niva.querySelector('.niva-spets'), niva.querySelector('.niva-historik')];
+      const delar = [niva.querySelector('.niva-fyll'), niva.querySelector('.niva-spets'), niva.querySelector('.niva-historik'), niva.querySelector('.niva-ljus')];
       delar.forEach(e => { if (e) e.style.transition = 'none'; });
       niva.setAttribute('style', `--pst:${nivaHist(nu.niva)}%;${nivaStil(nu.niva)}`);
       niva.classList.toggle('holo', nivaFarg(nu.niva)[5] === 'holo');
       niva.classList.toggle('har-historik', nu.niva > 0);
       const tal = niva.querySelector('.niva-tal');
-      if (tal) { tal.innerHTML = nivaVisning(nu); tal.setAttribute('aria-label', `Nivå ${nu.niva}`); }
+      if (tal) { tal.innerHTML = nivaVisning(nu, true); tal.setAttribute('aria-label', `Nivå ${nu.niva}`); }
       void niva.offsetWidth;
       delar.forEach(e => { if (e) e.style.transition = ''; });
       niva.classList.add('nyniva');
@@ -3546,7 +3555,9 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       if (allaTips.length) post.tips = allaTips;
       return [attse.filter(x => x.k !== k), [post, ...sett.filter(x => x.k !== k)]];
     }, '');
-    const text = upp ? `Nivå ${upp} uppnådd! ${NIVA_TEXT[n] || ''}`.trim() : NIVA_TEXT[n] || `Du har sett ${plural(n, 'film', 'filmer')}.`;
+    const nyTitel = nivaTitel(nivaFor(n)) !== nivaTitel(nivaFor(fore)) ? nivaTitel(nivaFor(n)) : '';
+    const text = upp ? `Nivå ${upp}${nyTitel ? ': ' + nyTitel : ''}! ${NIVA_TEXT[n] || ''}`.trim()
+      : nyTitel ? `Ny titel: ${nyTitel}! ${NIVA_TEXT[n] || ''}`.trim() : NIVA_TEXT[n] || `Du har sett ${plural(n, 'film', 'filmer')}.`;
     toast(text, ['Till Sett', '#sett']);
     document.querySelectorAll(`[data-sett-direkt="${CSS.escape(k)}"]`).forEach(b => { b.classList.remove('pling'); void b.offsetWidth; b.classList.add('pling'); });
     const topp = $('toppniva');

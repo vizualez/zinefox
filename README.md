@@ -199,11 +199,13 @@ Fliken *Sparat* har tre flöden i en undermeny, som För dig: *Att se* (det man 
 | 10 | 175 | 40 |
 | 11 och uppåt | 225, 275, … | 50 per nivå |
 
-Varje nivå har en egen färg i regnbågens ordning: röd, orange, gul, grön, turkos, blå, indigo, violett, rosa, guld och holografisk från nivå 10. Tidigare nivåer ligger kvar hopträngda längst till vänster, 5 % var och högst halva stapeln, så att mätaren med tiden blir en regnbåge. Färgerna flyter mjukt in i varandra, även där den nuvarande nivån tar vid. Den nuvarande nivåns färg fyller resten. När man når en ny nivå fylls stapeln ända ut, blixtrar, och nivån man just klarat läggs till i regnbågen. Stapeln andas svagt och ett mjukt ljus glider genom den då och då. Spåret är mörkare än appens bakgrund.
+Varje nivå har en egen färg i regnbågens ordning: röd, orange, gul, grön, turkos, blå, indigo, violett, rosa, guld och holografisk från nivå 10. Tidigare nivåer ligger kvar hopträngda längst till vänster, 5 % var och högst halva stapeln, så att mätaren med tiden blir en regnbåge. Färgerna flyter mjukt in i varandra, även där den nuvarande nivån tar vid. Den nuvarande nivåns färg fyller resten. När man når en ny nivå fylls stapeln ända ut, blixtrar, och nivån man just klarat läggs till i regnbågen. Stapeln andas svagt och ett mjukt ljus glider genom hela den fyllda delen då och då. Spåret är mörkare än appens bakgrund.
 
 Efter ✓ Sett byter sidan till Sett, mätaren fylls på och en pratbubbla fälls ner från stapelns undersida, under kometen längst fram. Bubblan säger hur många man sett eller att man nått en ny nivå, med en mening ur `NIVA_TEXT` i `docs/index.html` när det finns en. Mätaren förklarar sig medvetet inte och räknar inte ner till nästa nivå, så att nivåerna blir små överraskningar. Trycker man på stapeln gnistrar den bara till en stund. Bubblan ligger ovanpå innehållet och stängs med krysset eller ett tryck utanför.
 
 Nivån står som en liten ljus stjärna och en siffra, ungefär som ett betyg på IMDb, under varje namn i profilöversikten, uppe vid profilknappen och ovanför mätaren. Har man inte sett något än är stjärnan tom och siffran ljusgrå.
+
+Varje nivå har en titel som står smått bredvid siffran ovanför mätaren och i profilöversikten, men inte uppe i toppen: Statist (nivå 1), Biobesökare (2), Filmnörd (3), Cineast (4), Kritiker (5), Manusförfattare (6) och Regiassistent (7). Vid 100 sedda blir man Demonregissör, oavsett nivå. Titlarna finns i `NIVA_TITLAR` i `docs/index.html`. En ny titel avslöjas i pratbubblan eller meddelandet när man når den.
 
 ## Filmtips
 
