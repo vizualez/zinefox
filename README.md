@@ -196,7 +196,7 @@ Fliken *Sparat* har tre flöden i en undermeny, som För dig: *Att se* (det man 
 
 Varje nivå har en egen färg (turkos, grön, gul, orange, rosa, lila, blå, röd, silver, guld och holografisk från nivå 10). När man når en ny nivå fylls stapeln ända ut, blixtrar, byter färg och börjar om. Spåret är mörkare än appens bakgrund.
 
-Efter ✓ Sett byter sidan till Sett, mätaren fylls på och en pratbubbla fälls ner från stapelns undersida, under kometen längst fram. Bubblan säger hur många man sett eller att man nått en ny nivå, och hur många som är kvar till nästa. Texterna finns i `NIVA_TEXT` i `docs/index.html`. Trycker man på stapeln förklarar den sig själv. Bubblan ligger ovanpå innehållet och stängs med krysset eller ett tryck utanför.
+Efter ✓ Sett byter sidan till Sett, mätaren fylls på och en pratbubbla fälls ner från stapelns undersida, under kometen längst fram. Bubblan säger hur många man sett eller att man nått en ny nivå, med en mening ur `NIVA_TEXT` i `docs/index.html` när det finns en. Mätaren förklarar sig medvetet inte och räknar inte ner till nästa nivå, så att nivåerna blir små överraskningar. Trycker man på stapeln gnistrar den bara till en stund. Bubblan ligger ovanpå innehållet och stängs med krysset eller ett tryck utanför.
 
 Nivån står som en liten ljus stjärna och en siffra, ungefär som ett betyg på IMDb, under varje namn i profilöversikten, uppe vid profilknappen och ovanför mätaren. Har man inte sett något än är stjärnan tom och siffran ljusgrå.
 

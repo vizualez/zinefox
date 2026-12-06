@@ -705,8 +705,7 @@ body.laddar-text .grind-ruta{opacity:0}
 @keyframes niva-tal-pop{50%{transform:scale(1.18)}}
 /* nivå 10 och uppåt: holografisk */
 .niva.holo .niva-fyll{background:linear-gradient(90deg,#ff7db3,#b997ff,#7aa9ff,#5fe6d4,#8fe67a,#f2d266,#ff9d5c)}
-.niva-kvar{margin:5px 0 0;font-size:12.5px;color:var(--mut)}
-.niva-kvar b{color:var(--ftext);font-weight:700}
+
 /* hela stapeln går att trycka på för en förklaring, med lite extra yta runt för fingret */
 .niva-tryck{position:absolute;z-index:2;left:0;right:0;top:-12px;bottom:-12px;border:0;padding:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .niva-tryck:focus-visible{outline:2px solid var(--ftext);outline-offset:2px;border-radius:999px}
@@ -2600,7 +2599,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     else if ('delaTips' in d) { delaTips(st.tipsar?.k); }
     else if ('stangTips' in d) { stangTipsa(); }
     else if ('stangNiva' in d) { stangNiva(); }
-    else if ('nivaInfo' in d) { visaNivaInfo(); }
+    else if ('nivaInfo' in d) { nivaGnista(); }
     else if ('tipsRad' in d) { const box = t.closest('.tips'), oppen = box.getAttribute('aria-expanded') === 'true'; box.setAttribute('aria-expanded', String(!oppen)); box.querySelector('.tips-mer').hidden = oppen; }
     else if ('tipsBort' in d) { taBortTips(d.tipsBort); }
     else if ('tipsAttse' in d) { tipsTillAttSe(d.tipsAttse); }
@@ -3292,22 +3291,20 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const GLITTER = [[-6, -6, 2, 1.5, 0, -7], [-12, 3, 2, 1.8, .4, 6], [-3, 4, 3, 1.4, .8, 5], [-18, -2, 2, 2.1, 1.1, -5], [-9, -9, 0, 1.9, .25, -6, 'stjarna'], [-14, 6, 0, 2.3, 1.3, 5, 'stjarna']]
     .map(([x, y, sz, t, d, dy, typ]) => `<i${typ ? ` class="${typ}"` : ''} style="--x:${x}px;--y:${y}px;${sz ? `--s:${sz}px;` : ''}--t:${t}s;--d:${d}s;--dy:${dy}px"></i>`).join('');
   const nivaPst = andel => (Math.min(Math.max(andel, 0), 1) * 100).toFixed(2) + '%';
-  const nivaKvar = info => `<p class="niva-kvar"><b>${info.kvar}</b> kvar till nivå ${info.niva + 1}</p>`;
   function nivaBar(n) {
     const g = st.nivaGlans, nu = nivaFor(n);
     // efter ✓ Sett ritas mätaren först som den var, och fylls på när Sett-flödet har kommit fram
     const visa = g?.vantar ? nivaFor(g.fran) : nu;
     const mal = g?.upp ? '100%' : nivaPst(nu.andel);
     const tal = `<p class="pniva niva-tal" title="Nivå ${visa.niva}, du har sett ${plural(n, 'film', 'filmer')}" aria-label="Nivå ${visa.niva}">${nivaVisning(visa)}</p>`;
-    const bar = `<div class="niva-bar${g ? ' glans' : ''}" role="progressbar" aria-label="Nivå ${nu.niva}, ${nu.n - nu.fran} av ${nu.till - nu.fran} mot nivå ${nu.niva + 1}" aria-valuemin="0" aria-valuemax="${nu.till - nu.fran}" aria-valuenow="${nu.n - nu.fran}"><span class="niva-fyll"></span><span class="niva-spets" aria-hidden="true"><b></b>${GLITTER}</span><button class="niva-tryck" type="button" data-niva-info aria-label="Vad är mätaren?"></button></div>`;
+    const bar = `<div class="niva-bar${g ? ' glans' : ''}" role="progressbar" aria-label="Nivå ${nu.niva}, ${nu.n - nu.fran} av ${nu.till - nu.fran} mot nivå ${nu.niva + 1}" aria-valuemin="0" aria-valuemax="${nu.till - nu.fran}" aria-valuenow="${nu.n - nu.fran}"><span class="niva-fyll"></span><span class="niva-spets" aria-hidden="true"><b></b>${GLITTER}</span><button class="niva-tryck" type="button" data-niva-info tabindex="-1" aria-hidden="true"></button></div>`;
     const r = st.nivaRuta;
     let text = '';
-    if (r?.info) text = `<p class="niva-etikett etikett">Nivå ${nu.niva} · ${plural(n, 'sedd', 'sedda')}</p><p class="niva-medd">${NIVA_INFO}</p>`;
-    else if (r?.upp) text = `<p class="niva-etikett etikett">Nivå ${r.upp} uppnådd!</p><p class="niva-medd">${esc(NIVA_TEXT[r.n] || 'Snyggt! Mätaren byter färg och börjar om mot nästa nivå.')}</p>`;
+    if (r?.upp) text = NIVA_TEXT[r.n] ? `<p class="niva-etikett etikett">Nivå ${r.upp} uppnådd!</p><p class="niva-medd">${esc(NIVA_TEXT[r.n])}</p>` : `<p class="niva-etikett etikett">Ny nivå</p><p class="niva-medd">Nivå ${r.upp}!</p>`;
     else if (r && NIVA_TEXT[r.n]) text = `<p class="niva-etikett etikett">Du har sett ${plural(r.n, 'film', 'filmer')}</p><p class="niva-medd">${esc(NIVA_TEXT[r.n])}</p>`;
     else if (r) text = `<p class="niva-medd">Du har sett ${plural(r.n, 'film', 'filmer')}.</p>`;
     const ruta = r ? `<div class="niva-ruta${r.vantar ? ' vantar' : r.ny ? ' in' : ''}" role="status" aria-live="polite"><span class="niva-pil" aria-hidden="true"></span>
-      <div class="niva-bubbla"><div>${text}${nivaKvar(nu)}</div>
+      <div class="niva-bubbla"><div>${text}</div>
       <button class="niva-stang" type="button" data-stang-niva aria-label="Stäng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>` : '';
     if (r) r.ny = false;
     return `<div class="niva${nivaFarg(visa.niva)[5] === 'holo' ? ' holo' : ''}" data-mal="${mal}" style="--pst:${nivaPst(visa.andel)};${nivaStil(visa.niva)}">${tal}${bar}${ruta}</div>`;
@@ -3339,13 +3336,13 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     }, 1400);
     visaRuta(2000);
   }
-  // Trycker man på stapeln förklarar den sig själv. Ett tryck till stänger.
-  const NIVA_INFO = 'Fortsätt titta på filmer och serier för att fylla på mätaren. När den är full når du nästa nivå och den byter färg.';
-  function visaNivaInfo() {
-    if (st.nivaRuta?.info) return stangNiva();
-    st.nivaRuta = {info: true, ny: true};
-    st.nivaGlans = {fran: settLista().length};
-    ritaAttSe();
+  // Mätaren förklarar sig inte. Trycker man på den gnistrar den till en stund, och är en bubbla öppen stängs den.
+  function nivaGnista() {
+    if (st.nivaRuta) return stangNiva();
+    const bar = document.querySelector('#attse .niva-bar');
+    if (!bar || bar.classList.contains('glans')) return;
+    bar.classList.add('glans');
+    setTimeout(() => { if (!st.nivaGlans) bar.classList.remove('glans'); }, 1600);
   }
   function stangNiva() {
     st.nivaGlans = null; st.nivaRuta = null;
