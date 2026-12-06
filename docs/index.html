@@ -3226,10 +3226,10 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   function nivaBar(n) {
     const g = st.nivaGlans;
     // en ny nivå ritas först där den var, och fylls på när sidan har glidit ner
-    const bar = `<div class="niva-bar${g ? ' glans' : ''}" role="progressbar" aria-label="Sett ${n} av ${NIVA_MAL}" aria-valuemin="0" aria-valuemax="${NIVA_MAL}" aria-valuenow="${Math.min(n, NIVA_MAL)}"><span class="niva-fyll"></span><span class="niva-spets" aria-hidden="true"><b></b>${GLITTER}</span><button class="niva-tryck" type="button" data-niva-info aria-label="Vad är filmmätaren?"></button></div>`;
+    const bar = `<div class="niva-bar${g ? ' glans' : ''}" role="progressbar" aria-label="Sett ${n} av ${NIVA_MAL}" aria-valuemin="0" aria-valuemax="${NIVA_MAL}" aria-valuenow="${Math.min(n, NIVA_MAL)}"><span class="niva-fyll"></span><span class="niva-spets" aria-hidden="true"><b></b>${GLITTER}</span><button class="niva-tryck" type="button" data-niva-info aria-label="Vad är mätaren?"></button></div>`;
     const r = st.nivaRuta;
     const ruta = r ? `<div class="niva-ruta${r.vantar ? ' vantar' : r.ny ? ' in' : ''}" role="status" aria-live="polite"><span class="niva-pil" aria-hidden="true"></span>
-      <div class="niva-bubbla"><div>${r.info ? `<p class="niva-etikett etikett">Filmmätaren</p><p class="niva-medd">${NIVA_INFO}</p>` : NIVA_TEXT[r.n] ? `<p class="niva-etikett etikett">Du har sett ${plural(r.n, 'film', 'filmer')}</p><p class="niva-medd">${esc(NIVA_TEXT[r.n])}</p>` : `<p class="niva-medd">Du har sett ${plural(r.n, 'film', 'filmer')}.</p>`}</div>
+      <div class="niva-bubbla"><div>${r.info ? `<p class="niva-etikett etikett">Mätaren</p><p class="niva-medd">${NIVA_INFO}</p>` : NIVA_TEXT[r.n] ? `<p class="niva-etikett etikett">Du har sett ${plural(r.n, 'film', 'filmer')}</p><p class="niva-medd">${esc(NIVA_TEXT[r.n])}</p>` : `<p class="niva-medd">Du har sett ${plural(r.n, 'film', 'filmer')}.</p>`}</div>
       <button class="niva-stang" type="button" data-stang-niva aria-label="Stäng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>` : '';
     if (r) r.ny = false;
     return `<div class="niva" data-mal="${nivaPst(n)}" style="--pst:${g?.vantar ? nivaPst(g.fran) : nivaPst(n)}">${bar}${ruta}</div>`;
