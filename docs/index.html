@@ -629,6 +629,31 @@ body.laddar-text .grind-ruta{opacity:0}
 .urad{margin-top:38px}
 .urad>.sekt-rubrik{margin-bottom:16px}
 .urad .kortgrid{padding-top:22px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+/* Rader att svepa i Utforska, med topp 10 som stora siffror bakom affischerna */
+.ustrip{display:grid;grid-auto-flow:column;grid-auto-columns:136px;gap:16px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding:0 20px;margin:0 -20px;padding:16px 20px 12px;scrollbar-width:none}
+.ustrip::-webkit-scrollbar{display:none}
+.urad .ustrip{margin-top:4px}
+.skort{position:relative;scroll-snap-align:start;min-width:0}
+.skort-bild{position:relative}
+.skort .affisch{border-radius:10px;position:relative;z-index:1}
+.skort .attse-ikon{top:6px;right:6px;width:32px;height:32px}
+.skort h3{margin:10px 0 2px;font-size:14.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.skort h3 a{color:inherit;text-decoration:none}
+.skort h3 .orig{display:none}
+.skort .meta{margin:0;font-size:12.5px;color:var(--mut)}
+.skort .vem{margin:4px 0 0;font-size:12px;line-height:1.45;color:var(--mut)}
+.ustrip.topp{grid-auto-columns:172px}
+.skort.rankad .skort-bild,.skort.rankad h3,.skort.rankad .meta,.skort.rankad .vem{margin-left:42px}
+.rank{position:absolute;z-index:0;right:calc(100% - 16px);bottom:-6px;font-size:118px;font-weight:800;line-height:.8;letter-spacing:-.08em;color:var(--bg);-webkit-text-stroke:2px #5a5a55;pointer-events:none;font-variant-numeric:tabular-nums}
+@media (min-width:760px){
+  .ustrip{grid-auto-columns:168px;gap:22px;scrollbar-width:thin;scrollbar-color:var(--fin) transparent}
+  .ustrip::-webkit-scrollbar{display:block;height:6px}
+  .ustrip::-webkit-scrollbar-thumb{background:var(--fin);border-radius:3px}
+  .ustrip.topp{grid-auto-columns:206px}
+  .skort.rankad .skort-bild,.skort.rankad h3,.skort.rankad .meta,.skort.rankad .vem{margin-left:50px}
+  .rank{font-size:140px}
+}
 .ukort .team{margin-top:8px}
 
 /* Att se: bokmärke på titlarna och ett galleri med det man vill se */
@@ -1583,7 +1608,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
 
   /* ---------- vyer ---------- */
   /* ---------- Utforska: bio, omtalat och högst betyg, lika för alla ---------- */
-  const UETIKETT = {bio: 'Snart på bio', omtalat: 'Mest omtalat', betyg: 'Högst betyg'};
+  const UETIKETT = {bio: 'Snart på bio', omtalat: 'Mest omtalat', betyg: 'Högst betyg', strom: 'Nytt att streama', svenskt: 'Svenskt', klassiker: 'Klassiker'};
   // Utforska visar det som är aktuellt, men är någon man följer med i titeln står det, så att man ser kopplingen
   function kopplingar(g) {
     const t = g.team || {}, foljda = new Map(minaAlla().filter(p => p.tmdb).map(p => [String(p.tmdb), p])), ut = new Map();
@@ -1609,17 +1634,34 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       ${musikRad(g, true)}
     </article>`;
   }
+  // Ett litet kort i en rad att svepa. I topp 10 står placeringen som en stor siffra bakom affischen.
+  function sKort(t, radId, plats) {
+    const meta = radId === 'bio' && t.datum ? datumText(t.datum, true) : [t.datum ? t.datum.slice(0, 4) : '', t.media === 'serie' ? 'serie' : ''].filter(Boolean).join(' · ');
+    const b = betyg(t.betyg, t.roster);
+    return `<article class="skort${plats ? ' rankad' : ''}"><div class="skort-bild">${plats ? `<span class="rank" aria-hidden="true">${plats}</span>` : ''}${affisch(t)}${attseKnapp(t, 'ikon')}</div>
+      <h3>${plats ? `<span class="sr">${plats}. </span>` : ''}${titelRubrik(t)}</h3>
+      <p class="meta">${esc(meta)}${b ? (meta ? ' · ' : '') + b : ''}</p>
+      ${t.folk.length ? `<p class="vem">${folkText(t)}</p>` : ''}</article>`;
+  }
+  // Rader med ett stort block först. Bio fortsätter som en rad att svepa, det omtalade som rutnät.
+  const UHERO = {bio: 'svep', omtalat: 'rutnat'};
   function ritaUtforska() {
     const rader = (st.data?.utforska?.rader || []).filter(r => r.titlar?.length);
     if (!rader.length) { sattHero('utforska', st.data ? tomt('Utforska fylls snart', 'Roboten hämtar premiärer, det mest omtalade och det med högst betyg en gång per dygn. Titta in igen om en stund.') : '', 'tom'); return; }
-    // Varje rad börjar med ett stort block med trailer och fortsätter med affischer
+    // Snart på bio och det mest omtalade börjar med ett stort block med trailer. Högst betyg är en topp 10,
+    // och de övriga raderna går att svepa i sidled.
     const html = rader.map(r => {
       const titlar = r.titlar.map(t => ({...t, folk: kopplingar(t), ny: false}));
+      const rubrik = `<p class="sekt-rubrik etikett">${esc(r.rubrik)}</p>`;
+      if (r.id === 'betyg') return `<div class="sektion urad">${rubrik}<div class="ustrip topp">${titlar.slice(0, 10).map((t, i) => sKort(t, r.id, i + 1)).join('')}</div></div>`;
+      if (!UHERO[r.id]) return `<div class="sektion urad">${rubrik}<div class="ustrip">${titlar.map(t => sKort(t, r.id)).join('')}</div></div>`;
       const forst = titlar.find(t => t.bakgrund) || null;
       const ovriga = titlar.filter(t => t !== forst);
       const block = forst ? filmHero(forst, {nyckel: 'u:' + r.id + ':' + titelNyckel(forst), etikett: UETIKETT[r.id] || r.rubrik, meta: metaText(forst),
         vem: forst.folk.length ? `<p class="vem">${folkText(forst)}</p>` : '', team: teamHtml(forst, 'stor'), trivia: kortKnappar(forst, false)}) : '';
-      return `<div class="sektion urad"><p class="sekt-rubrik etikett">${esc(r.rubrik)}</p>${block}${ovriga.length ? `<div class="kortgrid">${ovriga.map(t => uKort(t, r.id)).join('')}</div>` : ''}</div>`;
+      const resten = !ovriga.length ? '' : UHERO[r.id] === 'svep' ? `<div class="ustrip">${ovriga.map(t => sKort(t, r.id)).join('')}</div>`
+        : `<div class="kortgrid">${ovriga.map(t => uKort(t, r.id)).join('')}</div>`;
+      return `<div class="sektion urad">${rubrik}${block}${resten}</div>`;
     }).join('');
     // Byggs bara om när innehållet ändras, så att en trailer som spelar inte börjar om
     sattHero('utforska', html, rader.map(r => r.id + ':' + r.titlar.map(t => t.id).join(',')).join('|') + '|' + minaAlla().map(p => p.tmdb).join(','));

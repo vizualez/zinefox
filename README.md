@@ -150,13 +150,16 @@ Medan appen syns kollar den var 30:e sekund om roboten har skrivit ett nytt flö
 
 ## Utforska
 
-Fliken *Utforska* visar nytt utanför dem du följer, för inspiration eller när du precis har börjat. Den är lika för alla profiler och har tre rader:
+Fliken *Utforska* visar nytt utanför dem du följer, för inspiration eller när du precis har börjat. Den är lika för alla profiler och har sex rader:
 
-- **Snart på bio i Sverige:** filmer med svensk biopremiär inom fyra månader, sorterade efter datum.
-- **Mest omtalat just nu:** det som trendar på TMDB den här veckan, filmer och serier.
-- **Högst betyg senaste året:** titlar med högt snitt och många röster. Rankningen väger in antalet röster, så att smala titlar med några hundra entusiastiska röster inte hamnar överst. Betyget är publikens på TMDB, inte kritikernas.
+- **Snart på bio i Sverige:** filmer med svensk biopremiär inom fyra månader, sorterade efter datum. Ett stort block med trailer, sedan en rad att svepa.
+- **Högst betyg senaste året:** en topp 10 med stora siffror bakom affischerna. Titlar med högt snitt och många röster, där antalet röster vägs in så att smala titlar med några hundra entusiastiska röster inte hamnar överst. Betyget är publikens på TMDB, inte kritikernas.
+- **Mest omtalat just nu:** det som trendar på TMDB den här veckan, filmer och serier. Ett stort block med trailer och sedan ett rutnät.
+- **Nytt att streama i Sverige:** filmer som släppts digitalt och serier som haft premiär de senaste två månaderna, på tjänster som ingår i ett abonnemang i Sverige.
+- **Svenskt just nu:** svenska filmer och serier från det senaste året och ett halvår framåt.
+- **Klassiker att upptäcka:** högt rankade filmer som är minst 25 år gamla. Urvalet roterar från dag till dag.
 
-Varje rad börjar med ett stort block med trailer och fortsätter med affischer. Regi och skådespelare har en följknapp, så Utforska blir en väg in till att följa nya personer. Det finns inga Nytt-märken och inga notiser här. Roboten hämtar raderna en gång per dygn.
+Raderna utan stort block går att svepa i sidled. Alla affischer har bokmärket för Att se, och regi och skådespelare i blocken och rutnätet har en följknapp, så Utforska blir en väg in till att följa nya personer. Det finns inga Nytt-märken och inga notiser här. Roboten hämtar raderna en gång per dygn, och var för sig, så att ett fel i en rad inte stoppar de andra.
 
 ## Bilder till nyheterna
 

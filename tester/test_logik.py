@@ -56,6 +56,12 @@ def falsk_tmdb(sokvag, **param):
     delar = sokvag.strip("/").split("/")
     if delar[0] == "discover":
         sida = int(param.get("page", 1))
+        # de nya raderna i Utforska: streaming, svenskt och klassiker får egna titlar
+        for nyckel, bas in (("watch_region", 800), ("with_origin_country", 700), ("vote_count.gte", 600)):
+            if param.get(nyckel) and (nyckel != "vote_count.gte" or param[nyckel] == 3000):
+                return {"results": [{"id": bas + i + (sida - 1) * 10 + (50 if delar[1] == "tv" else 0), "title": f"Titel {bas + i}",
+                                     "name": f"Serie {bas + i}", "poster_path": f"/n{bas + i}.jpg", "popularity": 100 - i}
+                                    for i in range(6)]}
         return {"results": [{"id": 900 + i + (sida - 1) * 3, "title": f"Storfilm {i + (sida - 1) * 3}", "poster_path": f"/s{i}.jpg" if i != 2 else ""}
                             for i in range(3)]}
     if delar[0] == "trending":
@@ -199,9 +205,11 @@ assert not any("mall" in t for _, t in typer), "bara betrodda källor"
 assert z.betrodd_kalla("SVT Nyheter", "svt.se") and z.betrodd_kalla("Svenska Filminstitutet", "www.filminstitutet.se")
 assert z.betrodd_kalla("Deadline", "") and not z.betrodd_kalla("Deadline News Today", "deadlinenews.example") and not z.betrodd_kalla("Yahoo", "yahoo.com")
 assert notiser == [], "inga notiser vid första körningen"
-# Utforska: tre rader utan dubletter, oberoende av följlistan
+# Utforska: raderna utan dubletter, oberoende av följlistan
 rader = {r["id"]: r for r in f1["utforska"]["rader"]}
-assert list(rader) == ["bio", "omtalat", "betyg"]
+assert list(rader) == ["bio", "betyg", "omtalat", "strom", "svenskt", "klassiker"], list(rader)
+assert len(rader["strom"]["titlar"]) == 10 and {t["media"] for t in rader["strom"]["titlar"]} == {"film", "serie"}, rader["strom"]["titlar"]
+assert len(rader["svenskt"]["titlar"]) == 10 and len(rader["klassiker"]["titlar"]) == 10
 alla_u = [t["id"] for r in rader.values() for t in r["titlar"]]
 assert len(alla_u) == len(set(alla_u)), alla_u
 assert rader["bio"]["titlar"] and all(t["svensk_premiar"] and t["datum"] == svensk for t in rader["bio"]["titlar"]), rader["bio"]

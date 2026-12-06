@@ -1258,7 +1258,7 @@ def hamta_storfilmer(nu_dt):
 UTFORSKA_TIMMAR = 24        # raderna hämtas om en gång per dygn
 UTFORSKA_BIO_DAGAR = 120    # Snart på bio: premiärer i Sverige inom så här många dagar
 UTFORSKA_PER_RAD = 10
-UTFORSKA_VERSION = 2        # höjs när urvalet ändras, så hämtas raderna om direkt
+UTFORSKA_VERSION = 3        # höjs när urvalet ändras, så hämtas raderna om direkt
 UTFORSKA_SKIPPA_GENRER = {10763, 10764, 10766, 10767}  # nyheter, dokusåpa, såpa och pratshow
 
 
@@ -1294,7 +1294,8 @@ def utforska_titel(media, r, nu_dt):
 
 
 def hamta_utforska(nu_dt, tidigare=None):
-    """Tre rader för Utforska: snart på bio i Sverige, mest omtalat just nu och högst betyg det senaste året.
+    """Raderna i Utforska: snart på bio i Sverige, högst betyg det senaste året, mest omtalat just nu,
+    nytt att streama i Sverige, svenskt just nu och klassiker att upptäcka.
     Bygger inte på någon följlista, så den är lika för alla profiler."""
     idag = nu_dt.strftime("%Y-%m-%d")
     sett = set()
@@ -1349,10 +1350,57 @@ def hamta_utforska(nu_dt, tidigare=None):
         return v / (v + m) * b + m / (v + m) * snitt
     rad_betyg = fyll(sorted(kandidater, key=lambda x: poang(x[1]), reverse=True))
 
+    # De nya raderna hämtas var för sig, så att ett fel i en av dem inte stoppar resten av Utforska
+    def rad(namn, hamta):
+        try:
+            return hamta()
+        except RuntimeError as e:
+            print(f"  Raden {namn} i Utforska gick inte att hämta ({type(e).__name__})")
+            return []
+
+    # Nytt att streama i Sverige: filmer som släppts digitalt och serier som haft premiär de senaste två månaderna,
+    # på tjänster som ingår i ett abonnemang här
+    def strommat():
+        fore = (nu_dt - timedelta(days=60)).strftime("%Y-%m-%d")
+        film = tmdb("/discover/movie", language=SPRAK, region="SE", watch_region="SE", with_watch_monetization_types="flatrate",
+                    sort_by="popularity.desc", include_adult="false", with_release_type="4", **{"release_date.gte": fore, "release_date.lte": idag})
+        tv = tmdb("/discover/tv", language=SPRAK, watch_region="SE", with_watch_monetization_types="flatrate", sort_by="popularity.desc",
+                  without_genres="10763,10764,10766,10767", **{"first_air_date.gte": fore, "first_air_date.lte": idag})
+        return fyll(sorted([("movie", r) for r in film.get("results") or []] + [("tv", r) for r in tv.get("results") or []],
+                           key=lambda x: x[1].get("popularity") or 0, reverse=True))
+
+    # Svenskt just nu: svenska filmer och serier från det senaste året och halvåret framåt
+    def svenskt():
+        fran, till_sv = (nu_dt - timedelta(days=365)).strftime("%Y-%m-%d"), (nu_dt + timedelta(days=180)).strftime("%Y-%m-%d")
+        film = tmdb("/discover/movie", language=SPRAK, with_origin_country="SE", sort_by="popularity.desc", include_adult="false",
+                    **{"primary_release_date.gte": fran, "primary_release_date.lte": till_sv})
+        tv = tmdb("/discover/tv", language=SPRAK, with_origin_country="SE", sort_by="popularity.desc", without_genres="10763,10764,10766,10767",
+                  **{"first_air_date.gte": fran, "first_air_date.lte": till_sv})
+        return fyll(sorted([("movie", r) for r in film.get("results") or []] + [("tv", r) for r in tv.get("results") or []],
+                           key=lambda x: x[1].get("popularity") or 0, reverse=True))
+
+    # Klassiker att upptäcka: högt rankade filmer som är minst 25 år gamla. Urvalet roterar från dag till dag.
+    def klassiker():
+        gamla_tider = (nu_dt - timedelta(days=365 * 25)).strftime("%Y-%m-%d")
+        lista = []
+        for sida in (1, 2, 3):
+            svar = tmdb("/discover/movie", language=SPRAK, sort_by="vote_count.desc", include_adult="false", page=sida,
+                        **{"primary_release_date.lte": gamla_tider, "vote_average.gte": 7.8, "vote_count.gte": 3000})
+            lista += [("movie", r) for r in svar.get("results") or []]
+        if lista:
+            start = (nu_dt.timetuple().tm_yday * UTFORSKA_PER_RAD) % len(lista)
+            lista = lista[start:] + lista[:start]
+        return fyll(lista)
+
+    rad_strom, rad_svenskt, rad_klassiker = rad("strom", strommat), rad("svenskt", svenskt), rad("klassiker", klassiker)
+
     return {"version": UTFORSKA_VERSION, "rader": [
         {"id": "bio", "rubrik": "Snart på bio i Sverige", "titlar": rad_bio},
-        {"id": "omtalat", "rubrik": "Mest omtalat just nu", "titlar": rad_trend},
         {"id": "betyg", "rubrik": "Högst betyg senaste året", "titlar": rad_betyg},
+        {"id": "omtalat", "rubrik": "Mest omtalat just nu", "titlar": rad_trend},
+        {"id": "strom", "rubrik": "Nytt att streama i Sverige", "titlar": rad_strom},
+        {"id": "svenskt", "rubrik": "Svenskt just nu", "titlar": rad_svenskt},
+        {"id": "klassiker", "rubrik": "Klassiker att upptäcka", "titlar": rad_klassiker},
     ]}
 
 
