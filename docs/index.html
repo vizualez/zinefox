@@ -198,25 +198,24 @@ a.affisch:hover{transform:translateY(-2px)}
 .affisch img{width:100%;height:100%;object-fit:cover}
 .affisch.tom{display:grid;place-items:center;box-shadow:none;border:1px solid var(--fin);color:var(--mut)}
 .affisch.tom svg{width:26px;height:26px;opacity:.5}
-/* Utan bild: svart skrynkligt papper som stilla bakgrund i hård, matt kontrast. Ovanpå rör sig mörker och korn långsamt,
-   med diskreta störningar som på ett gammalt VHS-band. Överst står räven, Affisch saknas och titeln */
+/* Utan bild: svart skrynkligt papper som stilla bakgrund i hård, matt kontrast. Ovanpå rör sig mörker långsamt
+   och två lager brus i olika takt. Överst står räven, Affisch saknas och titeln */
 .affisch.typo{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;text-align:center;padding:16% 9% 11%;text-decoration:none;color:#f2efe9;background:#0b0b0b;container-type:inline-size}
 .typo-fond{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit;isolation:isolate}
-.typo-fond b{position:absolute;inset:0;background:#111 url(papper.jpg) var(--ox,50%) var(--oy,50%)/auto calc(var(--zoom,1) * 100%) no-repeat;scale:var(--vx,1) var(--vy,1);filter:grayscale(1) contrast(1.7) brightness(1.15)}
+.typo-fond b{position:absolute;inset:0;background:#111 url(papper.jpg) var(--ox,50%) var(--oy,50%)/auto calc(var(--zoom,1) * 100%) no-repeat;scale:var(--vx,1) var(--vy,1);filter:grayscale(1) contrast(1.7) brightness(1.5)}
 .typo-fond i{position:absolute;inset:-30%;z-index:1;animation:typo-flyt var(--tid,24s) ease-in-out var(--fas,0s) infinite alternate;animation-play-state:paused}
 .typo-fond i:first-of-type{background:radial-gradient(closest-side at 30% 34%,rgba(0,0,0,.78),transparent),radial-gradient(closest-side at 72% 66%,rgba(0,0,0,.6),transparent)}
 .typo-fond i+i{background:radial-gradient(closest-side at 68% 28%,rgba(0,0,0,.66),transparent),radial-gradient(closest-side at 32% 74%,rgba(255,255,255,.045),transparent);animation-name:typo-flyt2;animation-duration:calc(var(--tid,24s) * 1.35)}
 .typo-fond::after{content:"";position:absolute;inset:0;z-index:2;background:radial-gradient(120% 95% at 50% 46%,rgba(6,6,6,.34),rgba(6,6,6,.7))}
-.typo-fond::before{content:"";position:absolute;inset:-50%;z-index:3;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='k'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23k)'/%3E%3C/svg%3E");opacity:.13;mix-blend-mode:screen;animation:typo-korn .7s steps(7) infinite;animation-play-state:paused}
-/* VHS: tunna linjer och ett ljust spårningsband som glider förbi då och då */
-.typo-fond u{position:absolute;inset:0;z-index:4;text-decoration:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.028) 0 1px,transparent 1px 3px)}
-.typo-fond u::after{content:"";position:absolute;left:-4%;right:-4%;top:-22%;height:16%;background:linear-gradient(transparent,rgba(255,255,255,.05) 40%,rgba(255,255,255,.11) 50%,rgba(255,255,255,.05) 60%,transparent);transform:translateY(0) skewX(-6deg);animation:typo-spar 11s linear var(--fas,0s) infinite;animation-play-state:paused}
-.affisch.typo.syns .typo-fond i,.affisch.typo.syns .typo-fond::before,.affisch.typo.syns .typo-fond u::after{animation-play-state:running}
+.typo-fond::before{content:"";position:absolute;inset:-50%;z-index:3;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='k'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23k)'/%3E%3C/svg%3E");opacity:.22;mix-blend-mode:screen;animation:typo-korn .5s steps(8) infinite;animation-play-state:paused}
+/* ett andra, grövre lager brus som rör sig i en annan takt än kornet */
+.typo-fond u{position:absolute;inset:-50%;z-index:4;text-decoration:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='k'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.5' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23k)'/%3E%3C/svg%3E");opacity:.06;mix-blend-mode:screen;animation:typo-korn2 .36s steps(6) infinite;animation-play-state:paused}
+.affisch.typo.syns .typo-fond i,.affisch.typo.syns .typo-fond::before,.affisch.typo.syns .typo-fond u{animation-play-state:running}
 @keyframes typo-flyt{from{transform:translate(-10%,-8%) rotate(-10deg) scale(1)}to{transform:translate(9%,10%) rotate(16deg) scale(1.14)}}
 @keyframes typo-flyt2{from{transform:translate(9%,7%) rotate(12deg) scale(1.1)}to{transform:translate(-8%,-10%) rotate(-14deg) scale(.95)}}
 @keyframes typo-korn{0%{transform:translate(0,0)}15%{transform:translate(-6%,4%)}30%{transform:translate(5%,-7%)}45%{transform:translate(-3%,8%)}60%{transform:translate(8%,2%)}75%{transform:translate(-8%,-3%)}90%{transform:translate(3%,6%)}}
-@keyframes typo-spar{0%,64%{transform:translateY(0) skewX(-6deg)}100%{transform:translateY(860%) skewX(-6deg)}}
-@media (prefers-reduced-motion:reduce){.typo-fond i,.typo-fond::before,.typo-fond u::after{animation:none}}
+@keyframes typo-korn2{0%{transform:translate(0,0)}17%{transform:translate(7%,-5%)}33%{transform:translate(-5%,6%)}50%{transform:translate(4%,8%)}67%{transform:translate(-8%,-2%)}83%{transform:translate(2%,-8%)}}
+@media (prefers-reduced-motion:reduce){.typo-fond i,.typo-fond::before,.typo-fond u{animation:none}}
 .affisch .typo-rav{display:block;flex:none;width:30%;max-width:64px;height:auto;object-fit:contain;margin:auto 0 6cqw}
 .typo-saknas{margin-bottom:.9em;font-size:clamp(7px,5.2cqw,10px);font-weight:700;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
 .typo-titel{font-size:clamp(9px,13cqw,27px);line-height:1.03;padding:.1em 0 .16em;font-weight:800;text-shadow:-.6px 0 rgba(255,40,90,.28),.6px 0 rgba(40,200,255,.28);letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:auto}
