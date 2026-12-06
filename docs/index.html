@@ -2629,8 +2629,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   // Var stapeln slutar, räknat på hela bredden: efter de gamla nivåerna och så långt man kommit i den nuvarande
   const nivaSlut = info => { const h = nivaHist(info.niva); return (h + (100 - h) * Math.min(Math.max(info.andel, 0), 1)).toFixed(2) + '%'; };
   // Titlarna som hör till nivåerna. 100 sedda ger en egen titel, oavsett nivå.
-  const NIVA_TITLAR = ['', 'Statist', 'Biobesökare', 'Filmnörd', 'Cineast', 'Kritiker', 'Manusförfattare', 'Regiassistent'];
-  const nivaTitel = info => info.n >= 100 ? 'Demonregissör' : NIVA_TITLAR[Math.min(info.niva, NIVA_TITLAR.length - 1)];
+  const NIVA_TITLAR = ['', 'Statisten', 'Biobesökaren', 'Filmnörden', 'Cineasten', 'Kritikern', 'Manusförfattaren', 'Regiassistenten'];
+  const nivaTitel = info => info.n >= 100 ? 'Demonregissören' : NIVA_TITLAR[Math.min(info.niva, NIVA_TITLAR.length - 1)];
   // Nivån skrivs som en liten stjärna och en siffra, ungefär som ett betyg på IMDb, och titeln smått bredvid
   const nivaVisning = (info, medTitel) => `<i class="stjarna-glimt">${STJARNA}</i><span>${info.niva}</span>${medTitel && nivaTitel(info) ? `<span class="niva-titel">${nivaTitel(info)}</span>` : ''}`;
   const settAntal = id => (attseAlla()['sett:' + id] || []).length;
@@ -3529,8 +3529,114 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     17: 'Nja, kanske inte min smak... Men you do you!',
     18: 'Grymt. Ha en fortsatt fin vecka!',
     19: '19 filmer är du uppe i nu. Jäklar alltså!',
-    20: 'Grattis till din 20e film. Hur ska du fira det här?'
+    20: 'Grattis till din 20e film. Hur ska du fira det här?',
+    21: 'Tjugoett! Nu får du köpa popcorn utan målsman.',
+    22: 'Satt du kvar under eftertexterna? Ibland kommer det en bonusscen.',
+    23: 'Snacks, filt och en bra film. Bättre än så blir det inte.',
+    24: 'Jag hörde att regissören gråter av lycka varje gång någon ser den här.',
+    25: 'Glasögon, samlarbox och starka åsikter om bildformat. Allt stämmer!',
+    26: 'Spoila inget nu. Jag har den kvar på min lista.',
+    27: 'Popcorn med smör eller utan? Det säger mycket om en person.',
+    28: 'Den här borde ha vunnit en Oscar. Minst.',
+    29: 'Du och soffan börjar bli ett riktigt bra team.',
+    30: 'Trettio filmer! Snart behöver du en egen biograf hemma.',
+    31: 'Hur många gånger pausade du för att hämta mer snacks? Ärligt nu.',
+    32: 'Bra film. Men boken var bättre. Säger alla, alltid.',
+    33: 'Du har smak. Och tid. Mest tid kanske.',
+    34: 'Om ditt liv vore en film skulle det här vara montaget med dig och fjärrkontrollen.',
+    35: 'Du säger inte längre film. Du säger cinéma, med fransk brytning.',
+    36: 'Nu har du sett fler filmer än min morbror. Och han hade en videobutik.',
+    37: 'Den där vändningen såg du väl komma? Inte jag heller.',
+    38: 'Lite tårar är helt okej. Jag grät också. Typ.',
+    39: 'Ta en paus och sträck på benen. Sen nästa film.',
+    40: 'Fyrtio filmer. Det firar vi med extra smör på popcornen!',
+    41: 'Huvudrollen var bra. Men statisten i bakgrunden var bäst.',
+    42: 'Svaret på livet, universum och allting. Och nu även på din filmlista.',
+    43: 'Har du märkt att du nynnar på filmmusiken nu?',
+    44: 'Nu kan du nog dra repliker ur minnet. Testa på någon i fikarummet.',
+    45: 'Ser du filmer på dubbel hastighet nu? Nej, det gör du väl inte.',
+    46: 'Vem hade bäst repliker? Jag har en favorit men säger inget.',
+    47: 'En till i samlingen. Snart får vi bygga ut hyllan.',
+    48: 'Det här är en sån film man ser om. Och om. Och om.',
+    49: 'Femtio närmar sig. Har du tårtan redo?',
+    50: 'Femtio filmer! Halvvägs till något stort. Mer säger jag inte 🤫',
+    51: 'Femtioett. Nu börjar andra akten.',
+    52: 'Om du bjöd mig på den här skulle jag ta med chips.',
+    53: 'Hoppas grannarna gillar ljudeffekter.',
+    54: 'Vem behöver sol när man har en filmduk?',
+    55: 'En stjärna eller fem? Nu är det du som bestämmer.',
+    56: 'Kritikern i dig tyckte väl att den var lite för lång? 😏',
+    57: 'Den här hade passat perfekt en regnig söndag. Eller vilken dag som helst.',
+    58: 'Du har ett öga för det här. Kanske två till och med.',
+    59: 'Gjorde du en egen trailer i huvudet efteråt? Jag med.',
+    60: 'Sextio filmer. Det är ungefär fem dygn i soffan. Respekt!',
+    61: 'Någon borde göra en dokumentär om dig och din filmlista.',
+    62: 'Fick du gåshud någon gång? Då var det en bra film.',
+    63: 'Regissören hälsar och tackar för att du såg hela.',
+    64: 'Dubbat eller textat? Det finns inga fel svar. Nästan.',
+    65: 'Den här borde finnas på VHS. Med handskriven etikett.',
+    66: 'Nu kan du säga ”jag har sett den” om nästan allt.',
+    67: 'En klassiker i vardande? Jag tror det.',
+    68: 'Bästa scenen? Dela den med någon i familjen.',
+    69: 'Popcornmaskinen har börjat fråga efter semester.',
+    70: 'Sjuttio! Om filmerna vore koppar kaffe hade du varit ganska pigg nu.',
+    71: 'Hoppas slutet satt där det skulle. Annars skriver vi om det.',
+    72: 'Fler filmer än en hel filmfestival. Utan kö till toaletten.',
+    73: 'Den här hade jag gärna sett på bio. Bredvid någon som prasslar lagom lite.',
+    74: 'Det känns som att något är på gång. Mer vet jag inte.',
+    75: 'Nu har du sett tillräckligt för att skriva din egen. Får jag en biroll?',
+    76: 'Vad hade du gjort annorlunda om det var ditt manus?',
+    77: 'Sjuttiosju! Hoppas filmen var lika lyckosam som siffran.',
+    78: 'Du har nog sett mer film än många som jobbar med film.',
+    79: 'Ett tips: skriv ner dina favoriter. Snart minns du inte alla.',
+    80: 'Åttio filmer! Dags att starta en egen filmklubb?',
+    81: 'Vilken var bäst hittills? Svara inte. Det är omöjligt.',
+    82: 'Säg inte att du redan har sett den här två gånger.',
+    83: 'Fjärrkontrollen har nog börjat känna igen dina fingrar.',
+    84: 'Någon gång måste du berätta om din bästa filmkväll. Jag lyssnar.',
+    85: 'Snart vet du mer om film än filmerna själva.',
+    86: 'Bra att du hann med den innan den försvinner från tjänsten.',
+    87: 'Hoppas du delade popcornen. Eller inte. Ditt val.',
+    88: 'Åttioåtta. Två snögubbar som också gillar film ⛄⛄',
+    89: 'Din filmlista börjar likna ett arkiv. Ett väldigt fint arkiv.',
+    90: 'Nittio filmer! Du har sett det mesta nu. Fast det finns alltid en till.',
+    91: 'Det börjar dra ihop sig. Känner du det också?',
+    92: 'Någon i familjen borde ta efter dig. Tipsa dem!',
+    93: 'Den här tror jag stannar kvar i huvudet ett tag.',
+    94: 'Ingen press. Men mätaren ser lite förväntansfull ut.',
+    95: 'Nu får du hålla i klappan. Tagning ett, varsågod!',
+    96: 'Det pirrar lite i luften. Eller är det bara popcornen?',
+    97: 'Jag har en känsla av att något stort närmar sig.',
+    98: 'Ta det lugnt nu. Eller nej, kör!',
+    99: 'Välj nästa film med omsorg. Bara ett litet tips 🎬',
+    100: 'Hundra filmer! Ingen ser film som du. Ingen. Grattis! 🎉',
+    150: 'Hundrafemtio! Nu borde du ha en regissörsstol med ditt namn på.',
+    200: 'Tvåhundra filmer. Nu är det officiellt: du är filmhistoria.'
   };
+  // Efter hundra roterar de här, så att varje ny film fortfarande får en kommentar
+  const NIVA_TEXT_SEN = [
+    'Ännu en till samlingen. Hyllan klagar inte.',
+    'Du är en legend. En soffliggande legend.',
+    'Någon borde ge dig ett pris. Här får du ett från mig 🏆',
+    'Filmbranschen tackar för ditt stöd.',
+    'Har du sett allt nu? Nej. Det finns alltid en till.',
+    'Hoppas den här överraskade dig. Det börjar bli svårt nu.',
+    'Vilken scen kommer du att minnas längst?',
+    'Ett tips: göm fjärrkontrollen ibland. Bara ibland.',
+    'Du ser film som andra andas.',
+    'Snart får du en egen stjärna på Walk of Fame. Typ.',
+    'Fler filmer, fler åsikter. Bra så.',
+    'Var den värd tiden? Det tror jag.',
+    'Grannarna undrar vad det är för ljud. Säg att det är kultur.',
+    'Du är inte längre publik. Du är en institution.',
+    'Om filmer vore löpning hade du sprungit ett maraton för länge sedan.',
+    'Popcorn räknas nästan som grönsak. Nästan.',
+    'Imponerande filmminne. Kommer du ihåg den första?',
+    'En film om dagen håller doktorn borta. Det har ingen doktor sagt.',
+    'Tack för att du lägger till. Mätaren gillar det.',
+    'Tagning tvåhundrasextioelva. Den här satt!'
+  ];
+  const nivaText = n => NIVA_TEXT[n] || (n > 100 ? NIVA_TEXT_SEN[(n - 101) % NIVA_TEXT_SEN.length] : '');
   const GLITTER = [[-6, -6, 2, 1.5, 0, -7], [-12, 3, 2, 1.8, .4, 6], [-3, 4, 3, 1.4, .8, 5], [-18, -2, 2, 2.1, 1.1, -5], [-9, -9, 0, 1.9, .25, -6, 'stjarna'], [-14, 6, 0, 2.3, 1.3, 5, 'stjarna']]
     .map(([x, y, sz, t, d, dy, typ]) => `<i${typ ? ` class="${typ}"` : ''} style="--x:${x}px;--y:${y}px;${sz ? `--s:${sz}px;` : ''}--t:${t}s;--d:${d}s;--dy:${dy}px"></i>`).join('');
   function nivaBar(n) {
@@ -3543,9 +3649,9 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const r = st.nivaRuta;
     let text = '';
     const nyTitel = r && nivaTitel(nivaFor(r.n)) !== nivaTitel(nivaFor(r.n - 1)) ? nivaTitel(nivaFor(r.n)) : '';
-    if (r?.upp) text = NIVA_TEXT[r.n] ? `<p class="niva-etikett etikett">Nivå ${r.upp} uppnådd${nyTitel ? ' · ' + nyTitel : ''}!</p><p class="niva-medd">${esc(NIVA_TEXT[r.n])}</p>` : `<p class="niva-etikett etikett">Ny nivå</p><p class="niva-medd">Nivå ${r.upp}${nyTitel ? ': ' + nyTitel : ''}!</p>`;
-    else if (r && nyTitel) text = `<p class="niva-etikett etikett">Ny titel · ${nyTitel}</p><p class="niva-medd">${esc(NIVA_TEXT[r.n] || `Du har sett ${plural(r.n, 'film', 'filmer')}.`)}</p>`;
-    else if (r && NIVA_TEXT[r.n]) text = `<p class="niva-etikett etikett">Du har sett ${plural(r.n, 'film', 'filmer')}</p><p class="niva-medd">${esc(NIVA_TEXT[r.n])}</p>`;
+    if (r?.upp) text = nivaText(r.n) ? `<p class="niva-etikett etikett">Nivå ${r.upp} uppnådd${nyTitel ? ' · ' + nyTitel : ''}!</p><p class="niva-medd">${esc(nivaText(r.n))}</p>` : `<p class="niva-etikett etikett">Ny nivå</p><p class="niva-medd">Nivå ${r.upp}${nyTitel ? ': ' + nyTitel : ''}!</p>`;
+    else if (r && nyTitel) text = `<p class="niva-etikett etikett">Ny titel · ${nyTitel}</p><p class="niva-medd">${esc(nivaText(r.n) || `Du har sett ${plural(r.n, 'film', 'filmer')}.`)}</p>`;
+    else if (r && nivaText(r.n)) text = `<p class="niva-etikett etikett">Du har sett ${plural(r.n, 'film', 'filmer')}</p><p class="niva-medd">${esc(nivaText(r.n))}</p>`;
     else if (r) text = `<p class="niva-medd">Du har sett ${plural(r.n, 'film', 'filmer')}.</p>`;
     const ruta = r ? `<div class="niva-ruta${r.vantar ? ' vantar' : r.ny ? ' in' : ''}" role="status" aria-live="polite"><span class="niva-pil" aria-hidden="true"></span>
       <div class="niva-bubbla"><div>${text}</div>
@@ -3625,8 +3731,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       return [attse.filter(x => x.k !== k), [post, ...sett.filter(x => x.k !== k)]];
     }, '');
     const nyTitel = nivaTitel(nivaFor(n)) !== nivaTitel(nivaFor(fore)) ? nivaTitel(nivaFor(n)) : '';
-    const text = upp ? `Nivå ${upp}${nyTitel ? ': ' + nyTitel : ''}! ${NIVA_TEXT[n] || ''}`.trim()
-      : nyTitel ? `Ny titel: ${nyTitel}! ${NIVA_TEXT[n] || ''}`.trim() : NIVA_TEXT[n] || `Du har sett ${plural(n, 'film', 'filmer')}.`;
+    const text = upp ? `Nivå ${upp}${nyTitel ? ': ' + nyTitel : ''}! ${nivaText(n)}`.trim()
+      : nyTitel ? `Ny titel: ${nyTitel}! ${nivaText(n)}`.trim() : nivaText(n) || `Du har sett ${plural(n, 'film', 'filmer')}.`;
     toast(text, ['Till Sett', '#sett']);
     document.querySelectorAll(`[data-sett-direkt="${CSS.escape(k)}"]`).forEach(b => { b.classList.remove('pling'); void b.offsetWidth; b.classList.add('pling'); });
     const topp = $('toppniva');
