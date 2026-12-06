@@ -215,19 +215,23 @@ a.affisch:hover{transform:translateY(-2px)}
 .affisch.typo{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;text-align:center;padding:16% 9% 11%;text-decoration:none;color:#f2efe9;background:#0b0b0b;container-type:inline-size}
 .typo-fond{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit;isolation:isolate}
 .typo-fond b{position:absolute;inset:0;background:#111 url(papper.jpg) var(--ox,50%) var(--oy,50%)/auto calc(var(--zoom,1) * 100%) no-repeat;scale:var(--vx,1) var(--vy,1);filter:grayscale(1) contrast(1.7) brightness(1.5)}
-.typo-fond i{position:absolute;inset:-30%;z-index:1;animation:typo-flyt var(--tid,24s) ease-in-out var(--fas,0s) infinite alternate;animation-play-state:paused}
+.typo-fond i{position:absolute;inset:-30%;z-index:1}
 .typo-fond i:first-of-type{background:radial-gradient(closest-side at 30% 34%,rgba(0,0,0,.78),transparent),radial-gradient(closest-side at 72% 66%,rgba(0,0,0,.6),transparent)}
-.typo-fond i+i{background:radial-gradient(closest-side at 68% 28%,rgba(0,0,0,.66),transparent),radial-gradient(closest-side at 32% 74%,rgba(255,255,255,.045),transparent);animation-name:typo-flyt2;animation-duration:calc(var(--tid,24s) * 1.35)}
+.typo-fond i+i{background:radial-gradient(closest-side at 68% 28%,rgba(0,0,0,.66),transparent),radial-gradient(closest-side at 32% 74%,rgba(255,255,255,.045),transparent);}
 .typo-fond::after{content:"";position:absolute;inset:0;z-index:2;background:radial-gradient(120% 95% at 50% 46%,rgba(6,6,6,.34),rgba(6,6,6,.7))}
-.typo-fond::before{content:"";position:absolute;inset:-50%;z-index:3;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='k'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23k)'/%3E%3C/svg%3E");opacity:.22;mix-blend-mode:screen;animation:typo-korn .5s steps(8) infinite;animation-play-state:paused}
+.typo-fond::before{content:"";position:absolute;inset:-20%;z-index:3;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='k'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23k)'/%3E%3C/svg%3E");opacity:.22;mix-blend-mode:screen}
 /* ett andra, grövre lager brus som rör sig i en annan takt än kornet */
-.typo-fond u{position:absolute;inset:-50%;z-index:4;text-decoration:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='k'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.5' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23k)'/%3E%3C/svg%3E");opacity:.06;mix-blend-mode:screen;animation:typo-korn2 .36s steps(6) infinite;animation-play-state:paused}
-.affisch.typo.syns .typo-fond i,.affisch.typo.syns .typo-fond::before,.affisch.typo.syns .typo-fond u{animation-play-state:running}
+.typo-fond u{position:absolute;inset:-20%;z-index:4;text-decoration:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='k'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.5' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23k)'/%3E%3C/svg%3E");opacity:.06;mix-blend-mode:screen}
+/* bara affischer på eller nära skärmen rör sig. Övriga har ingen animation alls och blir inga egna lager */
+.affisch.typo.syns .typo-fond i{animation:typo-flyt var(--tid,24s) ease-in-out var(--fas,0s) infinite alternate}
+.affisch.typo.syns .typo-fond i+i{animation-name:typo-flyt2;animation-duration:calc(var(--tid,24s) * 1.35)}
+.affisch.typo.syns .typo-fond::before{animation:typo-korn .5s steps(8) infinite}
+.affisch.typo.syns .typo-fond u{animation:typo-korn2 .36s steps(6) infinite}
 @keyframes typo-flyt{from{transform:translate(-10%,-8%) rotate(-10deg) scale(1)}to{transform:translate(9%,10%) rotate(16deg) scale(1.14)}}
 @keyframes typo-flyt2{from{transform:translate(9%,7%) rotate(12deg) scale(1.1)}to{transform:translate(-8%,-10%) rotate(-14deg) scale(.95)}}
 @keyframes typo-korn{0%{transform:translate(0,0)}15%{transform:translate(-6%,4%)}30%{transform:translate(5%,-7%)}45%{transform:translate(-3%,8%)}60%{transform:translate(8%,2%)}75%{transform:translate(-8%,-3%)}90%{transform:translate(3%,6%)}}
 @keyframes typo-korn2{0%{transform:translate(0,0)}17%{transform:translate(7%,-5%)}33%{transform:translate(-5%,6%)}50%{transform:translate(4%,8%)}67%{transform:translate(-8%,-2%)}83%{transform:translate(2%,-8%)}}
-@media (prefers-reduced-motion:reduce){.typo-fond i,.typo-fond::before,.typo-fond u{animation:none}}
+@media (prefers-reduced-motion:reduce){.affisch.typo.syns .typo-fond i,.affisch.typo.syns .typo-fond::before,.affisch.typo.syns .typo-fond u{animation:none}}
 .affisch .typo-rav{display:block;flex:none;width:30%;max-width:64px;height:auto;object-fit:contain;margin:auto 0 6cqw}
 .typo-saknas{margin-bottom:.9em;font-size:clamp(7px,5.2cqw,10px);font-weight:700;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
 .typo-titel{font-size:clamp(9px,13cqw,27px);line-height:1.03;padding:.1em 0 .16em;font-weight:800;text-shadow:-.6px 0 rgba(255,40,90,.28),.6px 0 rgba(40,200,255,.28);letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:auto}
@@ -677,14 +681,14 @@ body.laddar-text .grind-ruta{opacity:0}
 .skort h3 .orig{display:none}
 .skort .meta{margin:0;font-size:12.5px;color:var(--mut)}
 .skort .vem{margin:4px 0 0;font-size:12px;line-height:1.45;color:var(--mut)}
-.ustrip.topp{grid-auto-columns:172px}
+.ustrip.topplista{grid-auto-columns:172px}
 .skort.rankad .skort-bild,.skort.rankad h3,.skort.rankad .meta,.skort.rankad .vem{margin-left:42px}
 .rank{position:absolute;z-index:0;right:calc(100% - 16px);bottom:-6px;font-size:118px;font-weight:800;line-height:.8;letter-spacing:-.08em;color:var(--bg);-webkit-text-stroke:2px #5a5a55;pointer-events:none;font-variant-numeric:tabular-nums}
 @media (min-width:760px){
   .ustrip{grid-auto-columns:168px;gap:22px;scrollbar-width:thin;scrollbar-color:var(--fin) transparent}
   .ustrip::-webkit-scrollbar{display:block;height:6px}
   .ustrip::-webkit-scrollbar-thumb{background:var(--fin);border-radius:3px}
-  .ustrip.topp{grid-auto-columns:206px}
+  .ustrip.topplista{grid-auto-columns:206px}
   .skort.rankad .skort-bild,.skort.rankad h3,.skort.rankad .meta,.skort.rankad .vem{margin-left:50px}
   .rank{font-size:140px}
 }
@@ -694,7 +698,7 @@ body.laddar-text .grind-ruta{opacity:0}
 .attse-ikon svg,.attse-knapp svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
 [data-attse][aria-pressed=true] svg{fill:currentColor}
 .kort{position:relative}
-.attse-ikon{position:absolute;z-index:2;top:8px;right:8px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:background .15s,transform .15s}
+.attse-ikon{position:absolute;z-index:2;top:8px;right:8px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;border:0;background:rgba(0,0,0,.62);color:#fff;cursor:pointer;transition:background .15s,transform .15s}
 .attse-ikon svg{width:17px;height:17px}
 .attse-ikon:hover{background:rgba(0,0,0,.75)}
 .attse-ikon[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -703,7 +707,7 @@ body.laddar-text .grind-ruta{opacity:0}
 .knapp.attse-knapp svg{width:17px;height:17px;margin-right:2px}
 /* Sett direkt: en liten bock under bokmärket på affischerna, och en knapp bredvid Lägg till film.
    Turkos när titeln är sedd, samma färg som mätaren. */
-.sett-ikon{position:absolute;z-index:2;top:52px;right:8px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:background .2s,color .2s}
+.sett-ikon{position:absolute;z-index:2;top:52px;right:8px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;border:0;background:rgba(0,0,0,.62);color:#fff;cursor:pointer;transition:background .2s,color .2s}
 .sett-ikon svg,.sett-direkt svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .sett-ikon svg{width:17px;height:17px}
 .sett-ikon:hover{background:rgba(0,0,0,.75)}
@@ -918,7 +922,7 @@ footer a,.grind-fot a,.tmdb-ruta a{color:inherit;text-decoration:underline;text-
 footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-size:12.5px;line-height:1.6;color:var(--mut)}
 @media (max-width:600px){.post .oversikt{-webkit-line-clamp:2}.tlista .troll{display:block;margin-left:0;font-size:13.5px;line-height:1.35}.team div{grid-template-columns:62px minmax(0,1fr);gap:10px}}
 @media (max-width:420px){.post{grid-template-columns:64px minmax(0,1fr);gap:15px}h3{font-size:18px}.hero-text{padding:18px 18px 22px}.foljare li{grid-template-columns:76px minmax(0,1fr);gap:14px}.foljare .ring{width:76px;height:76px}.foljare h3{font-size:17px}}
-@media (prefers-reduced-motion:no-preference){main>section:not([hidden]){animation:in .35s ease-out both}.sokpanel:not(.inline){animation:in .18s ease-out both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+@media (prefers-reduced-motion:no-preference){main>section:not([hidden]){animation:in .35s ease-out backwards}.sokpanel:not(.inline){animation:in .18s ease-out backwards}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 </style>
 </head>
 <body>
@@ -1679,7 +1683,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const over = it.oversikt ? `<p class="oversikt">${esc(it.oversikt)}</p>` : '';
     return `<article class="hero film" data-nyckel="${esc(o.nyckel)}"${it.trailer ? ` data-trailer="${esc(it.trailer)}"` : ''}>
       <div class="film-media">
-        <img class="film-bild" src="${BILD}w1280${esc(it.bakgrund)}" srcset="${BILD}w780${esc(it.bakgrund)} 780w, ${BILD}w1280${esc(it.bakgrund)} 1280w" sizes="(min-width:1180px) 1140px, 100vw" alt="">
+        <img class="film-bild" src="${BILD}w1280${esc(it.bakgrund)}" srcset="${BILD}w780${esc(it.bakgrund)} 780w, ${BILD}w1280${esc(it.bakgrund)} 1280w" sizes="(min-width:1180px) 1140px, 100vw" alt="" loading="lazy">
         <div class="film-video"></div><div class="film-skugga"></div>
         ${it.trailer ? `<button class="film-ljud" type="button" data-ljud aria-label="Slå på ljudet">${LJUD_AV}</button><button class="film-stang" type="button" data-stang-spelare aria-label="Stäng trailern">${KRYSS}</button>` : ''}
         <div class="film-overlay">
@@ -1704,7 +1708,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     </div>`;
     if (g.bakgrund) {
       return `<article class="hero"><a class="hero-bild" ${titelHref(g)} tabindex="-1" aria-hidden="true">
-        <img src="${BILD}w780${esc(g.bakgrund)}" srcset="${BILD}w780${esc(g.bakgrund)} 780w, ${BILD}w1280${esc(g.bakgrund)} 1280w" sizes="(min-width:1000px) 680px, 100vw" alt=""></a>${text}</article>`;
+        <img src="${BILD}w780${esc(g.bakgrund)}" srcset="${BILD}w780${esc(g.bakgrund)} 780w, ${BILD}w1280${esc(g.bakgrund)} 1280w" sizes="(min-width:1000px) 680px, 100vw" alt="" loading="lazy"></a>${text}</article>`;
     }
     return `<article class="hero affischlage">${affisch(g)}${text}</article>`;
   }
@@ -1758,7 +1762,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const html = rader.map(r => {
       const titlar = r.titlar.map(t => ({...t, folk: kopplingar(t), ny: false}));
       const rubrik = `<p class="sekt-rubrik etikett">${esc(r.rubrik)}</p>`;
-      if (r.id === 'betyg') return `<div class="sektion urad">${rubrik}<div class="ustrip topp">${titlar.slice(0, 10).map((t, i) => sKort(t, r.id, i + 1)).join('')}</div></div>`;
+      if (r.id === 'betyg') return `<div class="sektion urad">${rubrik}<div class="ustrip topplista">${titlar.slice(0, 10).map((t, i) => sKort(t, r.id, i + 1)).join('')}</div></div>`;
       if (!UHERO[r.id]) return `<div class="sektion urad">${rubrik}<div class="ustrip">${titlar.map(t => sKort(t, r.id)).join('')}</div></div>`;
       const forst = titlar.find(t => t.bakgrund) || null;
       const ovriga = titlar.filter(t => t !== forst);
@@ -1999,7 +2003,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const synlighet = new WeakMap();
   // Affischer utan bild: färgerna rör sig bara medan affischen syns på skärmen
   if ('IntersectionObserver' in window && 'MutationObserver' in window) {
-    const typoVakt = new IntersectionObserver(lista => { for (const x of lista) x.target.classList.toggle('syns', x.isIntersecting); });
+    const typoVakt = new IntersectionObserver(lista => { for (const x of lista) x.target.classList.toggle('syns', x.isIntersecting); }, {rootMargin: '160px'});
     const bevaka = rot => rot.querySelectorAll?.('.affisch.typo:not([data-bevakad])').forEach(el => { el.dataset.bevakad = ''; typoVakt.observe(el); });
     new MutationObserver(andringar => { for (const a of andringar) for (const n of a.addedNodes) if (n.nodeType === 1) { if (n.matches('.affisch.typo')) bevaka(n.parentNode); else bevaka(n); } })
       .observe(document.body, {childList: true, subtree: true});
@@ -3265,10 +3269,12 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   function andraTips(andring) {
     spara('zinefox-tips', andring(tipsAlla()));
     st.tipsVantar = (st.tipsVantar || 0) + 1;
-    const klar = tipsKo = tipsKo.then(async () => {
+    const klar = tipsKo.then(async () => {
       const fam = await familjNyckel();
       await andraRepoFil(TIPS, async fil => ({paket: await kryptera(fam, andring(fil?.paket ? await dekryptera(fam, fil.paket) : {}))}), 'Zinefox: filmtips');
     }).finally(() => { st.tipsVantar--; });
+    // ett misslyckat sparande ska inte stoppa kön för alla som kommer efter
+    tipsKo = klar.catch(() => {});
     return klar;
   }
   // Notis: en prick på Sparat, och ett meddelande första gången ett nytt tips syns på den här enheten
