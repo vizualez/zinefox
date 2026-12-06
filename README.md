@@ -180,7 +180,7 @@ Sök på en film eller serie, tryck på den och sedan på *Visa filmen*. Sidan h
 
 ## Mina filmer: Att se, Tips och Sett
 
-Fliken *Mina filmer* har tre flöden i en undermeny, som För dig: *Att se* (det man sparat), *Tips* (tips från andra i familjen, med rubriken Tips till dig) och *Sett*. Varje flöde har sin egen stora rubrik med antal till höger. Har man tips man inte sett står antalet i orange på Tips i undermenyn och som "2 nya" vid rubriken. Trycker man ✓ Sett byter sidan till Sett-flödet.
+Fliken *Mina filmer* har tre flöden i en undermeny, som För dig: *Att se* (det man sparat), *Tips* (tips från andra i familjen, med rubriken Tips till dig) och *Sett*. Varje flöde har sin egen stora rubrik med antal till höger. Har man tips man inte sett står antalet i orange på Tips i undermenyn och som "2 nya" vid rubriken. Trycker man ✓ Sett blir knappen turkos och kortet lyfts bort. Sedan glider markören i undermenyn över till Sett, Sett-flödet glider in från höger och titeln man nyss sett lyser upp en stund.
 
 ## Mätaren under Sett
 

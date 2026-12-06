@@ -116,6 +116,16 @@ body[data-vy=foljer] .rad1{padding-bottom:0}
 .undernav a[aria-current=page]{background:var(--bg);color:var(--ink);box-shadow:var(--skugga)}
 .unav-antal{min-width:20px;padding:0 6px;border-radius:999px;background:var(--fin);color:var(--ink);font-size:12px;line-height:20px;text-align:center}
 .unav-antal.nya{background:var(--rav);color:#fff}
+.undernav{position:relative}
+.undernav a{position:relative;z-index:1;transition:color .25s}
+.unav-markor{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;border-radius:999px;background:var(--bg);box-shadow:var(--skugga);transition:transform .38s cubic-bezier(.3,.9,.25,1),width .38s cubic-bezier(.3,.9,.25,1)}
+.undernav.med-markor a[aria-current=page]{background:none;box-shadow:none}
+/* byte av flöde i Mina filmer */
+#attse.fran-hoger{animation:flode-hoger .4s cubic-bezier(.2,.8,.2,1)}
+#attse.fran-vanster{animation:flode-vanster .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes flode-hoger{from{opacity:0;transform:translateX(36px)}}
+@keyframes flode-vanster{from{opacity:0;transform:translateX(-36px)}}
+@media (prefers-reduced-motion:reduce){.unav-markor{transition:none}#attse.fran-hoger,#attse.fran-vanster{animation:none}}
 #flode-nyheter{max-width:1100px}
 /* Nyheter: stora porträtt och rubriker som är lätta att läsa, filter per person */
 .nfilter{display:flex;gap:18px;overflow-x:auto;padding:4px 2px 18px;margin:0 0 6px;scrollbar-width:none}
@@ -648,6 +658,14 @@ body.laddar-text .grind-ruta{opacity:0}
 .toast a{color:inherit;margin-left:10px;text-decoration:underline;text-underline-offset:3px}
 .galleri-knappar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:8px}
 .galleri-knappar .sett-knapp{margin-top:0}
+.sett-knapp{transition:background .2s,border-color .2s,color .2s}
+.sett-knapp.klar{background:#3fdcc9;border-color:#3fdcc9;color:#04201c;animation:sett-pop .3s cubic-bezier(.2,1.6,.4,1)}
+.galleri article.till-sett{animation:till-sett .48s cubic-bezier(.5,0,.75,0) forwards;pointer-events:none}
+@keyframes sett-pop{50%{transform:scale(1.12)}}
+@keyframes till-sett{0%,25%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-18px) scale(.9)}}
+/* titeln man nyss sett lyser upp i Sett */
+.sett-rad.nyss{border-radius:6px;animation:nyss-sett 2.6s ease-out .5s backwards}
+@keyframes nyss-sett{0%{background:rgba(80,235,215,.16);box-shadow:0 0 0 10px rgba(80,235,215,.16)}100%{background:transparent;box-shadow:0 0 0 10px transparent}}
 .bort-knapp{border:0;background:none;padding:6px 0;color:var(--mut);font-size:13px;font-weight:600;cursor:pointer}
 .bort-knapp:hover{color:var(--ink)}
 .settlista{margin-top:4px}
@@ -2197,6 +2215,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const nyhetsdel = vy === 'nyheter';
     if (nyhetsdel) vy = 'nytt';
     // Att se har tre flöden: det man sparat, tips från andra och det man sett
+    const forraVy = document.body.dataset.vy, forraDel = st.attseDel;
     st.attseDel = vy === 'tips' || vy === 'sett' ? vy : 'attse';
     if (vy === 'tips' || vy === 'sett') vy = 'attse';
     for (const d of ['attse', 'tips', 'sett']) { if (d === st.attseDel) $('u-' + d).setAttribute('aria-current', 'page'); else $('u-' + d).removeAttribute('aria-current'); }
@@ -2220,6 +2239,12 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if (tm) ritaTitel(tm[1] === 'serie' ? 'tv' : 'movie', tm[2]);
     if (vy === 'attse') {
       ritaAttSe();
+      // byter man flöde inom Mina filmer glider det nya in från det håll det ligger åt i undermenyn
+      if (forraVy === 'attse' && forraDel && forraDel !== st.attseDel) {
+        const ordning = ['attse', 'tips', 'sett'], el = $('attse');
+        el.classList.remove('fran-hoger', 'fran-vanster'); void el.offsetWidth;
+        el.classList.add(ordning.indexOf(st.attseDel) > ordning.indexOf(forraDel) ? 'fran-hoger' : 'fran-vanster');
+      }
       if (st.attseDel === 'tips') setTimeout(() => { if (location.hash === '#tips') markeraTipsLasta(); }, 1500);
       // efter ✓ Sett: mätaren fylls på när Sett-flödet har kommit fram
       if (st.attseDel === 'sett' && st.nivaGlans?.vantar) setTimeout(nivaFram, 450);
@@ -2227,7 +2252,23 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     document.body.dataset.vy = vy;
     sokfalt.forEach(s => { s.stang(); s.querySelector('input').value = ''; });
     window.scrollTo(0, 0);
+    // markören i undermenyn glider till det valda flödet när man byter inom samma vy
+    document.querySelectorAll('.undernav').forEach(nav => placeraMarkor(nav, forraVy === vy));
   }
+  // En markör som glider mellan valen i undermenyerna, i stället för att bakgrunden hoppar
+  function placeraMarkor(nav, animera) {
+    const a = nav.querySelector('a[aria-current=page]');
+    if (!a || !nav.offsetParent || !a.offsetWidth) return;
+    let m = nav.querySelector('.unav-markor');
+    if (!m) { m = document.createElement('span'); m.className = 'unav-markor'; m.setAttribute('aria-hidden', 'true'); nav.prepend(m); animera = false; }
+    if (!animera) m.style.transition = 'none';
+    m.style.width = a.offsetWidth + 'px';
+    m.style.transform = `translateX(${a.offsetLeft - 4}px)`;
+    if (!animera) { void m.offsetWidth; m.style.transition = ''; }
+    nav.classList.add('med-markor');
+  }
+  addEventListener('resize', () => document.querySelectorAll('.undernav').forEach(nav => placeraMarkor(nav, false)));
+  document.fonts?.ready.then(() => document.querySelectorAll('.undernav').forEach(nav => placeraMarkor(nav, false)));
 
   // Autokontroll: medan appen syns kollar den var 30:e sekund om roboten har skrivit ett nytt flöde.
   // Är filen oförändrad svarar GitHub kort (304), och det räknas inte mot gränsen för antal anrop.
@@ -2485,7 +2526,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     else if ('tipsRad' in d) { const box = t.closest('.tips'), oppen = box.getAttribute('aria-expanded') === 'true'; box.setAttribute('aria-expanded', String(!oppen)); box.querySelector('.tips-mer').hidden = oppen; }
     else if ('tipsBort' in d) { taBortTips(d.tipsBort); }
     else if ('tipsAttse' in d) { vaxlaAttSe(d.tipsAttse, true); }
-    else if ('sett' in d) { markeraSett(d.sett); }
+    else if ('sett' in d) { settMedRorelse(t, d.sett); }
     else if ('attseBort' in d) { vaxlaAttSe(d.attseBort, false); }
     else if ('settBort' in d) { taBortSett(d.settBort); }
     else if ('flerRoller' in d) { st.tdata.allaRoller = true; renderTitel(); }
@@ -2976,6 +3017,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   function uppdateraTipsAntal() {
     const n = minaTips().filter(t => !t.last).length;
     $('tips-antal').textContent = n || ''; $('tips-antal').hidden = !n;
+    const nav = $('u-tips').parentElement; if (nav.classList.contains('med-markor')) placeraMarkor(nav, true);
     $('prick-tips').hidden = !n;
   }
   function visaTipsNotis() {
@@ -3190,7 +3232,16 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const ruta = document.querySelector('#attse .niva-ruta');
     if (ruta) { ruta.classList.add('ut'); setTimeout(() => ruta.remove(), 300); }
   }
+  // ✓ Sett: knappen blir turkos, kortet lyfts bort, och sedan byter sidan till Sett där titeln lyser upp
+  function settMedRorelse(knapp, k) {
+    if (knapp.disabled) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return markeraSett(k);
+    knapp.disabled = true; knapp.classList.add('klar');
+    knapp.closest('article')?.classList.add('till-sett');
+    setTimeout(() => markeraSett(k), 480);
+  }
   function markeraSett(k) {
+    st.nyssSett = k;
     const fore = settLista().filter(x => x.k !== k).length, n = fore + 1;
     const prata = Boolean(NIVA_TEXT[n]);
     st.nivaGlans = {fran: fore, vantar: true};
@@ -3222,7 +3273,9 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const meta = [ar, t.media === 'serie' ? 'serie' : '', nar].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(' · ');
     const intern = titelHash(t.k), lank = esc(intern || t.lank || '#'), ut = intern ? '' : ' target="_blank" rel="noopener"';
     const bild = t.affisch ? `<img src="${BILD}w154${esc(t.affisch)}" alt="" loading="lazy">` : '<img class="saff-rav" src="rav.svg?v=1" alt="">';
-    return `<li class="sett-rad"><a class="saff" href="${lank}"${ut} tabindex="-1" aria-hidden="true">${bild}</a>
+    const nyss = st.nyssSett === t.k;
+    if (nyss) st.nyssSett = null;
+    return `<li class="sett-rad${nyss ? ' nyss' : ''}"><a class="saff" href="${lank}"${ut} tabindex="-1" aria-hidden="true">${bild}</a>
       <div class="sett-text"><a class="sett-titel" href="${lank}"${ut}>${esc(t.titel)}</a>
       <p class="meta">${meta}${betyg(t.betyg, t.roster) ? ' · ' + betyg(t.betyg, t.roster) : ''}</p>${tipsFran(t)}</div>
       <button class="bort-knapp" type="button" data-sett-bort="${esc(t.k)}" aria-label="Ta bort ${esc(t.titel)} från Sett">Ta bort</button></li>`;
