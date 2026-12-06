@@ -185,6 +185,8 @@ Sök på en film eller serie, tryck på den och sedan på *Visa filmen*. Sidan h
 
 Fliken *Sparat* har tre flöden i en undermeny, som För dig: *Att se* (det man sparat), *Delat med mig* (tips från andra i familjen) och *Sett*. Rubriken Sparat står still när man byter flöde, och antalet till höger gäller flödet man är i. Har man tips man inte sett står antalet i orange på Delat med mig och som "2 nya" vid rubriken. Lägger man till ett tips i Att se stannar man kvar i Delat med mig om det finns fler tips. Var det det sista byter sidan till Att se, där titeln lyser upp. Trycker man ✓ Sett blir knappen turkos och kortet lyfts bort. Sedan glider markören i undermenyn över till Sett, Sett-flödet glider in från höger och titeln man nyss sett lyser upp en stund.
 
+**Sett direkt.** Alla filmer och serier går också att markera som sedda utan omvägen via Att se. På affischerna sitter en liten bock under bokmärket, och i de stora blocken, de breda korten och på filmsidan finns knappen *Sett* bredvid *Lägg till film*. Bocken och knappen blir turkosa när titeln är sedd, och knappen byter text till *Sedd*. Man stannar där man är, belöningen kommer som ett meddelande med länken *Till Sett*, och stjärnan uppe i toppen glimrar till. Ett tryck till tar bort titeln från Sett. Var titeln sparad i Att se eller tipsad flyttas den med, tillsammans med vem som tipsade.
+
 ## Mätaren och nivåer
 
 Överst i Sett finns mätaren, en turkos stapel som visar hur långt man kommit mot nästa nivå. Nivåerna räknas från listan Sett, så tar man bort titlar sjunker nivån igen.
