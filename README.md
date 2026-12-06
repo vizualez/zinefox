@@ -199,7 +199,7 @@ Fliken *Sparat* har tre flöden i en undermeny, som För dig: *Att se* (det man 
 | 10 | 175 | 40 |
 | 11 och uppåt | 225, 275, … | 50 per nivå |
 
-Varje nivå har en egen färg i regnbågens ordning: röd, orange, gul, grön, turkos, blå, indigo, violett, rosa, guld och holografisk från nivå 10. Tidigare nivåer ligger kvar hopträngda längst till vänster, 5 % var och högst halva stapeln, så att mätaren med tiden blir en regnbåge. Den nuvarande nivåns färg fyller resten. När man når en ny nivå fylls stapeln ända ut, blixtrar, och nivån man just klarat läggs till i regnbågen. Stapeln andas svagt och ett mjukt ljus glider genom den då och då. Spåret är mörkare än appens bakgrund.
+Varje nivå har en egen färg i regnbågens ordning: röd, orange, gul, grön, turkos, blå, indigo, violett, rosa, guld och holografisk från nivå 10. Tidigare nivåer ligger kvar hopträngda längst till vänster, 5 % var och högst halva stapeln, så att mätaren med tiden blir en regnbåge. Färgerna flyter mjukt in i varandra, även där den nuvarande nivån tar vid. Den nuvarande nivåns färg fyller resten. När man når en ny nivå fylls stapeln ända ut, blixtrar, och nivån man just klarat läggs till i regnbågen. Stapeln andas svagt och ett mjukt ljus glider genom den då och då. Spåret är mörkare än appens bakgrund.
 
 Efter ✓ Sett byter sidan till Sett, mätaren fylls på och en pratbubbla fälls ner från stapelns undersida, under kometen längst fram. Bubblan säger hur många man sett eller att man nått en ny nivå, med en mening ur `NIVA_TEXT` i `docs/index.html` när det finns en. Mätaren förklarar sig medvetet inte och räknar inte ner till nästa nivå, så att nivåerna blir små överraskningar. Trycker man på stapeln gnistrar den bara till en stund. Bubblan ligger ovanpå innehållet och stängs med krysset eller ett tryck utanför.
 
@@ -212,6 +212,8 @@ Knappen *Dela* finns i de stora blocken och på filmsidan. Välj vem i familjen 
 ## Lyssna på musiken
 
 Filmer och serier som har ett soundtrack får sektionen *Lyssna på musiken* med en knapp till Qobuz och en mindre länk till Spotify, båda med tjänstens egen lilla webbikon. Sektionen syns på korten, i de stora blocken och i Utforska.
+
+Längst ner i de stora blocken, de breda korten och på filmsidan ligger först listknapparna (*Lägg till film*, *Sett* och *Mer om filmen*) och under dem en verktygsrad med lika breda delar i en gemensam ram: *Visste du?*, *Musik* och *Dela*. Visste du? och Musik fäller ut sitt innehåll under raden, ett i taget. På mobilen delar Lägg till film och Sett raden och Mer om filmen hamnar under. De små korten visar musiken direkt som förut.
 
 Roboten letar efter albumet för titlar som har haft premiär eller har premiär inom en månad. Först frågar den Wikidata, där filmer kan vara kopplade till sitt soundtrack. Annars letar den i MusicBrainz, en öppen musikdatabas, efter ett album som är kopplat till filmens sida på IMDb eller som heter som filmen och kom ut samma år. Länkarna till Qobuz och Spotify går direkt till albumet när databaserna har dem. Saknas en direktlänk till Qobuz letar roboten upp albumet i Qobuz egen sökning, och hittar den inget blir länken en sökning på albumets namn. Titlar utan album kollas igen efter två veckor. Inga nycklar eller konton behövs.
 

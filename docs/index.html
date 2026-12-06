@@ -606,6 +606,19 @@ body.laddar-text .grind-ruta{opacity:0}
 .trivia-knapp svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .trivia-knapp:hover,.ut-knapp:hover{border-color:var(--mut)}
 .trivia-knapp[aria-expanded=true]{background:var(--bg);border-color:var(--mut)}
+/* verktygsraden längst ner: lika breda delar i en gemensam ram */
+.kort-verktyg{display:grid;grid-template-columns:repeat(var(--antal),minmax(0,1fr));max-width:calc(var(--antal) * 170px);margin-top:18px;border:1px solid var(--fin);border-radius:14px;overflow:hidden}
+.kort-knappar+.kort-verktyg{margin-top:12px}
+.kort-verktyg .trivia-knapp{justify-content:center;gap:6px;min-height:44px;padding:0 6px;border:0;border-radius:0;background:transparent;white-space:nowrap;font-size:13px}
+.kort-verktyg .trivia-knapp svg{flex:none}
+.kort-verktyg .trivia-knapp+.trivia-knapp{border-left:1px solid var(--fin)}
+.kort-verktyg .trivia-knapp:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.kort-verktyg .trivia-knapp[aria-expanded=true]{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.musik-panel .musik{margin-top:12px;padding:16px 20px;border-radius:14px;background:color-mix(in srgb,var(--ink) 5%,transparent);max-width:760px}
+.musik-panel .musik-lank{font-size:14px}
+.musik-panel .musik-ikon{width:16px;height:16px}
+/* i de breda korten på mobilen delar Lägg till film och Sett raden, Mer om filmen hamnar under */
+@media (max-width:600px){.bredkort .kort-knappar{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bredkort .kort-knappar>*{justify-content:center}.bredkort .kort-knappar .ut-knapp{grid-column:1/-1;order:2}}
 /* Lyssna på musiken: Qobuz och Spotify som likadana länkar, med tjänsternas egna webbikoner */
 .musik{margin-top:16px}
 .musik-rubrik{margin:0 0 9px;color:var(--mut);font-size:10px}
@@ -745,18 +758,19 @@ body.laddar-text .grind-ruta{opacity:0}
 @media (min-width:760px){.niva{--r:8px}}
 .niva-bar{position:relative;height:calc(var(--r) * 2);margin:12px 0 18px;border-radius:999px;background:#070707;box-shadow:inset 0 1px 3px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.06)}
 .niva-bar:not(.glans) .niva-fyll{box-shadow:0 0 10px rgba(var(--glod),.28)}
-.niva-fyll{position:absolute;left:var(--hist);top:0;bottom:0;width:calc(var(--pst) - var(--hist));min-width:calc(var(--r) * 2);border-radius:inherit;overflow:hidden;background:linear-gradient(180deg,var(--f1),var(--f2) 55%,var(--f3));animation:niva-andas 3.4s ease-in-out infinite;transition:width 1.3s cubic-bezier(.22,.9,.25,1),left 1.3s cubic-bezier(.22,.9,.25,1),box-shadow 1.2s ease}
+.niva-fyll{position:absolute;left:var(--hist);top:0;bottom:0;width:calc(var(--pst) - var(--hist));min-width:calc(var(--r) * 2);border-radius:inherit;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.36),rgba(255,255,255,0) 52%,rgba(0,0,0,.2)),linear-gradient(90deg,var(--prev,var(--f2)) 0,var(--f2) 44px);animation:niva-andas 3.4s ease-in-out infinite;transition:width 1.3s cubic-bezier(.22,.9,.25,1),left 1.3s cubic-bezier(.22,.9,.25,1),box-shadow 1.2s ease}
 .niva-fyll::after,.niva-historik::after{content:"";position:absolute;left:6px;right:6px;top:2px;height:40%;border-radius:999px;background:linear-gradient(rgba(255,255,255,.72),rgba(255,255,255,.1))}
 /* tidigare nivåer ligger kvar hopträngda till vänster, i regnbågens ordning */
-.niva-historik{position:absolute;left:0;top:0;bottom:0;width:var(--hist);border-radius:999px 0 0 999px;overflow:hidden;background:var(--hist-bg,transparent);animation:niva-andas 3.4s ease-in-out -1.7s infinite;transition:width 1.3s cubic-bezier(.22,.9,.25,1)}
+.niva-historik{position:absolute;left:0;top:0;bottom:0;width:var(--hist);border-radius:999px 0 0 999px;overflow:hidden;background:var(--hist-bg,transparent);animation:niva-andas 3.4s ease-in-out infinite;transition:width 1.3s cubic-bezier(.22,.9,.25,1)}
 .niva.har-historik .niva-fyll{border-top-left-radius:0;border-bottom-left-radius:0}
+.niva-historik::after{right:0;border-radius:999px 0 0 999px}
+.niva.har-historik .niva-fyll::after{left:0;border-radius:0 999px 999px 0}
 /* svans: ljusare mot spetsen när den lyser */
 /* ett mjukt ljus som glider genom stapeln då och då, inom dess ramar */
 .niva-fyll::before,.niva-historik::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.42) 48%,rgba(255,255,255,.12) 56%,transparent 70%) no-repeat;background-size:220% 100%;background-position:160% 0;animation:niva-skimmer 5.5s ease-in-out infinite}
-.niva-historik::before{animation-delay:-.6s}
 @keyframes niva-skimmer{0%,45%{background-position:160% 0}85%,100%{background-position:-60% 0}}
 @keyframes niva-andas{0%,100%{filter:saturate(1.05) brightness(.98)}50%{filter:saturate(1.18) brightness(1.1)}}
-.niva-bar.glans .niva-fyll{animation:niva-puls 1.7s ease-in-out infinite}
+.niva-bar.glans .niva-fyll,.niva-bar.glans .niva-historik{animation:niva-puls 1.7s ease-in-out infinite}
 @keyframes niva-puls{0%,100%{box-shadow:0 0 6px rgba(var(--glod),.55),0 0 16px rgba(var(--glod),.18);filter:saturate(1.1) brightness(1.02)}50%{box-shadow:0 0 12px rgba(var(--glod),.95),0 0 32px rgba(var(--glod),.45);filter:saturate(1.2) brightness(1.18)}}
 /* kometen längst fram: ett svalt, pulserande ljus med lite glitter som stänker bakåt */
 .niva-spets{position:absolute;top:50%;left:max(var(--r),calc(var(--pst) - var(--r)));width:0;height:0;pointer-events:none;opacity:0;transition:left 1.3s cubic-bezier(.22,.9,.25,1),opacity .9s ease}
@@ -767,7 +781,7 @@ body.laddar-text .grind-ruta{opacity:0}
 @keyframes niva-blixt{0%{box-shadow:0 0 0 0 rgba(255,255,255,.9),0 0 30px rgba(var(--glod),.9);filter:brightness(1.8)}100%{box-shadow:0 0 0 16px rgba(var(--glod),0),0 0 30px rgba(var(--glod),0);filter:none}}
 @keyframes niva-tal-pop{50%{transform:scale(1.18)}}
 /* nivå 10 och uppåt: holografisk */
-.niva.holo .niva-fyll{background:linear-gradient(90deg,#ff7db3,#b997ff,#7aa9ff,#5fe6d4,#8fe67a,#f2d266,#ff9d5c)}
+.niva.holo .niva-fyll{background:linear-gradient(180deg,rgba(255,255,255,.36),rgba(255,255,255,0) 52%,rgba(0,0,0,.2)),linear-gradient(90deg,var(--prev,#ff7db3) 0,#ff7db3 44px,#b997ff,#7aa9ff,#5fe6d4,#8fe67a,#f2d266,#ff9d5c)}
 
 /* hela stapeln går att trycka på för en förklaring, med lite extra yta runt för fingret */
 .niva-tryck{position:absolute;z-index:2;left:0;right:0;top:-12px;bottom:-12px;border:0;padding:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -1485,22 +1499,37 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const spotify = m.spotify ? `<a class="musik-lank musik-spotify" href="${esc(m.spotify)}" target="_blank" rel="noopener"${namn}>${tjanstIkon('spotify.com')}Spotify${UT}</a>` : '';
     return `<div class="musik${liten ? ' liten' : ''}"><p class="musik-rubrik etikett">Lyssna på musiken</p><div class="musik-lankar"><a class="musik-lank musik-qobuz" href="${esc(m.qobuz)}" target="_blank" rel="noopener"${namn}>${tjanstIkon('qobuz.com')}Qobuz${UT}</a>${spotify}</div></div>`;
   }
-  // Knapprad längst ner: Mer info på IMDb (i korten, de stora blocken har redan sin) och Visste du? när det finns en artikel
+  // Längst ner i korten och blocken: först listknapparna (Lägg till film, Sett och Mer om filmen),
+  // sedan en jämn verktygsrad med Visste du?, Musik och Dela. Visste du? och Musik fäller ut sitt innehåll under raden.
+  const NOT_IKON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.5l11-2V16"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>';
   function kortKnappar(g, medInfo) {
     const info = !medInfo ? '' : sidaFor(g) ? `<a class="ut-knapp" href="${sidaFor(g)}">${merOm(g)}</a>`
       : g.lank ? `<a class="ut-knapp" href="${esc(g.lank)}" target="_blank" rel="noopener">Mer info${sajtNamn(g.lank) ? ' på ' + sajtNamn(g.lank) : ''}${UT}</a>` : '';
+    const lista = medInfo ? attseKnapp(g, 'liten') + settKnapp(g, 'liten') : '';
+    const huvud = lista || info ? `<div class="kort-knappar">${lista}${info}</div>` : '';
     let fraga = '';
     if (g.wiki && (g.wiki.sv || g.wiki.en)) {
       const k = titelNyckel(g);
       wikiFor.set(k, {wiki: g.wiki, titel: g.titel});
       fraga = `<button class="trivia-knapp" type="button" data-trivia="${esc(k)}" aria-expanded="false">${GLODLAMPA}Visste du?</button>`;
     }
-    const spara = medInfo ? attseKnapp(g, 'liten') + settKnapp(g, 'liten') : '';
-    const tipsa = g.id ? tipsKnapp(g) : '';
     const musik = musikRad(g);
-    if (!info && !fraga && !spara && !musik && !tipsa) return '';
-    const knappar = info || fraga || spara || tipsa ? `<div class="kort-knappar">${spara}${info}${fraga}${tipsa}</div>` : '';
-    return `<div class="trivia-plats">${knappar}${fraga ? '<div class="trivia" hidden></div>' : ''}${musik}</div>`;
+    const musikKnapp = musik ? `<button class="trivia-knapp" type="button" data-musik-vis aria-expanded="false">${NOT_IKON}Musik</button>` : '';
+    const verktyg = [fraga, musikKnapp, g.id ? tipsKnapp(g) : ''].filter(Boolean);
+    if (!huvud && !verktyg.length) return '';
+    return `<div class="trivia-plats">${huvud}${verktyg.length ? `<div class="kort-verktyg" style="--antal:${verktyg.length}">${verktyg.join('')}</div>` : ''}${fraga ? '<div class="trivia" hidden></div>' : ''}${musik ? `<div class="musik-panel" hidden>${musik}</div>` : ''}</div>`;
+  }
+  // Visste du? och Musik delar plats under verktygsraden, så bara den ena är öppen åt gången
+  function stangGrannar(knapp) {
+    const plats = knapp.closest('.trivia-plats');
+    plats.querySelectorAll('.kort-verktyg [aria-expanded="true"]').forEach(b => { if (b !== knapp) b.setAttribute('aria-expanded', 'false'); });
+    plats.querySelectorAll('.trivia, .musik-panel').forEach(r => { r.hidden = true; });
+  }
+  function visaMusik(knapp) {
+    const oppen = knapp.getAttribute('aria-expanded') === 'true';
+    stangGrannar(knapp);
+    knapp.setAttribute('aria-expanded', String(!oppen));
+    knapp.closest('.trivia-plats').querySelector('.musik-panel').hidden = oppen;
   }
   const TONER = ['#2e3338', '#3a3746', '#36443b', '#4a3933', '#2c3b48', '#44374a', '#474232', '#33454a'];
   const ton = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return TONER[h % TONER.length]; };
@@ -2098,6 +2127,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   async function visaTrivia(knapp) {
     const ruta = knapp.closest('.trivia-plats').querySelector('.trivia');
     const oppen = knapp.getAttribute('aria-expanded') === 'true';
+    stangGrannar(knapp);
     knapp.setAttribute('aria-expanded', String(!oppen));
     ruta.hidden = oppen;
     if (oppen || ruta.dataset.klar) return;
@@ -2555,12 +2585,12 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   function nivaHistorik(niva) {
     if (!niva) return '';
     const farger = Array.from({length: niva}, (_, i) => nivaFarg(i)[1]);
-    const ton = 'linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 52%,rgba(0,0,0,.2))';
+    const ton = 'linear-gradient(180deg,rgba(255,255,255,.36),rgba(255,255,255,0) 52%,rgba(0,0,0,.2))';
     return farger.length === 1 ? `${ton},${farger[0]}` : `${ton},linear-gradient(90deg,${farger.join(',')})`;
   }
   function nivaStil(niva) {
     const [f1, f2, f3, glod, text] = nivaFarg(niva);
-    return `--f1:${f1};--f2:${f2};--f3:${f3};--glod:${glod};--ftext:${text};--hist:${nivaHist(niva)}%;` + (niva ? `--hist-bg:${nivaHistorik(niva)};` : '');
+    return `--f1:${f1};--f2:${f2};--f3:${f3};--glod:${glod};--ftext:${text};--hist:${nivaHist(niva)}%;` + (niva ? `--hist-bg:${nivaHistorik(niva)};--prev:${nivaFarg(niva - 1)[1]};` : '');
   }
   // Var stapeln slutar, räknat på hela bredden: efter de gamla nivåerna och så långt man kommit i den nuvarande
   const nivaSlut = info => { const h = nivaHist(info.niva); return (h + (100 - h) * Math.min(Math.max(info.andel, 0), 1)).toFixed(2) + '%'; };
@@ -2684,7 +2714,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if (e.detail === 0) stangOvriga(traffadeSok(e));
     // mätarens bubbla ligger ovanpå innehållet: ett tryck utanför den stänger den
     if (st.nivaRuta && !st.nivaRuta.vantar && !e.target.closest('.niva-ruta,[data-niva-info]')) stangNiva();
-    const t = e.target.closest('[data-folj],[data-person],[data-hperson],[data-histtyp],[data-kom],[data-fler],[data-allanyheter],[data-oppna-inst],[data-stang-inst],[data-fokus-sok],[data-visa-foljer],[data-personid],[data-histperson],[data-tillbaka],[data-trivia],[data-attse],[data-sett],[data-attse-bort],[data-sett-bort],[data-tipsa],[data-mottagare],[data-skicka-tips],[data-dela-tips],[data-stang-tips],[data-tips-rad],[data-tips-bort],[data-tips-attse],[data-sett-direkt],[data-stang-niva],[data-niva-info],[data-ptyp],[data-helbio],[data-stor],[data-spela],[data-ljud],[data-stang-spelare],[data-oppna-profiler],[data-valj-profil],[data-ny-profil],[data-har-inbjudan],[data-stang-profiler],[data-byt-bild],[data-ta-bort-bild],[data-egen-kod],[data-kopiera-kod],[data-dela-kod],[data-ta-bort-inbjudan],[data-byt-logga],[data-aterstall-logga],[data-aterstall-texter],[data-pin-satt],[data-pin-bort],[data-pin-bort-for],[data-ta-bort-profil],[data-pin-avbryt],[data-oppna-om],[data-nperson],[data-nyhetfler],[data-fler-roller]');
+    const t = e.target.closest('[data-folj],[data-person],[data-hperson],[data-histtyp],[data-kom],[data-fler],[data-allanyheter],[data-oppna-inst],[data-stang-inst],[data-fokus-sok],[data-visa-foljer],[data-personid],[data-histperson],[data-tillbaka],[data-trivia],[data-attse],[data-sett],[data-attse-bort],[data-sett-bort],[data-tipsa],[data-mottagare],[data-skicka-tips],[data-dela-tips],[data-stang-tips],[data-tips-rad],[data-tips-bort],[data-tips-attse],[data-sett-direkt],[data-musik-vis],[data-stang-niva],[data-niva-info],[data-ptyp],[data-helbio],[data-stor],[data-spela],[data-ljud],[data-stang-spelare],[data-oppna-profiler],[data-valj-profil],[data-ny-profil],[data-har-inbjudan],[data-stang-profiler],[data-byt-bild],[data-ta-bort-bild],[data-egen-kod],[data-kopiera-kod],[data-dela-kod],[data-ta-bort-inbjudan],[data-byt-logga],[data-aterstall-logga],[data-aterstall-texter],[data-pin-satt],[data-pin-bort],[data-pin-bort-for],[data-ta-bort-profil],[data-pin-avbryt],[data-oppna-om],[data-nperson],[data-nyhetfler],[data-fler-roller]');
     if (!t) return;
     const d = t.dataset;
     if ('folj' in d) {
@@ -2702,6 +2732,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     else if ('personid' in d) { location.hash = 'person-' + d.personid; }
     else if ('histperson' in d) { tillNyheter(d.histperson); }
     else if ('trivia' in d) { visaTrivia(t); }
+    else if ('musikVis' in d) { visaMusik(t); }
     else if ('attse' in d) { vaxlaAttSe(d.attse, !harAttSe(d.attse)); }
     else if ('tipsa' in d) { oppnaTipsa(d.tipsa); }
     else if ('mottagare' in d) { const v = st.tipsar.till; v.has(d.mottagare) ? v.delete(d.mottagare) : v.add(d.mottagare); t.setAttribute('aria-pressed', String(v.has(d.mottagare))); $('skicka-tips').disabled = !v.size; }
