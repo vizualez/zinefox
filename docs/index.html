@@ -548,14 +548,16 @@ span.ring{cursor:default}
 /* stjärnan glimrar till då och då: den växer lite, lyser och får en liten gnista i hörnet */
 .stjarna-glimt{position:relative;display:inline-flex;flex:none}
 .stjarna-glimt::after{content:"";position:absolute;right:-4px;top:-4px;width:7px;height:7px;background:#fffaf0;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);opacity:0;pointer-events:none}
-.pniva:not(.tom) .stjarna-glimt svg,.toppniva:not(.tom) .stjarna-glimt svg{animation:stjarna-glimt 7s ease-in-out var(--glimt-d,0s) infinite}
-.pniva:not(.tom) .stjarna-glimt::after,.toppniva:not(.tom) .stjarna-glimt::after{animation:stjarna-gnista 7s ease-in-out var(--glimt-d,0s) infinite}
+.pniva:not(.tom) .stjarna-glimt svg,.toppniva:not(.tom) .stjarna-glimt svg{animation:stjarna-glimt-ofta 4s ease-in-out var(--glimt-d,0s) infinite}
+.pniva:not(.tom) .stjarna-glimt::after,.toppniva:not(.tom) .stjarna-glimt::after{animation:stjarna-gnista-ofta 4s ease-in-out var(--glimt-d,0s) infinite}
 .toppniva{--glimt-d:1.2s}
 .pniva.niva-tal{--glimt-d:3.4s}
 .ptile:nth-child(2n) .pniva{--glimt-d:2.2s}
 .ptile:nth-child(3n) .pniva{--glimt-d:4.6s}
 @keyframes stjarna-glimt{0%,86%,100%{transform:none;filter:none}90%{transform:scale(1.3) rotate(14deg);filter:drop-shadow(0 0 4px rgba(255,246,225,.95)) brightness(1.25)}94%{transform:scale(.96)}}
 @keyframes stjarna-gnista{0%,87%,100%{opacity:0;transform:scale(.3) rotate(0)}91%{opacity:1;transform:scale(1.1) rotate(45deg)}95%{opacity:0;transform:scale(.5) rotate(90deg)}}
+@keyframes stjarna-glimt-ofta{0%,75.5%,100%{transform:none;filter:none}82.5%{transform:scale(1.3) rotate(14deg);filter:drop-shadow(0 0 4px rgba(255,246,225,.95)) brightness(1.25)}89.5%{transform:scale(.96)}}
+@keyframes stjarna-gnista-ofta{0%,77.25%,100%{opacity:0;transform:scale(.3) rotate(0)}84.25%{opacity:1;transform:scale(1.1) rotate(45deg)}91.25%{opacity:0;transform:scale(.5) rotate(90deg)}}
 @media (prefers-reduced-motion:reduce){.stjarna-glimt svg,.stjarna-glimt::after{animation:none!important}}
 .pniva.tom,.toppniva.tom{color:#b4b4af}
 .pniva.tom svg,.toppniva.tom svg{fill:none;stroke:#8f8f8a;stroke-width:1.8;stroke-linejoin:round}
@@ -568,19 +570,22 @@ span.ring{cursor:default}
 .toppniva[hidden]{display:none}
 .toppniva-tal{display:inline-flex;align-items:center;gap:4px}
 /* en liten mätare bredvid nivån uppe i toppen, i samma regnbåge som den stora. Syns först när man sett något. */
-.mini-niva{position:relative;display:block;width:72px;height:8px;margin-left:7px;border-radius:999px;overflow:hidden;background:#070707;box-shadow:inset 0 1px 2px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.05);transition:width .8s cubic-bezier(.2,1.3,.4,1),margin .8s ease,opacity .5s ease}
+.mini-niva{position:relative;display:block;width:calc(var(--mini-w,72px) - var(--mini-minus,0px));height:8px;margin-left:7px;border-radius:999px;overflow:hidden;background:#070707;box-shadow:inset 0 1px 2px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.05);transition:width .8s cubic-bezier(.2,1.3,.4,1),margin .8s ease,opacity .5s ease}
 .mini-hist{position:absolute;left:0;top:0;bottom:0;width:var(--hist,0%);background:var(--hist-bg,transparent)}
 .mini-fyll{position:absolute;left:var(--hist,0%);top:0;bottom:0;width:calc(var(--pst,0%) - var(--hist,0%));min-width:3px;border-radius:0 999px 999px 0;background:linear-gradient(90deg,var(--prev,var(--f2,#ff3b4f)) 0,var(--f2,#ff3b4f) 12px);box-shadow:0 0 6px rgba(var(--glod,255,59,79),.6);transition:width .9s cubic-bezier(.22,.9,.25,1)}
 .toppniva.holo .mini-fyll{background:linear-gradient(90deg,var(--prev,#ff7db3) 0,#ff7db3 8px,#b997ff,#7aa9ff,#5fe6d4,#8fe67a,#f2d266)}
 .mini-fyll::after{content:"";position:absolute;left:0;right:2px;top:1px;height:40%;border-radius:999px;background:rgba(255,255,255,.55)}
 .toppniva.tom .mini-niva{width:0;margin-left:0;opacity:0}
 .toppniva,.mini-niva,.toppniva-tal,.profilknapp,.ikoner .ikon{flex:none}
-@media (min-width:760px){.mini-niva{width:80px}}
-@media (max-width:449px){.mini-niva{width:64px}}
-@media (max-width:429px){.mini-niva{width:50px;height:7px}.topp .rad1{column-gap:10px}}
-@media (max-width:399px){.mini-niva{width:42px;margin-left:5px}.topp .rad1{column-gap:8px}}
-@media (max-width:374px){.mini-niva{width:32px}}
-@media (max-width:339px){.mini-niva{width:22px;height:6px;margin-left:4px}}
+@media (min-width:760px){.mini-niva{--mini-w:80px}}
+/* i telefonen delar den lilla mätaren plats med nivån och dess decimal, så den blir smalare ju trängre det är */
+@media (max-width:759px){.toppniva.lang{--mini-minus:9px}}
+@media (max-width:449px){.mini-niva{--mini-w:58px;margin-left:5px}.toppniva{padding:0 2px}}
+@media (max-width:429px){.mini-niva{--mini-w:44px;height:7px}.topp .rad1{column-gap:10px}}
+@media (max-width:399px){.mini-niva{--mini-w:34px}.topp .rad1{column-gap:8px}}
+@media (max-width:374px){.mini-niva{--mini-w:28px}}
+@media (max-width:359px){.mini-niva{--mini-w:26px}}
+@media (max-width:339px){.mini-niva{--mini-w:17px;height:6px;margin-left:4px}}
 @media (prefers-reduced-motion:reduce){.mini-niva,.mini-fyll{transition:none}}
 @media (max-width:359px){.ikoner{gap:2px}.toppniva{padding:0 7px 0 0;font-size:11.5px;gap:4px}.toppniva svg{width:13px;height:13px}}
 .valj-form{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:22px auto 0;max-width:460px}
@@ -806,6 +811,9 @@ body.laddar-text .grind-ruta{opacity:0}
 .niva.nyniva .niva-tal{animation:niva-tal-pop .6s cubic-bezier(.2,1.6,.4,1)}
 @keyframes niva-blixt{0%{box-shadow:0 0 0 0 rgba(255,255,255,.9),0 0 30px rgba(var(--glod),.9);filter:brightness(1.8)}100%{box-shadow:0 0 0 16px rgba(var(--glod),0),0 0 30px rgba(var(--glod),0);filter:none}}
 @keyframes niva-tal-pop{50%{transform:scale(1.18)}}
+.niva-tal.steg .niva-varde{display:inline-block;animation:niva-tal-steg .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes niva-tal-steg{50%{transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.niva-tal.steg .niva-varde{animation:none}}
 /* nivå 10 och uppåt: holografisk */
 .niva.holo .niva-fyll{background:linear-gradient(180deg,rgba(255,255,255,.36),rgba(255,255,255,0) 52%,rgba(0,0,0,.2)),linear-gradient(90deg,var(--prev,#ff7db3) 0,#ff7db3 44px,#b997ff,#7aa9ff,#5fe6d4,#8fe67a,#f2d266,#ff9d5c)}
 
@@ -2632,7 +2640,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const NIVA_TITLAR = ['', 'Statisten', 'Biobesökaren', 'Filmnörden', 'Cineasten', 'Kritikern', 'Manusförfattaren', 'Regiassistenten'];
   const nivaTitel = info => info.n >= 100 ? 'Demonregissören' : NIVA_TITLAR[Math.min(info.niva, NIVA_TITLAR.length - 1)];
   // Nivån skrivs som en liten stjärna och en siffra, ungefär som ett betyg på IMDb, och titeln smått bredvid
-  const nivaVisning = (info, medTitel) => `<i class="stjarna-glimt">${STJARNA}</i><span>${info.niva}</span>${medTitel && nivaTitel(info) ? `<span class="niva-titel">${nivaTitel(info)}</span>` : ''}`;
+  const nivaDecimal = info => `${info.niva},${Math.min(9, Math.floor((info.andel || 0) * 10 + 1e-9))}`;
+  const nivaVisning = (info, medTitel) => `<i class="stjarna-glimt">${STJARNA}</i><span class="niva-varde">${nivaDecimal(info)}</span>${medTitel && nivaTitel(info) ? `<span class="niva-titel">${nivaTitel(info)}</span>` : ''}`;
   const settAntal = id => (attseAlla()['sett:' + id] || []).length;
   // Nivån under namnet i profilöversikten och vid profilknappen
   function nivaMarke(el, id) {
@@ -2646,7 +2655,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     el.setAttribute('aria-label', `Nivå ${info.niva}`);
     // Uppe i toppen står en liten mätare bredvid siffran. Den ligger kvar mellan uppdateringarna, så att den kan växa fram.
     const tal = el.querySelector('.toppniva-tal');
-    if (tal) { tal.innerHTML = nivaVisning(info, false); el.style.setProperty('--pst', nivaSlut(info)); el.classList.toggle('holo', nivaFarg(info.niva)[5] === 'holo'); }
+    if (tal) { el.classList.toggle('lang', info.niva >= 10); tal.innerHTML = nivaVisning(info, false); el.style.setProperty('--pst', nivaSlut(info)); el.classList.toggle('holo', nivaFarg(info.niva)[5] === 'holo'); }
     else el.innerHTML = nivaVisning(info, medTitel);
   }
   const profilNiva = id => {
@@ -3669,7 +3678,16 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const visaRuta = ms => { if (ruta) setTimeout(() => { ruta.classList.remove('vantar'); ruta.classList.add('in'); }, ms); };
     if (!niva) return;
     niva.style.setProperty('--pst', niva.dataset.mal);
-    if (!g?.upp) return visaRuta(1000);
+    if (!g?.upp) {
+      setTimeout(() => {
+        const varde = niva.querySelector('.niva-tal .niva-varde'), tal = niva.querySelector('.niva-tal');
+        const ny = nivaDecimal(nivaFor(settLista().length));
+        if (!varde || varde.textContent === ny) return;
+        varde.textContent = ny;
+        tal.classList.remove('steg'); void tal.offsetWidth; tal.classList.add('steg');
+      }, 700);
+      return visaRuta(1000);
+    }
     setTimeout(() => {
       const nu = nivaFor(settLista().length);
       const delar = [niva.querySelector('.niva-fyll'), niva.querySelector('.niva-spets'), niva.querySelector('.niva-historik'), niva.querySelector('.niva-ljus')];

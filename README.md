@@ -203,7 +203,7 @@ Varje nivå har en egen färg i regnbågens ordning: röd, orange, gul, grön, t
 
 Efter ✓ Sett byter sidan till Sett, mätaren fylls på och en pratbubbla fälls ner från stapelns undersida, under kometen längst fram. Bubblan säger hur många man sett eller att man nått en ny nivå, med en mening ur `NIVA_TEXT` i `docs/index.html`. Där finns en egen mening för varje film upp till 100, plus 150 och 200. Efter 100 turas meningarna i `NIVA_TEXT_SEN` om, så att varje ny film fortfarande får en kommentar. Mätaren förklarar sig medvetet inte och räknar inte ner till nästa nivå, så att nivåerna blir små överraskningar. Trycker man på stapeln gnistrar den bara till en stund. Bubblan ligger ovanpå innehållet och stängs med krysset eller ett tryck utanför.
 
-Nivån står som en liten ljus stjärna och en siffra, ungefär som ett betyg på IMDb, under varje namn i profilöversikten, uppe vid profilknappen och ovanför mätaren. Har man inte sett något än är stjärnan tom och siffran ljusgrå.
+Nivån står som en liten ljus stjärna och en siffra med en decimal, ungefär som ett betyg på IMDb. Decimalen visar hur långt man kommit mot nästa nivå och avrundas aldrig uppåt, så 2,9 betyder nästan nivå 3. Stjärnan glimrar till ungefär var fjärde sekund. Siffran står under varje namn i profilöversikten, uppe vid profilknappen och ovanför mätaren. Har man inte sett något än är stjärnan tom och siffran ljusgrå.
 
 Uppe i toppen, bredvid nivån och profilbilden, sitter en liten version av mätaren i samma regnbåge. Den syns inte förrän man sett något och växer fram när man markerar sin första titel. Profilöversikten har ingen liten mätare.
 
