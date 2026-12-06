@@ -516,10 +516,13 @@ span.ring{cursor:default}
 .profilgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:26px 22px;margin:34px 0 10px}
 .ptile{width:112px;border:0;background:none;padding:0;cursor:pointer;color:var(--mut);font-weight:700;font-size:15px}
 .ptile:hover,.ptile[aria-current=true]{color:var(--ink)}
-.pavatar{display:grid;place-items:center;width:104px;height:104px;margin:0 auto 10px;border-radius:24px;background:linear-gradient(160deg,var(--ton) 0%,color-mix(in srgb,var(--ton) 55%,#000) 100%);color:#fff;font-size:42px;font-weight:800;transition:transform .2s,box-shadow .2s}
+.pavatar{display:grid;place-items:center;width:104px;height:104px;margin:0 auto 10px;border-radius:50%;background:linear-gradient(160deg,var(--ton) 0%,color-mix(in srgb,var(--ton) 55%,#000) 100%);color:#fff;font-size:42px;font-weight:800;transition:transform .2s,box-shadow .2s}
 .ptile:hover .pavatar,.ptile:focus-visible .pavatar{transform:translateY(-3px);box-shadow:0 0 0 3px var(--ink)}
 .ptile[aria-current=true] .pavatar{box-shadow:0 0 0 3px var(--rav)}
 .pavatar.plus{background:var(--yta);color:var(--ink);border:2px dashed var(--fin);font-weight:500}
+/* hur många filmer profilen sett, i samma turkos som mätaren under Sett */
+.pniva{display:flex;align-items:center;gap:4px;width:max-content;margin:7px auto 0;padding:2px 9px 2px 7px;border-radius:999px;background:rgba(80,235,215,.1);border:1px solid rgba(80,235,215,.24);color:#5fe6d4;font-size:11.5px;font-weight:700;line-height:1.45;font-variant-numeric:tabular-nums}
+.pniva svg{width:10px;height:10px;fill:currentColor}
 .valj-form{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:22px auto 0;max-width:460px}
 .valj-form input{flex:1 1 220px;min-height:52px;padding:0 16px;font-size:16px;border:1px solid var(--fin);background:var(--yta);border-radius:12px}
 .valj-form input:focus{outline:none;border-color:var(--ink);background:var(--bg)}
@@ -722,7 +725,7 @@ details>summary::-webkit-details-marker{display:none}
 details>summary::after{content:"+";font-weight:500;font-size:22px;line-height:1;color:var(--mut)}
 details[open]>summary::after{content:"\2212"}
 .profilrad{display:flex;gap:14px;align-items:center;margin-top:12px}
-.pavatar.liten{width:64px;height:64px;margin:0;flex:none;border:0;border-radius:16px;font-size:26px;cursor:pointer}
+.pavatar.liten{width:64px;height:64px;margin:0;flex:none;border:0;border-radius:50%;font-size:26px;cursor:pointer}
 .pavatar.bild,.profilknapp.bild{background-size:cover;background-position:center;color:transparent}
 .radform{display:flex;gap:8px;flex:1}
 .radform input{flex:1}
@@ -751,7 +754,7 @@ details[open]>summary::after{content:"\2212"}
 .ruta .pinfalt{display:block;width:210px;margin:20px auto 0;padding-left:.55em;text-align:center;font-size:30px;font-weight:800;letter-spacing:.55em}
 .pinruta .knappar{justify-content:center}
 .pavatar{position:relative}
-.plas{position:absolute;right:-7px;bottom:-7px;width:30px;height:30px;border-radius:50%;background:var(--bg);color:var(--ink);display:grid;place-items:center;box-shadow:var(--skugga)}
+.plas{position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;background:var(--bg);color:var(--ink);display:grid;place-items:center;box-shadow:var(--skugga)}
 .plas svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .textgrupp{margin:26px 0 -6px;color:var(--mut)}
 /* TMDB:s krav: notis, länk och logga i en Om-del, loggan mindre än vår egen */
@@ -2332,6 +2335,13 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     }
   }
   const kanSkapa = () => Boolean(agare && inst.gh && inst.tmdb);
+  // Bubblan under namnet: hur många filmer profilen markerat som sedda
+  const NIVA_STJARNA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.3 7.7L22 12l-7.7 2.3L12 22l-2.3-7.7L2 12l7.7-2.3z"/></svg>';
+  const settAntal = id => (attseAlla()['sett:' + id] || []).length;
+  const profilNiva = id => { const n = settAntal(id); return `<span class="pniva" data-pniva="${esc(id)}" title="Har sett ${plural(n, 'film', 'filmer')}">${NIVA_STJARNA}<span>${n}</span></span>`; };
+  function uppdateraProfilNivaer() {
+    document.querySelectorAll('[data-pniva]').forEach(el => { const n = settAntal(el.dataset.pniva); el.lastElementChild.textContent = n; el.title = `Har sett ${plural(n, 'film', 'filmer')}`; });
+  }
   function visaProfiler() {
     const alla = profiler();
     const valfri = Boolean(aktivProfil());
@@ -2340,7 +2350,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     $('profil-rubrik').hidden = !$('profil-rubrik').textContent;
     $('profil-text').textContent = st.inbjuden && !valfri ? 'Skapa din egen profil, eller välj din om du redan har en.' : '';
     $('profilgrid').innerHTML = alla.map(p => `<button class="ptile" type="button" data-valj-profil="${esc(p.id)}" aria-current="${p.id === st.profil}">
-        <span class="pavatar${harBild(p) ? ' bild' : ''}" style="${avatarStil(p)}">${esc((p.namn || '?').slice(0, 1).toUpperCase())}${harPin(p.id) ? `<span class="plas" title="Låst med pinkod">${LAS_SVG}</span>` : ''}</span>${esc(p.namn)}</button>`).join('') +
+        <span class="pavatar${harBild(p) ? ' bild' : ''}" style="${avatarStil(p)}">${esc((p.namn || '?').slice(0, 1).toUpperCase())}${harPin(p.id) ? `<span class="plas" title="Låst med pinkod">${LAS_SVG}</span>` : ''}</span>${esc(p.namn)}${profilNiva(p.id)}</button>`).join('') +
       (kanSkapa() ? `<button class="ptile" type="button" data-ny-profil><span class="pavatar plus">+</span>Ny profil</button>`
                   : `<button class="ptile" type="button" data-har-inbjudan><span class="pavatar plus">+</span>Har du en inbjudan?</button>`);
     $('ny-profil').hidden = true;
@@ -2903,7 +2913,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       const {json} = await lasRepoFil(ATTSE);
       const alla = json?.paket ? await dekryptera(await familjNyckel(), json.paket) : {};
       // Ändringar som inte hunnit sparas än ligger kvar lokalt tills de är skrivna
-      if (!st.attseVantar) { spara('zinefox-attse', alla); ritaAttSe(); uppdateraAttseKnappar(); }
+      if (!st.attseVantar) { spara('zinefox-attse', alla); ritaAttSe(); uppdateraAttseKnappar(); uppdateraProfilNivaer(); }
     } catch (e) { /* listan på enheten duger tills vidare */ }
   }
   function uppdateraAttseKnappar() {
@@ -3080,7 +3090,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     };
     // Direkt på skärmen, sedan sparat i bakgrunden i tur och ordning
     spara('zinefox-attse', gor(attseAlla()));
-    uppdateraAttseKnappar(); ritaAttSe();
+    uppdateraAttseKnappar(); ritaAttSe(); uppdateraProfilNivaer();
     if (text) toast(text);
     st.attseVantar = (st.attseVantar || 0) + 1;
     attseKo = attseKo.then(async () => {
