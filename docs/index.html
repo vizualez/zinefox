@@ -2641,8 +2641,9 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     el.setAttribute('style', nivaStil(info.niva));
     el.classList.toggle('tom', !info.n);
     el.title = `Nivå ${info.niva}, har sett ${plural(info.n, 'film', 'filmer')}`;
-    const medTitel = el.classList.contains('pniva');
-    el.setAttribute('aria-label', `Nivå ${info.niva}` + (medTitel && nivaTitel(info) ? ', ' + nivaTitel(info) : ''));
+    // titeln syns bara för en själv, vid mätaren i Sett. I profilöversikten står bara stjärnan och siffran.
+    const medTitel = false;
+    el.setAttribute('aria-label', `Nivå ${info.niva}`);
     // Uppe i toppen står en liten mätare bredvid siffran. Den ligger kvar mellan uppdateringarna, så att den kan växa fram.
     const tal = el.querySelector('.toppniva-tal');
     if (tal) { tal.innerHTML = nivaVisning(info, false); el.style.setProperty('--pst', nivaSlut(info)); el.classList.toggle('holo', nivaFarg(info.niva)[5] === 'holo'); }
@@ -2650,7 +2651,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
   const profilNiva = id => {
     const info = nivaFor(settAntal(id));
-    return `<span class="pniva${info.n ? '' : ' tom'}" data-pniva="${esc(id)}" style="${nivaStil(info.niva)}" title="Nivå ${info.niva}, har sett ${plural(info.n, 'film', 'filmer')}" aria-label="Nivå ${info.niva}${nivaTitel(info) ? ', ' + nivaTitel(info) : ''}">${nivaVisning(info, true)}</span>`;
+    return `<span class="pniva${info.n ? '' : ' tom'}" data-pniva="${esc(id)}" style="${nivaStil(info.niva)}" title="Nivå ${info.niva}, har sett ${plural(info.n, 'film', 'filmer')}" aria-label="Nivå ${info.niva}">${nivaVisning(info, false)}</span>`;
   };
   function uppdateraProfilNivaer() {
     document.querySelectorAll('[data-pniva]').forEach(el => nivaMarke(el, el.dataset.pniva));

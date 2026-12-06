@@ -207,7 +207,7 @@ Nivån står som en liten ljus stjärna och en siffra, ungefär som ett betyg p�
 
 Uppe i toppen, bredvid nivån och profilbilden, sitter en liten version av mätaren i samma regnbåge. Den syns inte förrän man sett något och växer fram när man markerar sin första titel. Profilöversikten har ingen liten mätare.
 
-Varje nivå har en titel som står smått bredvid siffran ovanför mätaren och i profilöversikten, men inte uppe i toppen: Statist (nivå 1), Biobesökare (2), Filmnörd (3), Cineast (4), Kritiker (5), Manusförfattare (6) och Regiassistent (7). Vid 100 sedda blir man Demonregissör, oavsett nivå. Titlarna finns i `NIVA_TITLAR` i `docs/index.html`. En ny titel avslöjas i pratbubblan eller meddelandet när man når den.
+Varje nivå har en titel som står smått bredvid siffran ovanför mätaren, men varken i profilöversikten eller uppe i toppen. Den är bara för en själv: Statist (nivå 1), Biobesökare (2), Filmnörd (3), Cineast (4), Kritiker (5), Manusförfattare (6) och Regiassistent (7). Vid 100 sedda blir man Demonregissör, oavsett nivå. Titlarna finns i `NIVA_TITLAR` i `docs/index.html`. En ny titel avslöjas i pratbubblan eller meddelandet när man når den.
 
 ## Filmtips
 
