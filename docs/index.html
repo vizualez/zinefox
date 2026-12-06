@@ -3405,11 +3405,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       x.font = typsnitt(500, 33); x.fillStyle = 'rgba(245,242,236,.86)';
       radbryt(x, t.oversikt, 880, affisch ? 4 : 7).forEach(r => { x.fillText(r, B / 2, y); y += 48; });
     }
-    // Räven och avsändaren längst ner, inom den säkra ytan
-    const rav = await laddaBild('rav.svg?v=1').catch(() => null);
-    if (rav) { x.save(); x.globalAlpha = .9; x.drawImage(rav, B / 2 - 40, H - 380, 80, 80 * (rav.height / rav.width || 1)); x.restore(); }
-    x.font = typsnitt(700, 22); x.fillStyle = 'rgba(245,242,236,.5)';
-    x.fillText(glesa('Filmtips från Zinefox'), B / 2, H - 260);
+    // Ingen avsändare eller logga på bilden, den ska kunna delas utan märkning
     const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .92));
     if (!blob) throw new Error('bild');
     return new File([blob], `filmtips-${t.titel.toLowerCase().replace(/[^a-z0-9åäö]+/gi, '-').replace(/^-|-$/g, '')}.jpg`, {type: 'image/jpeg'});
