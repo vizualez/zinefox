@@ -182,7 +182,7 @@ Sök på en film eller serie, tryck på den och sedan på *Visa filmen*. Sidan h
 
 Under rubriken Sett i Att se finns en smal turkos mätare som fylls på för varje titel man sett, upp till 100 (målet skrivs inte ut). Efter ✓ Sett glider sidan mjukt ner till mätaren. Där fylls den på, pulserar och lyser med en liten komet med glitter längst fram, och en pratbubbla fälls ner från stapelns undersida, under kometen, med hur många filmer man sett och en liten belöning i text. När man stänger bubblan tonar mätaren ner en aning. Texterna finns i `NIVA_TEXT` i `docs/index.html`. Nivåer utan text lyser en stund och tonar sedan ner av sig själva.
 
-I profilöversikten visar en liten turkos bubbla under varje namn hur många filmer profilen har sett.
+I profilöversikten står under varje namn, med en liten turkos progressring, hur många filmer profilen har sett.
 
 ## Filmtips
 
