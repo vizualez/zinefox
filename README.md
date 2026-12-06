@@ -178,9 +178,9 @@ Roboten tar reda på vilka titlar som har en artikel, via Wikidata, och kollar t
 
 Sök på en film eller serie, tryck på den och sedan på *Visa filmen*. Sidan har trailern, fakta som längd, premiär i Sverige, genre, betyg, musik och foto, vilka som regisserat och skrivit, hela rollistan med följ-knappar, *Visste du?* och *Lyssna på musiken*. Alla titlar och affischer i appen leder hit, och knappen *Mer om filmen* i blocken och på de breda korten också. Härifrån går *Mer info på IMDb* vidare till IMDb. Adressen är till exempel `#film-693134` eller `#serie-1399`, så att Tillbaka och länkar fungerar som vanligt.
 
-## Att se, Tips och Sett
+## Mina filmer: Att se, Tips och Sett
 
-Att se har tre flöden i en undermeny, som För dig: *Att se* (det man sparat), *Tips* (tips från andra i familjen, med rubriken Tips till dig) och *Sett*. Varje flöde har sin egen stora rubrik med antal till höger. Har man tips man inte sett står antalet i orange på Tips i undermenyn och som "2 nya" vid rubriken. Trycker man ✓ Sett byter sidan till Sett-flödet.
+Fliken *Mina filmer* har tre flöden i en undermeny, som För dig: *Att se* (det man sparat), *Tips* (tips från andra i familjen, med rubriken Tips till dig) och *Sett*. Varje flöde har sin egen stora rubrik med antal till höger. Har man tips man inte sett står antalet i orange på Tips i undermenyn och som "2 nya" vid rubriken. Trycker man ✓ Sett byter sidan till Sett-flödet.
 
 ## Mätaren under Sett
 

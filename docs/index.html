@@ -788,7 +788,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     <nav class="flikar" aria-label="Vyer">
       <a href="#nytt" id="f-nytt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.1 5.4L19.5 10l-5.4 2.1L12 17.5l-2.1-5.4L4.5 10l5.4-1.6z"/><path d="M18.5 16.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>För dig<span class="prick" id="prick" hidden></span></a>
       <a href="#utforska" id="f-utforska"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Utforska</a>
-      <a href="#attse" id="f-attse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/></svg>Att se<span class="prick" id="prick-tips" hidden></span></a>
+      <a href="#attse" id="f-attse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/></svg>Mina filmer<span class="prick" id="prick-tips" hidden></span></a>
       <a href="#foljer" id="f-foljer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/></svg>Följer</a>
     </nav>
     <div class="sok" data-sok>
@@ -822,7 +822,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
 
   <section id="v-attse" hidden>
     <div class="intro"><h1 id="attse-rubrik">Att se</h1><p class="rapport" id="rapport-attse"></p></div>
-    <nav class="undernav" aria-label="Att se, tips eller sett">
+    <nav class="undernav" aria-label="Mina filmer: att se, tips eller sett">
       <a href="#attse" id="u-attse">Att se</a>
       <a href="#tips" id="u-tips">Tips<span class="unav-antal nya" id="tips-antal" hidden></span></a>
       <a href="#sett" id="u-sett">Sett</a>
@@ -2971,7 +2971,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     }).finally(() => { st.tipsVantar--; });
     return klar;
   }
-  // Notis: en prick på Att se, och ett meddelande första gången ett nytt tips syns på den här enheten
+  // Notis: en prick på Mina filmer, och ett meddelande första gången ett nytt tips syns på den här enheten
   // Hur många tips man inte sett än, som en siffra på Tips i undermenyn
   function uppdateraTipsAntal() {
     const n = minaTips().filter(t => !t.last).length;
