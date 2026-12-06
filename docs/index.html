@@ -2516,6 +2516,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const fragor = new WeakMap();
   document.addEventListener('click', e => {
     if (e.detail === 0) stangOvriga(traffadeSok(e));
+    // mätarens bubbla ligger ovanpå innehållet: ett tryck utanför den stänger den
+    if (st.nivaRuta && !st.nivaRuta.vantar && !e.target.closest('.niva-ruta,[data-niva-info]')) stangNiva();
     const t = e.target.closest('[data-folj],[data-person],[data-hperson],[data-histtyp],[data-kom],[data-fler],[data-allanyheter],[data-oppna-inst],[data-stang-inst],[data-fokus-sok],[data-visa-foljer],[data-personid],[data-histperson],[data-tillbaka],[data-trivia],[data-attse],[data-sett],[data-attse-bort],[data-sett-bort],[data-tipsa],[data-mottagare],[data-skicka-tips],[data-dela-tips],[data-stang-tips],[data-tips-rad],[data-tips-bort],[data-tips-attse],[data-stang-niva],[data-niva-info],[data-ptyp],[data-helbio],[data-stor],[data-spela],[data-ljud],[data-stang-spelare],[data-oppna-profiler],[data-valj-profil],[data-ny-profil],[data-har-inbjudan],[data-stang-profiler],[data-byt-bild],[data-ta-bort-bild],[data-egen-kod],[data-kopiera-kod],[data-dela-kod],[data-ta-bort-inbjudan],[data-byt-logga],[data-aterstall-logga],[data-aterstall-texter],[data-pin-satt],[data-pin-bort],[data-pin-bort-for],[data-ta-bort-profil],[data-pin-avbryt],[data-oppna-om],[data-nperson],[data-nyhetfler],[data-fler-roller]');
     if (!t) return;
     const d = t.dataset;
