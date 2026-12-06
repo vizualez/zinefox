@@ -533,23 +533,19 @@ span.ring{cursor:default}
 .ptile[aria-current=true] .pavatar{box-shadow:0 0 0 3px var(--rav)}
 .pavatar.plus{background:var(--yta);color:var(--ink);border:2px dashed var(--fin);font-weight:500}
 /* hur många filmer profilen sett, i samma turkos som mätaren under Sett */
-.pniva{display:flex;align-items:center;justify-content:center;gap:5px;margin:2px auto 0;color:var(--ftext,#5fe6d4);font-size:12px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}
-.pniva svg{width:11px;height:11px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
-.pniva svg circle:first-child{opacity:.28}
 /* inget sett än: ljusgrå utan färg och bara ett tomt spår, som om inget har startat */
-.pniva.tom{color:#b4b4af}
-.pniva.tom svg circle:first-child{opacity:.5}
 /* samma ikon och siffra ovanför mätaren, så att man ser kopplingen till profilvyn */
-.pniva.niva-tal{justify-content:flex-start;margin:4px 0 0;font-size:13px}
+.pniva{display:flex;align-items:center;justify-content:center;gap:4px;margin:2px auto 0;color:var(--ink);font-size:12.5px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}
+/* nivån som en liten stjärna i en ljus ton, inte vit och inte gul, och siffran bredvid */
+.pniva svg,.toppniva svg{width:12px;height:12px;flex:none;fill:#e4dccb;stroke:none}
+.pniva.tom,.toppniva.tom{color:#b4b4af}
+.pniva.tom svg,.toppniva.tom svg{fill:none;stroke:#8f8f8a;stroke-width:1.8;stroke-linejoin:round}
+.pniva.niva-tal{justify-content:flex-start;margin:4px 0 0;font-size:14px}
+.pniva.niva-tal svg{width:13px;height:13px}
+.toppniva{display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 4px;color:var(--ink);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap;font-variant-numeric:tabular-nums}
 /* nivån uppe vid profilknappen */
-.toppniva{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 4px;color:var(--ftext,#5fe6d4);font-size:12.5px;font-weight:700;text-decoration:none;white-space:nowrap;font-variant-numeric:tabular-nums}
 .toppniva[hidden]{display:none}
 @media (max-width:359px){.ikoner{gap:2px}.toppniva{padding:0 4px 0 0;font-size:11.5px;gap:4px}}
-.toppniva svg{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
-.toppniva svg circle:first-child{opacity:.28}
-.toppniva.tom{color:#b4b4af}
-.toppniva.tom svg circle:first-child{opacity:.5}
-.pniva.niva-tal svg{width:12px;height:12px}
 .valj-form{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:22px auto 0;max-width:460px}
 .valj-form input{flex:1 1 220px;min-height:52px;padding:0 16px;font-size:16px;border:1px solid var(--fin);background:var(--yta);border-radius:12px}
 .valj-form input:focus{outline:none;border-color:var(--ink);background:var(--bg)}
@@ -691,7 +687,7 @@ body.laddar-text .grind-ruta{opacity:0}
 .settlista .sekt-rubrik::after{display:none}
 .niva{--pst:0%;--r:7px;--f1:#9af7ec;--f2:#3fdcc9;--f3:#1bb4a4;--glod:80,235,215;--ftext:#5fe6d4;position:relative}
 @media (min-width:760px){.niva{--r:8px}}
-.niva-bar{position:relative;height:calc(var(--r) * 2);margin:12px 0 18px;border-radius:999px;background:var(--spar,#2a2a29);box-shadow:inset 0 1px 2px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.04)}
+.niva-bar{position:relative;height:calc(var(--r) * 2);margin:12px 0 18px;border-radius:999px;background:#070707;box-shadow:inset 0 1px 3px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.06)}
 .niva-fyll{position:absolute;left:0;top:0;bottom:0;width:var(--pst);min-width:calc(var(--r) * 2);border-radius:inherit;overflow:hidden;background:linear-gradient(180deg,var(--f1),var(--f2) 52%,var(--f3));filter:saturate(.95) brightness(.84);transition:width 1.3s cubic-bezier(.22,.9,.25,1),filter 1.2s ease,box-shadow 1.2s ease}
 .niva-fyll::after{content:"";position:absolute;left:6px;right:6px;top:2px;height:38%;border-radius:999px;background:linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,.08))}
 /* svans: ljusare mot spetsen när den lyser */
@@ -2454,16 +2450,13 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     ['#ffffff', '#e9d5ff', '#a5b4fc', '210,200,255', '#e9e3ff', 'holo'] // 10 och uppåt: holografisk
   ];
   const nivaFarg = niva => NIVA_FARGER[Math.min(niva, NIVA_FARGER.length - 1)];
-  // Stapeln fylls i nivåns färg, ovanpå ett dämpat spår i förra nivåns färg
+  // Stapeln fylls i nivåns färg
   function nivaStil(niva) {
     const [f1, f2, f3, glod, text] = nivaFarg(niva);
-    return `--f1:${f1};--f2:${f2};--f3:${f3};--glod:${glod};--ftext:${text};` + (niva > 0 ? `--spar:color-mix(in srgb, ${nivaFarg(niva - 1)[1]} 30%, #232322);` : '');
+    return `--f1:${f1};--f2:${f2};--f3:${f3};--glod:${glod};--ftext:${text};`;
   }
-  // En liten progressring som visar hur långt man kommit mot nästa nivå
-  function nivaIkon(info) {
-    const bage = info.n ? info.andel * 2 * Math.PI * 6 : 0;
-    return `<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/>${bage > .4 ? `<circle cx="8" cy="8" r="6" stroke-dasharray="${bage.toFixed(1)} 40" transform="rotate(-90 8 8)"/>` : ''}</svg>`;
-  }
+  // Nivån skrivs som en liten stjärna och en siffra, ungefär som ett betyg på IMDb
+  const nivaVisning = info => `${STJARNA}<span>${info.niva}</span>`;
   const settAntal = id => (attseAlla()['sett:' + id] || []).length;
   // Nivån under namnet i profilöversikten och vid profilknappen
   function nivaMarke(el, id) {
@@ -2472,11 +2465,12 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     el.setAttribute('style', nivaStil(info.niva));
     el.classList.toggle('tom', !info.n);
     el.title = `Nivå ${info.niva}, har sett ${plural(info.n, 'film', 'filmer')}`;
-    el.innerHTML = `${nivaIkon(info)}<span>Nivå ${info.niva}</span>`;
+    el.setAttribute('aria-label', `Nivå ${info.niva}`);
+    el.innerHTML = nivaVisning(info);
   }
   const profilNiva = id => {
     const info = nivaFor(settAntal(id));
-    return `<span class="pniva${info.n ? '' : ' tom'}" data-pniva="${esc(id)}" style="${nivaStil(info.niva)}" title="Nivå ${info.niva}, har sett ${plural(info.n, 'film', 'filmer')}">${nivaIkon(info)}<span>Nivå ${info.niva}</span></span>`;
+    return `<span class="pniva${info.n ? '' : ' tom'}" data-pniva="${esc(id)}" style="${nivaStil(info.niva)}" title="Nivå ${info.niva}, har sett ${plural(info.n, 'film', 'filmer')}" aria-label="Nivå ${info.niva}">${nivaVisning(info)}</span>`;
   };
   function uppdateraProfilNivaer() {
     document.querySelectorAll('[data-pniva]').forEach(el => nivaMarke(el, el.dataset.pniva));
@@ -3304,7 +3298,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     // efter ✓ Sett ritas mätaren först som den var, och fylls på när Sett-flödet har kommit fram
     const visa = g?.vantar ? nivaFor(g.fran) : nu;
     const mal = g?.upp ? '100%' : nivaPst(nu.andel);
-    const tal = `<p class="pniva niva-tal" title="Du har sett ${plural(n, 'film', 'filmer')}">${nivaIkon(visa)}<span>Nivå ${visa.niva}</span></p>`;
+    const tal = `<p class="pniva niva-tal" title="Nivå ${visa.niva}, du har sett ${plural(n, 'film', 'filmer')}" aria-label="Nivå ${visa.niva}">${nivaVisning(visa)}</p>`;
     const bar = `<div class="niva-bar${g ? ' glans' : ''}" role="progressbar" aria-label="Nivå ${nu.niva}, ${nu.n - nu.fran} av ${nu.till - nu.fran} mot nivå ${nu.niva + 1}" aria-valuemin="0" aria-valuemax="${nu.till - nu.fran}" aria-valuenow="${nu.n - nu.fran}"><span class="niva-fyll"></span><span class="niva-spets" aria-hidden="true"><b></b>${GLITTER}</span><button class="niva-tryck" type="button" data-niva-info aria-label="Vad är mätaren?"></button></div>`;
     const r = st.nivaRuta;
     let text = '';
@@ -3336,7 +3330,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       niva.setAttribute('style', `--pst:0%;${nivaStil(nu.niva)}`);
       niva.classList.toggle('holo', nivaFarg(nu.niva)[5] === 'holo');
       const tal = niva.querySelector('.niva-tal');
-      if (tal) tal.innerHTML = `${nivaIkon(nu)}<span>Nivå ${nu.niva}</span>`;
+      if (tal) { tal.innerHTML = nivaVisning(nu); tal.setAttribute('aria-label', `Nivå ${nu.niva}`); }
       void niva.offsetWidth;
       delar.forEach(e => { if (e) e.style.transition = ''; });
       niva.classList.add('nyniva');
