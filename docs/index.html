@@ -3003,6 +3003,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
   /* ---------- Filmtips: skickas till andra profiler i en krypterad fil, eller delas som bild ---------- */
   const TIPS = 'familj/tips.json';
+  // Dela: en ruta med en pil upp, som telefonens egen delningsknapp
+  const DELA_IKON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M8.5 10.5H7a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-1.5"/></svg>';
   const PAPPERSPLAN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 10.5l7 2.5 2.5 7L21 3zM10 13l5-5"/></svg>';
   const tipsData = new Map();
   const tipsAlla = () => las('zinefox-tips', {});
@@ -3011,7 +3013,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   function tipsKnapp(g) {
     const k = titelNyckel(g);
     tipsData.set(k, {...attseUppgifter(g, k), oversikt: g.oversikt || ''});
-    return `<button class="trivia-knapp" type="button" data-tipsa="${esc(k)}">${PAPPERSPLAN}Tipsa en Zinefox</button>`;
+    return `<button class="trivia-knapp" type="button" data-tipsa="${esc(k)}" aria-label="Dela ${esc(g.titel || '')}">${DELA_IKON}Dela</button>`;
   }
   async function laddaTips() {
     if (!agare || !inst.gh) return;
