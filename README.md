@@ -184,7 +184,7 @@ Fliken *Sparat* har tre flöden i en undermeny, som För dig: *Att se* (det man 
 
 ## Mätaren under Sett
 
-Överst i Sett finns en smal turkos mätare som fylls på för varje titel man sett, upp till 100 (målet skrivs inte ut). Efter ✓ Sett byter sidan till Sett, och mätaren fylls på, pulserar och lyser med en liten komet med glitter längst fram, och en pratbubbla fälls ner från stapelns undersida, under kometen, med hur många filmer man sett och en liten belöning i text. När man stänger bubblan tonar mätaren ner en aning. Texterna finns i `NIVA_TEXT` i `docs/index.html`. Nivåer utan egen text får en bubbla som bara säger hur många filmer man sett.
+Överst i Sett finns filmmätaren, en turkos stapel som fylls på för varje titel man sett, upp till 100 (målet skrivs inte ut). Efter ✓ Sett byter sidan till Sett, och mätaren fylls på, pulserar och lyser med en liten komet med glitter längst fram, och en pratbubbla fälls ner från stapelns undersida, under kometen, med hur många filmer man sett och en liten belöning i text. När man stänger bubblan tonar mätaren ner en aning. Texterna finns i `NIVA_TEXT` i `docs/index.html`. Nivåer utan egen text får en bubbla som bara säger hur många filmer man sett. Trycker man på stapeln förklarar den sig själv i samma bubbla.
 
 I profilöversikten står under varje namn, med en liten turkos progressring, hur många filmer profilen har sett.
 
