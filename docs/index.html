@@ -562,6 +562,18 @@ span.ring{cursor:default}
 .toppniva{display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 4px;color:var(--ink);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap;font-variant-numeric:tabular-nums}
 /* nivån uppe vid profilknappen */
 .toppniva[hidden]{display:none}
+.toppniva-tal{display:inline-flex;align-items:center;gap:4px}
+/* en liten mätare bredvid nivån uppe i toppen, i samma regnbåge som den stora. Syns först när man sett något. */
+.mini-niva{position:relative;display:block;width:38px;height:6px;margin-left:5px;border-radius:999px;overflow:hidden;background:#070707;box-shadow:inset 0 1px 2px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.05);transition:width .8s cubic-bezier(.2,1.3,.4,1),margin .8s ease,opacity .5s ease}
+.mini-hist{position:absolute;left:0;top:0;bottom:0;width:var(--hist,0%);background:var(--hist-bg,transparent)}
+.mini-fyll{position:absolute;left:var(--hist,0%);top:0;bottom:0;width:calc(var(--pst,0%) - var(--hist,0%));min-width:3px;border-radius:0 999px 999px 0;background:linear-gradient(90deg,var(--prev,var(--f2,#ff3b4f)) 0,var(--f2,#ff3b4f) 12px);box-shadow:0 0 6px rgba(var(--glod,255,59,79),.6);transition:width .9s cubic-bezier(.22,.9,.25,1)}
+.toppniva.holo .mini-fyll{background:linear-gradient(90deg,var(--prev,#ff7db3) 0,#ff7db3 8px,#b997ff,#7aa9ff,#5fe6d4,#8fe67a,#f2d266)}
+.mini-fyll::after{content:"";position:absolute;left:0;right:2px;top:1px;height:40%;border-radius:999px;background:rgba(255,255,255,.55)}
+.toppniva.tom .mini-niva{width:0;margin-left:0;opacity:0}
+.toppniva,.mini-niva,.toppniva-tal,.profilknapp,.ikoner .ikon{flex:none}
+@media (max-width:399px){.mini-niva{width:26px;margin-left:4px}.topp .rad1{column-gap:8px}}
+@media (max-width:359px){.mini-niva{width:22px}}
+@media (prefers-reduced-motion:reduce){.mini-niva,.mini-fyll{transition:none}}
 @media (max-width:359px){.ikoner{gap:2px}.toppniva{padding:0 7px 0 0;font-size:11.5px;gap:4px}.toppniva svg{width:13px;height:13px}}
 .valj-form{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:22px auto 0;max-width:460px}
 .valj-form input{flex:1 1 220px;min-height:52px;padding:0 16px;font-size:16px;border:1px solid var(--fin);background:var(--yta);border-radius:12px}
@@ -922,7 +934,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       <input type="search" placeholder="Sök person eller titel" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Sök person eller titel" aria-autocomplete="list" aria-expanded="false">
       <div class="sokpanel" hidden></div>
     </div>
-    <div class="ikoner"><a class="toppniva" id="toppniva" href="#sett" hidden></a><button class="profilknapp" type="button" data-oppna-profiler aria-label="Byt profil" id="profilknapp" hidden></button>
+    <div class="ikoner"><a class="toppniva" id="toppniva" href="#sett" hidden><span class="toppniva-tal"></span><span class="mini-niva" aria-hidden="true"><span class="mini-hist"></span><span class="mini-fyll"></span></span></a><button class="profilknapp" type="button" data-oppna-profiler aria-label="Byt profil" id="profilknapp" hidden></button>
     <button class="ikon" type="button" data-oppna-inst aria-label="Inställningar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
   </div>
 </header>
@@ -2623,7 +2635,10 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     el.title = `Nivå ${info.niva}, har sett ${plural(info.n, 'film', 'filmer')}`;
     const medTitel = el.classList.contains('pniva');
     el.setAttribute('aria-label', `Nivå ${info.niva}` + (medTitel && nivaTitel(info) ? ', ' + nivaTitel(info) : ''));
-    el.innerHTML = nivaVisning(info, medTitel);
+    // Uppe i toppen står en liten mätare bredvid siffran. Den ligger kvar mellan uppdateringarna, så att den kan växa fram.
+    const tal = el.querySelector('.toppniva-tal');
+    if (tal) { tal.innerHTML = nivaVisning(info, false); el.style.setProperty('--pst', nivaSlut(info)); el.classList.toggle('holo', nivaFarg(info.niva)[5] === 'holo'); }
+    else el.innerHTML = nivaVisning(info, medTitel);
   }
   const profilNiva = id => {
     const info = nivaFor(settAntal(id));
