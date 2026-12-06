@@ -115,6 +115,7 @@ body[data-vy=foljer] .rad1{padding-bottom:0}
 .undernav a{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 18px;border-radius:999px;color:var(--mut);font-weight:700;font-size:14.5px;text-decoration:none}
 .undernav a[aria-current=page]{background:var(--bg);color:var(--ink);box-shadow:var(--skugga)}
 .unav-antal{min-width:20px;padding:0 6px;border-radius:999px;background:var(--fin);color:var(--ink);font-size:12px;line-height:20px;text-align:center}
+.unav-antal.nya{background:var(--rav);color:#fff}
 #flode-nyheter{max-width:1100px}
 /* Nyheter: stora porträtt och rubriker som är lätta att läsa, filter per person */
 .nfilter{display:flex;gap:18px;overflow-x:auto;padding:4px 2px 18px;margin:0 0 6px;scrollbar-width:none}
@@ -649,7 +650,7 @@ body.laddar-text .grind-ruta{opacity:0}
 .galleri-knappar .sett-knapp{margin-top:0}
 .bort-knapp{border:0;background:none;padding:6px 0;color:var(--mut);font-size:13px;font-weight:600;cursor:pointer}
 .bort-knapp:hover{color:var(--ink)}
-.settlista{margin-top:56px}
+.settlista{margin-top:4px}
 /* Mätaren under Sett: en smal, blank turkos stapel som i The Sims. Den glänser när man når en ny nivå
    och tonar ner en aning när räven har sagt sitt */
 .settlista .sekt-rubrik::after{display:none}
@@ -820,7 +821,12 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   </section>
 
   <section id="v-attse" hidden>
-    <div class="intro"><h1>Att se</h1><p class="rapport" id="rapport-attse"></p></div>
+    <div class="intro"><h1 id="attse-rubrik">Att se</h1><p class="rapport" id="rapport-attse"></p></div>
+    <nav class="undernav" aria-label="Att se, tips eller sett">
+      <a href="#attse" id="u-attse">Att se</a>
+      <a href="#tips" id="u-tips">Tips<span class="unav-antal nya" id="tips-antal" hidden></span></a>
+      <a href="#sett" id="u-sett">Sett</a>
+    </nav>
     <div id="attse"></div>
   </section>
 
@@ -2190,6 +2196,10 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     vy = ALIAS[vy] || vy;
     const nyhetsdel = vy === 'nyheter';
     if (nyhetsdel) vy = 'nytt';
+    // Att se har tre flöden: det man sparat, tips från andra och det man sett
+    st.attseDel = vy === 'tips' || vy === 'sett' ? vy : 'attse';
+    if (vy === 'tips' || vy === 'sett') vy = 'attse';
+    for (const d of ['attse', 'tips', 'sett']) { if (d === st.attseDel) $('u-' + d).setAttribute('aria-current', 'page'); else $('u-' + d).removeAttribute('aria-current'); }
     $('flode-nyheter').hidden = !nyhetsdel;
     $('flode-filmer').hidden = nyhetsdel;
     $('u-nyheter').toggleAttribute('aria-current', nyhetsdel); if (nyhetsdel) $('u-nyheter').setAttribute('aria-current', 'page');
@@ -2208,7 +2218,12 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     styrTrailers();
     if (pm) ritaPerson(pm[1]);
     if (tm) ritaTitel(tm[1] === 'serie' ? 'tv' : 'movie', tm[2]);
-    if (vy === 'attse') { ritaAttSe(); setTimeout(() => { if (location.hash === '#attse') markeraTipsLasta(); }, 1500); }
+    if (vy === 'attse') {
+      ritaAttSe();
+      if (st.attseDel === 'tips') setTimeout(() => { if (location.hash === '#tips') markeraTipsLasta(); }, 1500);
+      // efter ✓ Sett: mätaren fylls på när Sett-flödet har kommit fram
+      if (st.attseDel === 'sett' && st.nivaGlans?.vantar) setTimeout(nivaFram, 450);
+    }
     document.body.dataset.vy = vy;
     sokfalt.forEach(s => { s.stang(); s.querySelector('input').value = ''; });
     window.scrollTo(0, 0);
@@ -2957,22 +2972,29 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     return klar;
   }
   // Notis: en prick på Att se, och ett meddelande första gången ett nytt tips syns på den här enheten
+  // Hur många tips man inte sett än, som en siffra på Tips i undermenyn
+  function uppdateraTipsAntal() {
+    const n = minaTips().filter(t => !t.last).length;
+    $('tips-antal').textContent = n || ''; $('tips-antal').hidden = !n;
+    $('prick-tips').hidden = !n;
+  }
   function visaTipsNotis() {
     const olasta = minaTips().filter(t => !t.last);
-    $('prick-tips').hidden = !olasta.length;
+    uppdateraTipsAntal();
     const visade = new Set(las('zinefox-tips-visade', []));
     const nya = olasta.filter(t => !visade.has(t.id));
     if (!nya.length) return;
     spara('zinefox-tips-visade', [...visade, ...nya.map(t => t.id)].slice(-300));
-    if (location.hash === '#attse') return;
+    if (location.hash === '#tips') return;
     const t = nya[0];
-    toast(nya.length === 1 ? `${t.franNamn || 'Någon'} tipsar dig om ${t.titel}.` : `Du har ${nya.length} nya filmtips.`, ['Visa', '#attse']);
+    toast(nya.length === 1 ? `${t.franNamn || 'Någon'} tipsar dig om ${t.titel}.` : `Du har ${nya.length} nya filmtips.`, ['Visa', '#tips']);
   }
   function markeraTipsLasta() {
     const profil = st.profil || 'standard';
     if (!minaTips().some(t => !t.last)) return;
     andraTips(alla => ({...alla, [profil]: (alla[profil] || []).map(t => ({...t, last: true}))})).catch(() => {});
-    $('prick-tips').hidden = true;
+    uppdateraTipsAntal();
+    if (location.hash === '#tips') $('rapport-attse').textContent = plural(minaTips().length, 'tips', 'tips');
   }
   function oppnaTipsa(k) {
     const t = tipsData.get(k);
@@ -3062,7 +3084,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const lista = minaTips();
     if (!lista.length) return '';
     const PIL_H = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    return `<div class="sektion tipsdel"><p class="sekt-rubrik etikett">Tips till dig · ${lista.length}</p><div class="tipslista">${lista.map(t => {
+    return `<div class="tipslista">${lista.map(t => {
       const nar = new Date(t.tid).toLocaleDateString('sv-SE', {day: 'numeric', month: 'short'});
       const hash = titelHash(t.k);
       tipsData.set(t.k, t); attseData.set(t.k, attseUppgifter(t, t.k));
@@ -3075,7 +3097,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
           ${t.oversikt ? `<p class="oversikt">${esc(t.oversikt)}</p>` : ''}
           <div class="kort-knappar">${hash ? `<a class="ut-knapp" href="${hash}">Visa ${t.media === 'serie' ? 'serien' : 'filmen'}</a>` : ''}<button class="trivia-knapp attse-knapp" type="button" data-tips-attse="${esc(t.k)}">${BOKMARKE}<span>${t.media === 'serie' ? 'Lägg till serie' : 'Lägg till film'}</span></button><button class="bort-knapp" type="button" data-tips-bort="${esc(t.id)}">Ta bort</button></div>
         </div></div></div>`;
-    }).join('')}</div></div>`;
+    }).join('')}</div>`;
   }
 
   // Det man sett sparas per profil under sett:<profil> i samma krypterade fil, så att historiken följer med mellan enheter
@@ -3114,7 +3136,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if (tips.length) {
       const profil = st.profil || 'standard';
       andraTips(alla => ({...alla, [profil]: (alla[profil] || []).filter(t => t.k !== k)})).catch(() => {});
-      $('prick-tips').hidden = !minaTips().some(t => !t.last);
+      uppdateraTipsAntal();
     }
     andraListor((attse, sett) => {
       if (!lagg) return [attse.filter(x => x.k !== k), sett];
@@ -3151,7 +3173,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       <button class="niva-stang" type="button" data-stang-niva aria-label="Stäng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>` : '';
     return `<div class="niva" data-mal="${nivaPst(n)}" style="--pst:${g?.vantar ? nivaPst(g.fran) : nivaPst(n)}">${bar}${ruta}</div>`;
   }
-  // När sidan kommit fram: mätaren fylls på, och när kometen nått fram fälls pratbubblan ner
+  // När Sett-flödet syns: mätaren fylls på, och när kometen nått fram fälls pratbubblan ner
   function nivaFram() {
     const niva = document.querySelector('#attse .niva');
     if (st.nivaGlans) st.nivaGlans.vantar = false;
@@ -3168,32 +3190,6 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const ruta = document.querySelector('#attse .niva-ruta');
     if (ruta) { ruta.classList.add('ut'); setTimeout(() => ruta.remove(), 300); }
   }
-  // Mjuk scroll som accelererar och bromsar in. Tar man själv över sidan avbryts den.
-  let glidNr = 0;
-  function glidTill(y, klar) {
-    const start = scrollY, maxY = document.documentElement.scrollHeight - innerHeight;
-    const mal = Math.max(0, Math.min(y, maxY)), langd = mal - start, nr = ++glidNr;
-    if (Math.abs(langd) < 4 || matchMedia('(prefers-reduced-motion: reduce)').matches) { scrollTo(0, mal); klar(); return; }
-    const tid = Math.min(1500, Math.max(800, Math.abs(langd) * .8)), t0 = performance.now();
-    const avbryt = () => { glidNr++; };
-    addEventListener('wheel', avbryt, {once: true, passive: true});
-    addEventListener('touchstart', avbryt, {once: true, passive: true});
-    const steg = nu => {
-      const p = Math.min(1, (nu - t0) / tid);
-      if (nr === glidNr) scrollTo(0, start + langd * (p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2));
-      if (p < 1 && nr === glidNr) return requestAnimationFrame(steg);
-      removeEventListener('wheel', avbryt); removeEventListener('touchstart', avbryt);
-      klar();
-    };
-    requestAnimationFrame(steg);
-  }
-  // Efter ✓ Sett glider sidan ner till mätaren, så att man ser var titeln hamnade
-  function visaSettlista() {
-    const del = document.querySelector('#attse .settlista');
-    if (!del) return nivaFram();
-    const topp = document.querySelector('.topp')?.getBoundingClientRect().bottom || 0;
-    glidTill(del.getBoundingClientRect().top + scrollY - Math.max(topp, 0) - 20, nivaFram);
-  }
   function markeraSett(k) {
     const fore = settLista().filter(x => x.k !== k).length, n = fore + 1;
     const prata = Boolean(NIVA_TEXT[n]);
@@ -3204,7 +3200,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       return [attse.filter(x => x.k !== k), t ? [{...t, sett: new Date().toISOString()}, ...sett.filter(x => x.k !== k)] : sett];
     }, prata ? '' : 'Flyttad till Sett.');
     if (prata) $('toast').hidden = true; // pratbubblan säger det i stället
-    visaSettlista();
+    // man flyttas till Sett-flödet, där mätaren fylls på och pratbubblan fälls ner
+    if (location.hash !== '#sett') location.hash = '#sett'; else setTimeout(nivaFram, 450);
   }
   const taBortSett = k => andraListor((attse, sett) => [attse, sett.filter(x => x.k !== k)], 'Borttagen från Sett.');
   const titelHash = k => { const [m, id] = String(k).split(':'); return id ? `#${m === 'tv' ? 'serie' : 'film'}-${id}` : ''; };
@@ -3231,14 +3228,28 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       <button class="bort-knapp" type="button" data-sett-bort="${esc(t.k)}" aria-label="Ta bort ${esc(t.titel)} från Sett">Ta bort</button></li>`;
   }
   function ritaAttSe() {
-    const lista = attseLista(), sett = settLista();
-    $('rapport-attse').textContent = lista.length ? plural(lista.length, 'titel', 'titlar') : '';
-    let html = lista.length
-      ? `<div class="galleri">${lista.map(t => galleriKort(t)).join('')}</div>`
-      : tomt('Inget att se än', 'Tryck på bokmärket på en film eller serie, så hamnar den här. Här samlar du det du vill se vid tillfälle.', '<a class="knapp" href="#utforska">Utforska</a>');
-    const tips = tipsHtml();
-    if (tips) html = tips + `<div class="sektion attse-del"><p class="sekt-rubrik etikett">Att se${lista.length ? ' · ' + lista.length : ''}</p>${html}</div>`;
-    if (sett.length) html += `<div class="sektion settlista"><p class="sekt-rubrik etikett">Sett · ${plural(sett.length, 'titel', 'titlar')}</p>${nivaBar(sett.length)}<ol class="settrader">${sett.map(settRad).join('')}</ol></div>`;
+    const del = st.attseDel || 'attse';
+    const lista = attseLista(), sett = settLista(), tips = minaTips(), olasta = tips.filter(t => !t.last).length;
+    uppdateraTipsAntal();
+    let rubrik, rapport, html;
+    if (del === 'tips') {
+      rubrik = 'Tips till dig';
+      rapport = olasta ? `${olasta} ${olasta === 1 ? 'nytt' : 'nya'}` : tips.length ? plural(tips.length, 'tips', 'tips') : '';
+      html = tips.length ? tipsHtml()
+        : tomt('Inga tips än', 'När någon i familjen tipsar dig om en film eller serie hamnar den här.', '');
+    } else if (del === 'sett') {
+      rubrik = 'Sett';
+      rapport = sett.length ? plural(sett.length, 'titel', 'titlar') : '';
+      html = sett.length ? `<div class="settlista">${nivaBar(sett.length)}<ol class="settrader">${sett.map(settRad).join('')}</ol></div>`
+        : tomt('Inget sett än', 'Tryck på ✓ Sett på något i Att se, så hamnar det här och mätaren börjar fyllas.', '<a class="knapp" href="#attse">Till Att se</a>');
+    } else {
+      rubrik = 'Att se';
+      rapport = lista.length ? plural(lista.length, 'titel', 'titlar') : '';
+      html = lista.length ? `<div class="galleri">${lista.map(t => galleriKort(t)).join('')}</div>`
+        : tomt('Inget att se än', 'Tryck på bokmärket på en film eller serie, så hamnar den här. Här samlar du det du vill se vid tillfälle.', '<a class="knapp" href="#utforska">Utforska</a>');
+    }
+    $('attse-rubrik').textContent = rubrik;
+    $('rapport-attse').textContent = rapport;
     $('attse').innerHTML = html;
   }
 

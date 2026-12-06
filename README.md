@@ -178,9 +178,13 @@ Roboten tar reda på vilka titlar som har en artikel, via Wikidata, och kollar t
 
 Sök på en film eller serie, tryck på den och sedan på *Visa filmen*. Sidan har trailern, fakta som längd, premiär i Sverige, genre, betyg, musik och foto, vilka som regisserat och skrivit, hela rollistan med följ-knappar, *Visste du?* och *Lyssna på musiken*. Alla titlar och affischer i appen leder hit, och knappen *Mer om filmen* i blocken och på de breda korten också. Härifrån går *Mer info på IMDb* vidare till IMDb. Adressen är till exempel `#film-693134` eller `#serie-1399`, så att Tillbaka och länkar fungerar som vanligt.
 
+## Att se, Tips och Sett
+
+Att se har tre flöden i en undermeny, som För dig: *Att se* (det man sparat), *Tips* (tips från andra i familjen, med rubriken Tips till dig) och *Sett*. Varje flöde har sin egen stora rubrik med antal till höger. Har man tips man inte sett står antalet i orange på Tips i undermenyn och som "2 nya" vid rubriken. Trycker man ✓ Sett byter sidan till Sett-flödet.
+
 ## Mätaren under Sett
 
-Under rubriken Sett i Att se finns en smal turkos mätare som fylls på för varje titel man sett, upp till 100 (målet skrivs inte ut). Efter ✓ Sett glider sidan mjukt ner till mätaren. Där fylls den på, pulserar och lyser med en liten komet med glitter längst fram, och en pratbubbla fälls ner från stapelns undersida, under kometen, med hur många filmer man sett och en liten belöning i text. När man stänger bubblan tonar mätaren ner en aning. Texterna finns i `NIVA_TEXT` i `docs/index.html`. Nivåer utan text lyser en stund och tonar sedan ner av sig själva.
+Överst i Sett finns en smal turkos mätare som fylls på för varje titel man sett, upp till 100 (målet skrivs inte ut). Efter ✓ Sett byter sidan till Sett, och mätaren fylls på, pulserar och lyser med en liten komet med glitter längst fram, och en pratbubbla fälls ner från stapelns undersida, under kometen, med hur många filmer man sett och en liten belöning i text. När man stänger bubblan tonar mätaren ner en aning. Texterna finns i `NIVA_TEXT` i `docs/index.html`. Nivåer utan text lyser en stund och tonar sedan ner av sig själva.
 
 I profilöversikten står under varje namn, med en liten turkos progressring, hur många filmer profilen har sett.
 
