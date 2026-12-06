@@ -199,7 +199,7 @@ Fliken *Sparat* har tre flöden i en undermeny, som För dig: *Att se* (det man 
 | 10 | 175 | 40 |
 | 11 och uppåt | 225, 275, … | 50 per nivå |
 
-Varje nivå har en egen färg (turkos, grön, gul, orange, rosa, lila, blå, röd, silver, guld och holografisk från nivå 10). När man når en ny nivå fylls stapeln ända ut, blixtrar, byter färg och börjar om. Spåret är mörkare än appens bakgrund.
+Varje nivå har en egen färg i regnbågens ordning: röd, orange, gul, grön, turkos, blå, indigo, violett, rosa, guld och holografisk från nivå 10. Tidigare nivåer ligger kvar hopträngda längst till vänster, 5 % var och högst halva stapeln, så att mätaren med tiden blir en regnbåge. Den nuvarande nivåns färg fyller resten. När man når en ny nivå fylls stapeln ända ut, blixtrar, och nivån man just klarat läggs till i regnbågen. Stapeln andas svagt och ett mjukt ljus glider genom den då och då. Spåret är mörkare än appens bakgrund.
 
 Efter ✓ Sett byter sidan till Sett, mätaren fylls på och en pratbubbla fälls ner från stapelns undersida, under kometen längst fram. Bubblan säger hur många man sett eller att man nått en ny nivå, med en mening ur `NIVA_TEXT` i `docs/index.html` när det finns en. Mätaren förklarar sig medvetet inte och räknar inte ner till nästa nivå, så att nivåerna blir små överraskningar. Trycker man på stapeln gnistrar den bara till en stund. Bubblan ligger ovanpå innehållet och stängs med krysset eller ett tryck utanför.
 
