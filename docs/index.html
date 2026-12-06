@@ -536,6 +536,13 @@ span.ring{cursor:default}
 .pniva{display:flex;align-items:center;justify-content:center;gap:5px;margin:2px auto 0;color:#5fe6d4;font-size:12px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}
 .pniva svg{width:11px;height:11px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 .pniva svg circle:first-child{opacity:.28}
+/* inget sett än: ljusgrå utan färg och bara ett tomt spår, som om inget har startat */
+.pniva.tom{color:#b4b4af}
+.pniva.tom svg circle:first-child{opacity:.5}
+.pniva.tom svg circle:last-child{display:none}
+/* samma ikon och siffra ovanför mätaren, så att man ser kopplingen till profilvyn */
+.pniva.niva-tal{justify-content:flex-start;margin:4px 0 0;font-size:13px}
+.pniva.niva-tal svg{width:12px;height:12px}
 .valj-form{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:22px auto 0;max-width:460px}
 .valj-form input{flex:1 1 220px;min-height:52px;padding:0 16px;font-size:16px;border:1px solid var(--fin);background:var(--yta);border-radius:12px}
 .valj-form input:focus{outline:none;border-color:var(--ink);background:var(--bg)}
@@ -2406,9 +2413,9 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   // en liten progressring: svagt spår och en båge som fylls
   const NIVA_IKON = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="6" stroke-dasharray="24 40" transform="rotate(-90 8 8)"/></svg>';
   const settAntal = id => (attseAlla()['sett:' + id] || []).length;
-  const profilNiva = id => { const n = settAntal(id); return `<span class="pniva" data-pniva="${esc(id)}" title="Har sett ${plural(n, 'film', 'filmer')}">${NIVA_IKON}<span>${n}</span></span>`; };
+  const profilNiva = id => { const n = settAntal(id); return `<span class="pniva${n ? '' : ' tom'}" data-pniva="${esc(id)}" title="Har sett ${plural(n, 'film', 'filmer')}">${NIVA_IKON}<span>${n}</span></span>`; };
   function uppdateraProfilNivaer() {
-    document.querySelectorAll('[data-pniva]').forEach(el => { const n = settAntal(el.dataset.pniva); el.lastElementChild.textContent = n; el.title = `Har sett ${plural(n, 'film', 'filmer')}`; });
+    document.querySelectorAll('[data-pniva]').forEach(el => { const n = settAntal(el.dataset.pniva); el.lastElementChild.textContent = n; el.classList.toggle('tom', !n); el.title = `Har sett ${plural(n, 'film', 'filmer')}`; });
   }
   function visaProfiler() {
     const alla = profiler();
@@ -3319,7 +3326,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
         : tomt('Inget delat med dig än', 'När någon i familjen tipsar dig om en film eller serie hamnar den här.', '');
     } else if (del === 'sett') {
       rapport = sett.length ? plural(sett.length, 'titel', 'titlar') : '';
-      html = sett.length ? `<div class="settlista">${nivaBar(sett.length)}<ol class="settrader">${sett.map(settRad).join('')}</ol></div>`
+      html = sett.length ? `<div class="settlista"><p class="pniva niva-tal" title="Du har sett ${plural(sett.length, 'film', 'filmer')}">${NIVA_IKON}<span>${sett.length}</span></p>${nivaBar(sett.length)}<ol class="settrader">${sett.map(settRad).join('')}</ol></div>`
         : tomt('Inget sett än', 'Tryck på ✓ Sett på något i Att se, så hamnar det här och mätaren börjar fyllas.', '<a class="knapp" href="#attse">Till Att se</a>');
     } else {
       rapport = lista.length ? plural(lista.length, 'titel', 'titlar') : '';
