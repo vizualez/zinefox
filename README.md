@@ -180,7 +180,7 @@ Sök på en film eller serie, tryck på den och sedan på *Visa filmen*. Sidan h
 
 ## Mätaren under Sett
 
-Under rubriken Sett i Att se finns en smal turkos mätare som fylls på för varje titel man sett, upp till 30. Vid de första nivåerna dyker räven upp i en liten ruta och säger något. Mätaren glänser när man når en ny nivå och tonar ner en aning när rutan stängs. Texterna finns i `NIVA_TEXT` i `docs/index.html`, och vilken nivå räven senast pratat om sparas per profil på enheten.
+Under rubriken Sett i Att se finns en smal turkos mätare som fylls på för varje titel man sett, upp till 100 (målet skrivs inte ut). Efter ✓ Sett glider sidan ner till mätaren. Vid de första nivåerna dyker räven upp i en liten ruta, med hur många filmer man sett och en kommentar. Mätaren glänser när man når en ny nivå och tonar ner en aning när rutan stängs. Texterna finns i `NIVA_TEXT` i `docs/index.html`, och vilken nivå räven senast pratat om sparas per profil på enheten.
 
 ## Filmtips
 
