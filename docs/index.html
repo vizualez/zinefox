@@ -3323,7 +3323,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if (del === 'tips') {
       rapport = olasta ? `${olasta} ${olasta === 1 ? 'nytt' : 'nya'}` : tips.length ? plural(tips.length, 'tips', 'tips') : '';
       html = tips.length ? tipsHtml()
-        : tomt('Inget delat med dig än', 'När någon i familjen tipsar dig om en film eller serie hamnar den här.', '');
+        : tomt('Inget delat innehåll just nu', 'När någon delar en film eller serie från sin egen profil, hamnar den här hos dig. Vad sägs om att ta första steget?', '<a class="knapp" href="#utforska">Hitta något att dela</a>');
     } else if (del === 'sett') {
       rapport = sett.length ? plural(sett.length, 'titel', 'titlar') : '';
       html = sett.length ? `<div class="settlista"><p class="pniva niva-tal" title="Du har sett ${plural(sett.length, 'film', 'filmer')}">${NIVA_IKON}<span>${sett.length}</span></p>${nivaBar(sett.length)}<ol class="settrader">${sett.map(settRad).join('')}</ol></div>`
