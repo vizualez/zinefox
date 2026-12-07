@@ -1999,15 +1999,34 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       box.hidden ? 'tom' : (st.profil || 'standard') + c.sig + c.tid);
   }
 
+  // Den man nyss börjat följa: roboten startar direkt men behöver några minuter. Raden står kvar tills projekten
+  // finns här. Tar det längre än vanligt, till exempel när GitHub krånglar, säger raden det med glimten i ögat.
+  const VANTAR_TROTT = 6, VANTAR_SOVER = 20;   // minuter
+  function ritaVantar() {
+    const el = $('vantar-nytt');
+    if (!el) return;
+    const lista = Object.values(st.vantar.folj || {}).sort((a, b) => (b.tid || 0) - (a.tid || 0));
+    const namn = lista.map(v => v.namn).filter(Boolean);
+    el.hidden = !namn.length;
+    if (!namn.length) { el.innerHTML = ''; return; }
+    const vem = `<b>${esc(namn[0])}</b>${namn.length === 2 ? ` och <b>${esc(namn[1])}</b>` : namn.length > 2 ? ` och ${namn.length - 1} till` : ''}`;
+    const minuter = (Date.now() - Math.min(...lista.map(v => v.tid || Date.now()))) / 6e4;
+    const text = minuter >= VANTAR_SOVER
+      ? `Servern verkar ha somnat på soffan. Projekten för ${vem} kommer så snart den vaknar. Flödet uppdateras av sig självt.`
+      : minuter >= VANTAR_TROTT
+        ? `Servern är lite extra trött just nu, så det tar längre tid än vanligt. Projekten för ${vem} dyker upp så snart den piggnat till. Flödet uppdateras av sig självt.`
+        : `Hämtar projekten för ${vem}. Det tar oftast tre, fyra minuter. Flödet uppdateras av sig självt.`;
+    const html = `<span class="vantar-prick" aria-hidden="true"></span><span>${text}</span>`;
+    if (el.innerHTML !== html) el.innerHTML = html;
+  }
+  // raden byter text av sig själv medan man väntar
+  setInterval(() => { if (Object.keys(st.vantar?.folj || {}).length) ritaVantar(); }, 30000);
   function ritaNytt() {
     const n = personer().length;
     const antalNya = st.nya.size;
     // Förslag baserat på de 36 personer du följer. Antalet går att trycka på och leder till Följer.
     const vilka = n === 1 ? 'en&nbsp;person' : `<b>${n}</b>&nbsp;personer`;
-    // Den man nyss börjat följa: roboten startar direkt men behöver några minuter. Raden står kvar tills projekten finns här.
-    const vantande = Object.values(st.vantar.folj || {}).sort((a, b) => (b.tid || 0) - (a.tid || 0)).map(v => v.namn).filter(Boolean);
-    $('vantar-nytt').hidden = !vantande.length;
-    $('vantar-nytt').innerHTML = vantande.length ? `<span class="vantar-prick" aria-hidden="true"></span><span>Hämtar projekten för <b>${esc(vantande[0])}</b>${vantande.length === 2 ? ` och <b>${esc(vantande[1])}</b>` : vantande.length > 2 ? ` och ${vantande.length - 1} till` : ''}. Det tar oftast tre, fyra minuter. Flödet uppdateras av sig självt.</span>` : '';
+    ritaVantar();
     $('rapport-nytt').innerHTML = n ? `Förslag baserat på ${n === 1 ? '' : 'de '}<button class="lank" type="button" data-visa-foljer style="display:inline;min-height:0;text-decoration:none;font-size:inherit;font-weight:500;color:var(--mut)">${vilka}</button> du följer`
       + (antalNya ? ` · <b>${antalNya} ${antalNya === 1 ? 'nytt' : 'nya'}</b> sedan senast` : '') : '';
     if (!n) { sattHero('nytt-hero', '', ''); $('nytt').innerHTML = tomt('Du följer ingen än', 'Sök efter en skådespelare, en regissör eller en film du gillar. Följ dem du vill hålla koll på, så samlar Zinefox deras nya projekt och premiärer här.', sokKnapp); return; }

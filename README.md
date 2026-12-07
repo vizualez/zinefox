@@ -92,7 +92,7 @@ Kugghjulet uppe till höger öppnar inställningarna. Nycklarna sparas bara i we
 
 - **Med sökfältet:** sök, tryck Följ. Tryck Följer två gånger för att sluta följa.
 - **Följlistan** är krypterad och sköts därför via appen. Roboten körs automatiskt när den ändras.
-- **Det tar några minuter.** Roboten startar direkt när någon börjar följa en ny person, men en körning tar ungefär tre minuter. Under tiden står det på För dig att projekten hämtas, med namnet på den man nyss följt. Raden försvinner av sig själv när projekten finns i flödet, som appen kollar var 30:e sekund.
+- **Det tar några minuter.** Roboten startar direkt när någon börjar följa en ny person, men en körning tar ungefär tre minuter. Under tiden står det på För dig att projekten hämtas, med namnet på den man nyss följt. Raden försvinner av sig själv när projekten finns i flödet, som appen kollar var 30:e sekund. Tar det längre än vanligt byter raden text med glimten i ögat: efter sex minuter är servern "lite extra trött", efter tjugo har den "somnat på soffan".
 
 Bara du som äger repot kan lägga till personer via ärenden.
 
