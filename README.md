@@ -153,7 +153,7 @@ Listan är personlig för varje profil och följer med mellan enheter. Den spara
 - Premiärer i dag, i morgon och resten av veckan, till exempel *Premiär på fredag*. De räknas fram i appen.
 - Händelser från roboten de senaste tre veckorna: *Inspelningen har börjat*, *Inspelningen är klar*, *Ny trailer*, *Har fått premiärdatum* och *Nytt premiärdatum*.
 
-Roboten jämför varje uppdatering med förra gången. Status och trailer hämtas om var tredje dag för kommande titlar, och premiärdatum vid varje körning. Händelserna sparas på posten i flödet, högst fem per titel. Första gången en äldre post hämtas om sätts bara en jämförelsepunkt, så att inte alla titlar får en händelse på en gång.
+Roboten jämför varje uppdatering med förra gången. Status och trailer hämtas om var tredje dag för kommande titlar, och premiärdatum vid varje körning. Händelserna sparas på posten i flödet, högst fem per titel. Status och premiärdatum som redan ligger i flödet räknas som senast kända läge, så de händelserna fungerar direkt. Trailern får sin jämförelsepunkt första gången titeln hämtas om, så att inte alla äldre titlar får en *Ny trailer* på en gång.
 
 ## Publicering av webbplatsen
 

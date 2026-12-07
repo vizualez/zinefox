@@ -433,7 +433,7 @@ z.titel_detaljer = lambda media, tmdb_id: dict(svar)
 hp = {"id": "t:nm9:movie:77", "typ": "kommande", "tid": z.iso(idag), "person": "nm9", "titel": "Händelsefilm",
       "datum": framtid, "status": "planerad", "trailer": "", "detaljer": "2000-01-01T00:00:00Z", "team": svar["team"]}
 z.uppdatera_kommande([hp], idag.strftime("%Y-%m-%d"), idag)
-assert hp.get("handelse_bas") == 1 and not hp.get("handelser"), "första gången sätts bara jämförelsepunkten"
+assert hp.get("trailer_bas") == 1 and not hp.get("handelser"), "första gången sätts bara jämförelsepunkten"
 svar.update(status="under inspelning", trailer="abc")
 hp["detaljer"] = "2000-01-01T00:00:00Z"
 z.uppdatera_kommande([hp], idag.strftime("%Y-%m-%d"), idag)
@@ -453,7 +453,14 @@ assert len(hp["handelser"]) == z.MAX_HANDELSER
 z.titel_detaljer = riktig_detaljer
 fl = z.las_json(z.FLODE_FIL, None)
 nya_poster_har_bas = [x for x in fl["poster"] if x.get("typ") != "nyhet"]
-assert nya_poster_har_bas and all(x.get("handelse_bas") for x in nya_poster_har_bas)
+assert nya_poster_har_bas and all(x.get("handelse_bas") for x in nya_poster_har_bas), "status och datum jämförs direkt"
+# en gammal post utan jämförelsepunkt får en ny trailer utan händelse första gången, men statusändring räknas
+gp = {"id": "t:nm9:movie:78", "typ": "kommande", "tid": z.iso(idag), "person": "nm9", "titel": "Gammal post", "datum": framtid,
+      "status": "planerad", "trailer": "gammal", "detaljer": "2000-01-01T00:00:00Z", "team": svar["team"], "handelse_bas": 1}
+z.titel_detaljer = lambda media, tmdb_id: dict(svar, status="under inspelning", trailer="ny")
+z.uppdatera_kommande([gp], idag.strftime("%Y-%m-%d"), idag)
+assert [h["text"] for h in gp["handelser"]] == ["Inspelningen har börjat"], gp.get("handelser")
+z.titel_detaljer = riktig_detaljer
 # ett nytt premiärdatum på en titel man följer blir en händelse
 senare = (idag + timedelta(days=260)).strftime("%Y-%m-%d")
 flytt = next(x for x in fl["poster"] if x.get("typ") != "nyhet" and x.get("datum", "") >= idag.strftime("%Y-%m-%d"))

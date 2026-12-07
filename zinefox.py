@@ -547,6 +547,7 @@ def titelpost(imdb, t, typ, tid, info):
         "roster": t.get("roster", 0),
         "wikidata": info.get("wikidata", ""),
         "handelse_bas": 1,
+        "trailer_bas": 1,
     }
 
 
@@ -598,15 +599,15 @@ def uppdatera_kommande(poster, idag, nu_dt, max_antal=40):
             print(f"  Kunde inte uppdatera en titel ({type(e).__name__})")
             continue
         info = cache[nyckel]
-        # Händelser bara för poster som redan har en jämförelsepunkt. Första gången sätts den, utan händelser,
+        # Händelser bara mot en jämförelsepunkt. Trailerns sätts första gången titeln hämtas om, utan händelse,
         # så att inte alla gamla titlar får en "ny trailer" på en gång.
         if post.get("handelse_bas"):
             ny_status = info.get("status") or post.get("status", "")
             if post.get("status") and ny_status != post.get("status") and ny_status in HANDELSE_STATUS:
                 lagg_handelse(post, "status", HANDELSE_STATUS[ny_status], iso(nu_dt))
-            if info.get("trailer") and info.get("trailer") != post.get("trailer"):
-                lagg_handelse(post, "trailer", "Ny trailer", iso(nu_dt))
-        post["handelse_bas"] = 1
+        if post.get("trailer_bas") and info.get("trailer") and info.get("trailer") != post.get("trailer"):
+            lagg_handelse(post, "trailer", "Ny trailer", iso(nu_dt))
+        post["handelse_bas"] = post["trailer_bas"] = 1
         for falt in ("status", "oversikt", "bakgrund", "team", "wikidata"):
             if info.get(falt):
                 post[falt] = info[falt]
@@ -1438,6 +1439,11 @@ def bevaka():
     personer = tillstand.setdefault("personer", {})
     poster = [p for p in flode.get("poster", []) if p.get("person") in folj]
     post_id = {p["id"] for p in poster}
+    # Status och premiärdatum i flödet är redan senast kända läge och duger som jämförelsepunkt direkt.
+    # Trailern får sin jämförelsepunkt först när titeln hämtas om (se uppdatera_kommande).
+    for p in poster:
+        if p.get("typ") != "nyhet":
+            p.setdefault("handelse_bas", 1)
     notiser = []
     tidpunkt = iso(nu())
     idag_dt = nu()
