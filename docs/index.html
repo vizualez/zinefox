@@ -451,6 +451,23 @@ h3 a:hover,.hero h2 a:hover{text-decoration:underline;text-decoration-thickness:
 
 /* följer */
 .filter{width:100%;max-width:640px;min-height:46px;margin:10px 0 4px;padding:0 16px;font-size:16px;border:1px solid var(--fin);background:var(--bg);border-radius:12px}
+.filter-falt{position:relative;max-width:640px;margin:10px 0 4px}
+.filter-falt[hidden]{display:none}
+.filter-falt .filter{margin:0;padding-right:56px;color:var(--ink);font:inherit;font-size:16px;-webkit-appearance:none;appearance:none}
+.filter-falt .filter:focus{outline:none;border-color:var(--ink)}
+.filter-knapp{position:absolute;right:5px;top:50%;display:grid;place-items:center;width:38px;height:38px;transform:translateY(-50%);padding:0;border:0;border-radius:9px;background:none;color:var(--mut);cursor:pointer}
+.filter-knapp:hover,.filter-knapp[aria-expanded=true]{color:var(--ink);background:var(--yta)}
+.filter-knapp svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.filter-prick{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--rav);box-shadow:0 0 0 2px var(--bg)}
+.filter-prick[hidden]{display:none}
+.filter-panel{max-width:640px;margin:8px 0 4px;padding:14px 16px 16px;border:1px solid var(--fin);border-radius:14px;background:var(--yta)}
+.filter-panel[hidden]{display:none}
+.filter-etikett{margin:0 0 8px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.filter-panel .chips{margin:0 0 14px;flex-wrap:wrap}
+.filter-panel .chip:not([aria-pressed=true]){background:#252523}
+.filter-panel .chips:last-child{margin-bottom:0}
+.filter-sammanfattning{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;max-width:640px;margin:8px 0 0;font-size:13px;color:var(--mut)}
+.filter-sammanfattning[hidden]{display:none}
 .filter:focus{outline:none;border-color:var(--ink)}
 .foljare{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:0 48px}
 .foljare li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:18px;align-items:center;padding:18px 0;border-bottom:1px solid var(--fin)}
@@ -1107,7 +1124,14 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     </div>
     <div class="sektion">
       <p class="sekt-rubrik etikett"><span id="foljer-rubrik">Du följer</span></p>
-      <input class="filter" id="filter" type="search" placeholder="Filtrera bland dem du följer" autocomplete="off" hidden>
+      <div class="filter-falt" id="filter-falt" hidden>
+        <input class="filter" id="filter" type="text" inputmode="search" enterkeyhint="search" placeholder="Sök namn eller titel" aria-label="Sök namn eller titel bland dem du följer" autocomplete="off" autocorrect="off" spellcheck="false">
+        <button class="filter-knapp" id="filter-knapp" type="button" aria-expanded="false" aria-controls="filter-panel" aria-label="Sortera och filtrera" title="Sortera och filtrera">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg><span class="filter-prick" hidden></span>
+        </button>
+      </div>
+      <div class="filter-panel" id="filter-panel" hidden></div>
+      <p class="filter-sammanfattning" id="filter-sammanfattning" hidden></p>
       <ul class="foljare" id="foljare"></ul>
     </div>
   </section>
@@ -1315,6 +1339,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   /* ---------- hjälp ---------- */
   const idag = () => new Date().toLocaleDateString('sv-SE');
   const dagarSedan = iso => (Date.now() - new Date(iso)) / 864e5;
+  // för sökningar: versaler och accenter spelar ingen roll
+  const sokNorm = s => String(s || '').toLocaleLowerCase('sv').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const titelNyckel = p => p.id.split(':').slice(-2).join(':');
   // Varje film och serie har en egen sida i appen. IMDb nås därifrån.
   const sidaFor = g => {
@@ -2221,20 +2247,80 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       ${g.lista.length > g.ovriga.length + 1 ? `<button class="lank" type="button" data-nperson="${esc(g.nm)}">Alla ${g.lista.length} rubriker</button>` : ''}</div>` : ''}</div></article>`).join('');
   }
 
+  /* ---------- Följer: sök, sortera och filtrera ---------- */
+  // Sökningen hittar både namn och titlar, så att "Dune" visar alla man följer som är med i Dune.
+  // Sortera: A–Ö, senast följda (nya läggs alltid sist i följlistan), mest på gång och senast aktiv.
+  // Visa bara: roll och om personen har något på gång. Valen sparas på enheten.
+  const FOLJ_SORT = [['namn', 'A–Ö'], ['senast', 'Senast följda'], ['mest', 'Mest på gång'], ['aktiv', 'Senast aktiv']];
+  const FOLJ_ROLL = {'skådespeleri': 'Skådespelare', 'regi': 'Regi', 'manus': 'Manus'};
+  const rollFor = p => FOLJ_ROLL[p.avdelning] ? p.avdelning : 'ovriga';
+  const rollNamn = r => FOLJ_ROLL[r] || 'Övriga';
+  const foljVal = () => Object.assign({sort: 'namn', roller: [], pagang: false}, las('zinefox-folj-filter', {}));
+  const sparaFoljVal = v => spara('zinefox-folj-filter', v);
+  const arStandard = v => v.sort === 'namn' && !v.roller.length && !v.pagang;
+  function foljFilter(alla) {
+    const val = foljVal(), q = sokNorm(st.filter || '').trim();
+    const ordning = new Map((aktivProfil()?.folj || []).map((k, i) => [k, i]));
+    const rader = alla.map(p => {
+      const egna = poster().filter(x => x.person === p.imdb);
+      const titlar = egna.filter(x => x.typ !== 'nyhet');
+      const aktiv = egna.filter(x => x.typ === 'projekt' || x.typ === 'nyhet').map(x => x.tid)
+        .concat(titlar.flatMap(x => (x.handelser || []).map(h => h.tid))).sort().pop() || '';
+      let traff = '';
+      if (q && !sokNorm(p.namn).includes(q)) traff = (titlar.find(x => sokNorm(x.titel).includes(q) || sokNorm(x.original).includes(q)) || {}).titel || '';
+      return {...p, kom: titlar.filter(arKommande).length, aktiv, traff, plats: p.vantar ? Infinity : (ordning.get(p.imdb) ?? -1)};
+    });
+    let lista = rader.filter(p => (!q || sokNorm(p.namn).includes(q) || p.traff)
+      && (!val.roller.length || val.roller.includes(rollFor(p))) && (!val.pagang || p.kom > 0 || p.vantar));
+    const namn = (a, b) => a.namn.localeCompare(b.namn, 'sv');
+    const sortera = {namn, senast: (a, b) => b.plats - a.plats || namn(a, b), mest: (a, b) => b.kom - a.kom || namn(a, b), aktiv: (a, b) => String(b.aktiv).localeCompare(String(a.aktiv)) || namn(a, b)};
+    lista = lista.sort(sortera[val.sort] || namn);
+    ritaFoljPanel(alla, val, lista.length);
+    return lista;
+  }
+  function ritaFoljPanel(alla, val, antal) {
+    const roller = [...new Set(alla.map(rollFor))].sort((a, b) => Object.keys(FOLJ_ROLL).concat('ovriga').indexOf(a) - Object.keys(FOLJ_ROLL).concat('ovriga').indexOf(b));
+    const chip = (attr, varde, text, pa) => `<button class="chip" type="button" ${attr}="${varde}" aria-pressed="${pa}">${esc(text)}</button>`;
+    $('filter-panel').innerHTML = `<p class="filter-etikett">Sortera</p>
+      <div class="chips" role="group" aria-label="Sortera">${FOLJ_SORT.map(([k, txt]) => chip('data-folj-sort', k, txt, val.sort === k)).join('')}</div>
+      <p class="filter-etikett">Visa bara</p>
+      <div class="chips" role="group" aria-label="Visa bara">${roller.length > 1 ? roller.map(r => chip('data-folj-roll', r, rollNamn(r), val.roller.includes(r))).join('') : ''}${chip('data-folj-pagang', '1', 'Har något på gång', val.pagang)}</div>`;
+    const aktiv = !arStandard(val);
+    $('filter-knapp').querySelector('.filter-prick').hidden = !aktiv;
+    const delar = [...val.roller.map(rollNamn), val.pagang ? 'Har något på gång' : '', val.sort !== 'namn' ? FOLJ_SORT.find(([k]) => k === val.sort)?.[1] : ''].filter(Boolean);
+    const sok = (st.filter || '').trim();
+    $('filter-sammanfattning').hidden = !aktiv && !sok;
+    $('filter-sammanfattning').innerHTML = `<span>${esc([...delar, `${antal} av ${alla.length}`].join(' · '))}</span>${aktiv ? '<button class="rec-lank" type="button" data-folj-nollstall>Nollställ</button>' : ''}`;
+  }
+  document.addEventListener('click', e => {
+    const t = e.target.closest('#filter-knapp,[data-folj-sort],[data-folj-roll],[data-folj-pagang],[data-folj-nollstall]');
+    if (!t) return;
+    const val = foljVal(), d = t.dataset;
+    if (t.id === 'filter-knapp') {
+      const oppen = $('filter-panel').hidden;
+      $('filter-panel').hidden = !oppen; t.setAttribute('aria-expanded', String(oppen));
+      return;
+    }
+    if ('foljSort' in d) val.sort = d.foljSort;
+    else if ('foljRoll' in d) val.roller = val.roller.includes(d.foljRoll) ? val.roller.filter(r => r !== d.foljRoll) : [...val.roller, d.foljRoll];
+    else if ('foljPagang' in d) val.pagang = !val.pagang;
+    else if ('foljNollstall' in d) { Object.assign(val, {sort: 'namn', roller: [], pagang: false}); $('filter-panel').hidden = true; $('filter-knapp').setAttribute('aria-expanded', 'false'); }
+    sparaFoljVal(val); ritaFoljer();
+  });
   function ritaFoljer() {
     const vantande = Object.entries(st.vantar.folj).map(([id, v]) => ({imdb: '', tmdb: id, namn: v.namn, bild: v.bild, avdelning: v.avd, vantar: true}));
-    const alla = [...personer(), ...vantande].sort((a, b) => a.namn.localeCompare(b.namn, 'sv'));
+    const alla = [...personer(), ...vantande];
     $('rapport-foljer').textContent = alla.length ? plural(alla.length, 'person', 'personer') : '';
     $('foljer-rubrik').textContent = alla.length ? 'Du följer' : 'Du följer ingen än';
-    $('filter').hidden = alla.length < 12;
-    const q = st.filter.trim().toLowerCase();
-    const lista = q ? alla.filter(p => (p.namn || '').toLowerCase().includes(q)) : alla;
+    $('filter-falt').hidden = alla.length < 12;
+    if (alla.length < 12) { $('filter-panel').hidden = true; $('filter-sammanfattning').hidden = true; }
+    const lista = foljFilter(alla);
     if (!alla.length) { $('foljare').innerHTML = `<li style="display:block;border:0"><p style="margin:6px 0 0;font-size:15px">Sök ovanför för att hitta någon att följa.</p></li>`; return; }
     $('foljare').innerHTML = lista.map(p => {
       const egna = poster().filter(x => x.person === p.imdb);
       const kom = egna.filter(arKommande).length, nyh = egna.filter(x => x.typ === 'nyhet').length;
       const info = p.vantar ? 'Läggs till, syns här om någon minut' : p.hittad === false ? 'Finns inte på TMDB än, roboten fortsätter leta'
-        : [p.avdelning, `${kom} kommande`, plural(nyh, 'nyhet', 'nyheter')].filter(Boolean).join(' · ');
+        : [p.avdelning, `${kom} kommande`, plural(nyh, 'nyhet', 'nyheter'), p.traff ? 'med i ' + p.traff : ''].filter(Boolean).join(' · ');
       const lank = imdbLank(p);
       const ring = p.tmdb ? `<button class="ring" type="button" data-personid="${esc(p.tmdb)}" aria-label="Öppna ${esc(p.namn)}">${portratt(p, true)}</button>` : `<span class="ring">${portratt(p, true)}</span>`;
       return `<li>${ring}<div>
@@ -4321,7 +4407,6 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   /* ---------- sök bland det man sett ---------- */
   // Filtrerar listan medan man skriver, på titel och år. Versaler och accenter spelar ingen roll.
   const SETT_SOK_FRAN = 6;
-  const sokNorm = s => String(s || '').toLocaleLowerCase('sv').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const settSokFalt = () => `<div class="sett-sok" role="search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg>
       <input type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Sök bland det du sett" aria-label="Sök bland det du sett" value="${esc(st.settSok || '')}">
