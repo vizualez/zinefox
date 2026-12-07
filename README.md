@@ -208,6 +208,8 @@ Fliken *Sparat* har tre flöden i en undermeny, som För dig: *Att se* (det man 
 
 **Sett direkt.** Alla filmer och serier går också att markera som sedda utan omvägen via Att se. På affischerna sitter en liten bock under bokmärket, och i de stora blocken, de breda korten och på filmsidan finns knappen *Har sett* bredvid *Lägg till film*. Bocken och knappen blir turkosa när titeln är sedd. Knappen behåller texten, men ringen med bock blir en fylld bricka så att det syns att man redan tryckt. Man stannar där man är, belöningen kommer som ett meddelande med länken *Till Sett*, och stjärnan uppe i toppen glimrar till. Ett tryck till tar bort titeln från Sett. Var titeln sparad i Att se eller tipsad flyttas den med, tillsammans med vem som tipsade.
 
+**Sök bland det man sett:** när Sett har sex titlar eller fler står ett sökfält mellan mätaren och listan. Det filtrerar medan man skriver, på titel och år, och versaler och accenter spelar ingen roll. Krysset rensar. Markerar man något nytt som sett nollställs sökningen, så att den nya raden syns.
+
 ## Mätaren och nivåer
 
 Överst i Sett finns mätaren, en turkos stapel som visar hur långt man kommit mot nästa nivå. Nivåerna räknas från listan Sett, så tar man bort titlar sjunker nivån igen.

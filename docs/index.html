@@ -858,7 +858,19 @@ body.laddar-text .grind-ruta{opacity:0}
 /* Sett: en kompakt lista med liten affisch i full färg */
 .settrader{list-style:none;margin:6px 0 0;padding:0}
 .sett-rad{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 0}
-.sett-rad+.sett-rad{border-top:1px solid var(--fin)}
+.sett-rad:not([hidden]) ~ .sett-rad{border-top:1px solid var(--fin)}
+.sett-rad[hidden]{display:none}
+.sett-sok{position:relative;margin:22px 0 4px}
+.sett-sok > svg{position:absolute;left:16px;top:50%;width:18px;height:18px;transform:translateY(-50%);fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round;pointer-events:none}
+.sett-sok input{width:100%;min-height:46px;padding:0 46px 0 44px;font:inherit;font-size:16px;color:var(--ink);border:1px solid transparent;background:var(--yta);border-radius:999px;transition:border-color .2s,background .2s;-webkit-appearance:none;appearance:none}
+.sett-sok input::placeholder{color:var(--mut)}
+.sett-sok input:focus{outline:none;border-color:var(--ink);background:var(--bg)}
+.sett-sok-rensa{position:absolute;right:6px;top:50%;display:grid;place-items:center;width:36px;height:36px;transform:translateY(-50%);padding:0;border:0;border-radius:50%;background:none;color:var(--mut);cursor:pointer}
+.sett-sok-rensa[hidden]{display:none}
+.sett-sok-rensa svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.sett-sok-rensa:hover{color:var(--ink)}
+.sett-sok-tom{margin:18px 0 0;font-size:14px;color:var(--mut)}
+.sett-sok-tom[hidden]{display:none}
 .sett-rad .saff{display:grid;place-items:center;width:48px;aspect-ratio:2/3;border-radius:6px;overflow:hidden;background:#111 url(papper.jpg) center/cover}
 .sett-rad .saff img{width:100%;height:100%;object-fit:cover}
 .sett-rad .saff .saff-rav{width:62%;height:auto;object-fit:contain}
@@ -4137,7 +4149,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       andraTips(alla => ({...alla, [profil]: (alla[profil] || []).filter(t => t.k !== k)})).catch(() => {});
       uppdateraTipsAntal();
     }
-    st.nyssSett = k;
+    st.nyssSett = k; st.settSok = '';
     andraListor((attse, sett) => {
       const tidigare = attse.find(x => x.k === k);
       const nu = new Date().toISOString();
@@ -4157,7 +4169,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     setTimeout(() => topp.classList.remove('pling'), 1200);
   }
   function markeraSett(k) {
-    st.nyssSett = k;
+    st.nyssSett = k; st.settSok = '';
     st.recFraga = minRec(k) ? null : k;
     const fore = settLista().filter(x => x.k !== k).length, n = fore + 1;
     // pratbubblan kommer varje gång, och berättar när man nått en ny nivå
@@ -4195,7 +4207,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const bild = t.affisch ? `<img src="${BILD}w154${esc(t.affisch)}" alt="" loading="lazy">` : '<img class="saff-rav" src="rav.svg?v=1" alt="">';
     const nyss = st.nyssSett === t.k;
     if (nyss) st.nyssSett = null;
-    return `<li class="sett-rad${nyss ? ' nyss' : ''}"><a class="saff" href="${lank}"${ut} tabindex="-1" aria-hidden="true">${bild}</a>
+    return `<li class="sett-rad${nyss ? ' nyss' : ''}" data-sok="${esc(sokNorm([t.titel, t.original, ar].filter(Boolean).join(' ')))}"><a class="saff" href="${lank}"${ut} tabindex="-1" aria-hidden="true">${bild}</a>
       <div class="sett-text"><a class="sett-titel" href="${lank}"${ut}>${esc(t.titel)}</a>
       <p class="meta">${meta}${betyg(t.betyg, t.roster) ? ' · ' + betyg(t.betyg, t.roster) : ''}</p>${tipsFran(t)}${minRecRad(t)}</div>
       <button class="bort-knapp" type="button" data-sett-bort="${esc(t.k)}" aria-label="Ta bort ${esc(t.titel)} från Sett">Ta bort</button></li>`;
@@ -4212,7 +4224,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
         : tomt('Inget nytt just nu', 'När någon delar en film eller serie från sin egen profil, hamnar den här hos dig. Vad sägs om att ta första steget?', '<a class="knapp" href="#utforska">Hitta något att dela med andra</a>');
     } else if (del === 'sett') {
       rapport = sett.length ? plural(sett.length, 'titel', 'titlar') : '';
-      html = sett.length ? `<div class="settlista">${nivaBar(sett.length)}<ol class="settrader">${sett.map(settRad).join('')}</ol></div>`
+      html = sett.length ? `<div class="settlista">${nivaBar(sett.length)}${sett.length >= SETT_SOK_FRAN ? settSokFalt() : ''}<ol class="settrader">${sett.map(settRad).join('')}</ol><p class="sett-sok-tom" hidden></p></div>`
         : tomt('Inget sett än', 'Tryck på ✓ Har sett på något i Att se, så hamnar det här och mätaren börjar fyllas.', '<a class="knapp" href="#attse">Till Att se</a>');
     } else {
       rapport = lista.length ? plural(lista.length, 'titel', 'titlar') : '';
@@ -4224,14 +4236,52 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     // flytta markören och kunna fälla ner tangentbordet. Det görs i stället när rutan stängs.
     const oppen = $('attse').querySelector('.rec-panel:not(.ut)');
     const falt = oppen?.querySelector('textarea');
-    if (falt && document.activeElement === falt && del === 'sett' && $('attse').dataset.del === 'sett' && !st.recOppna) { st.recRitaSen = true; return; }
+    const skriver = document.activeElement?.matches?.('#attse textarea, #attse input');
+    if (skriver && del === 'sett' && $('attse').dataset.del === 'sett' && !st.recOppna) { st.recRitaSen = true; return; }
+    if (del !== 'sett') st.settSok = '';
     st.recRitaSen = false;
     const kvar = oppen && {k: oppen.dataset.k, betyg: +oppen.dataset.betyg || 0, text: falt.value, fokus: document.activeElement === falt, fran: falt.selectionStart, till: falt.selectionEnd};
     $('attse').innerHTML = html;
     $('attse').dataset.del = del;
     if (del === 'sett' && kvar) oppnaRecPanel(kvar.k, {mjukt: false, varden: kvar});
     else if (del === 'sett' && st.recOppna) { const k = st.recOppna; st.recOppna = null; setTimeout(() => oppnaRecPanel(k, {visa: true}), 500); }
+    if (del === 'sett') filtreraSett();
   }
+  /* ---------- sök bland det man sett ---------- */
+  // Filtrerar listan medan man skriver, på titel och år. Versaler och accenter spelar ingen roll.
+  const SETT_SOK_FRAN = 6;
+  const sokNorm = s => String(s || '').toLocaleLowerCase('sv').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const settSokFalt = () => `<div class="sett-sok" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg>
+      <input type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Sök bland det du sett" aria-label="Sök bland det du sett" value="${esc(st.settSok || '')}">
+      <button class="sett-sok-rensa" type="button" aria-label="Rensa sökningen"${st.settSok ? '' : ' hidden'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+    </div>`;
+  function filtreraSett() {
+    const fraga = (st.settSok || '').trim(), q = sokNorm(fraga).split(/\s+/).filter(Boolean);
+    let traffar = 0;
+    document.querySelectorAll('#attse .settrader > .sett-rad').forEach(li => {
+      const ja = !q.length || q.every(o => (li.dataset.sok || '').includes(o));
+      li.hidden = !ja; if (ja) traffar++;
+    });
+    const tom = document.querySelector('#attse .sett-sok-tom');
+    if (tom) { tom.hidden = !q.length || traffar > 0; tom.textContent = `Inget du sett matchar ”${fraga}”.`; }
+    const rensa = document.querySelector('#attse .sett-sok-rensa');
+    if (rensa) rensa.hidden = !fraga;
+  }
+  document.addEventListener('input', e => {
+    if (!e.target.matches('.sett-sok input')) return;
+    st.settSok = e.target.value; filtreraSett();
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.sett-sok-rensa');
+    if (!b) return;
+    const falt = b.parentElement.querySelector('input');
+    st.settSok = ''; falt.value = ''; filtreraSett(); falt.focus();
+  });
+  // det som väntade medan man skrev i sökfältet ritas när man lämnar det
+  document.addEventListener('focusout', e => {
+    if (e.target.matches?.('.sett-sok input') && st.recRitaSen) setTimeout(() => { if (!document.activeElement?.matches?.('#attse textarea, #attse input')) ritaAttSe(); }, 250);
+  });
 
   async function laddaBilder() {
     if (!agare || !inst.gh) return;
