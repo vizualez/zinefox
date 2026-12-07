@@ -934,8 +934,8 @@ body.laddar-text .grind-ruta{opacity:0}
 .rec-vem{grid-area:vem;display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;column-gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--fin)}
 .pavatar.mini{width:44px;height:44px;margin:0;flex:none;font-size:17px;cursor:default;transition:none}
 /* namnet med stjärnorna under, i ett block som står mitt för profilbilden */
-.rec-vem-text{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
-.rec-namn{max-width:100%;font-size:15px;font-weight:800;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec-vem-text{display:flex;flex-direction:column;align-items:flex-start;gap:0;min-width:0}
+.rec-namn{max-width:100%;font-size:15px;font-weight:800;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rec-vem .rec-stjarnrad{display:flex;gap:2px;margin-left:-1.5px}
 .rec-vem .rec-stjarnrad i{width:13px;height:13px}
 .rec-nar{font-size:12.5px;font-weight:600;line-height:1.15;color:var(--mut);white-space:nowrap;text-align:right}
@@ -1876,9 +1876,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     });
     // Mer i din smak, den enda raden som är olika för varje profil, ligger direkt under Snart på bio
     delar.splice(rader.findIndex(r => r.id === 'bio') + 1, 0, '<div class="sektion urad" id="u-smak" hidden></div>');
-    // Recensionerna från profilerna ligger efter topp 10, så att betygen hamnar bredvid varandra
-    const efterTopp = delar.findIndex(d => d.includes('ustrip topplista'));
-    delar.splice(efterTopp < 0 ? delar.length : efterTopp + 1, 0, '<div class="sektion urad" id="u-rec" hidden></div>');
+    // Recensionerna från profilerna kommer först. Appen bygger på det sociala.
+    delar.unshift('<div class="sektion urad" id="u-rec" hidden></div>');
     const html = delar.join('');
     // Byggs bara om när innehållet ändras, så att en trailer som spelar inte börjar om
     sattHero('utforska', html, rader.map(r => r.id + ':' + r.titlar.map(t => t.id).join(',')).join('|') + '|' + minaAlla().map(p => p.tmdb).join(','));
