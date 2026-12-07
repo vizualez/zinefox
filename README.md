@@ -93,6 +93,7 @@ Kugghjulet uppe till höger öppnar inställningarna. Nycklarna sparas bara i we
 - **Med sökfältet:** sök, tryck Följ. Tryck Följer två gånger för att sluta följa.
 - **Följlistan** är krypterad och sköts därför via appen. Roboten körs automatiskt när den ändras.
 - **Det tar några minuter.** Roboten startar direkt när någon börjar följa en ny person, men en körning tar ungefär tre minuter. Under tiden står det på För dig att projekten hämtas, med namnet på den man nyss följt. Raden försvinner av sig själv när projekten finns i flödet, som appen kollar var 30:e sekund.
+- **Förhandstitt direkt.** Medan man väntar på roboten hämtar appen själv personens kommande projekt från TMDB och visar dem överst i För dig, under rubriken *På gång med …*. Urvalet är detsamma som robotens första gång: upp till tolv kommande titlar, närmast först, utan pratshower och gästspel som sig själv. Det är ett anrop till TMDB per person, och svaret sparas på enheten i högst sex timmar. Förhandstitten skrivs aldrig till repot. När robotens uppdatering kommer och personen finns i flödet försvinner den, och robotens version med trailer och svenska premiärdatum tar över. Krånglar GitHub märks det alltså mindre.
 
 Bara du som äger repot kan lägga till personer via ärenden.
 
