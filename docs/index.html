@@ -686,6 +686,7 @@ body.laddar-text .grind-ruta{opacity:0}
 .skort h3 .orig{display:none}
 .skort .meta{margin:0;font-size:12.5px;color:var(--mut)}
 .skort .vem{margin:4px 0 0;font-size:12px;line-height:1.45;color:var(--mut)}
+.skort .varfor{margin:4px 0 0;font-size:12px;line-height:1.4;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.skort .varfor b{font-weight:600;color:var(--ink)}
 .ustrip.topplista{grid-auto-columns:172px}
 .skort.rankad .skort-bild,.skort.rankad h3,.skort.rankad .meta,.skort.rankad .vem{margin-left:42px}
 .rank{position:absolute;z-index:0;right:calc(100% - 16px);bottom:-6px;font-size:118px;font-weight:800;line-height:.8;letter-spacing:-.08em;color:var(--bg);-webkit-text-stroke:2px #5a5a55;pointer-events:none;font-variant-numeric:tabular-nums}
@@ -1758,7 +1759,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     return `<article class="skort${plats ? ' rankad' : ''}"><div class="skort-bild">${plats ? `<span class="rank" aria-hidden="true">${plats}</span>` : ''}${affisch(t)}${attseKnapp(t, 'ikon')}${settKnapp(t, 'ikon')}</div>
       <h3>${plats ? `<span class="sr">${plats}. </span>` : ''}${titelRubrik(t)}</h3>
       <p class="meta">${esc(meta)}${b ? (meta ? ' · ' : '') + b : ''}</p>
-      ${t.folk.length ? `<p class="vem">${folkText(t)}</p>` : ''}</article>`;
+      ${t.folk.length ? `<p class="vem">${folkText(t)}</p>` : ''}
+      ${t.varfor ? `<p class="varfor">Eftersom du ${t.varfor.verb} <b>${esc(t.varfor.titel)}</b></p>` : ''}</article>`;
   }
   // Rader med ett stort block först. Bio fortsätter som en rad att svepa, det omtalade som rutnät.
   const UHERO = {bio: 'svep', omtalat: 'rutnat'};
@@ -1767,7 +1769,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if (!rader.length) { sattHero('utforska', st.data ? tomt('Utforska fylls snart', 'Roboten hämtar premiärer, det mest omtalade och det med högst betyg en gång per dygn. Titta in igen om en stund.') : '', 'tom'); return; }
     // Snart på bio och det mest omtalade börjar med ett stort block med trailer. Högst betyg är en topp 10,
     // och de övriga raderna går att svepa i sidled.
-    const html = rader.map(r => {
+    const delar = rader.map(r => {
       const titlar = r.titlar.map(t => ({...t, folk: kopplingar(t), ny: false}));
       const rubrik = `<p class="sekt-rubrik etikett">${esc(r.rubrik)}</p>`;
       if (r.id === 'betyg') return `<div class="sektion urad">${rubrik}<div class="ustrip topplista">${titlar.slice(0, 10).map((t, i) => sKort(t, r.id, i + 1)).join('')}</div></div>`;
@@ -1779,10 +1781,107 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       const resten = !ovriga.length ? '' : UHERO[r.id] === 'svep' ? `<div class="ustrip">${ovriga.map(t => sKort(t, r.id)).join('')}</div>`
         : `<div class="kortgrid">${ovriga.map(t => uKort(t, r.id)).join('')}</div>`;
       return `<div class="sektion urad">${rubrik}${block}${resten}</div>`;
-    }).join('');
+    });
+    // Mer i din smak, den enda raden som är olika för varje profil, ligger direkt under Snart på bio
+    delar.splice(rader.findIndex(r => r.id === 'bio') + 1, 0, '<div class="sektion urad" id="u-smak" hidden></div>');
+    const html = delar.join('');
     // Byggs bara om när innehållet ändras, så att en trailer som spelar inte börjar om
     sattHero('utforska', html, rader.map(r => r.id + ':' + r.titlar.map(t => t.id).join(',')).join('|') + '|' + minaAlla().map(p => p.tmdb).join(','));
+    ritaSmak();
     styrTrailers();
+  }
+
+  /* ---------- Mer i din smak: en egen rad i Utforska för varje profil ---------- */
+  // Utgår från det man sett (väger dubbelt) och det man sparat i Att se, de senaste först. För varje sådan titel
+  // hämtas TMDB:s rekommendationer, alltså vad andra som gillade den också gillade. Det som dyker upp för flera
+  // av ens titlar hamnar först, liknande genrer väger lite extra, och allt man redan sett, sparat eller fått
+  // tipsat om sorteras bort. Allt räknas fram här i appen, så listorna stannar hos profilen.
+  const SMAK_SETT = 8, SMAK_KALLOR = 12, SMAK_KALLA_DAGAR = 7, SMAK_TIMMAR = 20, SMAK_PER_KALLA = 4, SMAK_ANTAL = 12;
+  let smakPagar = false;
+  const smakAlla = () => las('zinefox-smak', {});
+  const smakBort = () => new Set([...settLista(), ...attseLista(), ...minaTips()].map(t => t.k));
+  function smakKallor() {
+    const nyast = (a, b, falt) => String(b[falt] || '').localeCompare(String(a[falt] || ''));
+    const sett = [...settLista()].sort((a, b) => nyast(a, b, 'sett')).slice(0, SMAK_SETT).map(t => ({k: t.k, titel: t.titel, vikt: 2, verb: 'sett'}));
+    const sparat = [...attseLista()].sort((a, b) => nyast(a, b, 'tillagd')).slice(0, SMAK_KALLOR - sett.length).map(t => ({k: t.k, titel: t.titel, vikt: 1, verb: 'sparat'}));
+    return [...sett, ...sparat].filter(s => /^(movie|tv):\d+$/.test(s.k || '') && s.titel);
+  }
+  // En titels genrer och rekommendationer sparas en vecka i taget, så att TMDB inte frågas i onödan
+  async function smakRek(k, minne) {
+    const c = minne[k];
+    if (c && Date.now() - c.tid < SMAK_KALLA_DAGAR * 864e5) return c;
+    const [m, id] = k.split(':');
+    const d = await tmdb(`/${m}/${id}`, {append_to_response: 'recommendations'});
+    const rek = (d.recommendations?.results || []).filter(r => !r.adult && r.poster_path).slice(0, 20).map(r => ({
+      k: `${(r.media_type || m) === 'tv' ? 'tv' : 'movie'}:${r.id}`, titel: r.title || r.name || '', datum: r.release_date || r.first_air_date || '',
+      affisch: r.poster_path || '', bakgrund: r.backdrop_path || '', betyg: Math.round((r.vote_average || 0) * 10) / 10, roster: r.vote_count || 0, g: r.genre_ids || []}));
+    return minne[k] = {tid: Date.now(), genrer: (d.genres || []).map(g => g.id), rek};
+  }
+  async function byggSmak(kallor) {
+    const minne = las('zinefox-smak-kallor', {});
+    const svar = [];
+    for (let i = 0; i < kallor.length; i += 4)
+      svar.push(...await Promise.all(kallor.slice(i, i + 4).map(s => smakRek(s.k, minne).then(d => ({s, ...d}), () => null))));
+    // bara de titlar som används nu sparas, så att minnet inte växer
+    spara('zinefox-smak-kallor', Object.fromEntries(kallor.filter(s => minne[s.k]).map(s => [s.k, minne[s.k]])));
+    const fatt = svar.filter(Boolean);
+    if (!fatt.length) return null;
+    const genrer = new Map();
+    for (const {s, genrer: g = []} of fatt) for (const id of g) genrer.set(id, (genrer.get(id) || 0) + s.vikt);
+    const maxGenre = Math.max(1, ...genrer.values()), bort = smakBort(), poang = new Map();
+    svar.forEach((d, i) => {
+      if (!d) return;
+      const farsk = 1 - i * 0.03;   // det man sett eller sparat senast väger lite mer
+      d.rek.forEach((r, plats) => {
+        if (bort.has(r.k) || r.roster < 30) return;
+        const bidrag = d.s.vikt * farsk * (1 - plats / 25);
+        const x = poang.get(r.k) || {r, p: 0, fran: []};
+        x.p += bidrag; x.fran.push({s: d.s, bidrag});
+        poang.set(r.k, x);
+      });
+    });
+    for (const x of poang.values()) {
+      const g = x.r.g || [];
+      x.p += 0.4 * g.reduce((sum, id) => sum + (genrer.get(id) || 0), 0) / maxGenre / Math.max(1, g.length);
+      x.fran.sort((a, b) => b.bidrag - a.bidrag);
+    }
+    // högst fyra förslag tack vare samma titel, så att raden blir blandad
+    const perKalla = new Map(), ut = [];
+    for (const x of [...poang.values()].sort((a, b) => b.p - a.p)) {
+      const kalla = x.fran[0].s;
+      if ((perKalla.get(kalla.k) || 0) >= SMAK_PER_KALLA) continue;
+      perKalla.set(kalla.k, (perKalla.get(kalla.k) || 0) + 1);
+      ut.push({...x.r, varfor: {verb: kalla.verb, titel: kalla.titel}});
+      if (ut.length >= SMAK_ANTAL) break;
+    }
+    return ut;
+  }
+  // Räknas om när man går in i Utforska och något har ändrats, annars högst ett par gånger om dygnet.
+  // Raden byts aldrig ut medan man tittar på den, så att inget kort försvinner under fingret.
+  async function uppdateraSmak() {
+    if (smakPagar || !inst.tmdb) return;
+    const profil = st.profil || 'standard', kallor = smakKallor(), alla = smakAlla();
+    const sig = kallor.map(s => s.k).join(',') + '|' + smakBort().size;
+    const c = alla[profil];
+    if (!kallor.length) { if (c) { delete alla[profil]; spara('zinefox-smak', alla); } ritaSmak(); return; }
+    if (c && c.sig === sig && Date.now() - c.tid < SMAK_TIMMAR * 36e5) { ritaSmak(); return; }
+    smakPagar = true;
+    try {
+      const titlar = await byggSmak(kallor);
+      if (titlar) { const nu = smakAlla(); nu[profil] = {sig, tid: Date.now(), titlar}; spara('zinefox-smak', nu); }
+    } catch (e) { /* raden från förra gången duger */ }
+    finally { smakPagar = false; }
+    if (profil === (st.profil || 'standard')) ritaSmak();
+  }
+  const smakTitel = t => ({id: 'u:' + t.k, media: t.k.startsWith('tv:') ? 'serie' : 'film', titel: t.titel, original: '', datum: t.datum, affisch: t.affisch, bakgrund: t.bakgrund,
+    betyg: t.betyg, roster: t.roster, lank: `https://www.themoviedb.org/${t.k.replace(':', '/')}`, folk: [], varfor: t.varfor});
+  function ritaSmak() {
+    const box = $('u-smak');
+    if (!box) return;
+    const c = smakAlla()[st.profil || 'standard'], titlar = c?.titlar || [];
+    box.hidden = titlar.length < 4;
+    sattHero('u-smak', box.hidden ? '' : `<p class="sekt-rubrik etikett">Mer i din smak</p><div class="ustrip">${titlar.map(t => sKort(smakTitel(t), 'smak')).join('')}</div>`,
+      box.hidden ? 'tom' : (st.profil || 'standard') + c.sig + c.tid);
   }
 
   function ritaNytt() {
@@ -2447,6 +2546,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       if (st.attseDel === 'sett' && st.nivaGlans?.vantar) setTimeout(nivaFram, 450);
     }
     document.body.dataset.vy = vy;
+    if (vy === 'utforska' && forraVy !== 'utforska') uppdateraSmak();
     sokfalt.forEach(s => { s.stang(); s.querySelector('input').value = ''; });
     // Vyerna har element med samma id som adressen (#nytt, #attse). En scroll som faktiskt flyttar sidan
     // gör att webbläsaren släpper sitt försök att hoppa dit, så att man alltid hamnar överst.

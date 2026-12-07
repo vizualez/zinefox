@@ -150,7 +150,7 @@ Medan appen syns kollar den var 30:e sekund om roboten har skrivit ett nytt flö
 
 ## Utforska
 
-Fliken *Utforska* visar nytt utanför dem du följer, för inspiration eller när du precis har börjat. Den är lika för alla profiler och har sex rader:
+Fliken *Utforska* visar nytt utanför dem du följer, för inspiration eller när du precis har börjat. De här sex raderna är lika för alla profiler:
 
 - **Snart på bio i Sverige:** filmer med svensk biopremiär inom fyra månader, sorterade efter datum. Ett stort block med trailer, sedan en rad att svepa.
 - **Högst betyg senaste året:** en topp 10 med stora siffror bakom affischerna. Titlar med högt snitt och många röster, där antalet röster vägs in så att smala titlar med några hundra entusiastiska röster inte hamnar överst. Betyget är publikens på TMDB, inte kritikernas.
@@ -158,6 +158,16 @@ Fliken *Utforska* visar nytt utanför dem du följer, för inspiration eller nä
 - **Nytt att streama i Sverige:** filmer som släppts digitalt och serier som haft premiär de senaste två månaderna, på tjänster som ingår i ett abonnemang i Sverige.
 - **Svenskt just nu:** svenska filmer och serier från det senaste året och ett halvår framåt.
 - **Klassiker att upptäcka:** högt rankade filmer som är minst 25 år gamla. Urvalet roterar från dag till dag.
+
+Direkt under Snart på bio ligger **Mer i din smak**, den enda raden som är olika för varje profil. Den räknas fram i appen, inte av roboten, så att listorna stannar hos profilen:
+
+1. Den utgår från de åtta senaste titlarna i Sett och de senaste i Att se, högst tolv sammanlagt. Det man sett väger dubbelt mot det man bara sparat.
+2. För varje sådan titel hämtas TMDB:s rekommendationer, alltså vad andra som gillade den också gillade.
+3. Förslag som dyker upp för flera av ens titlar hamnar först. Liknande genrer väger lite extra, och det man sett eller sparat senast väger lite mer.
+4. Allt man redan sett, sparat eller fått tipsat om sorteras bort, liksom titlar med nästan inga röster.
+5. Högst fyra förslag får komma från samma titel, så att raden blir blandad. Raden visar tolv förslag, och varje kort säger varför, till exempel *Eftersom du sett Dune*.
+
+Raden räknas om när man går in i Utforska och något har ändrats, annars högst ett par gånger om dygnet. Den byts aldrig ut medan man tittar på den. Varje titels rekommendationer sparas en vecka på enheten, så att TMDB bara frågas om det som är nytt. Har profilen inget sett eller sparat syns raden inte alls.
 
 Raderna utan stort block går att svepa i sidled. Alla affischer har bokmärket för Att se, och regi och skådespelare i blocken och rutnätet har en följknapp, så Utforska blir en väg in till att följa nya personer. Det finns inga Nytt-märken och inga notiser här. Roboten hämtar raderna en gång per dygn, och var för sig, så att ett fel i en rad inte stoppar de andra.
 
