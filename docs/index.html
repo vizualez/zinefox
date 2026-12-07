@@ -1983,8 +1983,10 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   function ritaNytt() {
     const n = personer().length;
     const antalNya = st.nya.size;
-    const kollat = st.data?.uppdaterad ? ` · kollat ${sedan(st.data.uppdaterad)}` : '';
-    $('rapport-nytt').innerHTML = n ? `<button class="lank" type="button" data-visa-foljer style="text-decoration:none;font-weight:500;color:var(--mut)">Följer&nbsp;<b>${n}</b>&nbsp;${n === 1 ? 'person' : 'personer'}</button>` + (antalNya ? ` · <b>${antalNya} ${antalNya === 1 ? 'nytt' : 'nya'}</b> sedan senast` : '') + kollat : kollat.slice(3);
+    // Förslag baserat på de 36 personer du följer. Antalet går att trycka på och leder till Följer.
+    const vilka = n === 1 ? 'en&nbsp;person' : `<b>${n}</b>&nbsp;personer`;
+    $('rapport-nytt').innerHTML = n ? `Förslag baserat på ${n === 1 ? '' : 'de '}<button class="lank" type="button" data-visa-foljer style="display:inline;min-height:0;text-decoration:none;font-size:inherit;font-weight:500;color:var(--mut)">${vilka}</button> du följer`
+      + (antalNya ? ` · <b>${antalNya} ${antalNya === 1 ? 'nytt' : 'nya'}</b> sedan senast` : '') : '';
     if (!n) { sattHero('nytt-hero', '', ''); $('nytt').innerHTML = tomt('Du följer ingen än', 'Sök efter en skådespelare, en regissör eller en film du gillar. Följ dem du vill hålla koll på, så samlar Zinefox deras nya projekt och premiärer här.', sokKnapp); return; }
 
     const titlar = gruppera(poster().filter(p => p.typ !== 'nyhet'));
