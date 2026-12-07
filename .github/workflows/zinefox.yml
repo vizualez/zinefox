@@ -64,6 +64,7 @@ jobs:
           for i in 1 2 3 4 5 6; do
             git push && exit 0
             sleep $((i * 3))
-            git pull --rebase || { git rebase --abort; git pull --rebase -X theirs; }
+            # krockar en fil vinner det appen nyss sparade (i en rebase är det "ours"). Roboten tar igen det nästa körning.
+            git pull --rebase || { git rebase --abort; git pull --rebase -X ours; }
           done
           exit 1
