@@ -895,13 +895,13 @@ body.laddar-text .grind-ruta{opacity:0}
 .rec-stjarnor button.studs svg{animation:rec-studs .4s cubic-bezier(.2,1.8,.4,1)}
 @keyframes rec-studs{50%{transform:scale(1.28) rotate(-8deg)}}
 .rec-ord{margin-left:8px;font-size:13.5px;font-weight:700;color:var(--ink)}
-.rec-falt{position:relative;display:block;margin-top:10px}
+.rec-falt{position:relative;display:block;margin-top:8px}
 .rec-falt textarea{display:block;width:100%;min-height:84px;padding:12px 14px 26px;border:1px solid var(--fin);border-radius:12px;background:var(--bg);color:var(--ink);font-family:Fraunces,Georgia,serif;font-style:italic;font-size:17px;line-height:1.45;resize:vertical}
 .rec-falt textarea::placeholder{color:#6d6c68}
 .rec-falt textarea:focus{outline:none;border-color:var(--mut)}
 .rec-rakna{position:absolute;right:12px;bottom:8px;font-size:11.5px;font-weight:700;color:#6d6c68;font-variant-numeric:tabular-nums}
 .rec-rakna.nara{color:#f5b942}
-.rec-not{margin:8px 0 0;font-size:12.5px;line-height:1.45;color:var(--mut)}
+.rec-not{margin:12px 0 0;font-size:13px;line-height:1.45;color:var(--mut);text-wrap:pretty}
 .rec-knappar{display:flex;align-items:center;gap:18px;margin-top:12px}
 .rec-knappar .knapp{min-height:44px;padding:0 24px;font-size:14.5px}
 .rec-knappar .knapp:disabled{opacity:.35;cursor:default}
@@ -3508,10 +3508,10 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       <p class="rec-fraga">Vad tyckte du om <b>${esc(t.titel)}</b>?</p>
       <div class="rec-stjarnor" role="radiogroup" aria-label="Ditt betyg">${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" aria-checked="${n === b}" aria-label="${n} av 5, ${REC_ORD[n]}" data-rec-stjarna="${n}"${n <= b ? ' class="pa"' : ''}>${STJARNA}</button>`).join('')}
         <span class="rec-ord" aria-live="polite">${b ? REC_ORD[b] : 'Välj stjärnor'}</span></div>
+      <p class="rec-not" id="rec-not">Skriver du några rader syns recensionen för de andra profilerna i Utforska. Bara stjärnor stannar hos dig.</p>
       <label class="rec-falt"><span class="sr">Några rader om ${esc(t.titel)}, frivilligt</span>
-        <textarea maxlength="${REC_MAX}" rows="3" placeholder="Några rader om du vill. Kort eller lite längre.">${esc(text)}</textarea>
+        <textarea maxlength="${REC_MAX}" rows="3" aria-describedby="rec-not" placeholder="Några rader om du vill. Kort eller lite längre.">${esc(text)}</textarea>
         <span class="rec-rakna"><span>${text.length}</span>/${REC_MAX}</span></label>
-      <p class="rec-not">Med text syns recensionen för de andra profilerna i Utforska.</p>
       <div class="rec-knappar"><button class="knapp" type="button" data-rec-spara${b ? '' : ' disabled'}>Spara</button><button class="rec-lank" type="button" data-rec-stang>Inte nu</button></div>
     </div></div>`;
   }
