@@ -918,10 +918,12 @@ body.laddar-text .grind-ruta{opacity:0}
 .rec-aff img{width:100%;height:100%;object-fit:cover}
 .rec-aff .saff-rav{width:62%;height:auto;object-fit:contain}
 /* titeln och året stort bredvid affischen */
-.rec-film{grid-area:film;align-self:center;margin:0;line-height:1.2}
-.rec-film a{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:var(--ink);font-size:21px;font-weight:800;letter-spacing:-.01em;text-decoration:none}
+.rec-film{grid-area:film;align-self:center;min-width:0;margin:0;line-height:1.2}
+.rec-ar{display:block;margin-bottom:5px;font-size:13px;font-weight:700;letter-spacing:.03em;color:var(--mut)}
+.rec-film a{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--ink);font-size:21px;font-weight:800;letter-spacing:-.01em;text-decoration:none}
 .rec-film a:hover{text-decoration:underline;text-underline-offset:4px}
-.rec-film span{display:block;margin-top:6px;font-size:15px;font-weight:600;color:var(--mut)}
+/* handlingen i några rader under titeln */
+.rec-plot{margin:7px 0 0;font-size:13.5px;line-height:1.45;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .rec-citat{grid-area:citat;align-self:start;margin:18px 0 0;padding:0}
 .rec-citat::before{content:"”";display:block;height:.42em;margin:0 0 6px -2px;font-family:Fraunces,Georgia,serif;font-style:italic;font-size:58px;line-height:.9;color:var(--rav)}
 .rec-citat p{margin:0;font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:500;color:var(--ink);text-wrap:pretty;overflow-wrap:anywhere}
@@ -943,6 +945,7 @@ body.laddar-text .grind-ruta{opacity:0}
   .rec-aff{width:150px}
   .rec-film{align-self:start}
   .rec-film a{font-size:24px}
+  .rec-plot{font-size:14.5px;-webkit-line-clamp:3;max-width:62ch}
   .rec-citat{margin-top:16px}
   .rec-kort.kort .rec-citat p{font-size:30px}
   .rec-kort.mellan .rec-citat p{font-size:22px}
@@ -3576,12 +3579,40 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   });
   // I Utforska: de senaste recensionerna med text från alla profiler. Typografin anpassar sig efter längden,
   // så att några ord blir stora och tydliga och lite längre text får lugn radlängd.
+  // Beskrivningen under titeln hämtas från TMDB på svenska, och på engelska om det inte finns någon svensk.
+  // Den sparas på enheten en månad, så att TMDB bara frågas en gång per titel.
+  const BESKRIVNING_DAGAR = 30;
+  const recBeskrivningar = () => las('zinefox-beskrivningar', {});
+  const recBeskrivning = k => { const b = recBeskrivningar()[k]; return b && Date.now() - b.tid < BESKRIVNING_DAGAR * 864e5 ? b.text : ''; };
+  const beskrivningHamtas = new Set();
+  async function hamtaBeskrivningar(lista) {
+    if (!inst.tmdb) return;
+    const minne = recBeskrivningar();
+    const saknas = lista.filter(r => /^(movie|tv):\d+$/.test(r.k) && !(minne[r.k] && Date.now() - minne[r.k].tid < BESKRIVNING_DAGAR * 864e5) && !beskrivningHamtas.has(r.k));
+    if (!saknas.length) return;
+    saknas.forEach(r => beskrivningHamtas.add(r.k));
+    const fatt = {};
+    await Promise.all(saknas.map(async r => {
+      const [m, id] = r.k.split(':');
+      try {
+        let text = ((await tmdb(`/${m}/${id}`)).overview || '').trim();
+        if (!text) text = ((await tmdb(`/${m}/${id}`, {language: 'en-US'})).overview || '').trim();
+        fatt[r.k] = {text, tid: Date.now()};
+      } catch (e) { /* försöker igen nästa gång */ }
+      finally { beskrivningHamtas.delete(r.k); }
+    }));
+    // bara de som visas eller är färska sparas, så att minnet inte växer
+    const visas = new Set(lista.map(r => r.k)), nu = {...recBeskrivningar(), ...fatt};
+    spara('zinefox-beskrivningar', Object.fromEntries(Object.entries(nu).filter(([k, v]) => visas.has(k) || Date.now() - v.tid < BESKRIVNING_DAGAR * 864e5)));
+    document.querySelectorAll('#u-rec .rec-plot').forEach(el => { const b = fatt[el.dataset.k]; if (b) { el.textContent = b.text; el.hidden = !b.text; } });
+  }
   function recKort(r, p) {
     const lank = titelHash(r.k), langd = r.text.length <= 40 ? 'kort' : r.text.length <= 90 ? 'mellan' : 'lang';
-    const ar = (r.datum || '').slice(0, 4), bild = r.affisch ? `<img src="${BILD}w342${esc(r.affisch)}" alt="" loading="lazy">` : '<img class="saff-rav" src="rav.svg?v=1" alt="">';
+    const ar = (r.datum || '').slice(0, 4), plot = recBeskrivning(r.k), bild = r.affisch ? `<img src="${BILD}w342${esc(r.affisch)}" alt="" loading="lazy">` : '<img class="saff-rav" src="rav.svg?v=1" alt="">';
     return `<article class="rec-kort ${langd}">
       <a class="rec-aff" href="${esc(lank)}" tabindex="-1" aria-hidden="true">${bild}</a>
-      <p class="rec-film"><a href="${esc(lank)}">${esc(r.titel)}</a>${ar ? `<span>${esc(ar)}${r.media === 'serie' ? ' · serie' : ''}</span>` : ''}</p>
+      <div class="rec-film">${ar || r.media === 'serie' ? `<span class="rec-ar">${esc([ar, r.media === 'serie' ? 'serie' : ''].filter(Boolean).join(' · '))}</span>` : ''}<a href="${esc(lank)}">${esc(r.titel)}</a>
+        <p class="rec-plot" data-k="${esc(r.k)}"${plot ? '' : ' hidden'}>${esc(plot)}</p></div>
       <blockquote class="rec-citat"><p>${esc(r.text)}</p></blockquote>
       <div class="rec-vem"><span class="pavatar mini${harBild(p) ? ' bild' : ''}" style="${avatarStil(p)}" aria-hidden="true">${esc((p.namn || '?').slice(0, 1).toUpperCase())}</span>
         <span class="rec-vem-text"><span class="rec-namn">${esc(p.namn)}</span>${stjarnRad(r.betyg, 'liten')}</span><span class="rec-nar">${esc(sedan(r.andrad || r.tid))}</span></div>
@@ -3597,6 +3628,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     box.hidden = !lista.length;
     sattHero('u-rec', lista.length ? `<p class="sekt-rubrik etikett">Recensioner</p><div class="recstrip${lista.length === 1 ? ' ensam' : ''}">${lista.map(r => recKort(r, profilerNu.get(r.pid))).join('')}</div>` : '',
       lista.map(r => r.pid + r.k + (r.andrad || r.tid) + (profilerNu.get(r.pid)?.namn || '') + (harBild(profilerNu.get(r.pid)) ? 'b' : '')).join('|') || 'tom');
+    hamtaBeskrivningar(lista);
     if (st.visaRec && !$('v-utforska').hidden && lista.length) { st.visaRec = false; setTimeout(() => box.scrollIntoView({block: 'start', behavior: rorelseAv ? 'auto' : 'smooth'}), 350); }
   }
 
