@@ -870,7 +870,7 @@ body.laddar-text .grind-ruta{opacity:0}
 /* ---------- recensioner ---------- */
 .rec-stjarnrad{display:inline-flex;gap:2px;vertical-align:-2px}
 .rec-stjarnrad i{display:block;width:14px;height:14px}
-.rec-stjarnrad svg{width:100%;height:100%;fill:#3a3936}
+.rec-stjarnrad svg{display:block;width:100%;height:100%;fill:#3a3936}
 .rec-stjarnrad i.pa svg{fill:#f5b942}
 .rec-stjarnrad.liten i{width:12px;height:12px}
 .rec-knapp{display:inline-flex;align-items:center;gap:6px;margin:6px 0 0;padding:5px 11px 5px 9px;border:1px solid var(--fin);border-radius:999px;background:none;color:var(--mut);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;transition:color .2s,border-color .2s}
@@ -937,15 +937,16 @@ body.laddar-text .grind-ruta{opacity:0}
 .rec-kort.mellan .rec-citat p{font-size:19px;line-height:1.38}
 .rec-kort.lang .rec-citat p{font-size:16.5px;line-height:1.5}
 /* vem som skrev och betyget, längst ner under recensionen */
-.rec-vem{grid-area:vem;display:grid;grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"bild namn namn" "bild stj nar";align-items:center;column-gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--fin)}
+.rec-vem{grid-area:vem;display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;column-gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--fin)}
 .pavatar.mini{width:44px;height:44px;margin:0;flex:none;font-size:17px;cursor:default;transition:none}
-.rec-vem .pavatar{grid-area:bild}
-/* namnet med stjärnorna under, mitt för profilbilden. Tiden står till höger på samma rad som stjärnorna. */
-.rec-vem-text{display:contents}
-.rec-namn{grid-area:namn;align-self:end;max-width:100%;font-size:15px;font-weight:800;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rec-vem .rec-stjarnrad{grid-area:stj;align-self:start;display:flex;gap:2px;margin-left:-1.5px}
-.rec-vem .rec-stjarnrad i{width:13px;height:13px}
-.rec-nar{grid-area:nar;align-self:start;font-size:12.5px;font-weight:600;line-height:13px;color:var(--mut);white-space:nowrap;text-align:right}
+/* namnet med stjärnorna under, mitt för profilbilden. Stjärnorna och tiden delar en egen rad och står på
+   samma baslinje: stjärnornas nederkant på textens baslinje, oavsett typsnitt och webbläsare. */
+.rec-vem-text{display:flex;flex-direction:column;min-width:0}
+.rec-namn{max-width:100%;font-size:15px;font-weight:800;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec-rad2{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.rec-vem .rec-stjarnrad{flex:none;display:flex;gap:4px}
+.rec-vem .rec-stjarnrad i{width:11px;height:10.25px}
+.rec-nar{font-size:12.5px;font-weight:600;line-height:1.2;color:var(--mut);white-space:nowrap}
 @media (min-width:700px){
   .recstrip{grid-auto-columns:580px;gap:18px}
   .rec-kort{grid-template-columns:184px minmax(0,1fr);grid-template-areas:"aff film" "aff citat" "aff vem";grid-template-rows:auto 1fr auto;column-gap:24px;padding:20px 22px 18px 20px}
@@ -3470,7 +3471,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const recAlla = () => las('zinefox-recensioner', {});
   const minRec = k => (recAlla()[st.profil || 'standard'] || {})[k] || null;
   let recKo = Promise.resolve();
-  const stjarnRad = (n, klass = '') => `<span class="rec-stjarnrad ${klass}" role="img" aria-label="${n} av 5 stjärnor">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? 'pa' : ''}">${STJARNA}</i>`).join('')}</span>`;
+  const STJARNA_TAT = STJARNA.replace('viewBox="0 0 24 24"', 'viewBox="2.6 2.8 18.8 17.5"');
+  const stjarnRad = (n, klass = '') => `<span class="rec-stjarnrad ${klass}" role="img" aria-label="${n} av 5 stjärnor">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? 'pa' : ''}">${klass ? STJARNA_TAT : STJARNA}</i>`).join('')}</span>`;
   async function laddaRecensioner() {
     if (!agare || !inst.gh) return;
     try {
@@ -3627,7 +3629,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
         <p class="rec-plot" data-k="${esc(r.k)}"${plot ? '' : ' hidden'}>${esc(plot)}</p></div>
       <blockquote class="rec-citat"><p>${esc(r.text)}</p></blockquote>
       <div class="rec-vem"><span class="pavatar mini${harBild(p) ? ' bild' : ''}" style="${avatarStil(p)}" aria-hidden="true">${esc((p.namn || '?').slice(0, 1).toUpperCase())}</span>
-        <span class="rec-vem-text"><span class="rec-namn">${esc(p.namn)}</span>${stjarnRad(r.betyg, 'liten')}</span><span class="rec-nar">${esc(sedan(r.andrad || r.tid))}</span></div>
+        <span class="rec-vem-text"><span class="rec-namn">${esc(p.namn)}</span><span class="rec-rad2">${stjarnRad(r.betyg, 'liten')}<span class="rec-nar">${esc(sedan(r.andrad || r.tid))}</span></span></span></div>
     </article>`;
   }
   function ritaRecensioner() {
