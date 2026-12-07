@@ -3539,14 +3539,17 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     rad.classList.add('rec-oppen');
     const p = rad.querySelector('.rec-panel');
     if (mjukt && !rorelseAv) p.classList.add('in');
-    if (varden?.fokus) p.querySelector('textarea').focus();
+    // markören hamnar där den var, eller sist i texten, aldrig först
+    if (varden?.fokus) { const f = p.querySelector('textarea'), slut = f.value.length; f.focus({preventScroll: true}); f.setSelectionRange(varden.fran ?? slut, varden.till ?? slut); }
     if (visa) setTimeout(() => p.scrollIntoView({block: 'nearest', behavior: rorelseAv ? 'auto' : 'smooth'}), mjukt ? 120 : 0);
   }
   function stangRecPanel(p) {
     if (!p) return;
     p.closest('.sett-rad')?.classList.remove('rec-oppen');
-    if (rorelseAv) { p.remove(); return; }
-    p.classList.add('ut'); setTimeout(() => p.remove(), 380);
+    // det som väntade medan man skrev ritas nu
+    const sen = () => { p.remove(); if (st.recRitaSen) ritaAttSe(); };
+    if (rorelseAv) { sen(); return; }
+    p.classList.add('ut'); setTimeout(sen, 380);
   }
   const recFragor = new WeakMap();
   document.addEventListener('click', e => {
@@ -4217,9 +4220,15 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
         : tomt('Inget att se än', 'Tryck på bokmärket på en film eller serie, så hamnar den här. Här samlar du det du vill se vid tillfälle.', '<a class="knapp" href="#utforska">Utforska</a>');
     }
     $('rapport-attse').textContent = rapport;
+    // Medan man skriver i en recension ritas Sett inte om i bakgrunden (när tips eller listor hämtas). Det skulle
+    // flytta markören och kunna fälla ner tangentbordet. Det görs i stället när rutan stängs.
     const oppen = $('attse').querySelector('.rec-panel:not(.ut)');
-    const kvar = oppen && {k: oppen.dataset.k, betyg: +oppen.dataset.betyg || 0, text: oppen.querySelector('textarea').value, fokus: document.activeElement === oppen.querySelector('textarea')};
+    const falt = oppen?.querySelector('textarea');
+    if (falt && document.activeElement === falt && del === 'sett' && $('attse').dataset.del === 'sett' && !st.recOppna) { st.recRitaSen = true; return; }
+    st.recRitaSen = false;
+    const kvar = oppen && {k: oppen.dataset.k, betyg: +oppen.dataset.betyg || 0, text: falt.value, fokus: document.activeElement === falt, fran: falt.selectionStart, till: falt.selectionEnd};
     $('attse').innerHTML = html;
+    $('attse').dataset.del = del;
     if (del === 'sett' && kvar) oppnaRecPanel(kvar.k, {mjukt: false, varden: kvar});
     else if (del === 'sett' && st.recOppna) { const k = st.recOppna; st.recOppna = null; setTimeout(() => oppnaRecPanel(k, {visa: true}), 500); }
   }
