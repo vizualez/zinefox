@@ -1063,7 +1063,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       <a href="#nytt" id="u-filmer">Filmer</a>
       <a href="#nyheter" id="u-nyheter">I nyheterna<span class="unav-antal" id="nyheter-antal" hidden></span></a>
     </nav>
-    <div id="flode-filmer"><div id="forhand-nytt"></div><div id="nytt-hero"></div><div id="nytt"></div></div>
+    <div id="flode-filmer"><div id="nytt-hero"></div><div id="nytt"></div></div>
     <div id="flode-nyheter" hidden>
       <div class="nfilter" id="nyhet-personer" role="group" aria-label="Visa nyheter om"></div>
       <div id="nyhet-lista"></div>
@@ -1854,12 +1854,12 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
   // Ett litet kort i en rad att svepa. I topp 10 står placeringen som en stor siffra bakom affischen.
   function sKort(t, radId, plats) {
-    const meta = (radId === 'bio' || radId === 'forhand') && t.datum ? datumText(t.datum, true) : [t.datum ? t.datum.slice(0, 4) : '', t.media === 'serie' ? 'serie' : ''].filter(Boolean).join(' · ');
+    const meta = radId === 'bio' && t.datum ? datumText(t.datum, true) : [t.datum ? t.datum.slice(0, 4) : '', t.media === 'serie' ? 'serie' : ''].filter(Boolean).join(' · ');
     const b = betyg(t.betyg, t.roster);
     return `<article class="skort${plats ? ' rankad' : ''}"><div class="skort-bild">${plats ? `<span class="rank" aria-hidden="true">${plats}</span>` : ''}${affisch(t)}${attseKnapp(t, 'ikon')}${settKnapp(t, 'ikon')}</div>
       <h3>${plats ? `<span class="sr">${plats}. </span>` : ''}${titelRubrik(t)}</h3>
       <p class="meta">${esc(meta)}${b ? (meta ? ' · ' : '') + b : ''}</p>
-      ${t.folk.length ? `<p class="vem">${folkText(t)}</p>` : ''}${t.roll ? `<p class="vem">${esc(t.roll)}</p>` : ''}
+      ${t.folk.length ? `<p class="vem">${folkText(t)}</p>` : ''}
       ${t.varfor ? `<p class="varfor">Eftersom du ${t.varfor.verb} <b>${esc(t.varfor.titel)}</b></p>` : ''}</article>`;
   }
   // Rader med ett stort block först. Bio fortsätter som en rad att svepa, det omtalade som rutnät.
@@ -1987,82 +1987,15 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       box.hidden ? 'tom' : (st.profil || 'standard') + c.sig + c.tid);
   }
 
-  /* ---------- Förhandstitt: den man nyss följt syns direkt, innan roboten hunnit ---------- */
-  // När man börjar följa någon hämtar appen personens kommande projekt direkt från TMDB och visar dem överst
-  // i För dig. Urvalet är detsamma som robotens första gång: upp till tolv kommande titlar, utan pratshower
-  // och gästspel som sig själv. Det är ett anrop per person, som sparas på enheten i högst sex timmar.
-  // När robotens uppdatering kommer och personen finns i flödet försvinner förhandstitten av sig själv.
-  const FORHAND_TIMMAR = 6, FORHAND_SJALV = /^(self|himself|herself|themselves|sig själv)\b/i, FORHAND_PRAT = [10763, 10764, 10767];
-  const FORHAND_SKIPPA = new Set(['Thanks', 'Special Thanks', 'In Memory Of', 'Dedicated To', 'Songs', 'Archival Footage', 'Archive Footage']);
-  const FORHAND_JOBB = {'Director': 'regi', 'Co-Director': 'medregi', 'Screenplay': 'manus', 'Writer': 'manus', 'Teleplay': 'manus', 'Story': 'berättelse', 'Novel': 'förlaga',
-    'Creator': 'skapare', 'Producer': 'producent', 'Executive Producer': 'exekutiv producent', 'Director of Photography': 'foto', 'Editor': 'klippning', 'Original Music Composer': 'musik', 'Music': 'musik'};
-  const forhandAlla = () => las('zinefox-forhandstitt', {});
-  const forhandHamtas = new Set();
-  function forhandTitlar(d) {
-    const idag = new Date().toISOString().slice(0, 10), avd = d.known_for_department || '', ut = new Map(), cr = d.combined_credits || {};
-    for (const [lista, spelar] of [[cr.cast || [], true], [cr.crew || [], false]]) for (const c of lista) {
-      if (!['movie', 'tv'].includes(c.media_type) || !c.id) continue;
-      let roll;
-      if (spelar) {
-        const r = (c.character || '').trim();
-        if (FORHAND_SJALV.test(r) || (c.media_type === 'tv' && (c.genre_ids || []).some(g => FORHAND_PRAT.includes(g)))) continue;
-        roll = r ? 'som ' + r : 'skådespelare';
-      } else {
-        if (FORHAND_SKIPPA.has(c.job) || (avd && c.department && c.department !== avd && !c.poster_path && (c.popularity || 0) < 5)) continue;
-        roll = FORHAND_JOBB[c.job] || (c.job || '').toLowerCase();
-      }
-      const datum = c.release_date || c.first_air_date || '';
-      if (datum && datum < idag) continue;   // bara det som är på gång
-      const k = `${c.media_type}:${c.id}`;
-      const t = ut.get(k) || {k, titel: c.title || c.name || '', datum, affisch: c.poster_path || '', bakgrund: c.backdrop_path || '',
-        betyg: Math.round((c.vote_average || 0) * 10) / 10, roster: c.vote_count || 0, roller: []};
-      if (roll && !t.roller.includes(roll)) t.roller.push(roll);
-      ut.set(k, t);
-    }
-    return [...ut.values()].filter(t => t.titel).sort((a, b) => (a.datum || '9999').localeCompare(b.datum || '9999')).slice(0, 12);
-  }
-  async function hamtaForhand(id) {
-    const c = forhandAlla()[id];
-    if (!inst.tmdb || forhandHamtas.has(id) || (c && Date.now() - c.tid < FORHAND_TIMMAR * 36e5)) return;
-    forhandHamtas.add(id);
-    try {
-      const d = await tmdb(`/person/${id}`, {append_to_response: 'combined_credits'});
-      const alla = forhandAlla();
-      for (const [k, v] of Object.entries(alla)) if (Date.now() - v.tid > FORHAND_TIMMAR * 36e5) delete alla[k];
-      alla[id] = {tid: Date.now(), titlar: forhandTitlar(d)};
-      spara('zinefox-forhandstitt', alla);
-      ritaForhand();
-    } catch (e) { /* då får man vänta på roboten som vanligt */ }
-    finally { forhandHamtas.delete(id); }
-  }
-  const forhandKort = t => ({id: 'u:' + t.k, media: t.k.startsWith('tv:') ? 'serie' : 'film', titel: t.titel, original: '', datum: t.datum, affisch: t.affisch, bakgrund: t.bakgrund,
-    betyg: t.betyg, roster: t.roster, lank: `https://www.themoviedb.org/${t.k.replace(':', '/')}`, folk: [], roll: t.roller.slice(0, 2).join(', ')});
-  function ritaForhand() {
-    const box = $('forhand-nytt');
-    if (!box) return;
-    const alla = forhandAlla();
-    const allaVantande = Object.entries(st.vantar.folj || {}).sort((a, b) => (b[1].tid || 0) - (a[1].tid || 0));
-    const vantande = allaVantande.slice(0, 3);
-    vantande.forEach(([id]) => hamtaForhand(id));
-    const delar = vantande.map(([id, v]) => ({id, namn: v.namn, titlar: alla[id]?.titlar || []})).filter(x => x.titlar.length);
-    // Raden om väntan: roboten startar direkt men behöver några minuter. Den står kvar tills personen finns i flödet.
-    const namn = allaVantande.map(([, v]) => v.namn).filter(Boolean);
-    const vem = namn.length ? `<b>${esc(namn[0])}</b>${namn.length === 2 ? ` och <b>${esc(namn[1])}</b>` : namn.length > 2 ? ` och ${namn.length - 1} till` : ''}` : '';
-    $('vantar-nytt').hidden = !namn.length;
-    $('vantar-nytt').innerHTML = !namn.length ? '' : `<span class="vantar-prick" aria-hidden="true"></span><span>${delar.length
-      ? `Här är en första titt på det som är på gång med ${vem}. Trailers och premiärdatum fylls på inom tre, fyra minuter. Flödet uppdateras av sig självt.`
-      : `Hämtar projekten för ${vem}. Det tar oftast tre, fyra minuter. Flödet uppdateras av sig självt.`}</span>`;
-    sattHero('forhand-nytt', delar.map(x => `<div class="sektion urad forhand"><p class="sekt-rubrik etikett">På gång med ${esc(x.namn)}</p>
-      <div class="ustrip">${x.titlar.map(t => sKort(forhandKort(t), 'forhand')).join('')}</div></div>`).join(''),
-      delar.map(x => x.id + ':' + x.titlar.map(t => t.k).join(',')).join('|') || 'tom');
-  }
   function ritaNytt() {
     const n = personer().length;
     const antalNya = st.nya.size;
     // Förslag baserat på de 36 personer du följer. Antalet går att trycka på och leder till Följer.
     const vilka = n === 1 ? 'en&nbsp;person' : `<b>${n}</b>&nbsp;personer`;
-    // Den man nyss börjat följa: raden om väntan och förhandstitten
-    ritaForhand();
+    // Den man nyss börjat följa: roboten startar direkt men behöver några minuter. Raden står kvar tills projekten finns här.
+    const vantande = Object.values(st.vantar.folj || {}).sort((a, b) => (b.tid || 0) - (a.tid || 0)).map(v => v.namn).filter(Boolean);
+    $('vantar-nytt').hidden = !vantande.length;
+    $('vantar-nytt').innerHTML = vantande.length ? `<span class="vantar-prick" aria-hidden="true"></span><span>Hämtar projekten för <b>${esc(vantande[0])}</b>${vantande.length === 2 ? ` och <b>${esc(vantande[1])}</b>` : vantande.length > 2 ? ` och ${vantande.length - 1} till` : ''}. Det tar oftast tre, fyra minuter. Flödet uppdateras av sig självt.</span>` : '';
     $('rapport-nytt').innerHTML = n ? `Förslag baserat på ${n === 1 ? '' : 'de '}<button class="lank" type="button" data-visa-foljer style="display:inline;min-height:0;text-decoration:none;font-size:inherit;font-weight:500;color:var(--mut)">${vilka}</button> du följer`
       + (antalNya ? ` · <b>${antalNya} ${antalNya === 1 ? 'nytt' : 'nya'}</b> sedan senast` : '') : '';
     if (!n) { sattHero('nytt-hero', '', ''); $('nytt').innerHTML = tomt('Du följer ingen än', 'Sök efter en skådespelare, en regissör eller en film du gillar. Följ dem du vill hålla koll på, så samlar Zinefox deras nya projekt och premiärer här.', sokKnapp); return; }
