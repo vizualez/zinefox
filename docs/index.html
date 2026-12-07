@@ -929,11 +929,14 @@ body.laddar-text .grind-ruta{opacity:0}
 .rec-kort.mellan .rec-citat p{font-size:19px;line-height:1.38}
 .rec-kort.lang .rec-citat p{font-size:16.5px;line-height:1.5}
 /* vem som skrev och betyget, längst ner under recensionen */
-.rec-vem{grid-area:vem;display:flex;align-items:center;flex-wrap:wrap;gap:6px 9px;min-width:0;margin-top:16px;padding-top:14px;border-top:1px solid var(--fin)}
-.pavatar.mini{width:28px;height:28px;margin:0;flex:none;font-size:12px;cursor:default;transition:none}
-.rec-namn{font-size:14px;font-weight:800;line-height:1.2}
-.rec-vem .rec-stjarnrad{position:relative;top:-1.5px}
-.rec-nar{margin-left:auto;font-size:12px;font-weight:600;color:var(--mut);white-space:nowrap}
+.rec-vem{grid-area:vem;display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;column-gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--fin)}
+.pavatar.mini{width:40px;height:40px;margin:0;flex:none;font-size:16px;cursor:default;transition:none}
+/* namnet med stjärnorna under, i ett block som står mitt för profilbilden */
+.rec-vem-text{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}
+.rec-namn{max-width:100%;font-size:15px;font-weight:800;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec-vem .rec-stjarnrad{display:flex;gap:2px;margin-left:-1.5px}
+.rec-vem .rec-stjarnrad i{width:13px;height:13px}
+.rec-nar{font-size:12.5px;font-weight:600;line-height:1.15;color:var(--mut);white-space:nowrap;text-align:right}
 @media (min-width:700px){
   .recstrip{grid-auto-columns:540px;gap:18px}
   .rec-kort{grid-template-columns:150px minmax(0,1fr);grid-template-areas:"aff film" "aff citat" "aff vem";grid-template-rows:auto 1fr auto;column-gap:24px;padding:20px 22px 18px 20px}
@@ -3581,7 +3584,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       <p class="rec-film"><a href="${esc(lank)}">${esc(r.titel)}</a>${ar ? `<span>${esc(ar)}${r.media === 'serie' ? ' · serie' : ''}</span>` : ''}</p>
       <blockquote class="rec-citat"><p>${esc(r.text)}</p></blockquote>
       <div class="rec-vem"><span class="pavatar mini${harBild(p) ? ' bild' : ''}" style="${avatarStil(p)}" aria-hidden="true">${esc((p.namn || '?').slice(0, 1).toUpperCase())}</span>
-        <span class="rec-namn">${esc(p.namn)}</span>${stjarnRad(r.betyg, 'liten')}<span class="rec-nar">${esc(sedan(r.andrad || r.tid))}</span></div>
+        <span class="rec-vem-text"><span class="rec-namn">${esc(p.namn)}</span>${stjarnRad(r.betyg, 'liten')}</span><span class="rec-nar">${esc(sedan(r.andrad || r.tid))}</span></div>
     </article>`;
   }
   function ritaRecensioner() {
