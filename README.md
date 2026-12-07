@@ -145,6 +145,10 @@ Varje titel har ett bokmärke. På affischerna sitter det i hörnet, i de stora 
 
 Listan är personlig för varje profil och följer med mellan enheter. Den sparas krypterad i `familj/att-se.json`, med samma nyckel som profilbilderna.
 
+## Publicering av webbplatsen
+
+Appen publiceras på GitHub Pages av arbetsflödet `.github/workflows/webbplats.yml`, och bara när något i mappen `docs` ändras: appens kod, robotens flöde och sidans texter. Familjens listor, tips, följningar, recensioner, pinkoder och profilbilder sparas i `familj/` och `profiler/` utanför `docs` och bygger därför inte om sidan. Det kräver att Pages källa är *GitHub Actions* under Settings → Pages → Build and deployment. Med den inställningen gäller inte heller GitHubs tak på tio byggen i timmen. Vill man gå tillbaka väljer man *Deploy from a branch* med mappen `/docs` igen.
+
 ## Uppdateras av sig själv
 
 Medan appen syns kollar den var 30:e sekund om roboten har skrivit ett nytt flöde, och hämtar det i så fall. Följer du någon dyker personens titlar upp utan att du behöver göra något. Kollen är billig: är inget ändrat svarar GitHub med ett kort besked, som inte räknas mot gränsen för antal anrop. Appen hämtar också det senaste varje gång den kommer tillbaka i bild.
