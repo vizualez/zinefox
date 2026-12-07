@@ -687,6 +687,7 @@ body.laddar-text .grind-ruta{opacity:0}
 .skort-bild{position:relative}
 .skort .affisch{border-radius:10px;position:relative;z-index:1}
 .skort .attse-ikon{top:6px;right:6px;width:32px;height:32px}
+.skort-handelse{margin:10px 0 -4px;font-size:11px;font-weight:800;letter-spacing:.07em;line-height:1.35;text-transform:uppercase;color:var(--rav)}
 .skort h3{margin:10px 0 2px;font-size:14.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .skort h3 a{color:inherit;text-decoration:none}
 .skort h3 .orig{display:none}
@@ -1379,12 +1380,14 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     for (const p of lista) {
       const k = titelNyckel(p);
       let g = m.get(k);
-      if (!g) { g = {...p, folk: [], ny: false}; m.set(k, g); }
+      if (!g) { g = {...p, folk: [], ny: false, handelser: []}; m.set(k, g); }
       g.folk.push({person: p.person, roller: p.roller || []});
+      for (const h of p.handelser || []) if (!g.handelser.some(x => x.slag === h.slag && x.text === h.text && x.tid === h.tid)) g.handelser.push(h);
       if (st.nya.has(p.id)) g.ny = true;
       if (p.tid > g.tid) g.tid = p.tid;
-      for (const f of ['bakgrund', 'affisch', 'oversikt', 'status', 'team', 'wiki', 'musik']) if (!g[f] && p[f]) g[f] = p[f];
+      for (const f of ['bakgrund', 'affisch', 'oversikt', 'status', 'team', 'wiki', 'musik', 'trailer']) if (!g[f] && p[f]) g[f] = p[f];
     }
+    for (const g of m.values()) g.handelser.sort((a, b) => String(b.tid).localeCompare(String(a.tid)));
     return [...m.values()];
   }
   let toastTimer;
@@ -1866,10 +1869,10 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
   // Ett litet kort i en rad att svepa. I topp 10 står placeringen som en stor siffra bakom affischen.
   function sKort(t, radId, plats) {
-    const meta = radId === 'bio' && t.datum ? datumText(t.datum, true) : [t.datum ? t.datum.slice(0, 4) : '', t.media === 'serie' ? 'serie' : ''].filter(Boolean).join(' · ');
+    const meta = (radId === 'bio' || radId === 'handelse') && t.datum ? datumText(t.datum, true) : [t.datum ? t.datum.slice(0, 4) : '', t.media === 'serie' ? 'serie' : ''].filter(Boolean).join(' · ');
     const b = betyg(t.betyg, t.roster);
     return `<article class="skort${plats ? ' rankad' : ''}"><div class="skort-bild">${plats ? `<span class="rank" aria-hidden="true">${plats}</span>` : ''}${affisch(t)}${attseKnapp(t, 'ikon')}${settKnapp(t, 'ikon')}</div>
-      <h3>${plats ? `<span class="sr">${plats}. </span>` : ''}${titelRubrik(t)}</h3>
+      ${t.handelse ? `<p class="skort-handelse">${esc(t.handelse)}</p>` : ''}<h3>${plats ? `<span class="sr">${plats}. </span>` : ''}${titelRubrik(t)}</h3>
       <p class="meta">${esc(meta)}${b ? (meta ? ' · ' : '') + b : ''}</p>
       ${t.folk.length ? `<p class="vem">${folkText(t)}</p>` : ''}
       ${t.varfor ? `<p class="varfor">Eftersom du ${t.varfor.verb} <b>${esc(t.varfor.titel)}</b></p>` : ''}</article>`;
@@ -2021,6 +2024,57 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
   // raden byter text av sig själv medan man väntar
   setInterval(() => { if (Object.keys(st.vantar?.folj || {}).length) ritaVantar(); }, 30000);
+  /* ---------- Händer just nu: händelser i projekten man följer ---------- */
+  // Roboten sparar händelser när en inspelning börjar eller blir klar, när en ny trailer kommer och när en titel
+  // får eller byter premiärdatum. Appen lägger själv till premiärer i dag och den närmaste veckan.
+  const HANDELSE_DAGAR = 21;
+  function premiarText(datum) {
+    const dagar = Math.round((new Date(datum + 'T12:00:00') - new Date(idag() + 'T12:00:00')) / 864e5);
+    if (dagar === 0) return 'Premiär i dag';
+    if (dagar === 1) return 'Premiär i morgon';
+    return 'Premiär på ' + new Date(datum + 'T12:00:00').toLocaleDateString('sv-SE', {weekday: 'long'});
+  }
+  function handelserNu(titlar) {
+    const idagNu = idag(), snart = [], hant = [];
+    for (const g of titlar) {
+      const dagar = g.datum ? Math.round((new Date(g.datum + 'T12:00:00') - new Date(idagNu + 'T12:00:00')) / 864e5) : -1;
+      if (dagar >= 0 && dagar <= 6) { snart.push({g, text: premiarText(g.datum), dagar}); continue; }
+      const h = (g.handelser || []).find(x => dagarSedan(x.tid) <= HANDELSE_DAGAR);
+      if (h) hant.push({g, text: h.text, tid: h.tid});
+    }
+    snart.sort((a, b) => a.dagar - b.dagar);
+    hant.sort((a, b) => String(b.tid).localeCompare(String(a.tid)));
+    return [...snart, ...hant];
+  }
+  /* ---------- Dagens urval: blocken överst byts varje dag ---------- */
+  // Det som är nytt på riktigt kommer först: ett nytt projekt den senaste veckan eller en händelse de senaste
+  // tre dagarna, och nästa premiär om den är inom två veckor. Resten av platserna turas allt som är på gång om,
+  // i en ordning som är densamma hela dagen men ny i morgon.
+  function dagensSlump(fro) {
+    let h = 2166136261;
+    for (const c of fro) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+    return () => { h += 0x6D2B79F5; let x = h; x = Math.imul(x ^ x >>> 15, x | 1); x ^= x + Math.imul(x ^ x >>> 7, x | 61); return ((x ^ x >>> 14) >>> 0) / 4294967296; };
+  }
+  function dagensBlock(titlar, nyaTitlar, daterade, kommande) {
+    const block = [];
+    const lagg = (g, etikett) => { if (g && g.bakgrund && block.length < 3 && !block.some(b => b.g === g)) block.push({g, etikett}); };
+    // 1. nytt på riktigt
+    const farsktProjekt = nyaTitlar.filter(g => g.bakgrund && dagarSedan(g.tid) <= 7);
+    lagg(farsktProjekt.find(g => g.trailer) || farsktProjekt[0], 'Nytt projekt');
+    const farskHandelse = titlar.map(g => ({g, h: (g.handelser || []).find(x => dagarSedan(x.tid) <= 3)})).filter(x => x.h && x.g.bakgrund)
+      .sort((a, b) => String(b.h.tid).localeCompare(String(a.h.tid)))[0];
+    if (farskHandelse) lagg(farskHandelse.g, farskHandelse.h.text);
+    // 2. nästa premiär, om den är nära
+    const nasta = daterade.find(g => g.bakgrund);
+    if (nasta && (new Date(nasta.datum + 'T12:00:00') - Date.now()) / 864e5 <= 14) lagg(nasta, nasta === daterade[0] ? 'Nästa premiär' : 'Kommande premiär');
+    // 3. dagens urval bland allt som är på gång, helst med trailer
+    const slump = dagensSlump(idag() + ':' + (st.profil || 'standard'));
+    const pool = kommande.filter(g => g.bakgrund && !block.some(b => b.g === g)).map(g => ({g, v: slump() + (g.trailer ? 0.35 : 0)})).sort((a, b) => b.v - a.v);
+    pool.forEach(x => lagg(x.g, 'Dagens urval'));
+    // finns det för lite på gång fylls det på med de senaste projekten
+    nyaTitlar.filter(g => g.bakgrund).forEach(g => lagg(g, KICKER[g.typ] || 'Nytt projekt'));
+    return block;
+  }
   function ritaNytt() {
     const n = personer().length;
     const antalNya = st.nya.size;
@@ -2036,19 +2090,17 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const kommande = titlar.filter(arKommande);
     const daterade = kommande.filter(g => g.datum).sort((a, b) => a.datum.localeCompare(b.datum));
 
-    // Upp till tre stora block med trailer: det senaste nya projektet, sedan de närmaste premiärerna
-    const block = [];
-    const lagg = (g, etikett) => { if (g && g.bakgrund && block.length < 3 && !block.some(b => b.g === g)) block.push({g, etikett}); };
-    const nyaMedBild = nyaTitlar.filter(g => g.bakgrund);
-    const premiarEtikett = g => g === daterade[0] ? 'Nästa premiär' : 'Kommande premiär';
-    lagg(nyaMedBild.find(g => g.trailer) || nyaMedBild[0], 'Nytt projekt');
-    daterade.filter(g => g.trailer).forEach(g => lagg(g, premiarEtikett(g)));
-    nyaMedBild.forEach(g => lagg(g, KICKER[g.typ] || 'Nytt projekt'));
-    daterade.forEach(g => lagg(g, premiarEtikett(g)));
+    // Upp till tre stora block med trailer: det som är nytt på riktigt först, sedan dagens urval
+    const block = dagensBlock(titlar, nyaTitlar, daterade, kommande);
     sattHero('nytt-hero', block.map(b => hero(b.g, b.etikett)).join(''), block.map(b => titelNyckel(b.g) + ':' + b.etikett).join('|'));
     const iBlock = new Set(block.map(b => b.g));
 
     let html = '';
+
+    // Händer just nu: premiärer den här veckan och det som hänt i projekten de senaste tre veckorna
+    const handelser = handelserNu(titlar).filter(x => !iBlock.has(x.g)).slice(0, 16);
+    if (handelser.length) html += `<div class="sektion urad handelser"><p class="sekt-rubrik etikett">Händer just nu</p>
+      <div class="ustrip">${handelser.map(x => sKort({...x.g, handelse: x.text}, 'handelse')).join('')}</div></div>`;
 
     // Premiärer framåt, per år, med filter för film och serie
     const framat = kommande.filter(g => !iBlock.has(g));

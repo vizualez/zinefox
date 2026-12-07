@@ -546,7 +546,25 @@ def titelpost(imdb, t, typ, tid, info):
         "betyg": t.get("betyg", 0),
         "roster": t.get("roster", 0),
         "wikidata": info.get("wikidata", ""),
+        "handelse_bas": 1,
     }
+
+
+# ---------- Händelser i projekt man redan följer ----------
+# Roboten jämför varje uppdatering med förra gången. Börjar inspelningen, kommer en ny trailer eller får
+# titeln ett premiärdatum sparas det som en händelse på posten, och appen visar den i För dig.
+MAX_HANDELSER = 5
+HANDELSE_STATUS = {"under inspelning": "Inspelningen har börjat", "efterarbete": "Inspelningen är klar"}
+DETALJ_DAGAR = 3   # kommande titlar hämtas om så här ofta, så att händelserna kommer i tid
+
+
+def lagg_handelse(post, slag, text, tid):
+    """Lägger en händelse först på posten. Samma händelse två gånger i rad sparas bara en gång."""
+    h = post.setdefault("handelser", [])
+    if h and h[0].get("slag") == slag and h[0].get("text") == text:
+        return
+    h.insert(0, {"slag": slag, "text": text, "tid": tid})
+    del h[MAX_HANDELSER:]
 
 
 def lank_for(media_kod, tmdb_id, imdb_titel):
@@ -566,7 +584,7 @@ def uppdatera_kommande(poster, idag, nu_dt, max_antal=40):
             continue
         try:
             senast = datetime.strptime(post.get("detaljer") or "", "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
-            if nu_dt - senast < timedelta(days=7) and not uppgradera:
+            if nu_dt - senast < timedelta(days=DETALJ_DAGAR) and not uppgradera:
                 continue
         except ValueError:
             pass
@@ -580,6 +598,15 @@ def uppdatera_kommande(poster, idag, nu_dt, max_antal=40):
             print(f"  Kunde inte uppdatera en titel ({type(e).__name__})")
             continue
         info = cache[nyckel]
+        # Händelser bara för poster som redan har en jämförelsepunkt. Första gången sätts den, utan händelser,
+        # så att inte alla gamla titlar får en "ny trailer" på en gång.
+        if post.get("handelse_bas"):
+            ny_status = info.get("status") or post.get("status", "")
+            if post.get("status") and ny_status != post.get("status") and ny_status in HANDELSE_STATUS:
+                lagg_handelse(post, "status", HANDELSE_STATUS[ny_status], iso(nu_dt))
+            if info.get("trailer") and info.get("trailer") != post.get("trailer"):
+                lagg_handelse(post, "trailer", "Ny trailer", iso(nu_dt))
+        post["handelse_bas"] = 1
         for falt in ("status", "oversikt", "bakgrund", "team", "wikidata"):
             if info.get(falt):
                 post[falt] = info[falt]
@@ -1453,7 +1480,10 @@ def bevaka():
                 if not t:
                     bort.append(post["id"])  # borttagen på TMDB eller filtrerad som brus
                 else:
-                    post["datum"] = t["datum"] or post.get("datum", "")
+                    ny_datum = t["datum"] or post.get("datum", "")
+                    if post.get("handelse_bas") and ny_datum and ny_datum != post.get("datum") and ny_datum >= idag:
+                        lagg_handelse(post, "datum", "Nytt premiärdatum" if post.get("datum") else "Har fått premiärdatum", tidpunkt)
+                    post["datum"] = ny_datum
                     post["affisch"] = t["affisch"] or post.get("affisch", "")
                     post["titel"] = t["titel"] or post.get("titel", "")
                     post["roller"] = t["roller"][:4] or post.get("roller", [])

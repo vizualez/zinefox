@@ -145,6 +145,16 @@ Varje titel har ett bokmärke. På affischerna sitter det i hörnet, i de stora 
 
 Listan är personlig för varje profil och följer med mellan enheter. Den sparas krypterad i `familj/att-se.json`, med samma nyckel som profilbilderna.
 
+## För dig: dagens urval och Händer just nu
+
+**Blocken överst byts varje dag.** Det som är nytt på riktigt kommer först: ett nytt projekt den senaste veckan och en händelse de senaste tre dagarna, till exempel en ny trailer. Därefter kommer nästa premiär, om den är inom två veckor. Övriga platser fylls med *Dagens urval* bland allt som är på gång hos dem man följer, helst titlar med trailer. Ordningen är densamma hela dagen men ny nästa dag, och olika för varje profil.
+
+**Händer just nu** är en rad mellan blocken och Premiärer framåt:
+- Premiärer i dag, i morgon och resten av veckan, till exempel *Premiär på fredag*. De räknas fram i appen.
+- Händelser från roboten de senaste tre veckorna: *Inspelningen har börjat*, *Inspelningen är klar*, *Ny trailer*, *Har fått premiärdatum* och *Nytt premiärdatum*.
+
+Roboten jämför varje uppdatering med förra gången. Status och trailer hämtas om var tredje dag för kommande titlar, och premiärdatum vid varje körning. Händelserna sparas på posten i flödet, högst fem per titel. Första gången en äldre post hämtas om sätts bara en jämförelsepunkt, så att inte alla titlar får en händelse på en gång.
+
 ## Publicering av webbplatsen
 
 Appen publiceras på GitHub Pages av arbetsflödet `.github/workflows/webbplats.yml`, och bara när något i mappen `docs` ändras: appens kod, robotens flöde och sidans texter. Familjens listor, tips, följningar, recensioner, pinkoder och profilbilder sparas i `familj/` och `profiler/` utanför `docs` och bygger därför inte om sidan. Det kräver att Pages källa är *GitHub Actions* under Settings → Pages → Build and deployment. Med den inställningen gäller inte heller GitHubs tak på tio byggen i timmen. Vill man gå tillbaka väljer man *Deploy from a branch* med mappen `/docs` igen.

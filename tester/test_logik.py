@@ -425,6 +425,46 @@ z.uppdatera_kommande(tillstand_poster, idag.strftime("%Y-%m-%d"), idag)
 assert any(a.startswith("/tv/30") for a in anrop), anrop
 z.uppdatera_kommande(tillstand_poster, idag.strftime("%Y-%m-%d"), idag)
 
+# 6b. Händelser: status och trailer jämförs med förra gången, premiärdatum vid varje körning
+riktig_detaljer = z.titel_detaljer
+svar = {"status": "planerad", "trailer": "", "imdb": "", "oversikt": "", "bakgrund": "/b.jpg",
+        "team": {"regi": [{"id": 1, "namn": "Regi"}], "manus": [], "skapare": [], "medverkande": []}, "wikidata": ""}
+z.titel_detaljer = lambda media, tmdb_id: dict(svar)
+hp = {"id": "t:nm9:movie:77", "typ": "kommande", "tid": z.iso(idag), "person": "nm9", "titel": "Händelsefilm",
+      "datum": framtid, "status": "planerad", "trailer": "", "detaljer": "2000-01-01T00:00:00Z", "team": svar["team"]}
+z.uppdatera_kommande([hp], idag.strftime("%Y-%m-%d"), idag)
+assert hp.get("handelse_bas") == 1 and not hp.get("handelser"), "första gången sätts bara jämförelsepunkten"
+svar.update(status="under inspelning", trailer="abc")
+hp["detaljer"] = "2000-01-01T00:00:00Z"
+z.uppdatera_kommande([hp], idag.strftime("%Y-%m-%d"), idag)
+assert [h["text"] for h in hp["handelser"]] == ["Ny trailer", "Inspelningen har börjat"], hp["handelser"]
+hp["detaljer"] = "2000-01-01T00:00:00Z"
+z.uppdatera_kommande([hp], idag.strftime("%Y-%m-%d"), idag)
+assert len(hp["handelser"]) == 2, "inget nytt, ingen händelse"
+svar.update(status="efterarbete")
+z.uppdatera_kommande([hp], idag.strftime("%Y-%m-%d"), idag)
+assert len(hp["handelser"]) == 2, "hämtas inte om förrän efter några dagar"
+hp["detaljer"] = z.iso(idag - timedelta(days=z.DETALJ_DAGAR + 1))
+z.uppdatera_kommande([hp], idag.strftime("%Y-%m-%d"), idag)
+assert hp["handelser"][0]["text"] == "Inspelningen är klar"
+for i in range(6):
+    z.lagg_handelse(hp, "datum", f"test {i}", z.iso(idag))
+assert len(hp["handelser"]) == z.MAX_HANDELSER
+z.titel_detaljer = riktig_detaljer
+fl = z.las_json(z.FLODE_FIL, None)
+nya_poster_har_bas = [x for x in fl["poster"] if x.get("typ") != "nyhet"]
+assert nya_poster_har_bas and all(x.get("handelse_bas") for x in nya_poster_har_bas)
+# ett nytt premiärdatum på en titel man följer blir en händelse
+senare = (idag + timedelta(days=260)).strftime("%Y-%m-%d")
+flytt = next(x for x in fl["poster"] if x.get("typ") != "nyhet" and x.get("datum", "") >= idag.strftime("%Y-%m-%d"))
+for lista in KREDITER.values():
+    for c in lista.get("cast", []) + lista.get("crew", []):
+        if c.get("id") == int(flytt["id"].split(":")[-1]) and c.get("media_type") == flytt["id"].split(":")[-2]:
+            c["release_date" if "release_date" in c or c.get("media_type") == "movie" else "first_air_date"] = senare
+z.bevaka()
+efter = next(x for x in z.las_json(z.FLODE_FIL, None)["poster"] if x["id"] == flytt["id"])
+assert efter["datum"] == senare and efter["handelser"][0]["text"] == "Nytt premiärdatum", efter.get("handelser")
+
 # 7. Profiler: varje profil har sin lista, roboten bevakar alla personer en gång
 os.makedirs(z.PROFIL_MAPP)
 with open(os.path.join(z.PROFIL_MAPP, "kristian.txt"), "w", encoding="utf-8") as f:
