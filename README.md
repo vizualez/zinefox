@@ -171,6 +171,16 @@ Raden räknas om när man går in i Utforska och något har ändrats, annars hö
 
 Raderna utan stort block går att svepa i sidled. Alla affischer har bokmärket för Att se, och regi och skådespelare i blocken och rutnätet har en följknapp, så Utforska blir en väg in till att följa nya personer. Det finns inga Nytt-märken och inga notiser här. Roboten hämtar raderna en gång per dygn, och var för sig, så att ett fel i en rad inte stoppar de andra.
 
+## Recensioner
+
+När man markerat något som sett kan man ge det ett till fem stjärnor och skriva några rader, högst 140 tecken.
+
+- **Frågan kommer efter belöningen.** Markerar man från Att se fylls mätaren först och pratbubblan visas. När man stänger bubblan fälls frågan *Vad tyckte du om …?* ut inne i Sett-listan, under raden, så att den inte täcker något. Markerar man direkt på ett kort har meddelandet längst ner en knapp, *Betygsätt*, som öppnar samma fråga i Sett. Man kan alltid hoppa över med *Inte nu*.
+- **Stjärnorna** har ord: Inte för mig, Sådär, Helt okej, Riktigt bra och Mästerverk. Texten är frivillig.
+- **I Sett** står ens betyg och text under titeln, med *Ändra* och *Ta bort recension*. Ta bort kräver två tryck. Titlar utan betyg har en liten knapp, *Betygsätt*. Tar man bort en titel från Sett försvinner betyget också.
+- **I Utforska** visar raden *Recensioner*, direkt efter topp 10, de tolv senaste recensionerna med text från alla profiler, ens egna också. Betyg utan text stannar i ens egen lista. Affischen står till vänster och namn, betyg, titel och citat till höger. I telefonen står affischen liten bredvid namnet och citatet får hela bredden under. Citatet sätts i Fraunces kursiv, och storleken följer längden: några ord blir stora som en rubrik, längre text får lugnare storlek och radlängd. Tryck på affischen eller titeln för att komma till filmens sida.
+- **Lagring:** recensionerna ligger krypterade med familjenyckeln i `familj/recensioner.json`, en lista per profil, precis som tipsen. Varje profil skriver bara i sin egen lista.
+
 ## Bilder till nyheterna
 
 Google Nyheters flöde har inga bilder, så roboten letar själv i tre lager:

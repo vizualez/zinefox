@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Zinefox">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: lugn, personlig och stilren, i samma anda som vizualez.se
    IDEA: en fotografisk portfolio där folket bakom filmerna får samma ro som ett eget arbete
@@ -861,6 +861,82 @@ body.laddar-text .grind-ruta{opacity:0}
 .sett-rad .sett-titel:hover{text-decoration:underline;text-underline-offset:3px}
 .sett-rad .meta{margin:2px 0 0;font-size:13px}
 .sett-rad .meta .betyg{margin-left:0;font-size:inherit;vertical-align:0}
+/* ---------- recensioner ---------- */
+.rec-stjarnrad{display:inline-flex;gap:2px;vertical-align:-2px}
+.rec-stjarnrad i{display:block;width:14px;height:14px}
+.rec-stjarnrad svg{width:100%;height:100%;fill:#3a3936}
+.rec-stjarnrad i.pa svg{fill:#f5b942}
+.rec-stjarnrad.liten i{width:12px;height:12px}
+.rec-knapp{display:inline-flex;align-items:center;gap:6px;margin:6px 0 0;padding:5px 11px 5px 9px;border:1px solid var(--fin);border-radius:999px;background:none;color:var(--mut);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;transition:color .2s,border-color .2s}
+.rec-knapp svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.rec-knapp:hover,.rec-knapp:focus-visible{color:var(--ink);border-color:var(--mut)}
+.min-rec{margin-top:6px}
+.min-rec-text{margin:3px 0 0;font-family:Fraunces,Georgia,serif;font-style:italic;font-size:14.5px;line-height:1.4;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.min-rec-knappar{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:2px}
+.rec-lank{border:0;background:none;padding:4px 0;color:var(--mut);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:underline;text-decoration-color:var(--fin);text-underline-offset:3px}
+.rec-lank:hover,.rec-lank:focus-visible{color:var(--ink)}
+.rec-lank.fraga{color:#ff8a6b;text-decoration-color:currentColor}
+.sett-rad.rec-oppen{align-items:start}
+.sett-rad.rec-oppen .rec-knapp{display:none}
+@media (max-width:599px){.sett-rad .rec-panel{grid-column:1 / -1}}
+.rec-panel{grid-column:2 / -1;display:grid;grid-template-rows:1fr;overflow:hidden}
+.rec-panel.in{animation:rec-in .5s cubic-bezier(.2,.9,.3,1) both}
+.rec-panel.ut{animation:rec-ut .36s ease-in both}
+@keyframes rec-in{from{grid-template-rows:0fr;opacity:0}to{grid-template-rows:1fr;opacity:1}}
+@keyframes rec-ut{from{grid-template-rows:1fr;opacity:1}to{grid-template-rows:0fr;opacity:0}}
+.rec-inre{min-height:0;margin-top:4px;padding:16px 16px 14px;border:1px solid var(--fin);border-radius:14px;background:var(--yta)}
+.rec-fraga{margin:0 0 8px;font-size:15px;line-height:1.35;color:var(--mut)}
+.rec-fraga b{color:var(--ink)}
+.rec-stjarnor{display:flex;align-items:center;flex-wrap:wrap;gap:2px}
+.rec-stjarnor button{display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rec-stjarnor button svg{width:30px;height:30px;fill:none;stroke:#5b5a56;stroke-width:1.6;stroke-linejoin:round;transition:fill .15s,stroke .15s,transform .2s}
+.rec-stjarnor button.pa svg{fill:#f5b942;stroke:#f5b942}
+.rec-stjarnor button:hover svg{stroke:#f5b942}
+.rec-stjarnor button.studs svg{animation:rec-studs .4s cubic-bezier(.2,1.8,.4,1)}
+@keyframes rec-studs{50%{transform:scale(1.28) rotate(-8deg)}}
+.rec-ord{margin-left:8px;font-size:13.5px;font-weight:700;color:var(--ink)}
+.rec-falt{position:relative;display:block;margin-top:10px}
+.rec-falt textarea{display:block;width:100%;min-height:84px;padding:12px 14px 26px;border:1px solid var(--fin);border-radius:12px;background:var(--bg);color:var(--ink);font-family:Fraunces,Georgia,serif;font-style:italic;font-size:17px;line-height:1.45;resize:vertical}
+.rec-falt textarea::placeholder{color:#6d6c68}
+.rec-falt textarea:focus{outline:none;border-color:var(--mut)}
+.rec-rakna{position:absolute;right:12px;bottom:8px;font-size:11.5px;font-weight:700;color:#6d6c68;font-variant-numeric:tabular-nums}
+.rec-rakna.nara{color:#f5b942}
+.rec-not{margin:8px 0 0;font-size:12.5px;line-height:1.45;color:var(--mut)}
+.rec-knappar{display:flex;align-items:center;gap:18px;margin-top:12px}
+.rec-knappar .knapp{min-height:44px;padding:0 24px;font-size:14.5px}
+.rec-knappar .knapp:disabled{opacity:.35;cursor:default}
+@media (prefers-reduced-motion:reduce){.rec-panel.in,.rec-panel.ut,.rec-stjarnor button.studs svg{animation:none}}
+/* Recensionerna i Utforska: affischen till vänster och texten till höger. I telefonen står affischen
+   liten bredvid namnet och filmen, och citatet får hela bredden under. */
+.recstrip{display:grid;grid-auto-flow:column;grid-auto-columns:min(84vw,380px);gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding:0 20px;margin:0 -20px;padding:16px 20px 12px;scrollbar-width:none}
+.recstrip::-webkit-scrollbar{display:none}
+.rec-kort{scroll-snap-align:start;display:grid;grid-template-columns:62px minmax(0,1fr);grid-template-areas:"aff vem" "aff film" "citat citat";grid-template-rows:auto 1fr auto;column-gap:14px;padding:16px 18px 18px;border:1px solid var(--fin);border-radius:16px;background:var(--yta)}
+.rec-aff{grid-area:aff;display:grid;place-items:center;width:62px;aspect-ratio:2/3;align-self:start;border-radius:6px;overflow:hidden;background:#111 url(papper.jpg) center/cover;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.rec-aff img{width:100%;height:100%;object-fit:cover}
+.rec-aff .saff-rav{width:62%;height:auto;object-fit:contain}
+.rec-vem{grid-area:vem;display:flex;align-items:center;flex-wrap:wrap;gap:6px 9px;min-width:0}
+.pavatar.mini{width:26px;height:26px;margin:0;flex:none;font-size:12px;cursor:default;transition:none}
+.rec-namn{font-size:14px;font-weight:800;line-height:1.2}
+.rec-vem .rec-stjarnrad{margin-left:auto}
+.rec-film{grid-area:film;align-self:start;margin:4px 0 0;font-size:13px;line-height:1.35;color:var(--mut)}
+.rec-film a{display:block;color:var(--ink);font-weight:700;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec-film a:hover{text-decoration:underline;text-underline-offset:3px}
+.rec-citat{grid-area:citat;margin:16px 0 0;padding:0}
+.rec-citat::before{content:"”";display:block;height:.42em;margin:0 0 6px -2px;font-family:Fraunces,Georgia,serif;font-style:italic;font-size:58px;line-height:.9;color:var(--rav)}
+.rec-citat p:first-child{margin:0;font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:500;color:var(--ink);text-wrap:pretty;overflow-wrap:anywhere}
+.rec-kort.kort .rec-citat p:first-child{font-size:24px;line-height:1.22;letter-spacing:-.01em}
+.rec-kort.mellan .rec-citat p:first-child{font-size:19px;line-height:1.38}
+.rec-kort.lang .rec-citat p:first-child{font-size:16.5px;line-height:1.5}
+.rec-nar{margin:10px 0 0;font-size:12px;font-weight:600;color:var(--mut)}
+@media (min-width:700px){
+  .recstrip{grid-auto-columns:520px;gap:18px}
+  .rec-kort{grid-template-columns:128px minmax(0,1fr);grid-template-areas:"aff vem" "aff film" "aff citat";grid-template-rows:auto auto 1fr;column-gap:22px;padding:20px 22px 20px 20px}
+  .rec-aff{width:128px;border-radius:8px}
+  .rec-citat{margin:14px 0 0;align-self:center}
+  .rec-kort.kort .rec-citat p:first-child{font-size:30px}
+  .rec-kort.mellan .rec-citat p:first-child{font-size:22px}
+  .rec-kort.lang .rec-citat p:first-child{font-size:18px}
+}
 @media (min-width:760px){.galleri{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:44px 28px}}
 
 /* loggan, egen eller standard */
@@ -1276,11 +1352,11 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     return [...m.values()];
   }
   let toastTimer;
-  function toast(text, lank) {
+  function toast(text, lank, ms = 4200) {
     $('toast').textContent = text;
-    if (lank) { const a = document.createElement('a'); a.href = lank[1]; a.textContent = lank[0]; a.addEventListener('click', () => { $('toast').hidden = true; }); $('toast').append(a); }
+    if (lank) { const a = document.createElement('a'); a.href = lank[1]; a.textContent = lank[0]; a.addEventListener('click', () => { $('toast').hidden = true; lank[2]?.(); }); $('toast').append(a); }
     $('toast').hidden = false;
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').hidden = true; }, 4200);
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').hidden = true; }, ms);
   }
 
   /* ---------- följa: status, sparande och GitHub ---------- */
@@ -1784,10 +1860,14 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     });
     // Mer i din smak, den enda raden som är olika för varje profil, ligger direkt under Snart på bio
     delar.splice(rader.findIndex(r => r.id === 'bio') + 1, 0, '<div class="sektion urad" id="u-smak" hidden></div>');
+    // Recensionerna från profilerna ligger efter topp 10, så att betygen hamnar bredvid varandra
+    const efterTopp = delar.findIndex(d => d.includes('ustrip topplista'));
+    delar.splice(efterTopp < 0 ? delar.length : efterTopp + 1, 0, '<div class="sektion urad" id="u-rec" hidden></div>');
     const html = delar.join('');
     // Byggs bara om när innehållet ändras, så att en trailer som spelar inte börjar om
     sattHero('utforska', html, rader.map(r => r.id + ':' + r.titlar.map(t => t.id).join(',')).join('|') + '|' + minaAlla().map(p => p.tmdb).join(','));
     ritaSmak();
+    ritaRecensioner();
     styrTrailers();
   }
 
@@ -2546,7 +2626,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       if (st.attseDel === 'sett' && st.nivaGlans?.vantar) setTimeout(nivaFram, 450);
     }
     document.body.dataset.vy = vy;
-    if (vy === 'utforska' && forraVy !== 'utforska') uppdateraSmak();
+    if (vy === 'utforska' && forraVy !== 'utforska') { uppdateraSmak(); ritaRecensioner(); }
     sokfalt.forEach(s => { s.stang(); s.querySelector('input').value = ''; });
     // Vyerna har element med samma id som adressen (#nytt, #attse). En scroll som faktiskt flyttar sidan
     // gör att webbläsaren släpper sitt försök att hoppa dit, så att man alltid hamnar överst.
@@ -3354,6 +3434,159 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       if (b.classList.contains('attse-ikon')) { b.setAttribute('aria-label', (pa ? 'Ta bort från' : 'Lägg till i') + ' Att se'); b.title = (pa ? 'Sparad i' : 'Spara till') + ' Att se'; }
     });
   }
+  /* ---------- Recensioner: stjärnor och några rader om det man sett ---------- */
+  // Sparas för hela familjen i en krypterad fil, en lista per profil. Med text syns recensionen i Utforska,
+  // bara stjärnor stannar i ens egen Sett-lista. Tar man bort titeln från Sett försvinner recensionen också.
+  const RECENSIONER = 'familj/recensioner.json', REC_MAX = 140;
+  const REC_ORD = ['', 'Inte för mig', 'Sådär', 'Helt okej', 'Riktigt bra', 'Mästerverk'];
+  const recAlla = () => las('zinefox-recensioner', {});
+  const minRec = k => (recAlla()[st.profil || 'standard'] || {})[k] || null;
+  let recKo = Promise.resolve();
+  const stjarnRad = (n, klass = '') => `<span class="rec-stjarnrad ${klass}" role="img" aria-label="${n} av 5 stjärnor">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? 'pa' : ''}">${STJARNA}</i>`).join('')}</span>`;
+  async function laddaRecensioner() {
+    if (!agare || !inst.gh) return;
+    try {
+      const {json} = await lasRepoFil(RECENSIONER);
+      const alla = json?.paket ? await dekryptera(await familjNyckel(), json.paket) : {};
+      if (st.recVantar || JSON.stringify(alla) === JSON.stringify(recAlla())) return;
+      spara('zinefox-recensioner', alla);
+      ritaRecensioner();
+      if (!$('v-attse').hidden && st.attseDel === 'sett') ritaAttSe();
+    } catch (e) { /* recensionerna på enheten duger tills vidare */ }
+  }
+  function andraRecensioner(andring) {
+    spara('zinefox-recensioner', andring(recAlla()));
+    st.recVantar = (st.recVantar || 0) + 1;
+    const klar = recKo.then(async () => {
+      const fam = await familjNyckel();
+      await andraRepoFil(RECENSIONER, async fil => ({paket: await kryptera(fam, andring(fil?.paket ? await dekryptera(fam, fil.paket) : {}))}), 'Zinefox: recension');
+    }).finally(() => { st.recVantar--; });
+    recKo = klar.catch(() => {});
+    klar.catch(e => toast('Recensionen kunde inte sparas just nu: ' + e.message));
+    ritaRecensioner();
+    return klar;
+  }
+  function sparaRec(k, betygNu, text) {
+    const profil = st.profil || 'standard', t = settLista().find(x => x.k === k) || {};
+    const rec = {k, titel: t.titel || '', affisch: t.affisch || '', datum: t.datum || '', media: t.media || 'film', betyg: betygNu,
+      text: text.replace(/\s+/g, ' ').trim().slice(0, REC_MAX), tid: minRec(k)?.tid || new Date().toISOString(), andrad: new Date().toISOString(), namn: aktivProfil()?.namn || ''};
+    return andraRecensioner(alla => ({...alla, [profil]: {...(alla[profil] || {}), [k]: rec}}));
+  }
+  function taBortRec(k) {
+    const profil = st.profil || 'standard';
+    if (!minRec(k)) return;
+    andraRecensioner(alla => { const egna = {...(alla[profil] || {})}; delete egna[k]; return {...alla, [profil]: egna}; });
+  }
+  // I Sett: ens eget betyg under titeln, eller en liten knapp för att sätta ett
+  function minRecRad(t) {
+    const rec = minRec(t.k), k = esc(t.k);
+    if (!rec) return `<button class="rec-knapp" type="button" data-rec-andra="${k}">${STJARNA}<span>Betygsätt</span></button>`;
+    return `<div class="min-rec">${stjarnRad(rec.betyg)}${rec.text ? `<p class="min-rec-text">${esc(rec.text)}</p>` : ''}
+      <span class="min-rec-knappar"><button class="rec-lank" type="button" data-rec-andra="${k}">Ändra</button><button class="rec-lank" type="button" data-rec-bort="${k}">${rec.text ? 'Ta bort recension' : 'Ta bort betyg'}</button></span></div>`;
+  }
+  function recPanel(t, varden) {
+    const b = varden?.betyg || 0, text = varden?.text || '';
+    return `<div class="rec-panel" data-k="${esc(t.k)}" data-betyg="${b}"><div class="rec-inre">
+      <p class="rec-fraga">Vad tyckte du om <b>${esc(t.titel)}</b>?</p>
+      <div class="rec-stjarnor" role="radiogroup" aria-label="Ditt betyg">${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" aria-checked="${n === b}" aria-label="${n} av 5, ${REC_ORD[n]}" data-rec-stjarna="${n}"${n <= b ? ' class="pa"' : ''}>${STJARNA}</button>`).join('')}
+        <span class="rec-ord" aria-live="polite">${b ? REC_ORD[b] : 'Välj stjärnor'}</span></div>
+      <label class="rec-falt"><span class="sr">Några rader om ${esc(t.titel)}, frivilligt</span>
+        <textarea maxlength="${REC_MAX}" rows="3" placeholder="Några rader om du vill. Kort eller lite längre.">${esc(text)}</textarea>
+        <span class="rec-rakna"><span>${text.length}</span>/${REC_MAX}</span></label>
+      <p class="rec-not">Med text syns recensionen för de andra profilerna i Utforska.</p>
+      <div class="rec-knappar"><button class="knapp" type="button" data-rec-spara${b ? '' : ' disabled'}>Spara</button><button class="rec-lank" type="button" data-rec-stang>Inte nu</button></div>
+    </div></div>`;
+  }
+  // Rutan fälls ut inne i Sett-listan, under raden, och trycker ner det som kommer efter i stället för att täcka det
+  function oppnaRecPanel(k, {mjukt = true, varden, visa} = {}) {
+    if (location.hash !== '#sett') return;
+    document.querySelectorAll('#attse .rec-panel').forEach(p => p.remove());
+    document.querySelectorAll('#attse .sett-rad.rec-oppen').forEach(r => r.classList.remove('rec-oppen'));
+    const t = settLista().find(x => x.k === k);
+    const rad = [...document.querySelectorAll('#attse [data-sett-bort]')].find(b => b.dataset.settBort === k)?.closest('.sett-rad');
+    if (!t || !rad) return;
+    rad.insertAdjacentHTML('beforeend', recPanel(t, varden || minRec(k)));
+    rad.classList.add('rec-oppen');
+    const p = rad.querySelector('.rec-panel');
+    if (mjukt && !rorelseAv) p.classList.add('in');
+    if (varden?.fokus) p.querySelector('textarea').focus();
+    if (visa) setTimeout(() => p.scrollIntoView({block: 'nearest', behavior: rorelseAv ? 'auto' : 'smooth'}), mjukt ? 120 : 0);
+  }
+  function stangRecPanel(p) {
+    if (!p) return;
+    p.closest('.sett-rad')?.classList.remove('rec-oppen');
+    if (rorelseAv) { p.remove(); return; }
+    p.classList.add('ut'); setTimeout(() => p.remove(), 380);
+  }
+  const recFragor = new WeakMap();
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-rec-andra],[data-rec-bort],[data-rec-stjarna],[data-rec-spara],[data-rec-stang]');
+    if (!t) return;
+    const d = t.dataset, panel = t.closest('.rec-panel');
+    if ('recAndra' in d) {
+      const oppen = document.querySelector(`#attse .rec-panel:not(.ut)`);
+      if (oppen && oppen.dataset.k === d.recAndra) return stangRecPanel(oppen);
+      oppnaRecPanel(d.recAndra, {visa: true});
+    } else if ('recBort' in d) {
+      // två tryck, som när man slutar följa någon
+      if (!t.classList.contains('fraga')) {
+        t.classList.add('fraga'); t.textContent = 'Säker? Tryck igen';
+        const fore = t.textContent;
+        clearTimeout(recFragor.get(t)); recFragor.set(t, setTimeout(() => { t.classList.remove('fraga'); t.textContent = fore; }, 3500));
+        return;
+      }
+      const medText = Boolean(minRec(d.recBort)?.text); taBortRec(d.recBort); ritaAttSe(); toast(medText ? 'Recensionen är borttagen.' : 'Betyget är borttaget.');
+    } else if ('recStjarna' in d) {
+      const n = +d.recStjarna;
+      panel.dataset.betyg = n;
+      panel.querySelectorAll('[data-rec-stjarna]').forEach(b => { b.classList.toggle('pa', +b.dataset.recStjarna <= n); b.setAttribute('aria-checked', String(+b.dataset.recStjarna === n)); });
+      panel.querySelector('.rec-ord').textContent = REC_ORD[n];
+      panel.querySelector('[data-rec-spara]').disabled = false;
+      t.classList.remove('studs'); void t.offsetWidth; t.classList.add('studs');
+    } else if ('recSpara' in d) {
+      const n = +panel.dataset.betyg, text = panel.querySelector('textarea').value;
+      if (!n) return;
+      sparaRec(panel.dataset.k, n, text);
+      const medText = text.trim().length > 0;
+      stangRecPanel(panel);
+      setTimeout(ritaAttSe, rorelseAv ? 0 : 400);
+      toast(medText ? 'Tack! Recensionen syns nu i Utforska.' : 'Tack! Ditt betyg är sparat.', medText ? ['Visa', '#utforska', () => { st.visaRec = true; }] : null);
+    } else if ('recStang' in d) {
+      stangRecPanel(panel);
+    }
+  });
+  document.addEventListener('input', e => {
+    if (!e.target.matches('.rec-panel textarea')) return;
+    const p = e.target.closest('.rec-panel');
+    p.querySelector('.rec-rakna span').textContent = e.target.value.length;
+    p.querySelector('.rec-rakna').classList.toggle('nara', e.target.value.length >= REC_MAX - 20);
+  });
+  // I Utforska: de senaste recensionerna med text från alla profiler. Typografin anpassar sig efter längden,
+  // så att några ord blir stora och tydliga och lite längre text får lugn radlängd.
+  function recKort(r, p) {
+    const lank = titelHash(r.k), langd = r.text.length <= 40 ? 'kort' : r.text.length <= 90 ? 'mellan' : 'lang';
+    const ar = (r.datum || '').slice(0, 4), bild = r.affisch ? `<img src="${BILD}w342${esc(r.affisch)}" alt="" loading="lazy">` : '<img class="saff-rav" src="rav.svg?v=1" alt="">';
+    return `<article class="rec-kort ${langd}">
+      <a class="rec-aff" href="${esc(lank)}" tabindex="-1" aria-hidden="true">${bild}</a>
+      <div class="rec-vem"><span class="pavatar mini${harBild(p) ? ' bild' : ''}" style="${avatarStil(p)}" aria-hidden="true">${esc((p.namn || '?').slice(0, 1).toUpperCase())}</span>
+        <span class="rec-namn">${esc(p.namn)}</span>${stjarnRad(r.betyg, 'liten')}</div>
+      <p class="rec-film"><a href="${esc(lank)}">${esc(r.titel)}</a>${ar ? `<span>${esc(ar)}${r.media === 'serie' ? ' · serie' : ''}</span>` : ''}</p>
+      <blockquote class="rec-citat"><p>${esc(r.text)}</p><p class="rec-nar">${esc(sedan(r.andrad || r.tid))}</p></blockquote>
+    </article>`;
+  }
+  function ritaRecensioner() {
+    const box = $('u-rec');
+    if (!box) return;
+    const profilerNu = new Map(profiler().map(p => [p.id, p]));
+    const lista = Object.entries(recAlla()).flatMap(([pid, recs]) => Object.values(recs || {})
+      .filter(r => r && r.text && r.betyg && profilerNu.has(pid)).map(r => ({...r, pid})))
+      .sort((a, b) => String(b.andrad || b.tid).localeCompare(String(a.andrad || a.tid))).slice(0, 12);
+    box.hidden = !lista.length;
+    sattHero('u-rec', lista.length ? `<p class="sekt-rubrik etikett">Recensioner</p><div class="recstrip">${lista.map(r => recKort(r, profilerNu.get(r.pid))).join('')}</div>` : '',
+      lista.map(r => r.pid + r.k + (r.andrad || r.tid) + (profilerNu.get(r.pid)?.namn || '') + (harBild(profilerNu.get(r.pid)) ? 'b' : '')).join('|') || 'tom');
+    if (st.visaRec && !$('v-utforska').hidden && lista.length) { st.visaRec = false; setTimeout(() => box.scrollIntoView({block: 'start', behavior: rorelseAv ? 'auto' : 'smooth'}), 350); }
+  }
+
   /* ---------- Filmtips: skickas till andra profiler i en krypterad fil, eller delas som bild ---------- */
   const TIPS = 'familj/tips.json';
   // Dela: en ruta med en pil upp, som telefonens egen delningsknapp
@@ -3369,6 +3602,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     return `<button class="trivia-knapp" type="button" data-tipsa="${esc(k)}" aria-label="Dela ${esc(g.titel || '')}">${DELA_IKON}Dela</button>`;
   }
   async function laddaTips() {
+    laddaRecensioner();
     if (!agare || !inst.gh) return;
     try {
       const {json} = await lasRepoFil(TIPS);
@@ -3818,6 +4052,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     document.querySelectorAll('#attse .niva-bar.glans').forEach(b => b.classList.remove('glans'));
     const ruta = document.querySelector('#attse .niva-ruta');
     if (ruta) { ruta.classList.add('ut'); setTimeout(() => ruta.remove(), 300); }
+    // först belöningen, sedan en stilla fråga om vad man tyckte, inne i raden så att den inte täcker något
+    if (st.recFraga) { const k = st.recFraga; st.recFraga = null; setTimeout(() => oppnaRecPanel(k), 320); }
   }
   // ✓ Sett: knappen blir turkos, kortet lyfts bort, och sedan byter sidan till Sett där titeln lyser upp
   function settMedRorelse(knapp, k) {
@@ -3851,7 +4087,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const nyTitel = nivaTitel(nivaFor(n)) !== nivaTitel(nivaFor(fore)) ? nivaTitel(nivaFor(n)) : '';
     const text = upp ? `Nivå ${upp}${nyTitel ? ': ' + nyTitel : ''}! ${nivaText(n)}`.trim()
       : nyTitel ? `Ny titel: ${nyTitel}! ${nivaText(n)}`.trim() : nivaText(n) || `Du har sett ${plural(n, 'film', 'filmer')}.`;
-    toast(text, ['Till Sett', '#sett']);
+    if (minRec(k)) toast(text, ['Till Sett', '#sett']);
+    else toast(text, ['Betygsätt', '#sett', () => { if (location.hash === '#sett') setTimeout(() => oppnaRecPanel(k, {visa: true}), 50); else st.recOppna = k; }], 6500);
     document.querySelectorAll(`[data-sett-direkt="${CSS.escape(k)}"]`).forEach(b => { b.classList.remove('pling'); void b.offsetWidth; b.classList.add('pling'); });
     const topp = $('toppniva');
     topp.classList.remove('pling'); void topp.offsetWidth; topp.classList.add('pling');
@@ -3859,6 +4096,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
   function markeraSett(k) {
     st.nyssSett = k;
+    st.recFraga = minRec(k) ? null : k;
     const fore = settLista().filter(x => x.k !== k).length, n = fore + 1;
     // pratbubblan kommer varje gång, och berättar när man nått en ny nivå
     const upp = nivaFor(n).niva > nivaFor(fore).niva ? nivaFor(n).niva : 0;
@@ -3872,7 +4110,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     // man flyttas till Sett-flödet, där mätaren fylls på och pratbubblan fälls ner
     if (location.hash !== '#sett') location.hash = '#sett'; else setTimeout(nivaFram, 450);
   }
-  const taBortSett = k => andraListor((attse, sett) => [attse, sett.filter(x => x.k !== k)], 'Borttagen från Sett.');
+  const taBortSett = k => { taBortRec(k); return andraListor((attse, sett) => [attse, sett.filter(x => x.k !== k)], 'Borttagen från Sett.'); };
   const titelHash = k => { const [m, id] = String(k).split(':'); return id ? `#${m === 'tv' ? 'serie' : 'film'}-${id}` : ''; };
   function galleriKort(t) {
     const ar = (t.datum || '').slice(0, 4);
@@ -3897,7 +4135,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if (nyss) st.nyssSett = null;
     return `<li class="sett-rad${nyss ? ' nyss' : ''}"><a class="saff" href="${lank}"${ut} tabindex="-1" aria-hidden="true">${bild}</a>
       <div class="sett-text"><a class="sett-titel" href="${lank}"${ut}>${esc(t.titel)}</a>
-      <p class="meta">${meta}${betyg(t.betyg, t.roster) ? ' · ' + betyg(t.betyg, t.roster) : ''}</p>${tipsFran(t)}</div>
+      <p class="meta">${meta}${betyg(t.betyg, t.roster) ? ' · ' + betyg(t.betyg, t.roster) : ''}</p>${tipsFran(t)}${minRecRad(t)}</div>
       <button class="bort-knapp" type="button" data-sett-bort="${esc(t.k)}" aria-label="Ta bort ${esc(t.titel)} från Sett">Ta bort</button></li>`;
   }
   function ritaAttSe() {
@@ -3920,7 +4158,11 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
         : tomt('Inget att se än', 'Tryck på bokmärket på en film eller serie, så hamnar den här. Här samlar du det du vill se vid tillfälle.', '<a class="knapp" href="#utforska">Utforska</a>');
     }
     $('rapport-attse').textContent = rapport;
+    const oppen = $('attse').querySelector('.rec-panel:not(.ut)');
+    const kvar = oppen && {k: oppen.dataset.k, betyg: +oppen.dataset.betyg || 0, text: oppen.querySelector('textarea').value, fokus: document.activeElement === oppen.querySelector('textarea')};
     $('attse').innerHTML = html;
+    if (del === 'sett' && kvar) oppnaRecPanel(kvar.k, {mjukt: false, varden: kvar});
+    else if (del === 'sett' && st.recOppna) { const k = st.recOppna; st.recOppna = null; setTimeout(() => oppnaRecPanel(k, {visa: true}), 500); }
   }
 
   async function laddaBilder() {
