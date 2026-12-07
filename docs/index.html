@@ -104,6 +104,12 @@ body[data-vy=foljer] .rad1{padding-bottom:0}
 .rapport{margin:0;font-size:14px;color:var(--mut)}
 .rapport b{color:var(--ink);font-weight:700}
 .rapport .lank{min-height:0;font-size:14px}
+.vantar-rad{display:flex;align-items:flex-start;gap:11px;max-width:560px;margin:14px 0 0;padding:11px 14px;border:1px solid var(--fin);border-radius:12px;background:var(--yta);font-size:13.5px;line-height:1.45;color:var(--mut)}
+.vantar-rad[hidden]{display:none}
+.vantar-rad b{color:var(--ink);font-weight:700}
+.vantar-prick{flex:none;width:8px;height:8px;margin-top:6px;border-radius:50%;background:var(--rav);box-shadow:0 0 0 0 color-mix(in srgb,var(--rav) 60%,transparent);animation:vantar-puls 1.6s ease-out infinite}
+@keyframes vantar-puls{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--rav) 55%,transparent)}100%{box-shadow:0 0 0 9px transparent}}
+@media (prefers-reduced-motion:reduce){.vantar-prick{animation:none}}
 .sektion{margin:44px 0 0}
 .sekt-rubrik{display:flex;align-items:center;gap:16px;margin:0 0 6px;color:var(--mut)}
 .sekt-rubrik::after{content:"";flex:1;height:1px;background:var(--fin)}
@@ -931,14 +937,15 @@ body.laddar-text .grind-ruta{opacity:0}
 .rec-kort.mellan .rec-citat p{font-size:19px;line-height:1.38}
 .rec-kort.lang .rec-citat p{font-size:16.5px;line-height:1.5}
 /* vem som skrev och betyget, längst ner under recensionen */
-.rec-vem{grid-area:vem;display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;column-gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--fin)}
+.rec-vem{grid-area:vem;display:grid;grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"bild namn namn" "bild stj nar";align-items:center;column-gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--fin)}
 .pavatar.mini{width:44px;height:44px;margin:0;flex:none;font-size:17px;cursor:default;transition:none}
-/* namnet med stjärnorna under, i ett block som står mitt för profilbilden */
-.rec-vem-text{display:flex;flex-direction:column;align-items:flex-start;gap:0;min-width:0}
-.rec-namn{max-width:100%;font-size:15px;font-weight:800;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rec-vem .rec-stjarnrad{display:flex;gap:2px;margin-left:-1.5px}
+.rec-vem .pavatar{grid-area:bild}
+/* namnet med stjärnorna under, mitt för profilbilden. Tiden står till höger på samma rad som stjärnorna. */
+.rec-vem-text{display:contents}
+.rec-namn{grid-area:namn;align-self:end;max-width:100%;font-size:15px;font-weight:800;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec-vem .rec-stjarnrad{grid-area:stj;align-self:start;display:flex;gap:2px;margin-left:-1.5px}
 .rec-vem .rec-stjarnrad i{width:13px;height:13px}
-.rec-nar{font-size:12.5px;font-weight:600;line-height:1.15;color:var(--mut);white-space:nowrap;text-align:right}
+.rec-nar{grid-area:nar;align-self:start;font-size:12.5px;font-weight:600;line-height:13px;color:var(--mut);white-space:nowrap;text-align:right}
 @media (min-width:700px){
   .recstrip{grid-auto-columns:580px;gap:18px}
   .rec-kort{grid-template-columns:184px minmax(0,1fr);grid-template-areas:"aff film" "aff citat" "aff vem";grid-template-rows:auto 1fr auto;column-gap:24px;padding:20px 22px 18px 20px}
@@ -1050,7 +1057,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
 
 <main class="sida">
   <section id="v-nytt">
-    <div class="intro"><h1>För dig</h1><p class="rapport" id="rapport-nytt">Hämtar flödet…</p></div>
+    <div class="intro"><h1>För dig</h1><p class="rapport" id="rapport-nytt">Hämtar flödet…</p><p class="vantar-rad" id="vantar-nytt" role="status" hidden></p></div>
     <nav class="undernav" aria-label="Filmer eller nyheter">
       <a href="#nytt" id="u-filmer">Filmer</a>
       <a href="#nyheter" id="u-nyheter">I nyheterna<span class="unav-antal" id="nyheter-antal" hidden></span></a>
@@ -1418,7 +1425,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     st.vantar.folj[id] = {namn: p.namn, bild: p.bild || '', avd: p.avd || '', tid: Date.now()};
     sparaVantar(); uppdateraAllt();
     if (agare && inst.gh) {
-      toast(`Du följer nu ${p.namn}. Projekten dyker upp om någon minut.`);
+      toast(`Du följer nu ${p.namn}. Projekten dyker upp i För dig om några minuter.`, null, 5500);
       andraFolj([{nyckel: 'tmdb:' + id, namn: p.namn}], []).catch(e => {
         delete st.vantar.folj[id]; sparaVantar(); uppdateraAllt(); toast('Kunde inte spara: ' + e.message);
       });
@@ -1984,6 +1991,10 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const antalNya = st.nya.size;
     // Förslag baserat på de 36 personer du följer. Antalet går att trycka på och leder till Följer.
     const vilka = n === 1 ? 'en&nbsp;person' : `<b>${n}</b>&nbsp;personer`;
+    // Den man nyss börjat följa: roboten startar direkt men behöver några minuter. Raden står kvar tills projekten finns här.
+    const vantande = Object.values(st.vantar.folj || {}).sort((a, b) => (b.tid || 0) - (a.tid || 0)).map(v => v.namn).filter(Boolean);
+    $('vantar-nytt').hidden = !vantande.length;
+    $('vantar-nytt').innerHTML = vantande.length ? `<span class="vantar-prick" aria-hidden="true"></span><span>Hämtar projekten för <b>${esc(vantande[0])}</b>${vantande.length === 2 ? ` och <b>${esc(vantande[1])}</b>` : vantande.length > 2 ? ` och ${vantande.length - 1} till` : ''}. Det tar oftast tre, fyra minuter. Flödet uppdateras av sig självt.</span>` : '';
     $('rapport-nytt').innerHTML = n ? `Förslag baserat på ${n === 1 ? '' : 'de '}<button class="lank" type="button" data-visa-foljer style="display:inline;min-height:0;text-decoration:none;font-size:inherit;font-weight:500;color:var(--mut)">${vilka}</button> du följer`
       + (antalNya ? ` · <b>${antalNya} ${antalNya === 1 ? 'nytt' : 'nya'}</b> sedan senast` : '') : '';
     if (!n) { sattHero('nytt-hero', '', ''); $('nytt').innerHTML = tomt('Du följer ingen än', 'Sök efter en skådespelare, en regissör eller en film du gillar. Följ dem du vill hålla koll på, så samlar Zinefox deras nya projekt och premiärer här.', sokKnapp); return; }
