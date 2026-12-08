@@ -1725,6 +1725,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const NOT_IKON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.5l11-2V16"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>';
   // Visste du? är avstängd tills den har gjorts om. Koden finns kvar, sätt true för att visa den igen.
   const VISA_TRIVIA = false;
+  // Musiken visas inte i listorna utan under Musik och foto på film- och seriesidan. Sätt true för knappen Musik i korten igen.
+  const MUSIK_I_LISTOR = false;
   function kortKnappar(g, medInfo, opt = {}) {
     const info = !medInfo ? '' : sidaFor(g) ? `<a class="ut-knapp" href="${sidaFor(g)}">${merOm(g)}</a>`
       : g.lank ? `<a class="ut-knapp" href="${esc(g.lank)}" target="_blank" rel="noopener">Mer info${sajtNamn(g.lank) ? ' på ' + sajtNamn(g.lank) : ''}${UT}</a>` : '';
@@ -1736,7 +1738,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       wikiFor.set(k, {wiki: g.wiki, titel: g.titel});
       fraga = `<button class="trivia-knapp" type="button" data-trivia="${esc(k)}" aria-expanded="false">${GLODLAMPA}Visste du?</button>`;
     }
-    const musik = musikRad(g);
+    const musik = MUSIK_I_LISTOR ? musikRad(g) : '';
     const musikKnapp = musik ? `<button class="trivia-knapp" type="button" data-musik-vis aria-expanded="false">${NOT_IKON}Musik</button>` : '';
     const dela = g.id ? tipsKnapp(g, opt.hero ? 'dator' : '') : '';
     const verktyg = [fraga, musikKnapp, dela].filter(Boolean);
@@ -1840,7 +1842,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       <p class="datum etikett">${forst}${esc(datum)}${betyg(g.betyg, g.roster)}</p>
       <h3>${titelRubrik(g)}</h3>
       <p class="vem">${folkText(g)}</p>
-      ${musikRad(g, true)}
+      ${MUSIK_I_LISTOR ? musikRad(g, true) : ''}
     </article>`;
   }
   const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>';
@@ -1910,7 +1912,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       <p class="datum etikett">${esc(datum)}${betyg(g.betyg, g.roster)}</p>
       <h3>${titelRubrik(g)}</h3>
       ${g.folk.length ? `<p class="vem">${folkText(g)}</p>` : ''}
-      ${musikRad(g, true)}
+      ${MUSIK_I_LISTOR ? musikRad(g, true) : ''}
     </article>`;
   }
   // Ett litet kort i en rad att svepa. I topp 10 står placeringen som en stor siffra bakom affischen.
@@ -2759,7 +2761,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
         .then(([wiki, musik]) => { if (st.tdata?.nyckel === nyckel) { st.tdata.wiki = wiki; st.tdata.musik = musik; } });
       const hann = await Promise.race([extra.then(() => true), new Promise(r => setTimeout(() => r(false), 1500))]);
       if (location.hash !== hash) return;
-      if (!hann) extra.then(() => { if (location.hash === hash && st.tdata?.nyckel === nyckel) { const el = $('titel-extra'); if (el) { const it = titelItem(); el.innerHTML = kortKnappar(it, false, {hero: Boolean(it.bakgrund)}); } } });
+      if (!hann) extra.then(() => { if (location.hash === hash && st.tdata?.nyckel === nyckel) { const el = $('titel-extra'); const it = titelItem(); if (el) el.innerHTML = kortKnappar(it, false, {hero: Boolean(it.bakgrund)}); const mf = $('titel-musikfoto-plats'), b = st.tdata.musikFoto; if (mf && b) mf.innerHTML = musikFotoHtml(b.musik, b.foto, st.tdata.media, it); } });
     }
     renderTitel();
   }
@@ -2770,6 +2772,16 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     return {id: `titel:${media}:${id}`, titel, original: original !== titel ? original : '', lank: imdb ? `https://www.imdb.com/title/${imdb}/` : `https://www.themoviedb.org/${media}/${id}`,
       bakgrund: d.backdrop_path || '', affisch: d.poster_path || '', oversikt: d.overview || '', trailer: valjTrailer(d.videos?.results), datum: d.release_date || d.first_air_date || '',
       media: media === 'tv' ? 'serie' : 'film', status: STATUS_SV[d.status] || '', betyg: d.vote_average, roster: d.vote_count, musik, wiki};
+  }
+  // Musik och foto: kompositören och fotografen formar mycket av upplevelsen, så de får en egen del med följknappar som rollistan.
+  // Har filmen ett soundtrack ligger Lyssna på musiken (Qobuz och Spotify) här också, i stället för i listorna.
+  function musikFotoHtml(musik, foto, media, it) {
+    const bakom = [...musik.slice(0, 3).map(p => [p, 'musik', 'kompositör']), ...foto.slice(0, 2).map(p => [p, 'foto', media === 'tv' ? 'fotograf' : 'filmfotograf'])];
+    const lyssna = musikRad(it);
+    if (!bakom.length && !lyssna) return '';
+    const harMusik = musik.length || lyssna;
+    const rubrik = harMusik && foto.length ? 'Musik och foto' : harMusik ? 'Musik' : 'Foto';
+    return `<div class="sektion" id="titel-musikfoto"><p class="sekt-rubrik etikett">${rubrik}</p>${bakom.length ? `<div class="tbakom">${bakom.map(([p, avd, sub]) => personRad({...p, avd}, sub)).join('')}</div>` : ''}${lyssna}</div>`;
   }
   function renderTitel() {
     const {media, d, allaRoller} = st.tdata;
@@ -2802,12 +2814,9 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       ['Status', it.status && it.status !== 'släppt' ? it.status : ''],
     ].filter(([, v]) => v);
     if (fakta.length) html += `<div class="sektion"><p class="sekt-rubrik etikett">Fakta</p><dl class="tfakta">${fakta.map(([k, v]) => `<div><dt class="etikett">${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>`;
-    // Musik och foto: kompositören och fotografen formar mycket av upplevelsen, så de får en egen del med följknappar som rollistan
-    const bakom = [...musik.slice(0, 3).map(p => [p, 'musik', 'kompositör']), ...foto.slice(0, 2).map(p => [p, 'foto', media === 'tv' ? 'fotograf' : 'filmfotograf'])];
-    if (bakom.length) {
-      const rubrik = musik.length && foto.length ? 'Musik och foto' : musik.length ? 'Musik' : 'Foto';
-      html += `<div class="sektion" id="titel-musikfoto"><p class="sekt-rubrik etikett">${rubrik}</p><div class="tbakom">${bakom.map(([p, avd, sub]) => personRad({...p, avd}, sub)).join('')}</div></div>`;
-    }
+    // Musik och foto, med Lyssna på musiken. Musiken kan komma efter att sidan visats, då ritas bara den här delen om.
+    st.tdata.musikFoto = {musik, foto};
+    html += `<div id="titel-musikfoto-plats">${musikFotoHtml(musik, foto, media, it)}</div>`;
     // Rollistan med följ-knappar, de första tolv och resten på begäran
     const roller = (cr.cast || []).map(c => ({...pers(c), roll: c.character || c.roles?.[0]?.character || ''}));
     if (roller.length) {
