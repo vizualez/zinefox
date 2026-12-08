@@ -1556,7 +1556,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     function foljerLista() {
       const alla = [...personer().map(p => ({id: p.tmdb, namn: p.namn, bild: p.bild, avd: p.avdelning, imdb: p.imdb})),
         ...Object.entries(st.vantar.folj).map(([id, v]) => ({id, namn: v.namn, bild: v.bild, avd: v.avd, vantar: true}))].filter(p => p.id);
-      if (!alla.length) return `<p class="stom">Skriv ett namn eller en titel. Du kan följa skådespelare, regissörer, manusförfattare och alla andra som finns på TMDB och IMDb.</p>`;
+      if (!alla.length) return `<p class="stom">Skriv ett namn eller en titel. Du kan följa skådespelare, regissörer, manusförfattare, kompositörer och alla andra som finns på TMDB och IMDb.</p>`;
       alla.sort((a, b) => a.namn.localeCompare(b.namn, 'sv'));
       return `<p class="sgrupp etikett">Du följer ${alla.length}</p>` + alla.map(p => personRad(p, p.vantar ? 'Läggs till…' : (p.avd || ''))).join('');
     }
@@ -2155,7 +2155,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     ritaVantar();
     $('rapport-nytt').innerHTML = n ? `Förslag baserat på ${n === 1 ? '' : 'de '}<button class="lank" type="button" data-visa-foljer style="display:inline;min-height:0;text-decoration:none;font-size:inherit;font-weight:500;color:var(--mut)">${vilka}</button> du följer`
       + (antalNya ? ` · <b>${antalNya} ${antalNya === 1 ? 'nytt' : 'nya'}</b> sedan senast` : '') : '';
-    if (!n) { sattHero('nytt-hero', '', ''); $('nytt').innerHTML = tomt('Du följer ingen än', 'Sök efter en skådespelare, en regissör eller en film du gillar. Följ dem du vill hålla koll på, så samlar Zinefox deras nya projekt och premiärer här.', sokKnapp); return; }
+    if (!n) { sattHero('nytt-hero', '', ''); $('nytt').innerHTML = tomt('Du följer ingen än', 'Sök efter en skådespelare, en regissör, en kompositör eller en film du gillar. Följ dem du vill hålla koll på, så samlar Zinefox deras nya projekt och premiärer här.', sokKnapp); return; }
 
     const titlar = gruppera(poster().filter(p => p.typ !== 'nyhet'));
     const nyaTitlar = titlar.filter(g => dagarSedan(g.tid) <= 30).sort((a, b) => b.tid.localeCompare(a.tid));
@@ -2832,6 +2832,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if (!$('v-person').hidden && st.pdata) renderPerson();
     uppdateraKnappar();
     sokfalt.forEach(s => { const i = s.querySelector('input'); if (!s.querySelector('.sokpanel').hidden && i.value.trim().length < 2) s.visa(); });
+    // profilerna kan komma efter pinkoderna, så frågan om pinkod prövas igen när allt ritats om
+    kravPin();
   }
 
   function visaVy() {
@@ -3012,6 +3014,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     document.body.style.overflow = '';
     visaProfilknapp();
     if (!tyst) { uppdateraAllt(); toast('Hej ' + (aktivProfil()?.namn || '') + '!'); }
+    setTimeout(kravPin, 400);
   }
   function visaProfilknapp() {
     const p = aktivProfil(), b = $('profilknapp');
@@ -3024,6 +3027,9 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     }
   }
   const kanSkapa = () => Boolean(agare && inst.gh && inst.tmdb);
+  // Nya profiler skapas av admin. Den som bjudits in får sin profil genom sin personliga kod, och den som kommer
+  // via en äldre inbjudningslänk utan profil får skapa sin egen, en gång, innan någon profil är vald.
+  const kanSkapaProfil = () => kanSkapa() && (arAdmin() || (st.inbjuden && !aktivProfil()));
   // Nivåer räknas från listan Sett, så tar man bort titlar sjunker nivån igen.
   // 5 sedda ger nivå 1, sedan 10 till per nivå till och med nivå 4, 20 till per nivå till och med nivå 9,
   // 40 till för nivå 10 och därefter 50 per nivå.
@@ -3103,7 +3109,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     $('profil-text').textContent = st.inbjuden && !valfri ? 'Skapa din egen profil, eller välj din om du redan har en.' : '';
     $('profilgrid').innerHTML = alla.map(p => `<button class="ptile" type="button" data-valj-profil="${esc(p.id)}" aria-current="${p.id === st.profil}">
         <span class="pavatar${harBild(p) ? ' bild' : ''}" style="${avatarStil(p)}">${esc((p.namn || '?').slice(0, 1).toUpperCase())}${harPin(p.id) ? `<span class="plas" title="Låst med pinkod">${LAS_SVG}</span>` : ''}</span>${esc(p.namn)}${profilNiva(p.id)}</button>`).join('') +
-      (kanSkapa() ? `<button class="ptile" type="button" data-ny-profil><span class="pavatar plus">+</span>Ny profil</button>`
+      (kanSkapaProfil() ? `<button class="ptile" type="button" data-ny-profil><span class="pavatar plus">+</span>Ny profil</button>`
                   : `<button class="ptile" type="button" data-har-inbjudan><span class="pavatar plus">+</span>Har du en inbjudan?</button>`);
     $('ny-profil').hidden = true;
     $('anvand-inbjudan').hidden = kanSkapa() || !(somApp || st.inbjudanFel);
@@ -3135,7 +3141,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     valjProfil(id, true);
     uppdateraAllt();
     toast(txt('valkommen', {namn}));
-    if (svar.ok) { setTimeout(() => visaPin({typ: 'ny', id, forsta: true}), 700); return; }
+    if (svar.ok) { setTimeout(() => { if ($('pin').hidden && !harPin(id)) visaPin({typ: 'ny', id, forsta: true, krav: true}); }, 700); return; }
     setTimeout(() => { const i = sokfalt[0].querySelector('input'); i.focus(); sokfalt[0].visa(); }, 400);
   }
   function lasInbjudan(text) {
@@ -3183,7 +3189,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   $('inst-glom').addEventListener('click', () => {
     inst.tmdb = ''; inst.gh = ''; delete inst.gast; delete inst.admin; spara('zinefox-inst', inst);
     st.bilder = {}; spara('zinefox-bilder', {});
-    st.pinkoder = {}; spara('zinefox-pinkoder', {});
+    st.pinkoder = {}; spara('zinefox-pinkoder', {}); st.pinLaddad = false;
     st.profil = ''; try { localStorage.removeItem('zinefox-profil'); } catch (e) {}
     $('inst-tmdb').value = ''; $('inst-gh').value = ''; stangInst(); visaGrind(); });
   $('inst').addEventListener('click', e => { if (e.target === $('inst')) stangInst(); });
@@ -3252,7 +3258,6 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       else { st.inbjuden = false; valjProfil(d.valjProfil); }
     }
     else if ('pinSatt' in d) { visaPin({typ: 'ny', id: st.profil}); }
-    else if ('pinBort' in d) { sparaPin(st.profil, '').then(() => toast('Pinkoden är borttagen.'), err => toast('Kunde inte ta bort pinkoden: ' + err.message)); }
     else if ('taBortProfil' in d) {
       if (!arAdmin()) return;
       const p = profiler().find(x => x.id === d.taBortProfil);
@@ -3261,12 +3266,12 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       taBortProfil(d.taBortProfil).then(() => { toast(`${p?.namn || 'Profilen'} är borttagen.`); ritaPinlista(); visaInbjudningar(); uppdateraAllt(); },
         err => { toast('Kunde inte ta bort profilen: ' + err.message); t.disabled = false; t.textContent = 'Ta bort profil'; });
     }
-    else if ('pinBortFor' in d) { sparaPin(d.pinBortFor, '').then(() => toast('Pinkoden är borttagen.'), err => toast('Kunde inte ta bort pinkoden: ' + err.message)); }
+    else if ('pinBortFor' in d) { sparaPin(d.pinBortFor, '').then(() => toast('Pinkoden är borttagen. Profilen får välja en ny nästa gång den öppnas.'), err => toast('Kunde inte ta bort pinkoden: ' + err.message)); }
     else if ('pinAvbryt' in d) { stangPin(); }
     else if ('oppnaOm' in d) { oppnaInst(); setTimeout(() => $('om').scrollIntoView({block: 'start'}), 60); }
     else if ('nyProfil' in d) { $('ny-profil').hidden = false; $('anvand-inbjudan').hidden = true; $('ny-profil-namn').focus(); }
     else if ('harInbjudan' in d) { $('anvand-inbjudan').hidden = false; $('inbjudan-lank').focus(); }
-    else if ('stangProfiler' in d) { $('profiler').hidden = true; document.body.style.overflow = ''; }
+    else if ('stangProfiler' in d) { $('profiler').hidden = true; document.body.style.overflow = ''; kravPin(); }
     else if ('bytBild' in d) { $('bild-fil').click(); }
     else if ('taBortBild' in d) { const p = aktivProfil(); if (p) sparaBild(p.id, '').then(() => toast('Bilden är borttagen.'), err => toast('Kunde inte ta bort bilden: ' + err.message)); }
     else if ('egenKod' in d) {
@@ -3293,13 +3298,14 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     else if ('fokusSok' in d || 'visaFoljer' in d) { const i = sokfalt[0].querySelector('input'); i.focus(); sokfalt[0].visa(); }
   });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && !$('pin').hidden) stangPin();
+    if (e.key === 'Escape' && !$('pin').hidden) { if (!pinLage?.krav) stangPin(); }
     else if (e.key === 'Escape' && !$('inst').hidden) stangInst();
-    else if (e.key === 'Escape' && !$('profiler').hidden && aktivProfil()) { $('profiler').hidden = true; document.body.style.overflow = ''; }
+    else if (e.key === 'Escape' && !$('profiler').hidden && aktivProfil()) { $('profiler').hidden = true; document.body.style.overflow = ''; kravPin(); }
   });
   $('filter').addEventListener('input', e => { st.filter = e.target.value; ritaFoljer(); });
   $('ny-profil').addEventListener('submit', e => {
     e.preventDefault();
+    if (!kanSkapaProfil()) { toast('Nya profiler skapas av den som är admin.'); return; }
     const knapp = e.target.querySelector('button'); knapp.disabled = true; knapp.textContent = 'Skapar…';
     skapaProfil($('ny-profil-namn').value).catch(err => toast('Kunde inte skapa profilen: ' + err.message)).finally(() => { knapp.disabled = false; knapp.textContent = 'Skapa profil'; });
   });
@@ -3328,8 +3334,10 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     'valkommen': {grupp: 'Inbjudan', etikett: 'Hälsning när någon kommer in', std: 'Välkommen {namn}! Sök efter någon att följa.', hjalp: '{namn} byts ut mot personens namn.'},
     'inbjud-hjalp': {grupp: 'Inbjudan', etikett: 'Hjälptext när du bjuder in', flerrad: true, std: 'Skriv namnet. Zinefox skapar en personlig kod som du kan skicka med sms eller dela på annat sätt.'},
     'egen-kod': {grupp: 'Inbjudan', etikett: 'Text till din egen kod', flerrad: true, std: 'Öppna Zinefox på telefonen och skriv in koden. Du loggas in som admin, precis som här.'},
-    'pin-ny-rubrik': {grupp: 'Profil', etikett: 'Rubrik när pinkod erbjuds', std: 'Lås din profil med en pinkod'},
+    'pin-ny-rubrik': {grupp: 'Profil', etikett: 'Rubrik när en ny profil väljer pinkod', std: 'Välj en pinkod för din profil'},
     'pin-ny': {grupp: 'Profil', etikett: 'Text när pinkod erbjuds', flerrad: true, std: 'Välj fyra siffror. Pinkoden behövs när någon byter till din profil, till exempel på en surfplatta som ni delar. Du kan ändra den under kugghjulet.'},
+    'pin-krav-rubrik': {grupp: 'Profil', etikett: 'Rubrik när en profil saknar pinkod', std: 'Dags att välja en pinkod'},
+    'pin-krav': {grupp: 'Profil', etikett: 'Text när en profil saknar pinkod', flerrad: true, std: 'Nu har alla profiler i Zinefox en pinkod, så att ingen råkar öppna någon annans. Välj fyra siffror. Du kan byta dem under kugghjulet.'},
     'pin-las': {grupp: 'Profil', etikett: 'Text när pinkod efterfrågas', flerrad: true, std: 'Glömt den? Be den som är admin att ta bort pinkoden.'},
     'om': {grupp: 'Om', etikett: 'Om Zinefox', flerrad: true, std: 'Zinefox är en privat app för familjen. Här följer vi skådespelare, regissörer och manusförfattare och ser deras nya och kommande filmer och serier. Appen är icke-kommersiell och bara öppen för inbjudna.'},
   };
@@ -3655,7 +3663,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     el.textContent = (p.namn || '?').slice(0, 1).toUpperCase();
     $('ta-bort-bild').hidden = !harBild(p);
     $('pin-satt').textContent = harPin(p.id) ? 'Byt pinkod' : 'Lägg till pinkod';
-    $('pin-bort').hidden = !harPin(p.id);
+    // pinkoden går att byta men inte ta bort, alla profiler ska ha en
+    $('pin-bort').hidden = true;
   }
   /* ---------- Att se: per profil, krypterad i repot så att listan följer med mellan enheter ---------- */
   const ATTSE = 'familj/att-se.json';
@@ -4638,6 +4647,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       const {json} = await lasRepoFil(PINKODER);
       st.pinkoder = json?.paket ? await dekryptera(await familjNyckel(), json.paket) : {};
       spara('zinefox-pinkoder', st.pinkoder);
+      st.pinLaddad = true;
+      kravPin();
       if (!$('profiler').hidden) visaProfiler();
       if (!$('inst').hidden) { ritaMinProfil(); ritaPinlista(); }
     } catch (e) { /* försöker igen nästa gång */ }
@@ -4696,12 +4707,25 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     spara('zinefox-nya-profiler', egnaProfiler().filter(p => p.id !== id));
   }
   let pinLage = null;
+  // Alla profiler ska ha en pinkod. Saknar den valda profilen en, till exempel en profil från innan pinkoden
+  // blev ett krav eller en vars pinkod admin tagit bort, får man välja en innan man går vidare. Frågan ställs
+  // först när pinkoderna hämtats från GitHub, så att ingen tillfrågas i onödan.
+  function kravPin() {
+    if (!agare || !inst.gh || !st.pinLaddad || !$('pin').hidden || !$('profiler').hidden || !$('grind').hidden) return;
+    const p = aktivProfil();
+    if (!p || harPin(p.id)) return;
+    // en profil som just skapats här får den vanliga texten för nya profiler
+    visaPin({typ: 'ny', id: p.id, krav: true, forsta: egnaProfiler().some(x => x.id === p.id)});
+  }
   function visaPin(lage) {
     pinLage = lage;
     const namn = profiler().find(p => p.id === lage.id)?.namn || '';
     const typ = lage.typ;
-    $('pin-rubrik').textContent = typ === 'las' ? `Pinkod för ${namn}` : typ === 'bekrafta' ? 'Skriv pinkoden igen' : txt('pin-ny-rubrik');
-    $('pin-text').textContent = typ === 'las' ? txt('pin-las') : typ === 'bekrafta' ? 'Samma fyra siffror en gång till.' : txt('pin-ny');
+    // en profil som funnits utan pinkod får en förklaring, en ny profil får den vanliga texten
+    const sedan = lage.krav && !lage.forsta;
+    $('pin-rubrik').textContent = typ === 'las' ? `Pinkod för ${namn}` : typ === 'bekrafta' ? 'Skriv pinkoden igen' : txt(sedan ? 'pin-krav-rubrik' : 'pin-ny-rubrik');
+    $('pin-text').textContent = typ === 'las' ? txt('pin-las') : typ === 'bekrafta' ? 'Samma fyra siffror en gång till.' : txt(sedan ? 'pin-krav' : 'pin-ny');
+    $('pin-avbryt').hidden = Boolean(lage.krav);
     $('pin-ok').textContent = typ === 'las' ? 'Fortsätt' : typ === 'bekrafta' ? 'Spara' : 'Nästa';
     $('pin-avbryt').textContent = typ === 'las' ? 'Avbryt' : 'Inte nu';
     $('pin-fel').hidden = true;
