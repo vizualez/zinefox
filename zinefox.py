@@ -33,6 +33,7 @@ FOLJ_FIL = os.path.join(ROT, "folj.txt")      # används bara om det inte finns 
 PROFIL_MAPP = os.path.join(ROT, "profiler")    # en krypterad följlista per profil: profiler/<id>.krypt
 TILLSTAND_FIL = os.path.join(ROT, "data", "tillstand.krypt")
 FLODE_FIL = os.path.join(ROT, "docs", "data", "flode.krypt")
+OMSLAG_DIR = os.path.join(ROT, "docs", "data", "omslag")
 
 TMDB = "https://api.themoviedb.org/3"
 SPRAK = "sv-SE"
@@ -1134,6 +1135,56 @@ def hitta_filmmusik(f, d, wd_album=None):
     return ut
 
 
+OMSLAG_MAX = 600_000   # byte, ett större omslag hämtas som förut direkt från Cover Art Archive
+
+
+def omslag_namn(mbid):
+    """Anonymt filnamn som byts om TMDB-nyckeln byts, så att en gammal fil aldrig läses med fel nyckel."""
+    return hashlib.sha256(datanycklar()[0] + b":omslag:" + mbid.encode()).hexdigest()[:20] + ".bild"
+
+
+def kryptera_bild(data):
+    """Bilden som den är, krypterad. Ingen base64, så att filen inte blir större än bilden."""
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    iv = os.urandom(12)
+    return b"ZFX1" + iv + AESGCM(datanycklar()[0]).encrypt(iv, data, None)
+
+
+def ar_bild(data):
+    return data[:3] == b"\xff\xd8\xff" or data[:8] == b"\x89PNG\r\n\x1a\n" or (data[:4] == b"RIFF" and data[8:12] == b"WEBP") or data[:4] == b"GIF8"
+
+
+def spara_omslag(album):
+    """Omslagen laddas ner en gång och sparas krypterade bredvid flödet. Då hämtar appen dem från den egna
+    sajten i stället för via Cover Art Archive och Internet Archives långsamma servrar. Omslag som inte längre
+    visas tas bort, så att mappen bara har de tolv som syns."""
+    os.makedirs(OMSLAG_DIR, exist_ok=True)
+    behall, nya = set(), 0
+    for a in album:
+        namn = omslag_namn(a["mbid"])
+        fil = os.path.join(OMSLAG_DIR, namn)
+        if not os.path.exists(fil):
+            try:
+                data = http(a["omslag"], headers={"User-Agent": MB_AGENT}, forsok=2)
+            except RuntimeError as e:
+                print(f"  Omslaget till {a['album']} gick inte att hämta ({str(e)[:120]})")
+                continue
+            if not ar_bild(data) or len(data) > OMSLAG_MAX:
+                continue
+            with open(fil + ".tmp", "wb") as f:
+                f.write(kryptera_bild(data))
+            os.replace(fil + ".tmp", fil)
+            nya += 1
+        a["omslag_fil"] = "data/omslag/" + namn
+        behall.add(namn)
+    borta = [f for f in os.listdir(OMSLAG_DIR) if f.endswith(".bild") and f not in behall]
+    for f in borta:
+        os.remove(os.path.join(OMSLAG_DIR, f))
+    if nya or borta:
+        print(f"Omslag: {nya} nya sparade, {len(borta)} borttagna")
+    return album
+
+
 def hamta_filmmusik(tillstand, nu_dt, tidpunkt):
     """Bygger raden Årets filmmusik. Filmerna väljs en gång per dygn och albumen letas upp några i taget,
     så att MusicBrainz inte får för många frågor på en gång. Det som redan hittats sparas i tillståndet."""
@@ -1923,7 +1974,7 @@ def bevaka():
     wikipedia_lankar([t for r in utforska.get("rader") or [] for t in r["titlar"]], idag_dt)
     musik_till_titlar([t for r in utforska.get("rader") or [] for t in r["titlar"]], idag_dt, budget=10)
     try:
-        filmmusik = hamta_filmmusik(tillstand, idag_dt, tidpunkt)
+        filmmusik = spara_omslag(hamta_filmmusik(tillstand, idag_dt, tidpunkt))
     except RuntimeError as e:
         print(f"Filmmusik gick inte att bygga ({type(e).__name__})")
         filmmusik = flode.get("filmmusik") or []

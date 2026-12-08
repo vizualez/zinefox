@@ -695,7 +695,14 @@ def fm_webb(url, data=None, headers=None):
     if url.startswith("https://www.qobuz.com/se-en/search?"):
         return "<html></html>"
     raise RuntimeError("HTTP 403 från " + url)
+FM_BILDER = {"rg-sand-score": b"\xff\xd8\xff\xe0" + b"sand" * 50, "rg-prize": b"<html>inte en bild</html>"}
 def fm_http(url, data=None, headers=None, metod=None, forsok=3):
+    if url.startswith(z.CAA + "/release/"):
+        fm_anrop.append("bild")
+        rg = url.split("/release/")[1].split("/")[0]
+        if rg not in FM_BILDER:
+            raise RuntimeError("HTTP 404 från " + url)
+        return FM_BILDER[rg]
     assert url.startswith(z.CAA + "/release-group/"), url
     fm_anrop.append("caa")
     rg = url.rsplit("/", 1)[-1]
@@ -783,6 +790,27 @@ fm_anrop.clear()
 z.hamta_filmmusik(till2, dag15, z.iso(dag15))
 assert len([a for a in fm_anrop if a.startswith("tmdb")]) == 1, fm_anrop
 z.FILMMUSIK_ANTAL = spar_antal
+# omslagen sparas krypterade bredvid flödet: bara riktiga bilder, en gång, och de som inte visas längre tas bort
+z.OMSLAG_DIR = os.path.join(tempfile.mkdtemp(), "omslag")
+os.makedirs(z.OMSLAG_DIR)
+open(os.path.join(z.OMSLAG_DIR, "gammal.bild"), "wb").write(b"ZFX1gammal")
+fm_anrop.clear()
+album = [dict(a) for a in r2]
+z.spara_omslag(album)
+assert fm_anrop == ["bild", "bild", "bild"], fm_anrop
+sand = album[0]
+assert sand["omslag_fil"] == "data/omslag/" + z.omslag_namn("rg-sand-score") and "omslag_fil" not in album[1] and "omslag_fil" not in album[2], album
+assert z.omslag_namn("rg-sand-score") != "rg-sand-score" and z.omslag_namn("rg-sand-score").endswith(".bild")
+assert os.listdir(z.OMSLAG_DIR) == [z.omslag_namn("rg-sand-score")], os.listdir(z.OMSLAG_DIR)
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+krypt = open(os.path.join(z.OMSLAG_DIR, z.omslag_namn("rg-sand-score")), "rb").read()
+assert krypt[:4] == b"ZFX1" and AESGCM(z.datanycklar()[0]).decrypt(krypt[4:16], krypt[16:], None) == FM_BILDER["rg-sand-score"]
+assert len(krypt) == len(FM_BILDER["rg-sand-score"]) + 4 + 12 + 16, "ingen base64"
+fm_anrop.clear()
+z.spara_omslag([dict(a) for a in r2])
+assert fm_anrop == ["bild", "bild"], "Sandens omslag finns redan, de andra prövas igen"
+z.spara_omslag([dict(r2[1])])
+assert os.listdir(z.OMSLAG_DIR) == [], "omslag som inte visas tas bort"
 # kompositören måste stå som artist på albumet
 assert z.av_kompositor("Trent Reznor & Atticus Ross", ["Atticus Ross"]) and not z.av_kompositor("Hans Zimmerman", ["Hans Zimmer"])
 assert z.av_kompositor("Hildur Guðnadóttir", ["Hildur Guðnadóttir"]) and not z.av_kompositor("Various Artists", ["Kompis K"])
