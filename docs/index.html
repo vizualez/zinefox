@@ -197,6 +197,21 @@ body[data-vy=foljer] .rad1{padding-bottom:0}
 .hero-text{padding:20px 22px 24px}
 .hero.affischlage{display:grid;grid-template-columns:clamp(104px,28%,170px) minmax(0,1fr);gap:22px;padding:20px;align-items:start}
 .hero.affischlage .hero-text{padding:4px 0 0}
+.hero.affischlage .lista-knappar{margin-top:18px}
+.hero.affischlage .team{margin-top:18px}
+/* I mobilen står affischen och rubriken bredvid varandra, och texten, knapparna och teamet tar hela bredden under,
+   som i de breda korten */
+@media (max-width:600px){
+  .hero.affischlage{grid-template-columns:118px minmax(0,1fr);gap:14px 16px;padding:16px;border-radius:14px}
+  .hero.affischlage .hero-text{display:contents}
+  .hero.affischlage>.affisch,.hero.affischlage .al-huvud{grid-row:1}
+  .hero.affischlage .al-huvud{align-self:center}
+  .hero.affischlage .hero-text>:not(.al-huvud){grid-column:1/-1}
+  .hero.affischlage .oversikt{margin:2px 0 0}
+  .hero.affischlage .lista-knappar{max-width:none;margin-top:4px}
+  .hero.affischlage .team{margin-top:4px}
+  .hero.affischlage .tlista .tp{justify-content:flex-start}
+}
 .hero h2{margin:8px 0 0;font-size:clamp(24px,4.4vw,34px);line-height:1.12;font-weight:800;letter-spacing:-.025em;text-wrap:balance}
 .hero h2 a{text-decoration:none}
 .hero .oversikt{-webkit-line-clamp:4}
@@ -2776,7 +2791,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
         .then(([wiki, musik]) => { if (st.tdata?.nyckel === nyckel) { st.tdata.wiki = wiki; st.tdata.musik = musik; } });
       const hann = await Promise.race([extra.then(() => true), new Promise(r => setTimeout(() => r(false), 1500))]);
       if (location.hash !== hash) return;
-      if (!hann) extra.then(() => { if (location.hash === hash && st.tdata?.nyckel === nyckel) { const el = $('titel-extra'); const it = titelItem(); if (el) el.innerHTML = kortKnappar(it, false, {hero: Boolean(it.bakgrund)}); const mf = $('titel-musikfoto-plats'), b = st.tdata.musikFoto; if (mf && b) mf.innerHTML = musikFotoHtml(b.musik, b.foto, st.tdata.media, it); } });
+      if (!hann) extra.then(() => { if (location.hash === hash && st.tdata?.nyckel === nyckel) { const el = $('titel-extra'); const it = titelItem(); if (el) el.innerHTML = kortKnappar(it, false, titelExtraVal(it)); const mf = $('titel-musikfoto-plats'), b = st.tdata.musikFoto; if (mf && b) mf.innerHTML = musikFotoHtml(b.musik, b.foto, st.tdata.media, it); } });
     }
     renderTitel();
   }
@@ -2798,6 +2813,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const rubrik = harMusik && foto.length ? 'Musik och foto' : harMusik ? 'Musik' : 'Foto';
     return `<div class="sektion" id="titel-musikfoto"><p class="sekt-rubrik etikett">${rubrik}</p>${bakom.length ? `<div class="tbakom">${bakom.map(([p, avd, sub]) => personRad({...p, avd}, sub)).join('')}</div>` : ''}${lyssna}</div>`;
   }
+  // Dela ligger bland knapparna, så verktygsraden under tar inte med den igen
+  const titelExtraVal = it => it.bakgrund ? {hero: true} : {utanDela: true};
   function renderTitel() {
     const {media, d, allaRoller} = st.tdata;
     const it = titelItem();
@@ -2809,12 +2826,16 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const team = `<dl class="team">${teamRad('Regi', regi, {antal: 3}) + teamRad('Skapad av', skapare, {antal: 3}) + teamRad('Manus', manus, {antal: 3})}</dl>`;
     const meta = [it.media, (it.datum || '').slice(0, 4), (d.genres || []).slice(0, 2).map(g => g.name.toLowerCase()).join(', '), langd(d.runtime)].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(' · ')
       + (betyg(it.betyg, it.roster) ? ' · ' + betyg(it.betyg, it.roster) : '');
-    const extra = `<div id="titel-extra">${kortKnappar(it, false, {hero: Boolean(it.bakgrund)})}</div>`;
+    const extra = `<div id="titel-extra">${kortKnappar(it, false, titelExtraVal(it))}</div>`;
     const etikett = media === 'tv' ? 'Serie' : 'Film';
+    // Utan bakgrundsbild står affischen och rubriken bredvid varandra överst. Knapparna har samma gruppering som
+    // blocken och de breda korten: Lägg till film och Har sett på en rad, Dela under och länken till IMDb sist.
+    const knappar = `<div class="film-knappar lista-knappar">${attseKnapp(it, 'stor')}${settKnapp(it, 'stor')}${tipsKnapp(it, 'stor')}<a class="knapp glas" href="${esc(it.lank)}" target="_blank" rel="noopener">Mer info${sajtNamn(it.lank) ? ' på ' + sajtNamn(it.lank) : ''}${UT}</a></div>`;
     let html = it.bakgrund
       ? filmHero(it, {nyckel: 'titelsida:' + st.tdata.nyckel, etikett, meta, team, trivia: extra, filmsida: true})
-      : `<article class="hero affischlage">${affisch({...it, id: ''})}<div class="hero-text">${kicker(false, etikett)}<h2><a href="${esc(it.lank)}" target="_blank" rel="noopener">${esc(it.titel)}</a>${it.original ? `<span class="orig">${esc(it.original)}</span>` : ''}</h2><p class="meta">${meta}</p>
-          ${it.oversikt ? `<p class="oversikt">${esc(it.oversikt)}</p>` : ''}${team}<div class="kort-knappar" style="margin-top:16px">${attseKnapp(it, 'liten')}${settKnapp(it, 'liten')}<a class="ut-knapp" href="${esc(it.lank)}" target="_blank" rel="noopener">Mer info${sajtNamn(it.lank) ? ' på ' + sajtNamn(it.lank) : ''}${UT}</a></div>${extra}</div></article>`;
+      : `<article class="hero affischlage">${affisch({...it, id: ''})}<div class="hero-text">
+          <div class="al-huvud">${kicker(false, etikett)}<h2><a href="${esc(it.lank)}" target="_blank" rel="noopener">${esc(it.titel)}</a>${it.original ? `<span class="orig">${esc(it.original)}</span>` : ''}</h2><p class="meta">${meta}</p></div>
+          ${it.oversikt ? `<p class="oversikt">${esc(it.oversikt)}</p>` : ''}${knappar}${team}${extra}</div></article>`;
     // Fakta
     const se = media === 'movie' ? svenskPremiar(d) : null;
     const fakta = [
