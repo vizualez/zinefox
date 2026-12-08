@@ -245,7 +245,9 @@ a.affisch:hover{transform:translateY(-2px)}
 @container (max-width:100px){.affisch .typo-rav,.typo-saknas,.typo-ar{display:none}.typo-titel{margin:auto 0}}
 
 /* utvald titel i Netflix-stil: bild först, tyst trailer som tonar in bakom */
-.hero.film{background:var(--yta)}
+/* Blocken är en aning ljusare än resten av ytorna, så att de mörka knapparna syns tydligare.
+   Linjerna i blocket blir ljusare i samma takt, så att ramarna fortfarande syns. */
+.hero.film{background:#222221;--fin:#333332}
 .film-media{position:relative;aspect-ratio:16/9;overflow:hidden;background:#0b0b0b;color:#fff}
 @media (min-width:760px){.film-media{aspect-ratio:2.35/1;min-height:380px}}
 .film-bild{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -267,6 +269,7 @@ a.affisch:hover{transform:translateY(-2px)}
 .film-overlay .oversikt{color:rgba(255,255,255,.82);-webkit-line-clamp:2;margin-top:8px}
 .film-knappar{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .knapp svg{width:18px;height:18px;margin-right:8px}
+.info-ikon{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .knapp.vit{background:#fff;color:#111}
 .knapp.glas{background:rgba(255,255,255,.2);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .film-under .knapp.vit{background:var(--ink);color:var(--bg)}
@@ -277,9 +280,12 @@ a.affisch:hover{transform:translateY(-2px)}
   .film-under .film-knappar{gap:10px}
   .film-under .film-knappar .knapp{flex:1 1 auto;padding:0 14px;font-size:14.5px}
   .film-under .film-knappar [data-spela]{flex-basis:100%;margin-bottom:6px}
-  /* Lägg till film och Sett delar raden, Mer om filmen får en egen rad under */
+  /* Spela trailer och Mer om filmen bildar en vit grupp överst. Lägg till film och Sett delar raden under.
+     På filmsidan, där länken går till IMDb, får den länken en egen rad längst ner. */
+  .film-under .film-knappar .mer-om{flex-basis:100%;margin-bottom:6px}
+  .film-under .film-knappar [data-spela]+.mer-om{margin-top:-6px}
   .film-under .film-knappar .attse-knapp,.film-under .film-knappar .sett-direkt{flex:1 1 0;order:1}
-  .film-under .film-knappar a.knapp{order:2;flex-basis:100%}
+  .film-under .film-knappar a.knapp.glas{order:2;flex-basis:100%}
   .film-under .film-knappar .knapp .ut-ikon{margin-left:6px}
   .film-under .film-knappar .attse-knapp svg{margin-right:6px}
 }
@@ -1826,13 +1832,15 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     </article>`;
   }
   const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>';
+  const INFO_IKON = '<svg class="info-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.01"/></svg>';
   const HOGTALARE = '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/>';
   const LJUD_AV = `<svg viewBox="0 0 24 24" aria-hidden="true">${HOGTALARE}<path d="M16 9.5l5 5M21 9.5l-5 5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`;
   const LJUD_PA = `<svg viewBox="0 0 24 24" aria-hidden="true">${HOGTALARE}<path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`;
   const KRYSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
   function filmHero(it, o) {
     const sida = o.filmsida ? '' : sidaFor(it);
-    const mer = sida ? `<a class="knapp glas" href="${sida}">${merOm(it)}</a>` : `<a class="knapp glas" href="${esc(it.lank)}" target="_blank" rel="noopener">Mer info${sajtNamn(it.lank) ? ' på ' + sajtNamn(it.lank) : ''}${UT}</a>`;
+    // Mer om filmen är vit som Spela trailer och ligger direkt under den, med en info-ikon
+    const mer = sida ? `<a class="knapp vit mer-om" href="${sida}">${INFO_IKON}${merOm(it)}</a>` : `<a class="knapp glas" href="${esc(it.lank)}" target="_blank" rel="noopener">Mer info${sajtNamn(it.lank) ? ' på ' + sajtNamn(it.lank) : ''}${UT}</a>`;
     const knappar = `<div class="film-knappar">${it.trailer ? `<button class="knapp vit" type="button" data-spela>${PLAY}Spela trailer</button>` : ''}${mer}${it.id ? attseKnapp(it, 'stor') + settKnapp(it, 'stor') : ''}</div>`;
     const over = it.oversikt ? `<p class="oversikt">${esc(it.oversikt)}</p>` : '';
     return `<article class="hero film" data-nyckel="${esc(o.nyckel)}"${it.trailer ? ` data-trailer="${esc(it.trailer)}"` : ''}>
