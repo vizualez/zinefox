@@ -221,6 +221,8 @@ Källans ikon hämtas från Googles ikontjänst.
 
 ## Visste du?
 
+*Visste du? är avstängd tills vidare och ska göras om. Koden finns kvar och slås på igen med `VISA_TRIVIA = true` i `docs/index.html`. Roboten fortsätter att ta reda på vilka titlar som har en artikel.*
+
 Titlar som har en artikel på Wikipedia får knappen *Visste du?* i de stora blocken och på de breda korten. Trycker man fälls en ruta ut med tre eller fyra korta fakta om hur filmen kom till, till exempel utveckling, rollbesättning och inspelning. Fakta hämtas från avsnitten om produktionen, i första hand på svenska Wikipedia och annars på engelska. Inget hämtas förrän man trycker.
 
 Roboten tar reda på vilka titlar som har en artikel, via Wikidata, och kollar titlar utan artikel igen en gång i veckan. Texten från Wikipedia får användas fritt (CC BY-SA), och rutan visar alltid var den kommer från med en länk till artikeln.
@@ -269,7 +271,7 @@ Knappen *Dela* finns i de stora blocken och på filmsidan. Välj vem i familjen 
 
 Filmer och serier som har ett soundtrack får sektionen *Lyssna på musiken* med en knapp till Qobuz och en mindre länk till Spotify, båda med tjänstens egen lilla webbikon. Sektionen syns på korten, i de stora blocken och i Utforska.
 
-Längst ner i de stora blocken, de breda korten och på filmsidan ligger först listknapparna (*Lägg till film*, *Har sett* och *Mer om filmen*) och under dem en verktygsrad med lika breda delar i en gemensam ram: *Visste du?*, *Musik* och *Dela*. Visste du? och Musik fäller ut sitt innehåll under raden, ett i taget. I de stora blocken är *Mer om filmen* vit som *Spela trailer*, med en info-ikon. På mobilen ligger de två överst som en grupp, och under dem delar Lägg till film och Har sett raden. Blocken är en aning ljusare än resten av sidan, så att de mörka knapparna syns tydligare. De små korten visar musiken direkt som förut.
+Längst ner i de stora blocken, de breda korten och på filmsidan ligger först listknapparna (*Lägg till film*, *Har sett* och *Mer om filmen*) och under dem en verktygsrad med lika breda delar i en gemensam ram: *Visste du?*, *Musik* och *Dela*. Visste du? och Musik fäller ut sitt innehåll under raden, ett i taget. I de stora blocken är *Mer om filmen* vit som *Spela trailer*, med en info-ikon. På mobilen ligger de två överst som en grupp. Under dem delar Lägg till film och Har sett raden, och *Dela* tar en hel rad under dem, lika bred som Spela trailer. På datorn ligger Dela kvar i verktygsraden. Blocken är en aning ljusare än resten av sidan, så att de mörka knapparna syns tydligare. De små korten visar musiken direkt som förut.
 
 Roboten letar efter albumet för titlar som har haft premiär eller har premiär inom en månad. Först frågar den Wikidata, där filmer kan vara kopplade till sitt soundtrack. Annars letar den i MusicBrainz, en öppen musikdatabas, efter ett album som är kopplat till filmens sida på IMDb eller som heter som filmen och kom ut samma år. Länkarna till Qobuz och Spotify går direkt till albumet när databaserna har dem. Saknas en direktlänk till Qobuz letar roboten upp albumet i Qobuz egen sökning, och hittar den inget blir länken en sökning på albumets namn. Titlar utan album kollas igen efter två veckor. Inga nycklar eller konton behövs.
 

@@ -259,7 +259,8 @@ a.affisch:hover{transform:translateY(-2px)}
 .film.spelar .film-video iframe{opacity:1;transition:opacity 1.2s ease}
 .film-skugga{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.8) 0%,rgba(0,0,0,.35) 40%,transparent 68%),linear-gradient(to right,rgba(0,0,0,.5) 0%,transparent 58%);transition:opacity .4s}
 .film-overlay{position:absolute;left:0;right:0;bottom:0;padding:20px;transition:opacity .4s}
-@media (min-width:760px){.film-overlay{padding:0 40px 36px;max-width:680px}}
+/* På datorn får knapparna lite mer bredd, så att alla fyra ryms på en rad. Texten behåller sin radlängd. */
+@media (min-width:760px){.film-overlay{padding:0 40px 36px;max-width:800px}.film-overlay .film-meta,.film-overlay .oversikt{max-width:600px}}
 .film-overlay .kicker{color:rgba(255,255,255,.78);margin-bottom:0}
 .film-overlay .ny{color:#fff}
 .hero h2.film-titel{margin:6px 0 0;font-size:clamp(28px,5.4vw,64px);line-height:1;font-weight:800;letter-spacing:-.03em;text-wrap:balance}
@@ -270,6 +271,8 @@ a.affisch:hover{transform:translateY(-2px)}
 .film-knappar{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .knapp svg{width:18px;height:18px;margin-right:8px}
 .info-ikon{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.dela-knapp{gap:7px}
+.knapp.dela-knapp svg{width:18px;height:18px;margin-right:2px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .knapp.vit{background:#fff;color:#111}
 .knapp.glas{background:rgba(255,255,255,.2);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .film-under .knapp.vit{background:var(--ink);color:var(--bg)}
@@ -280,12 +283,16 @@ a.affisch:hover{transform:translateY(-2px)}
   .film-under .film-knappar{gap:10px}
   .film-under .film-knappar .knapp{flex:1 1 auto;padding:0 14px;font-size:14.5px}
   .film-under .film-knappar [data-spela]{flex-basis:100%;margin-bottom:6px}
-  /* Spela trailer och Mer om filmen bildar en vit grupp överst. Lägg till film och Sett delar raden under.
+  /* Spela trailer och Mer om filmen bildar en vit grupp överst, med samma luft emellan som ner till nästa grupp.
+     Lägg till film och Sett delar raden under, och Dela tar en hel rad under dem.
      På filmsidan, där länken går till IMDb, får den länken en egen rad längst ner. */
   .film-under .film-knappar .mer-om{flex-basis:100%;margin-bottom:6px}
-  .film-under .film-knappar [data-spela]+.mer-om{margin-top:-6px}
   .film-under .film-knappar .attse-knapp,.film-under .film-knappar .sett-direkt{flex:1 1 0;order:1}
+  .film-under .film-knappar .dela-knapp{order:1;flex-basis:100%}
   .film-under .film-knappar a.knapp.glas{order:2;flex-basis:100%}
+  /* Dela ligger bland knapparna ovanför, så verktygsraden visar bara det som är kvar, eller göms helt */
+  .film-under .kort-verktyg{grid-template-columns:repeat(var(--antal-mobil,var(--antal)),minmax(0,1fr));max-width:calc(var(--antal-mobil,var(--antal)) * 170px)}
+  .film-under .kort-verktyg .bara-dator-knapp,.film-under .kort-verktyg.utan-mobil{display:none}
   .film-under .film-knappar .knapp .ut-ikon{margin-left:6px}
   .film-under .film-knappar .attse-knapp svg{margin-right:6px}
 }
@@ -1714,23 +1721,28 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
   // Längst ner i korten och blocken: först listknapparna (Lägg till film, Sett och Mer om filmen),
   // sedan en jämn verktygsrad med Visste du?, Musik och Dela. Visste du? och Musik fäller ut sitt innehåll under raden.
+  // I de stora blocken (hero) ligger Dela bland knapparna ovanför i mobilen, så där visas Dela i verktygsraden bara på datorn.
   const NOT_IKON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.5l11-2V16"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>';
-  function kortKnappar(g, medInfo) {
+  // Visste du? är avstängd tills den har gjorts om. Koden finns kvar, sätt true för att visa den igen.
+  const VISA_TRIVIA = false;
+  function kortKnappar(g, medInfo, opt = {}) {
     const info = !medInfo ? '' : sidaFor(g) ? `<a class="ut-knapp" href="${sidaFor(g)}">${merOm(g)}</a>`
       : g.lank ? `<a class="ut-knapp" href="${esc(g.lank)}" target="_blank" rel="noopener">Mer info${sajtNamn(g.lank) ? ' på ' + sajtNamn(g.lank) : ''}${UT}</a>` : '';
     const lista = medInfo ? attseKnapp(g, 'liten') + settKnapp(g, 'liten') : '';
     const huvud = lista || info ? `<div class="kort-knappar">${lista}${info}</div>` : '';
     let fraga = '';
-    if (g.wiki && (g.wiki.sv || g.wiki.en)) {
+    if (VISA_TRIVIA && g.wiki && (g.wiki.sv || g.wiki.en)) {
       const k = titelNyckel(g);
       wikiFor.set(k, {wiki: g.wiki, titel: g.titel});
       fraga = `<button class="trivia-knapp" type="button" data-trivia="${esc(k)}" aria-expanded="false">${GLODLAMPA}Visste du?</button>`;
     }
     const musik = musikRad(g);
     const musikKnapp = musik ? `<button class="trivia-knapp" type="button" data-musik-vis aria-expanded="false">${NOT_IKON}Musik</button>` : '';
-    const verktyg = [fraga, musikKnapp, g.id ? tipsKnapp(g) : ''].filter(Boolean);
+    const dela = g.id ? tipsKnapp(g, opt.hero ? 'dator' : '') : '';
+    const verktyg = [fraga, musikKnapp, dela].filter(Boolean);
     if (!huvud && !verktyg.length) return '';
-    return `<div class="trivia-plats">${huvud}${verktyg.length ? `<div class="kort-verktyg" style="--antal:${verktyg.length}">${verktyg.join('')}</div>` : ''}${fraga ? '<div class="trivia" hidden></div>' : ''}${musik ? `<div class="musik-panel" hidden>${musik}</div>` : ''}</div>`;
+    const mobil = verktyg.length - (opt.hero && dela ? 1 : 0);
+    return `<div class="trivia-plats">${huvud}${verktyg.length ? `<div class="kort-verktyg${mobil ? '' : ' utan-mobil'}" style="--antal:${verktyg.length};--antal-mobil:${mobil}">${verktyg.join('')}</div>` : ''}${fraga ? '<div class="trivia" hidden></div>' : ''}${musik ? `<div class="musik-panel" hidden>${musik}</div>` : ''}</div>`;
   }
   // Visste du? och Musik delar plats under verktygsraden, så bara den ena är öppen åt gången
   function stangGrannar(knapp) {
@@ -1841,7 +1853,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const sida = o.filmsida ? '' : sidaFor(it);
     // Mer om filmen är vit som Spela trailer och ligger direkt under den, med en info-ikon
     const mer = sida ? `<a class="knapp vit mer-om" href="${sida}">${INFO_IKON}${merOm(it)}</a>` : `<a class="knapp glas" href="${esc(it.lank)}" target="_blank" rel="noopener">Mer info${sajtNamn(it.lank) ? ' på ' + sajtNamn(it.lank) : ''}${UT}</a>`;
-    const knappar = `<div class="film-knappar">${it.trailer ? `<button class="knapp vit" type="button" data-spela>${PLAY}Spela trailer</button>` : ''}${mer}${it.id ? attseKnapp(it, 'stor') + settKnapp(it, 'stor') : ''}</div>`;
+    // I mobilen ligger Dela som en hel knapp under Lägg till film och Har sett. På datorn finns den i verktygsraden under bilden.
+    const knappar = medDela => `<div class="film-knappar">${it.trailer ? `<button class="knapp vit" type="button" data-spela>${PLAY}Spela trailer</button>` : ''}${mer}${it.id ? attseKnapp(it, 'stor') + settKnapp(it, 'stor') + (medDela ? tipsKnapp(it, 'stor') : '') : ''}</div>`;
     const over = it.oversikt ? `<p class="oversikt">${esc(it.oversikt)}</p>` : '';
     return `<article class="hero film" data-nyckel="${esc(o.nyckel)}"${it.trailer ? ` data-trailer="${esc(it.trailer)}"` : ''}>
       <div class="film-media">
@@ -1851,14 +1864,14 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
         <div class="film-overlay">
           ${kicker(o.ny, o.etikett)}
           <h2 class="film-titel"><a ${sida ? `href="${sida}"` : `href="${esc(it.lank)}" target="_blank" rel="noopener"`}>${esc(it.titel)}</a></h2>
-          <div class="bara-dator">${o.meta ? `<p class="film-meta">${o.meta}</p>` : ''}${over}${knappar}</div>
+          <div class="bara-dator">${o.meta ? `<p class="film-meta">${o.meta}</p>` : ''}${over}${knappar(false)}</div>
         </div>
       </div>
-      <div class="hero-text film-under">${o.vem || ''}<div class="bara-mobil">${o.meta ? `<p class="meta">${o.meta}</p>` : ''}${over}${knappar}</div>${o.foljda || ''}${o.team || ''}${o.trivia || ''}</div>
+      <div class="hero-text film-under">${o.vem || ''}<div class="bara-mobil">${o.meta ? `<p class="meta">${o.meta}</p>` : ''}${over}${knappar(true)}</div>${o.foljda || ''}${o.team || ''}${o.trivia || ''}</div>
     </article>`;
   }
   function hero(g, etikett) {
-    if (g.bakgrund) return filmHero(g, {nyckel: titelNyckel(g) + ':' + etikett, etikett, ny: g.ny, meta: metaText(g), vem: `<p class="vem">${folkText(g)}</p>`, trivia: kortKnappar(g, false)});
+    if (g.bakgrund) return filmHero(g, {nyckel: titelNyckel(g) + ':' + etikett, etikett, ny: g.ny, meta: metaText(g), vem: `<p class="vem">${folkText(g)}</p>`, trivia: kortKnappar(g, false, {hero: true})});
     const text = `<div class="hero-text">
       ${kicker(g.ny, etikett)}
       <h2>${titelRubrik(g)}</h2>
@@ -1944,7 +1957,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       const forst = titlar.find(t => t.bakgrund) || null;
       const ovriga = titlar.filter(t => t !== forst);
       const block = forst ? filmHero(forst, {nyckel: 'u:' + r.id + ':' + titelNyckel(forst), etikett: UETIKETT[r.id] || r.rubrik, meta: metaText(forst),
-        vem: forst.folk.length ? `<p class="vem">${folkText(forst)}</p>` : '', trivia: kortKnappar(forst, false)}) : '';
+        vem: forst.folk.length ? `<p class="vem">${folkText(forst)}</p>` : '', trivia: kortKnappar(forst, false, {hero: true})}) : '';
       const resten = !ovriga.length ? '' : UHERO[r.id] === 'svep' ? `<div class="ustrip">${ovriga.map(t => sKort(t, r.id)).join('')}</div>`
         : `<div class="kortgrid">${ovriga.map(t => uKort(t, r.id)).join('')}</div>`;
       return `<div class="sektion urad">${rubrik}${block}${resten}</div>`;
@@ -2746,7 +2759,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
         .then(([wiki, musik]) => { if (st.tdata?.nyckel === nyckel) { st.tdata.wiki = wiki; st.tdata.musik = musik; } });
       const hann = await Promise.race([extra.then(() => true), new Promise(r => setTimeout(() => r(false), 1500))]);
       if (location.hash !== hash) return;
-      if (!hann) extra.then(() => { if (location.hash === hash && st.tdata?.nyckel === nyckel) { const el = $('titel-extra'); if (el) el.innerHTML = kortKnappar(titelItem(), false); } });
+      if (!hann) extra.then(() => { if (location.hash === hash && st.tdata?.nyckel === nyckel) { const el = $('titel-extra'); if (el) { const it = titelItem(); el.innerHTML = kortKnappar(it, false, {hero: Boolean(it.bakgrund)}); } } });
     }
     renderTitel();
   }
@@ -2769,7 +2782,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const team = `<dl class="team">${teamRad('Regi', regi, {antal: 3}) + teamRad('Skapad av', skapare, {antal: 3}) + teamRad('Manus', manus, {antal: 3})}</dl>`;
     const meta = [it.media, (it.datum || '').slice(0, 4), (d.genres || []).slice(0, 2).map(g => g.name.toLowerCase()).join(', '), langd(d.runtime)].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(' · ')
       + (betyg(it.betyg, it.roster) ? ' · ' + betyg(it.betyg, it.roster) : '');
-    const extra = `<div id="titel-extra">${kortKnappar(it, false)}</div>`;
+    const extra = `<div id="titel-extra">${kortKnappar(it, false, {hero: Boolean(it.bakgrund)})}</div>`;
     const etikett = media === 'tv' ? 'Serie' : 'Film';
     let html = it.bakgrund
       ? filmHero(it, {nyckel: 'titelsida:' + st.tdata.nyckel, etikett, meta, team, trivia: extra, filmsida: true})
@@ -3875,10 +3888,12 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const tipsAlla = () => las('zinefox-tips', {});
   const minaTips = () => tipsAlla()[st.profil || 'standard'] || [];
   let tipsKo = Promise.resolve();
-  function tipsKnapp(g) {
+  // typ 'stor': en hel knapp bland Spela trailer och de andra i blocken. typ 'dator': i verktygsraden, men bara på datorn.
+  function tipsKnapp(g, typ) {
     const k = titelNyckel(g);
     tipsData.set(k, {...attseUppgifter(g, k), oversikt: g.oversikt || '', regi: g.team?.regi?.[0]?.namn || '', skapare: g.team?.skapare?.[0]?.namn || ''});
-    return `<button class="trivia-knapp" type="button" data-tipsa="${esc(k)}" aria-label="Dela ${esc(g.titel || '')}">${DELA_IKON}Dela</button>`;
+    const klass = typ === 'stor' ? 'knapp glas dela-knapp' : 'trivia-knapp' + (typ === 'dator' ? ' bara-dator-knapp' : '');
+    return `<button class="${klass}" type="button" data-tipsa="${esc(k)}" aria-label="Dela ${esc(g.titel || '')}">${DELA_IKON}Dela</button>`;
   }
   async function laddaTips() {
     laddaRecensioner();
