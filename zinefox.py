@@ -909,7 +909,8 @@ FILMMUSIK_ANTAL = 12
 FILMMUSIK_KOLLA_DAGAR = 14     # filmer utan album kollas igen efter två veckor
 FILMMUSIK_OM_DAGAR = 30        # hittade album kollas om ibland, länkar och omslag fylls på efter hand
 MAX_FILMMUSIK_PER_KORNING = 6
-FILMMUSIK_VERSION = 2
+FILMMUSIK_VERSION = 2       # höjs när albumen ska letas upp på nytt
+FILMMUSIK_URVAL = 2         # höjs när filmerna ska väljas om, utan att albumen letas upp igen
 CAA = "https://coverartarchive.org"
 # Priskategorierna anges med sina artiklar på engelska Wikipedia, så att Wikidata själv slår upp rätt id
 SCORE_PRIS = {
@@ -929,7 +930,9 @@ def prisade_filmer(nu_dt):
              "{ ?film wdt:P1411 ?pris . BIND(false AS ?vann) } UNION { ?film wdt:P166 ?pris . BIND(true AS ?vann) } "
              "UNION { ?x p:P1411 ?s1 . ?s1 ps:P1411 ?pris ; pq:P1686 ?film . BIND(false AS ?vann) } "
              "UNION { ?x p:P166 ?s2 . ?s2 ps:P166 ?pris ; pq:P1686 ?film . BIND(true AS ?vann) } "
-             "?film wdt:P4947 ?tmdb ; wdt:P577 ?datum . FILTER(?datum >= \"" + fran + "\"^^xsd:dateTime) }")
+             "?film wdt:P4947 ?tmdb ; wdt:P577 ?datum . FILTER(?datum >= \"" + fran + "\"^^xsd:dateTime) "
+             # en nypremiär räknas inte: filmens första datum ska vara nytt
+             "FILTER NOT EXISTS { ?film wdt:P577 ?tidigare . FILTER(?tidigare < \"" + fran + "\"^^xsd:dateTime) } }")
     svar = json.loads(hamta_webb(WDQS + "?" + urllib.parse.urlencode({"query": fraga, "format": "json"}),
                                  headers={"User-Agent": MB_AGENT, "Accept": "application/sparql-results+json"}))
     ut = {}
@@ -968,6 +971,8 @@ def filmmusik_kandidater(nu_dt):
                 d = tmdb(f"/movie/{tmdb_id}", language=SPRAK)
             except RuntimeError:
                 continue
+            if (d.get("release_date") or "0000") < (nu_dt - timedelta(days=730)).strftime("%Y-%m-%d"):
+                continue  # en äldre film med ett nytt datum i Wikidata, till exempel en nypremiär
             filmer[tmdb_id] = {"tmdb": tmdb_id, "betyg": d.get("vote_average") or 0, "roster": d.get("vote_count") or 0}
         filmer[tmdb_id]["pris"] = pris
     return list(filmer.values())
@@ -1140,10 +1145,10 @@ def hamta_filmmusik(tillstand, nu_dt, tidpunkt):
         gammal = nu_dt - senast >= timedelta(hours=FILMMUSIK_TIMMAR)
     except ValueError:
         gammal = True
-    if gammal or not lager.get("kandidater"):
+    if gammal or not lager.get("kandidater") or lager.get("urval") != FILMMUSIK_URVAL:
         try:
             lager["kandidater"] = filmmusik_kandidater(nu_dt)
-            lager["valda"] = tidpunkt
+            lager["valda"], lager["urval"] = tidpunkt, FILMMUSIK_URVAL
         except RuntimeError as e:
             print(f"Filmmusik: filmerna gick inte att hämta ({type(e).__name__})")
     # en film som bara kommit med för sitt pris har inget betyg från urvalet, men har fått det när den kollades

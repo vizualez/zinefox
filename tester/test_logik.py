@@ -604,6 +604,7 @@ FM = {
     1004: ("Utan musik", "No Music", "2026-01-10", 7.3, 2000, []),
     1005: ("Utan omslag", "No Cover", "2026-04-01", 7.5, 3000, ["Anna A"]),
     1006: ("Prisfilmen", "The Prize", "2025-10-01", 7.0, 400, ["Pris P", "Andra A", "Tredje T"]),
+    1007: ("Nypremiär", "Rerelease", "2014-11-05", 8.6, 30000, ["Hans Zimmer"]),
 }
 fm_anrop = []
 def fm_tmdb(sokvag, **param):
@@ -611,7 +612,7 @@ def fm_tmdb(sokvag, **param):
     if delar[0] == "discover":
         assert param["vote_count.gte"] == 200 and param["vote_average.gte"] == 7.0
         fm_anrop.append("discover")
-        return {"results": [{"id": i, "vote_average": f[3], "vote_count": f[4]} for i, f in FM.items() if i != 1006] if param["page"] == 1 else []}
+        return {"results": [{"id": i, "vote_average": f[3], "vote_count": f[4]} for i, f in FM.items() if i not in (1006, 1007)] if param["page"] == 1 else []}
     i = int(delar[1]); t, o, d, b, v, k = FM[i]
     fm_anrop.append(f"tmdb {i}" if "credits" in param.get("append_to_response", "") else f"betyg {i}")
     return {"id": i, "title": t, "original_title": o, "release_date": d, "vote_average": b, "vote_count": v, "poster_path": f"/fm{i}.jpg",
@@ -649,6 +650,7 @@ def fm_webb(url, data=None, headers=None):
     if url.startswith("https://query.wikidata.org/"):
         fraga = q["query"][0]
         if "P4947" in fraga:
+            assert "FILTER NOT EXISTS" in fraga
             for a in z.SCORE_PRIS:
                 assert f"<https://en.wikipedia.org/wiki/{a}>" in fraga
             fm_anrop.append("pris")
@@ -656,7 +658,7 @@ def fm_webb(url, data=None, headers=None):
             return json.dumps({"results": {"bindings": [
                 rad("1006", "Academy_Award_for_Best_Original_Score", "false"), rad("1006", "BAFTA_Award_for_Best_Original_Music", "true"),
                 rad("1001", "Golden_Globe_Award_for_Best_Original_Score", "false"), rad("1001", "BAFTA_Award_for_Best_Original_Music", "false"),
-                rad("Q5", "Academy_Award_for_Best_Original_Score", "true")]}})
+                rad("Q5", "Academy_Award_for_Best_Original_Score", "true"), rad("1007", "Academy_Award_for_Best_Original_Score", "false")]}})
         assert "P406" in fraga
         album = {"Q1002": ("rg-tyst", "Tyst (Original Soundtrack)"), "Q1003": ("rg-pop", "Pop Songs")}
         return json.dumps({"results": {"bindings": [{"film": {"value": "http://www.wikidata.org/entity/" + f}, "album": {"value": "http://www.wikidata.org/entity/Q7"},
@@ -705,6 +707,7 @@ nu = idag.replace(microsecond=0)
 # körning 1: raden är inte full, så dubbelt så många kollas. Sanden har ett album, Utan omslag saknar omslag,
 # Prisfilmen är bara med för sitt pris men har fått sitt betyg, och Tyst hittas via Wikidata.
 r1 = z.hamta_filmmusik(till, nu, z.iso(nu))
+assert "1007" not in {str(f["tmdb"]) for f in till["filmmusik"]["kandidater"]}, "en nypremiär av en gammal film räknas inte"
 assert "betyg 1006" in fm_anrop and len([a for a in fm_anrop if a.startswith("tmdb")]) == 4, fm_anrop
 assert [a["film"] for a in r1] == ["Sanden", "Prisfilmen", "Tyst"], [a["film"] for a in r1]
 s1 = r1[0]
