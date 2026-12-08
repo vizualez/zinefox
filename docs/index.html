@@ -1771,8 +1771,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
   const metaText = g => [g.media, datumText(g.datum), g.status].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(' · ') + (betyg(g.betyg, g.roster) ? ' · ' + betyg(g.betyg, g.roster) : '');
   const kicker = (ny, text) => `<p class="kicker etikett">${ny ? '<span class="ny">Ny</span>' : ''}<span>${esc(text)}</span></p>`;
-  const ARSKADIS = r => r.startsWith('som ') || r === 'skådespelare';
-  /* Regi, manus och rollista: varje namn leder till personsidan och har en egen följ-knapp */
+  /* Regi och manus på film- och seriesidan: varje namn leder till personsidan och har en egen följ-knapp.
+     I listorna visas inte regi, manus och rollista, där finns de en knapptryckning bort på filmsidan. */
   const tnorm = x => typeof x === 'string' ? {namn: x} : x;
   function tperson(x, visaRoll) {
     const p = tnorm(x);
@@ -1787,23 +1787,6 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const inner = opt.rader ? `<span class="tlista">${l.map(x => tperson(x, true)).join('')}</span>` : `<span class="tchips">${l.map(x => tperson(x, false)).join('')}</span>`;
     const klass = [opt.liten && 'liten', opt.rader && 'rader'].filter(Boolean).join(' ');
     return `<div${klass ? ` class="${klass}"` : ''}><dt class="etikett">${etikett}</dt><dd>${inner}</dd></div>`;
-  }
-  function teamHtml(g, lage) {
-    const t = g.team || {};
-    const utan = new Set(g.folk.flatMap(f => { const p = person(f.person); return ['n:' + p.namn, 'id:' + p.tmdb]; }));
-    const skadis = g.folk.some(f => f.roller.some(ARSKADIS));
-    const antal = lage === 'stor' ? 6 : 4;
-    let html;
-    if (lage === 'kort') {
-      // Regissören står alltid med. Följer man någon bakom kameran visas också vilka som är med.
-      const ledning = t.regi?.length ? teamRad('Regi', t.regi, {utan, antal: 2}) : teamRad('Skapad av', t.skapare, {utan, antal: 2});
-      html = ledning + (skadis ? '' : teamRad('Med', t.medverkande, {utan, antal: 2, rader: true}));
-    } else if (skadis) {
-      html = teamRad('Regi', t.regi, {utan}) + teamRad('Skapad av', t.skapare, {utan}) + teamRad('Manus', t.manus, {utan}) + teamRad('Med', t.medverkande, {utan, antal, rader: true});
-    } else {
-      html = teamRad('Med', t.medverkande, {utan, antal, rader: true}) + teamRad('Regi', t.regi, {utan}) + teamRad('Skapad av', t.skapare, {utan}) + teamRad('Manus', t.manus, {utan, liten: true});
-    }
-    return html ? `<dl class="team">${html}</dl>` : '';
   }
   const titelRubrik = g => `<a ${titelHref(g)}>${esc(g.titel)}</a>${g.original ? `<span class="orig">${esc(g.original)}</span>` : ''}`;
 
@@ -1825,7 +1808,6 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       <h3>${titelRubrik(g)}</h3>
       <p class="vem">${folkText(g)}</p></div>
       ${g.oversikt ? `<p class="oversikt">${esc(g.oversikt)}</p>` : ''}
-      ${teamHtml(g)}
       ${kortKnappar(g, true)}
     </div></article>`;
   }
@@ -1840,7 +1822,6 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       <p class="datum etikett">${forst}${esc(datum)}${betyg(g.betyg, g.roster)}</p>
       <h3>${titelRubrik(g)}</h3>
       <p class="vem">${folkText(g)}</p>
-      ${teamHtml(g, 'kort')}
       ${musikRad(g, true)}
     </article>`;
   }
@@ -1869,14 +1850,13 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     </article>`;
   }
   function hero(g, etikett) {
-    if (g.bakgrund) return filmHero(g, {nyckel: titelNyckel(g) + ':' + etikett, etikett, ny: g.ny, meta: metaText(g), vem: `<p class="vem">${folkText(g)}</p>`, team: teamHtml(g, 'stor'), trivia: kortKnappar(g, false)});
+    if (g.bakgrund) return filmHero(g, {nyckel: titelNyckel(g) + ':' + etikett, etikett, ny: g.ny, meta: metaText(g), vem: `<p class="vem">${folkText(g)}</p>`, trivia: kortKnappar(g, false)});
     const text = `<div class="hero-text">
       ${kicker(g.ny, etikett)}
       <h2>${titelRubrik(g)}</h2>
       <p class="vem">${folkText(g)}</p>
       ${metaText(g) ? `<p class="meta">${metaText(g)}</p>` : ''}
       ${g.oversikt ? `<p class="oversikt">${esc(g.oversikt)}</p>` : ''}
-      ${teamHtml(g, 'stor')}
       ${kortKnappar(g, true)}
     </div>`;
     if (g.bakgrund) {
@@ -1905,14 +1885,10 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
   function uKort(g, radId) {
     const datum = radId === 'bio' && g.datum ? datumText(g.datum, true) : [g.datum ? g.datum.slice(0, 4) : '', g.media === 'serie' ? 'serie' : ''].filter(Boolean).join(' · ');
-    const t = g.team || {};
-    const utan = new Set(g.folk.flatMap(f => { const p = person(f.person); return ['n:' + p.namn, 'id:' + p.tmdb]; }));
-    const team = (t.regi?.length ? teamRad('Regi', t.regi, {antal: 1, utan}) : teamRad('Skapad av', t.skapare, {antal: 1, utan})) + teamRad('Med', t.medverkande, {antal: 2, rader: true, utan});
     return `<article class="kort ukort">${affisch(g)}${attseKnapp(g, 'ikon')}${settKnapp(g, 'ikon')}
       <p class="datum etikett">${esc(datum)}${betyg(g.betyg, g.roster)}</p>
       <h3>${titelRubrik(g)}</h3>
       ${g.folk.length ? `<p class="vem">${folkText(g)}</p>` : ''}
-      ${team ? `<dl class="team">${team}</dl>` : ''}
       ${musikRad(g, true)}
     </article>`;
   }
@@ -1960,7 +1936,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       const forst = titlar.find(t => t.bakgrund) || null;
       const ovriga = titlar.filter(t => t !== forst);
       const block = forst ? filmHero(forst, {nyckel: 'u:' + r.id + ':' + titelNyckel(forst), etikett: UETIKETT[r.id] || r.rubrik, meta: metaText(forst),
-        vem: forst.folk.length ? `<p class="vem">${folkText(forst)}</p>` : '', team: teamHtml(forst, 'stor'), trivia: kortKnappar(forst, false)}) : '';
+        vem: forst.folk.length ? `<p class="vem">${folkText(forst)}</p>` : '', trivia: kortKnappar(forst, false)}) : '';
       const resten = !ovriga.length ? '' : UHERO[r.id] === 'svep' ? `<div class="ustrip">${ovriga.map(t => sKort(t, r.id)).join('')}</div>`
         : `<div class="kortgrid">${ovriga.map(t => uKort(t, r.id)).join('')}</div>`;
       return `<div class="sektion urad">${rubrik}${block}${resten}</div>`;

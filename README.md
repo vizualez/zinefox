@@ -23,7 +23,7 @@ Tryck på ett namn, i flödet, i sökningen eller under Följer, så öppnas per
 
 De stora blocken i För dig visas i Netflix-stil: först scenbilden, sedan tonar en tyst trailer från YouTube in bakom titeln. Bara blocket som syns mest spelar. En trailer laddas först när dess block kommer fram på skärmen. Ljudknappen uppe till höger slår på ljudet. Spela trailer öppnar den som en vanlig spelare med kontroller. Trailern pausas när du byter flik. Den startar inte av sig själv i telefoner och surfplattor, eller om enheten är inställd på reducerad rörelse eller datasparläge. Där visas scenbilden, och Spela trailer fungerar som vanligt. Titlar utan affisch får en typografisk affisch med titel, status och år.
 
-Varje titel visar regi, manus och de största rollerna med sina rollfigurer. Alla namn går att trycka på för personsidan och har en egen liten Följ-knapp (+), som blir en bock när du följer personen. Följer du en skådespelare visas regi och manus först, följer du en regissör visas rollistan först. Titlar som är på gång hämtas om en gång i veckan, så att rollista och handling fylls på när projektet växer.
+I listorna visar varje titel handlingen och knapparna, men inte regi, manus och rollista. Det gör listorna kortare. Allt det finns på titelns egen sida, dit titeln, affischen och *Mer om filmen* leder. Där går alla namn att trycka på för personsidan och har en egen liten Följ-knapp (+), som blir en bock när du följer personen. Titlar som är på gång hämtas om en gång i veckan, så att rollista och handling fylls på när projektet växer.
 
 ## Startsidan och inloggning
 
