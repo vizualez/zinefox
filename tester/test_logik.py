@@ -613,7 +613,7 @@ def fm_tmdb(sokvag, **param):
         fm_anrop.append("discover")
         return {"results": [{"id": i, "vote_average": f[3], "vote_count": f[4]} for i, f in FM.items() if i != 1006] if param["page"] == 1 else []}
     i = int(delar[1]); t, o, d, b, v, k = FM[i]
-    fm_anrop.append(f"tmdb {i}")
+    fm_anrop.append(f"tmdb {i}" if "credits" in param.get("append_to_response", "") else f"betyg {i}")
     return {"id": i, "title": t, "original_title": o, "release_date": d, "vote_average": b, "vote_count": v, "poster_path": f"/fm{i}.jpg",
             "imdb_id": f"tt{i}", "external_ids": {"wikidata_id": f"Q{i}", "imdb_id": f"tt{i}"},
             "credits": {"crew": [{"job": "Original Music Composer", "name": n} for n in k] + [{"job": "Director", "name": "Regi R"}]}}
@@ -631,7 +631,7 @@ FM_UTGAVOR = {
     "rg-sand-score": [{"title": "The Sand (Original Score)", "artist-credit": [{"name": "Hans Zimmer"}], "relations": [
         {"url": {"resource": "https://www.qobuz.com/se-en/album/the-sand-original-score-hans-zimmer/qz1001"}},
         {"url": {"resource": "https://open.spotify.com/album/1A2B3C4D5E6F7G8H9I0J1K"}}]}],
-    "rg-tyst": [{"title": "Tyst (Original Soundtrack)", "artist-credit": [{"name": "Hildur Guðnadóttir"}], "relations": []}],
+    "rg-tyst": [{"title": "「静寂」 OST", "artist-credit": [{"name": "Hildur Guðnadóttir"}], "relations": []}],
     "rg-pop": [{"title": "Pop Songs (Soundtrack)", "artist-credit": [{"name": "Various Artists"}], "relations": []}],
     "rg-prize": [{"title": "The Prize (Original Motion Picture Score)", "artist-credit": [{"name": "Pris P & Andra A"}], "relations": []}],
 }
@@ -658,9 +658,9 @@ def fm_webb(url, data=None, headers=None):
                 rad("1001", "Golden_Globe_Award_for_Best_Original_Score", "false"), rad("1001", "BAFTA_Award_for_Best_Original_Music", "false"),
                 rad("Q5", "Academy_Award_for_Best_Original_Score", "true")]}})
         assert "P406" in fraga
-        album = {"Q1002": "rg-tyst", "Q1003": "rg-pop"}
+        album = {"Q1002": ("rg-tyst", "Tyst (Original Soundtrack)"), "Q1003": ("rg-pop", "Pop Songs")}
         return json.dumps({"results": {"bindings": [{"film": {"value": "http://www.wikidata.org/entity/" + f}, "album": {"value": "http://www.wikidata.org/entity/Q7"},
-                                                      "titel": {"value": "Album"}, "mb": {"value": rg}} for f, rg in album.items() if f"wd:{f} " in fraga]}})
+                                                      "titel": {"value": namn}, "mb": {"value": rg}} for f, (rg, namn) in album.items() if f"wd:{f} " in fraga]}})
     if url.startswith("https://musicbrainz.org/ws/2/"):
         fm_anrop.append("mb " + u.path.rsplit("/", 2)[-1] if "release-group/" in u.path else "mb " + u.path.rsplit("/", 1)[-1])
         if fm_mb_fel:
@@ -673,12 +673,16 @@ def fm_webb(url, data=None, headers=None):
         if "/release-group/" in u.path:
             rg = u.path.rsplit("/", 1)[-1]
             assert q["inc"] == ["url-rels"]
-            return json.dumps({"relations": [{"type": "wikidata", "url": {"resource": "https://www.wikidata.org/wiki/Q9001"}}] if rg == "rg-sand-score" else []})
+            # Tyst är kopplad till filmens artikel, inte albumets
+            return json.dumps({"relations": [{"type": "wikidata", "url": {"resource": "https://www.wikidata.org/wiki/Q9001"}}] if rg == "rg-sand-score"
+                              else [{"type": "wikipedia", "url": {"resource": "https://en.wikipedia.org/wiki/Tyst_(film)"}}] if rg == "rg-tyst" else []})
         if u.path.endswith("/release"):
             return json.dumps({"releases": FM_UTGAVOR.get(q["release-group"][0], [])})
     if url.startswith("https://www.wikidata.org/w/api.php"):
         assert q["ids"] == ["Q9001"]
         return json.dumps({"entities": {"Q9001": {"sitelinks": {"enwiki": {"title": "The Sand (score)"}}}}})
+    if url.startswith("https://en.wikipedia.org/api/rest_v1/page/summary/Tyst"):
+        return json.dumps({"type": "standard", "description": "2026 Icelandic film", "extract": "Tyst is a 2026 Icelandic drama film. Its score was praised."})
     if url.startswith("https://en.wikipedia.org/api/rest_v1/page/summary/"):
         assert url.endswith("The_Sand_%28score%29"), url
         return json.dumps({"type": "standard", "extract": LANG, "content_urls": {"desktop": {"page": "https://en.wikipedia.org/wiki/The_Sand_(score)"}}})
@@ -695,12 +699,14 @@ def fm_http(url, data=None, headers=None, metod=None, forsok=3):
 spar = (z.tmdb, z.hamta_webb, z.hamta_mb, z.http, z.MAX_FILMMUSIK_PER_KORNING)
 z.tmdb, z.hamta_webb, z.http = fm_tmdb, fm_webb, fm_http
 z.hamta_mb = lambda url: fm_webb(url, headers={"User-Agent": z.MB_AGENT})
-z.MAX_FILMMUSIK_PER_KORNING = 3
+z.MAX_FILMMUSIK_PER_KORNING = 2
 till = {}
 nu = idag.replace(microsecond=0)
-# körning 1: de tre bäst rankade kollas. Sanden har ett album, Utan omslag saknar omslag, Tyst hittas via Wikidata.
+# körning 1: raden är inte full, så dubbelt så många kollas. Sanden har ett album, Utan omslag saknar omslag,
+# Prisfilmen är bara med för sitt pris men har fått sitt betyg, och Tyst hittas via Wikidata.
 r1 = z.hamta_filmmusik(till, nu, z.iso(nu))
-assert [a["film"] for a in r1] == ["Sanden", "Tyst"], r1
+assert "betyg 1006" in fm_anrop and len([a for a in fm_anrop if a.startswith("tmdb")]) == 4, fm_anrop
+assert [a["film"] for a in r1] == ["Sanden", "Prisfilmen", "Tyst"], [a["film"] for a in r1]
 s1 = r1[0]
 assert s1["album"] == "The Sand (Original Score)" and s1["mbid"] == "rg-sand-score", s1
 assert s1["kompositor"] == "Hans Zimmer" and s1["original"] == "The Sand" and s1["ar"] == 2026 and s1["affisch"] == "/fm1001.jpg"
@@ -710,16 +716,18 @@ assert s1["qobuz_direkt"] and s1["spotify_direkt"]
 assert s1["pris"] == "BAFTA-nominerad", s1["pris"]  # BAFTA går före Golden Globe
 assert s1["text_sprak"] == "en" and s1["text_lank"] == "https://en.wikipedia.org/wiki/The_Sand_(score)"
 assert s1["text"].startswith("The Sand is the soundtrack album") and len(s1["text"]) <= 220 and s1["text"].endswith("WaterTower Music."), s1["text"]
-t1 = r1[1]
-assert t1["mbid"] == "rg-tyst" and t1["kompositor"] == "Hildur Guðnadóttir" and "text" not in t1 and not t1["qobuz_direkt"] and "search" in t1["spotify"]
+t1 = r1[2]
+# albumets namn, inte den japanska utgåvans, och ingen text från filmens artikel
+assert t1["mbid"] == "rg-tyst" and t1["album"] == "Tyst (Original Soundtrack)" and t1["kompositor"] == "Hildur Guðnadóttir", t1
+assert "text" not in t1 and not t1["qobuz_direkt"] and "search" in t1["spotify"]
 assert t1["pris"] == ""
-assert till["filmmusik"]["filmer"]["1005"]["album"] is None and "1006" not in till["filmmusik"]["filmer"]
-# körning 2: resten kollas. Prisfilmen kom bara med för sitt pris och får nu sitt betyg, Poplåtar har bara en samling.
+assert r1[1]["pris"] == "Vann BAFTA" and r1[1]["kompositor"] == "Pris P, Andra A med flera", r1[1]
+assert till["filmmusik"]["filmer"]["1005"]["album"] is None and "1003" not in till["filmmusik"]["filmer"]
+# körning 2: resten kollas. Poplåtar har bara en samling och Utan musik ingen kompositör.
 fm_anrop.clear()
 r2 = z.hamta_filmmusik(till, nu, z.iso(nu))
 assert "discover" not in fm_anrop, "urvalet görs en gång per dygn"
 assert [a["film"] for a in r2] == ["Sanden", "Prisfilmen", "Tyst"], [a["film"] for a in r2]
-assert r2[1]["pris"] == "Vann BAFTA" and r2[1]["kompositor"] == "Pris P, Andra A med flera", r2[1]
 assert all(till["filmmusik"]["filmer"][k]["album"] is None for k in ("1003", "1004"))
 # körning 3: inget att kolla
 fm_anrop.clear()
@@ -748,6 +756,16 @@ fm_anrop.clear()
 z.hamta_filmmusik(till, dag30, z.iso(dag30))
 assert "discover" in fm_anrop and till["filmmusik"]["version"] == z.FILMMUSIK_VERSION
 z.FILMMUSIK_VERSION -= 1
+# när raden är full kollas bara det vanliga antalet per körning
+z.FILMMUSIK_ANTAL, spar_antal, z.MAX_FILMMUSIK_PER_KORNING = 1, z.FILMMUSIK_ANTAL, 1
+till2 = {}
+fm_anrop.clear()
+z.hamta_filmmusik(till2, nu, z.iso(nu))
+assert [a for a in fm_anrop if a.startswith("tmdb")] == ["tmdb 1001", "tmdb 1005"], fm_anrop
+fm_anrop.clear()
+z.hamta_filmmusik(till2, dag15, z.iso(dag15))
+assert len([a for a in fm_anrop if a.startswith("tmdb")]) == 1, fm_anrop
+z.FILMMUSIK_ANTAL = spar_antal
 # kompositören måste stå som artist på albumet
 assert z.av_kompositor("Trent Reznor & Atticus Ross", ["Atticus Ross"]) and not z.av_kompositor("Hans Zimmerman", ["Hans Zimmer"])
 assert z.av_kompositor("Hildur Guðnadóttir", ["Hildur Guðnadóttir"]) and not z.av_kompositor("Various Artists", ["Kompis K"])

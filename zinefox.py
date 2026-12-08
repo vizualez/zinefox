@@ -909,7 +909,7 @@ FILMMUSIK_ANTAL = 12
 FILMMUSIK_KOLLA_DAGAR = 14     # filmer utan album kollas igen efter två veckor
 FILMMUSIK_OM_DAGAR = 30        # hittade album kollas om ibland, länkar och omslag fylls på efter hand
 MAX_FILMMUSIK_PER_KORNING = 6
-FILMMUSIK_VERSION = 1
+FILMMUSIK_VERSION = 2
 CAA = "https://coverartarchive.org"
 # Priskategorierna anges med sina artiklar på engelska Wikipedia, så att Wikidata själv slår upp rätt id
 SCORE_PRIS = {
@@ -957,10 +957,19 @@ def filmmusik_kandidater(nu_dt):
         for r in svar.get("results") or []:
             filmer.setdefault(r["id"], {"tmdb": r["id"], "betyg": r.get("vote_average") or 0, "roster": r.get("vote_count") or 0, "pris": ""})
     try:
-        for tmdb_id, pris in prisade_filmer(nu_dt).items():
-            filmer.setdefault(tmdb_id, {"tmdb": tmdb_id, "betyg": 0, "roster": 0}).update(pris=pris)
+        prisade = prisade_filmer(nu_dt)
     except (RuntimeError, ValueError) as e:
         print(f"Prisade filmer gick inte att hämta från Wikidata ({type(e).__name__})")
+        prisade = {}
+    for tmdb_id, pris in prisade.items():
+        if tmdb_id not in filmer:
+            # en film som bara är med för sitt pris behöver sitt betyg för att hamna rätt i ordningen
+            try:
+                d = tmdb(f"/movie/{tmdb_id}", language=SPRAK)
+            except RuntimeError:
+                continue
+            filmer[tmdb_id] = {"tmdb": tmdb_id, "betyg": d.get("vote_average") or 0, "roster": d.get("vote_count") or 0}
+        filmer[tmdb_id]["pris"] = pris
     return list(filmer.values())
 
 
@@ -990,10 +999,10 @@ def mb_sok_score(titlar, ar, kompositorer):
             if not (rg_ar.isdigit() and abs(int(rg_ar) - ar) <= 1 and ar_soundtrack_titel(rg.get("title", ""), t)):
                 continue
             if av_kompositor(artistnamn(rg.get("artist-credit")), kompositorer):
-                traffar.append((rg.get("primary-type") != "Album", rg["id"]))
+                traffar.append((rg.get("primary-type") != "Album", rg["id"], rg.get("title", "")))
         if traffar:
             break
-    return min(traffar)[1] if traffar else ""
+    return min(traffar)[1:] if traffar else ("", "")
 
 
 def caa_omslag(rg_id):
@@ -1058,6 +1067,10 @@ def album_wiki(rg_id):
         sam = json.loads(hamta_webb(f"https://{sprak}.wikipedia.org/api/rest_v1/page/summary/" + urllib.parse.quote(titel.replace(" ", "_"), safe="")))
         if sam.get("type") == "disambiguation" or not sam.get("extract"):
             continue
+        # MusicBrainz kopplar ibland albumet till filmens artikel. Texten ska handla om musiken.
+        forsta = re.split(r"(?<=[.!?])\s", sam["extract"].strip(), maxsplit=1)[0]
+        if not re.search(r"\b(album|soundtrack|score|filmmusik|musiken|soundtrackalbum)\b", (sam.get("description") or "") + " " + forsta, re.I):
+            continue
         lank = ((sam.get("content_urls") or {}).get("desktop") or {}).get("page") or f"https://{sprak}.wikipedia.org/wiki/" + urllib.parse.quote(titel.replace(" ", "_"))
         return {"text": wiki_utdrag(sam["extract"]), "text_lank": lank, "text_sprak": sprak}
     return None
@@ -1074,22 +1087,24 @@ def hitta_filmmusik(f, d, wd_album=None):
     ar = int(datum[:4])
     titel, original = d.get("title") or "", d.get("original_title") or ""
     titlar = list(dict.fromkeys(t for t in (original, titel) if t))
-    rg = mb_sok_score(titlar, ar, kompositorer)
+    rg, rg_titel = mb_sok_score(titlar, ar, kompositorer)
     lankar = None
     if not rg:
         imdb = d.get("imdb_id") or (d.get("external_ids") or {}).get("imdb_id") or ""
-        kandidater = ([wd_album["mbid"]] if (wd_album or {}).get("mbid") else []) + [k[0] for k in mb_via_imdb(lank_for("movie", f["tmdb"], imdb))]
-        for kandidat in list(dict.fromkeys(kandidater))[:3]:
+        kandidater = ([(wd_album["mbid"], wd_album.get("titel", ""))] if (wd_album or {}).get("mbid") else []) + mb_via_imdb(lank_for("movie", f["tmdb"], imdb))
+        for kandidat, namn in list(dict.fromkeys(kandidater))[:3]:
             l = mb_lankar(kandidat)
             if av_kompositor(l[2], kompositorer):
-                rg, lankar = kandidat, l
+                rg, rg_titel, lankar = kandidat, namn, l
                 break
     if not rg:
         return None
     omslag = caa_omslag(rg)
     if not omslag:
         return None
-    qobuz, spotify, artist, album = lankar or mb_lankar(rg)
+    qobuz, spotify, artist, utgava = lankar or mb_lankar(rg)
+    # albumets namn i MusicBrainz, inte en enskild utgåva som kan ha till exempel ett japanskt namn
+    album = next((t for t in (rg_titel, utgava) if t and re.search(r"[A-Za-zÅÄÖåäö]", t)), "")
     if not album:
         return None
     if not qobuz:
@@ -1152,7 +1167,9 @@ def hamta_filmmusik(tillstand, nu_dt, tidpunkt):
         return nu_dt - kollad >= timedelta(days=FILMMUSIK_OM_DAGAR if a else FILMMUSIK_KOLLA_DAGAR)
 
     # de bäst rankade först, men bara så många som behövs för att fylla raden med marginal
-    att_kolla = [f for f in kandidater[:FILMMUSIK_ANTAL * 4] if dags(f)][:MAX_FILMMUSIK_PER_KORNING]
+    hittills = sum(1 for f in kandidater if (filmer.get(str(f["tmdb"])) or {}).get("album"))
+    budget = MAX_FILMMUSIK_PER_KORNING * (2 if hittills < FILMMUSIK_ANTAL else 1)  # fyll raden fortare första gången
+    att_kolla = [f for f in kandidater[:FILMMUSIK_ANTAL * 4] if dags(f)][:budget]
     if att_kolla:
         detaljer = {}
         for f in att_kolla:
