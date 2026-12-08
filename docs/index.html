@@ -878,15 +878,7 @@ body.laddar-text .grind-ruta{opacity:0}
 .sett-rad{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 0}
 .sett-rad:not([hidden]) ~ .sett-rad{border-top:1px solid var(--fin)}
 .sett-rad[hidden]{display:none}
-.sett-sok{position:relative;margin:22px 0 4px}
-.sett-sok > svg{position:absolute;left:16px;top:50%;width:18px;height:18px;transform:translateY(-50%);fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round;pointer-events:none}
-.sett-sok input{width:100%;min-height:46px;padding:0 46px 0 44px;font:inherit;font-size:16px;color:var(--ink);border:1px solid transparent;background:var(--yta);border-radius:999px;transition:border-color .2s,background .2s;-webkit-appearance:none;appearance:none}
-.sett-sok input::placeholder{color:var(--mut)}
-.sett-sok input:focus{outline:none;border-color:var(--ink);background:var(--bg)}
-.sett-sok-rensa{position:absolute;right:6px;top:50%;display:grid;place-items:center;width:36px;height:36px;transform:translateY(-50%);padding:0;border:0;border-radius:50%;background:none;color:var(--mut);cursor:pointer}
-.sett-sok-rensa[hidden]{display:none}
-.sett-sok-rensa svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
-.sett-sok-rensa:hover{color:var(--ink)}
+.settlista .filter-falt{margin-top:22px}
 .sett-sok-tom{margin:18px 0 0;font-size:14px;color:var(--mut)}
 .sett-sok-tom[hidden]{display:none}
 .sett-rad .saff{display:grid;place-items:center;width:48px;aspect-ratio:2/3;border-radius:6px;overflow:hidden;background:#111 url(papper.jpg) center/cover}
@@ -2255,11 +2247,16 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const FOLJ_ROLL = {'skådespeleri': 'Skådespelare', 'regi': 'Regi', 'manus': 'Manus'};
   const rollFor = p => FOLJ_ROLL[p.avdelning] ? p.avdelning : 'ovriga';
   const rollNamn = r => FOLJ_ROLL[r] || 'Övriga';
-  const foljVal = () => Object.assign({sort: 'namn', roller: [], pagang: false}, las('zinefox-folj-filter', {}));
-  const sparaFoljVal = v => spara('zinefox-folj-filter', v);
+  // valen sparas per profil, så att den som byter profil på samma telefon inte får någon annans filter
+  const profilVal = (nyckel, std) => Object.assign(std, las(nyckel, {})[st.profil || 'standard']);
+  const sparaProfilVal = (nyckel, v) => spara(nyckel, {...Object.fromEntries(Object.entries(las(nyckel, {}) || {}).filter(([, x]) => x && typeof x === 'object' && !Array.isArray(x))), [st.profil || 'standard']: v});
+  const foljVal = () => profilVal('zinefox-folj-filter', {sort: 'namn', roller: [], pagang: false});
+  const sparaFoljVal = v => sparaProfilVal('zinefox-folj-filter', v);
   const arStandard = v => v.sort === 'namn' && !v.roller.length && !v.pagang;
   function foljFilter(alla) {
-    const val = foljVal(), q = sokNorm(st.filter || '').trim();
+    // under tolv personer finns inget fält, och då gäller inga sparade val heller
+    const harFalt = alla.length >= 12;
+    const val = harFalt ? foljVal() : {sort: 'namn', roller: [], pagang: false}, q = harFalt ? sokNorm(st.filter || '').trim() : '';
     const ordning = new Map((aktivProfil()?.folj || []).map((k, i) => [k, i]));
     const rader = alla.map(p => {
       const egna = poster().filter(x => x.person === p.imdb);
@@ -2290,7 +2287,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const delar = [...val.roller.map(rollNamn), val.pagang ? 'Har något på gång' : '', val.sort !== 'namn' ? FOLJ_SORT.find(([k]) => k === val.sort)?.[1] : ''].filter(Boolean);
     const sok = (st.filter || '').trim();
     $('filter-sammanfattning').hidden = !aktiv && !sok;
-    $('filter-sammanfattning').innerHTML = `<span>${esc([...delar, `${antal} av ${alla.length}`].join(' · '))}</span>${aktiv ? '<button class="rec-lank" type="button" data-folj-nollstall>Nollställ</button>' : ''}`;
+    $('filter-sammanfattning').innerHTML = `<span>${esc([...delar, `${antal} av ${alla.length}`].join(' · '))}</span><button class="rec-lank" type="button" data-folj-nollstall>Nollställ</button>`;
   }
   document.addEventListener('click', e => {
     const t = e.target.closest('#filter-knapp,[data-folj-sort],[data-folj-roll],[data-folj-pagang],[data-folj-nollstall]');
@@ -2304,7 +2301,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if ('foljSort' in d) val.sort = d.foljSort;
     else if ('foljRoll' in d) val.roller = val.roller.includes(d.foljRoll) ? val.roller.filter(r => r !== d.foljRoll) : [...val.roller, d.foljRoll];
     else if ('foljPagang' in d) val.pagang = !val.pagang;
-    else if ('foljNollstall' in d) { Object.assign(val, {sort: 'namn', roller: [], pagang: false}); $('filter-panel').hidden = true; $('filter-knapp').setAttribute('aria-expanded', 'false'); }
+    else if ('foljNollstall' in d) { Object.assign(val, {sort: 'namn', roller: [], pagang: false}); st.filter = ''; $('filter').value = ''; $('filter-panel').hidden = true; $('filter-knapp').setAttribute('aria-expanded', 'false'); }
     sparaFoljVal(val); ritaFoljer();
   });
   function ritaFoljer() {
@@ -3705,7 +3702,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const rad = [...document.querySelectorAll('#attse [data-sett-bort]')].find(b => b.dataset.settBort === k)?.closest('.sett-rad');
     if (!t || !rad) return;
     rad.insertAdjacentHTML('beforeend', recPanel(t, varden || minRec(k)));
-    rad.classList.add('rec-oppen');
+    rad.classList.add('rec-oppen'); rad.hidden = false;
     const p = rad.querySelector('.rec-panel');
     if (mjukt && !rorelseAv) p.classList.add('in');
     // markören hamnar där den var, eller sist i texten, aldrig först
@@ -4364,7 +4361,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const bild = t.affisch ? `<img src="${BILD}w154${esc(t.affisch)}" alt="" loading="lazy">` : '<img class="saff-rav" src="rav.svg?v=1" alt="">';
     const nyss = st.nyssSett === t.k;
     if (nyss) st.nyssSett = null;
-    return `<li class="sett-rad${nyss ? ' nyss' : ''}" data-sok="${esc(sokNorm([t.titel, t.original, ar].filter(Boolean).join(' ')))}"><a class="saff" href="${lank}"${ut} tabindex="-1" aria-hidden="true">${bild}</a>
+    return `<li class="sett-rad${nyss ? ' nyss' : ''}" data-k="${esc(t.k)}" data-sok="${esc(sokNorm([t.titel, t.original, ar].filter(Boolean).join(' ')))}"><a class="saff" href="${lank}"${ut} tabindex="-1" aria-hidden="true">${bild}</a>
       <div class="sett-text"><a class="sett-titel" href="${lank}"${ut}>${esc(t.titel)}</a>
       <p class="meta">${meta}${betyg(t.betyg, t.roster) ? ' · ' + betyg(t.betyg, t.roster) : ''}</p>${tipsFran(t)}${minRecRad(t)}</div>
       <button class="bort-knapp" type="button" data-sett-bort="${esc(t.k)}" aria-label="Ta bort ${esc(t.titel)} från Sett">Ta bort</button></li>`;
@@ -4381,7 +4378,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
         : tomt('Inget nytt just nu', 'När någon delar en film eller serie från sin egen profil, hamnar den här hos dig. Vad sägs om att ta första steget?', '<a class="knapp" href="#utforska">Hitta något att dela med andra</a>');
     } else if (del === 'sett') {
       rapport = sett.length ? plural(sett.length, 'titel', 'titlar') : '';
-      html = sett.length ? `<div class="settlista">${nivaBar(sett.length)}${sett.length >= SETT_SOK_FRAN ? settSokFalt() : ''}<ol class="settrader">${sett.map(settRad).join('')}</ol><p class="sett-sok-tom" hidden></p></div>`
+      html = sett.length ? `<div class="settlista">${nivaBar(sett.length)}${sett.length >= SETT_SOK_FRAN ? settFilterFalt() : ''}<ol class="settrader">${sett.map(settRad).join('')}</ol><p class="sett-sok-tom" hidden></p></div>`
         : tomt('Inget sett än', 'Tryck på ✓ Har sett på något i Att se, så hamnar det här och mätaren börjar fyllas.', '<a class="knapp" href="#attse">Till Att se</a>');
     } else {
       rapport = lista.length ? plural(lista.length, 'titel', 'titlar') : '';
@@ -4395,7 +4392,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const falt = oppen?.querySelector('textarea');
     const skriver = document.activeElement?.matches?.('#attse textarea, #attse input');
     if (skriver && del === 'sett' && $('attse').dataset.del === 'sett' && !st.recOppna) { st.recRitaSen = true; return; }
-    if (del !== 'sett') st.settSok = '';
+    if (del !== 'sett') { st.settSok = ''; st.settPanel = false; }
     st.recRitaSen = false;
     const kvar = oppen && {k: oppen.dataset.k, betyg: +oppen.dataset.betyg || 0, text: falt.value, fokus: document.activeElement === falt, fran: falt.selectionStart, till: falt.selectionEnd};
     $('attse').innerHTML = html;
@@ -4404,39 +4401,110 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     else if (del === 'sett' && st.recOppna) { const k = st.recOppna; st.recOppna = null; setTimeout(() => oppnaRecPanel(k, {visa: true}), 500); }
     if (del === 'sett') filtreraSett();
   }
-  /* ---------- sök bland det man sett ---------- */
-  // Filtrerar listan medan man skriver, på titel och år. Versaler och accenter spelar ingen roll.
+  /* ---------- Sett: sök, sortera och filtrera ---------- */
+  // Samma fält som i Följer: sök på titel och år, och filterikonen till höger öppnar Sortera och Visa bara.
+  // Versaler och accenter spelar ingen roll. Valen sparas på enheten. Raden man nyss lagt till och raden
+  // man betygsätter syns alltid, även om filtret egentligen skulle gömma dem.
   const SETT_SOK_FRAN = 6;
-  const settSokFalt = () => `<div class="sett-sok" role="search">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg>
-      <input type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Sök bland det du sett" aria-label="Sök bland det du sett" value="${esc(st.settSok || '')}">
-      <button class="sett-sok-rensa" type="button" aria-label="Rensa sökningen"${st.settSok ? '' : ' hidden'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
-    </div>`;
+  const SETT_SORT = [['senast', 'Senast sedda'], ['namn', 'A–Ö'], ['betyg', 'Mitt betyg'], ['ar', 'Utgivningsår']];
+  const SETT_MEDIA = {film: 'Filmer', serie: 'Serier'};
+  const SETT_BETYG = {ja: 'Betygsatta', nej: 'Inte betygsatta', text: 'Med recension'};
+  const settVal = () => profilVal('zinefox-sett-filter', {sort: 'senast', media: '', betyg: '', tips: false});
+  const sparaSettVal = v => sparaProfilVal('zinefox-sett-filter', v);
+  const settFilterFalt = () => `<div class="filter-falt sett-filter" role="search">
+      <input class="filter" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Sök titel eller år" aria-label="Sök titel eller år bland det du sett" data-sett-sok value="${esc(st.settSok || '')}">
+      <button class="filter-knapp" type="button" data-sett-filterknapp aria-expanded="${Boolean(st.settPanel)}" aria-controls="sett-filter-panel" aria-label="Sortera och filtrera" title="Sortera och filtrera">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg><span class="filter-prick" hidden></span>
+      </button>
+    </div>
+    <div class="filter-panel" id="sett-filter-panel"${st.settPanel ? '' : ' hidden'}></div>
+    <p class="filter-sammanfattning sett-sammanfattning" hidden></p>`;
   function filtreraSett() {
-    const fraga = (st.settSok || '').trim(), q = sokNorm(fraga).split(/\s+/).filter(Boolean);
-    let traffar = 0;
-    document.querySelectorAll('#attse .settrader > .sett-rad').forEach(li => {
-      const ja = !q.length || q.every(o => (li.dataset.sok || '').includes(o));
-      li.hidden = !ja; if (ja) traffar++;
+    const ol = document.querySelector('#attse .settrader');
+    if (!ol) return;
+    const fraga = document.querySelector('#attse .sett-filter') ? (st.settSok || '').trim() : '', q = sokNorm(fraga).split(/\s+/).filter(Boolean);
+    const li = new Map([...ol.children].map(r => [r.dataset.k, r]));
+    const alla = settLista().filter(t => li.has(t.k)).map((t, i) => {
+      const rec = minRec(t.k);
+      return {t, i, li: li.get(t.k), mitt: rec?.betyg || 0, text: Boolean(rec?.text), tips: Boolean(t.tips?.length), media: t.media === 'serie' ? 'serie' : 'film'};
     });
+    // ett val som inte längre går att göra, som Serier när listan bara har filmer, räknas inte
+    const finns = {media: new Set(alla.map(r => r.media)).size > 1, text: alla.some(r => r.text), tips: alla.some(r => r.tips)};
+    // under SETT_SOK_FRAN titlar finns inget fält, och då gäller inga sparade val heller
+    const harFalt = Boolean(document.querySelector('#attse .sett-filter'));
+    const val = harFalt ? settVal() : {sort: 'senast', media: '', betyg: '', tips: false};
+    if (!finns.media) val.media = '';
+    if (val.betyg === 'text' && !finns.text) val.betyg = '';
+    if (!finns.tips) val.tips = false;
+    const passar = r => (!q.length || q.every(o => (r.li.dataset.sok || '').includes(o)))
+      && (!val.media || r.media === val.media)
+      && (!val.betyg || (val.betyg === 'ja' ? r.mitt > 0 : val.betyg === 'nej' ? !r.mitt : r.text))
+      && (!val.tips || r.tips);
+    const senast = (a, b) => a.i - b.i, namn = (a, b) => a.t.titel.localeCompare(b.t.titel, 'sv');
+    const sortera = {senast, namn, betyg: (a, b) => b.mitt - a.mitt || senast(a, b), ar: (a, b) => String(b.t.datum || '').localeCompare(String(a.t.datum || '')) || namn(a, b)};
+    const ordnade = [...alla].sort(sortera[val.sort] || senast);
+    if (ordnade.some((r, i) => ol.children[i] !== r.li)) ordnade.forEach(r => ol.appendChild(r.li));
+    let traffar = 0;
+    ordnade.forEach(r => {
+      const ja = passar(r) || r.li.classList.contains('nyss') || r.li.classList.contains('rec-oppen');
+      r.li.hidden = !ja; if (ja) traffar++;
+    });
+    const aktiv = val.sort !== 'senast' || val.media || val.betyg || val.tips;
     const tom = document.querySelector('#attse .sett-sok-tom');
-    if (tom) { tom.hidden = !q.length || traffar > 0; tom.textContent = `Inget du sett matchar ”${fraga}”.`; }
-    const rensa = document.querySelector('#attse .sett-sok-rensa');
-    if (rensa) rensa.hidden = !fraga;
+    if (tom) {
+      tom.hidden = traffar > 0;
+      tom.textContent = q.length && aktiv ? `Inget du sett matchar ”${fraga}” med de valen.` : q.length ? `Inget du sett matchar ”${fraga}”.` : 'Inget du sett matchar valen.';
+    }
+    ritaSettPanel(val, finns, aktiv, fraga, traffar, alla.length);
   }
+  function ritaSettPanel(val, finns, aktiv, fraga, antal, totalt) {
+    const panel = $('sett-filter-panel'), summa = document.querySelector('#attse .sett-sammanfattning');
+    if (!panel || !summa) return;
+    const fokus = document.activeElement?.closest?.('#sett-filter-panel .chip');
+    const fokusNyckel = fokus && [...fokus.attributes].find(a => a.name.startsWith('data-sett-'));
+    const chip = (attr, varde, text, pa) => `<button class="chip" type="button" ${attr}="${varde}" aria-pressed="${pa}">${esc(text)}</button>`;
+    panel.innerHTML = `<p class="filter-etikett">Sortera</p>
+      <div class="chips" role="group" aria-label="Sortera">${SETT_SORT.map(([k, txt]) => chip('data-sett-sort', k, txt, val.sort === k)).join('')}</div>
+      <p class="filter-etikett">Visa bara</p>
+      <div class="chips" role="group" aria-label="Visa bara">${finns.media ? Object.entries(SETT_MEDIA).map(([k, txt]) => chip('data-sett-media', k, txt, val.media === k)).join('') : ''}${Object.entries(SETT_BETYG).filter(([k]) => k !== 'text' || finns.text).map(([k, txt]) => chip('data-sett-betyg', k, txt, val.betyg === k)).join('')}${finns.tips ? chip('data-sett-tips', '1', 'Tips från andra', val.tips) : ''}</div>`;
+    if (fokusNyckel) panel.querySelector(`[${fokusNyckel.name}="${CSS.escape(fokusNyckel.value)}"]`)?.focus();
+    document.querySelector('#attse [data-sett-filterknapp] .filter-prick').hidden = !aktiv;
+    const delar = [SETT_MEDIA[val.media], SETT_BETYG[val.betyg], val.tips ? 'Tips från andra' : '', val.sort !== 'senast' ? SETT_SORT.find(([k]) => k === val.sort)?.[1] : ''].filter(Boolean);
+    summa.hidden = !aktiv && !fraga;
+    summa.innerHTML = `<span>${esc([...delar, `${antal} av ${totalt}`].join(' · '))}</span><button class="rec-lank" type="button" data-sett-nollstall>Nollställ</button>`;
+  }
+  // raden man nyss lagt till släpper sin plats så fort man själv söker eller filtrerar
+  const slappNyss = () => document.querySelectorAll('#attse .sett-rad.nyss').forEach(r => r.classList.remove('nyss'));
   document.addEventListener('input', e => {
-    if (!e.target.matches('.sett-sok input')) return;
-    st.settSok = e.target.value; filtreraSett();
+    if (!e.target.matches('[data-sett-sok]')) return;
+    st.settSok = e.target.value; slappNyss(); filtreraSett();
   });
   document.addEventListener('click', e => {
-    const b = e.target.closest('.sett-sok-rensa');
-    if (!b) return;
-    const falt = b.parentElement.querySelector('input');
-    st.settSok = ''; falt.value = ''; filtreraSett(); falt.focus();
+    const t = e.target.closest('[data-sett-filterknapp],[data-sett-sort],[data-sett-media],[data-sett-betyg],[data-sett-tips],[data-sett-nollstall]');
+    if (!t) return;
+    const val = settVal(), d = t.dataset;
+    if ('settFilterknapp' in d) {
+      st.settPanel = !st.settPanel;
+      $('sett-filter-panel').hidden = !st.settPanel; t.setAttribute('aria-expanded', String(st.settPanel));
+      return;
+    }
+    if ('settSort' in d) val.sort = d.settSort;
+    else if ('settMedia' in d) val.media = val.media === d.settMedia ? '' : d.settMedia;
+    else if ('settBetyg' in d) val.betyg = val.betyg === d.settBetyg ? '' : d.settBetyg;
+    else if ('settTips' in d) val.tips = !val.tips;
+    else if ('settNollstall' in d) {
+      Object.assign(val, {sort: 'senast', media: '', betyg: '', tips: false});
+      st.settSok = ''; st.settPanel = false;
+      const falt = document.querySelector('#attse [data-sett-sok]');
+      if (falt) falt.value = '';
+      $('sett-filter-panel').hidden = true;
+      document.querySelector('#attse [data-sett-filterknapp]')?.setAttribute('aria-expanded', 'false');
+    }
+    sparaSettVal(val); slappNyss(); filtreraSett();
   });
   // det som väntade medan man skrev i sökfältet ritas när man lämnar det
   document.addEventListener('focusout', e => {
-    if (e.target.matches?.('.sett-sok input') && st.recRitaSen) setTimeout(() => { if (!document.activeElement?.matches?.('#attse textarea, #attse input')) ritaAttSe(); }, 250);
+    if (e.target.matches?.('[data-sett-sok]') && st.recRitaSen) setTimeout(() => { if (!document.activeElement?.matches?.('#attse textarea, #attse input')) ritaAttSe(); }, 250);
   });
 
   async function laddaBilder() {
