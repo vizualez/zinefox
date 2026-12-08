@@ -127,7 +127,7 @@ body[data-vy=foljer] .rad1{padding-bottom:0}
 .undernav a{position:relative;z-index:1;transition:color .25s}
 .unav-markor{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;border-radius:999px;background:var(--bg);box-shadow:var(--skugga);transition:transform .38s cubic-bezier(.3,.9,.25,1),width .38s cubic-bezier(.3,.9,.25,1)}
 .undernav.med-markor a[aria-current=page]{background:none;box-shadow:none}
-/* byte av flöde i Sparat */
+/* byte av flöde i Arkivet */
 #attse.fran-hoger{animation:flode-hoger .4s cubic-bezier(.2,.8,.2,1)}
 #attse.fran-vanster{animation:flode-vanster .4s cubic-bezier(.2,.8,.2,1)}
 @keyframes flode-hoger{from{opacity:0;transform:translateX(36px)}}
@@ -1126,7 +1126,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     <nav class="flikar" aria-label="Vyer">
       <a href="#nytt" id="f-nytt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.1 5.4L19.5 10l-5.4 2.1L12 17.5l-2.1-5.4L4.5 10l5.4-1.6z"/><path d="M18.5 16.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>För dig<span class="prick" id="prick" hidden></span></a>
       <a href="#utforska" id="f-utforska"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Utforska</a>
-      <a href="#attse" id="f-attse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/></svg>Sparat<span class="prick" id="prick-tips" hidden></span></a>
+      <a href="#attse" id="f-attse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/></svg>Arkivet<span class="prick" id="prick-tips" hidden></span></a>
       <a href="#foljer" id="f-foljer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.5" cy="16" r="3.6"/><circle cx="17.5" cy="16" r="3.6"/><path d="M3.2 14.6 5.6 6.2c.2-.8.9-1.2 1.6-1.2h1.4c.8 0 1.4.6 1.4 1.4V13M20.8 14.6l-2.4-8.4c-.2-.8-.9-1.2-1.6-1.2h-1.4c-.8 0-1.4.6-1.4 1.4V13M10 11.5h4"/></svg>Följer</a>
     </nav>
     <div class="sok" data-sok>
@@ -1159,8 +1159,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   </section>
 
   <section id="v-attse" hidden>
-    <div class="intro"><h1 id="attse-rubrik">Sparat</h1><p class="rapport" id="rapport-attse"></p></div>
-    <nav class="undernav" aria-label="Sparat: att se, delat med mig eller sett">
+    <div class="intro"><h1 id="attse-rubrik">Arkivet</h1><p class="rapport" id="rapport-attse"></p></div>
+    <nav class="undernav" aria-label="Arkivet: att se, delat med mig eller sett">
       <a href="#attse" id="u-attse">Att se</a>
       <a href="#tips" id="u-tips">Delat med mig<span class="unav-antal nya" id="tips-antal" hidden></span></a>
       <a href="#sett" id="u-sett">Sett</a>
@@ -2942,7 +2942,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if (tm) ritaTitel(tm[1] === 'serie' ? 'tv' : 'movie', tm[2]);
     if (vy === 'attse') {
       ritaAttSe();
-      // byter man flöde inom Sparat glider det nya in från det håll det ligger åt i undermenyn
+      // byter man flöde inom Arkivet glider det nya in från det håll det ligger åt i undermenyn
       if (forraVy === 'attse' && forraDel && forraDel !== st.attseDel) {
         const ordning = ['attse', 'tips', 'sett'], el = $('attse');
         el.classList.remove('fran-hoger', 'fran-vanster'); void el.offsetWidth;
@@ -3990,7 +3990,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     tipsKo = klar.catch(() => {});
     return klar;
   }
-  // Notis: en prick på Sparat, och ett meddelande första gången ett nytt tips syns på den här enheten
+  // Notis: en prick på Arkivet, och ett meddelande första gången ett nytt tips syns på den här enheten
   // Hur många tips man inte sett än, som en siffra på Tips i undermenyn
   function uppdateraTipsAntal() {
     const n = minaTips().filter(t => !t.last).length;
@@ -4511,7 +4511,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const del = st.attseDel || 'attse';
     const lista = attseLista(), sett = settLista(), tips = minaTips(), olasta = tips.filter(t => !t.last).length;
     uppdateraTipsAntal();
-    // Rubriken Sparat står still som på För dig. Antalet till höger gäller flödet man är i.
+    // Rubriken Arkivet står still som på För dig. Antalet till höger gäller flödet man är i.
     let rapport, html;
     if (del === 'tips') {
       rapport = olasta ? `${olasta} ${olasta === 1 ? 'nytt' : 'nya'}` : tips.length ? plural(tips.length, 'tips', 'tips') : '';
