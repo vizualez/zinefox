@@ -986,11 +986,6 @@ body.laddar-text .grind-ruta{opacity:0}
 .akort-film{margin:3px 0 0;font-size:13.5px;color:var(--mut)}
 .akort-film a{color:inherit;text-decoration:underline;text-decoration-color:var(--fin);text-underline-offset:3px}
 .akort-film a:hover{color:var(--ink)}
-.akort-text{margin:11px 0 0;font-size:13.5px;line-height:1.45;color:var(--mut);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-.akort-kalla{margin:6px 0 0;font-size:12.5px}
-.akort-kalla a{display:inline-flex;align-items:center;gap:4px;color:var(--mut);font-weight:600;text-decoration:none}
-.akort-kalla a:hover{color:var(--ink)}
-.akort-kalla .ut-ikon{width:11px;height:11px;margin-left:0}
 .akort-lankar{margin-top:auto;padding-top:14px}
 .akort-lankar .musik-lank{font-size:13.5px}
 .akort-lankar .musik-ikon{width:16px;height:16px}
@@ -1956,9 +1951,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       ${t.varfor ? `<p class="varfor">Eftersom du ${t.varfor.verb} <b>${esc(t.varfor.titel)}</b></p>` : ''}</article>`;
   }
   // Årets filmmusik: albumen från årets bästa filmer och de prisade, med det riktiga omslaget i kvadrat.
-  // Roboten tar bara med album av filmens egen kompositör. Texten kommer från albumets artikel på Wikipedia när det finns en.
+  // Roboten tar bara med album av filmens egen kompositör. Korten har ingen beskrivning, så att de blir lika höga i karusellen.
   function albumKort(a) {
-    const sprak = a.text_sprak && a.text_sprak !== 'sv' ? ` lang="${esc(a.text_sprak)}"` : '';
     // kompositörens namn öppnar personsidan, och plusset bredvid följer hen precis som en regissör
     const komp = a.personer?.length ? a.personer.map(p => `<span class="tp"><button class="namn" type="button" data-personid="${esc(p.id)}">${esc(p.namn)}</button>${foljKnapp({id: p.id, namn: p.namn, bild: p.bild || '', avd: 'musik'}, true)}</span>`).join('')
       : `<span class="akort-namn">${esc(a.kompositor)}</span>`;
@@ -1968,7 +1962,6 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       <h3 class="akort-titel">${esc(a.album)}</h3>
       <div class="akort-av"><span class="akort-av-text">Musik av</span>${komp}</div>
       <p class="akort-film">Från <a href="#film-${esc(a.tmdb)}">${esc(a.film)}</a>${a.ar ? ` · ${esc(a.ar)}` : ''}</p>
-      ${a.text ? `<p class="akort-text"${sprak}>${esc(a.text)}</p><p class="akort-kalla"><a href="${esc(a.text_lank)}" target="_blank" rel="noopener">Mer på Wikipedia${UT}</a></p>` : ''}
       <div class="musik-lankar akort-lankar">${lank(a.qobuz, 'musik-qobuz', 'qobuz.com', 'Qobuz')}${a.spotify ? lank(a.spotify, 'musik-spotify', 'spotify.com', 'Spotify') : ''}</div>
     </article>`;
   }
@@ -2004,7 +1997,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const html = delar.join('');
     // Byggs bara om när innehållet ändras, så att en trailer som spelar inte börjar om
     sattHero('utforska', html, rader.map(r => r.id + ':' + r.titlar.map(t => t.id).join(',')).join('|') + '|' + minaAlla().map(p => p.tmdb).join(',')
-      + '|m:' + album.map(a => [a.mbid, a.omslag, a.pris, a.text ? 1 : 0, a.qobuz, a.spotify, (a.personer || []).map(p => p.id).join('+')].join('~')).join(','));
+      + '|m:' + album.map(a => [a.mbid, a.omslag, a.pris, a.qobuz, a.spotify, (a.personer || []).map(p => p.id).join('+')].join('~')).join(','));
     ritaSmak();
     ritaRecensioner();
     styrTrailers();
