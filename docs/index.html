@@ -506,12 +506,9 @@ span.ring{cursor:default}
 /* Filmsidan: fakta, rollistan och vilka som gjort den */
 #titel .hero{margin-top:10px}
 .tfakta{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:18px 28px;margin:0}
-.fakta-personer{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
-.fakta-personer .namn{font:inherit;font-weight:inherit;color:inherit}
-.fakta-personer .namn:hover{text-decoration:underline;text-underline-offset:3px}
 .tfakta dt{margin:0 0 5px;color:var(--mut);font-size:10px}
 .tfakta dd{margin:0;font-size:15px;line-height:1.4}
-.trollista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:2px 24px;margin:0 -8px}
+.trollista,.tbakom{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:2px 24px;margin:0 -8px}
 .tfler{margin-top:10px}
 /* I sökningen: en tydlig knapp till filmsidan, lika bred som raden ovanför (sfolk är indragen 32px) */
 .stitel-lank{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;margin:8px 0 10px -32px;padding:0 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;text-decoration:none;transition:opacity .2s}
@@ -2301,7 +2298,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   // Sortera: A–Ö, senast följda (nya läggs alltid sist i följlistan), mest på gång och senast aktiv.
   // Visa bara: roll och om personen har något på gång. Valen sparas på enheten.
   const FOLJ_SORT = [['namn', 'A–Ö'], ['senast', 'Senast följda'], ['mest', 'Mest på gång'], ['aktiv', 'Senast aktiv']];
-  const FOLJ_ROLL = {'skådespeleri': 'Skådespelare', 'regi': 'Regi', 'manus': 'Manus', 'musik': 'Musik'};
+  const FOLJ_ROLL = {'skådespeleri': 'Skådespelare', 'regi': 'Regi', 'manus': 'Manus', 'musik': 'Musik', 'foto': 'Foto'};
   const rollFor = p => FOLJ_ROLL[p.avdelning] ? p.avdelning : 'ovriga';
   const rollNamn = r => FOLJ_ROLL[r] || 'Övriga';
   // valen sparas per profil, så att den som byter profil på samma telefon inte får någon annans filter
@@ -2806,11 +2803,14 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       ['Genre', (d.genres || []).map(g => g.name.toLowerCase()).join(', ')],
       ['Betyg', d.vote_count >= 25 ? `${d.vote_average.toFixed(1).replace('.', ',')} av 10, ${d.vote_count.toLocaleString('sv-SE')} röster` : ''],
       ['Status', it.status && it.status !== 'släppt' ? it.status : ''],
-      // kompositörerna går att följa direkt härifrån, som på albumen i Årets filmmusik
-      ['Musik', musik.slice(0, 2).map(p => p.namn).join(', '), `<span class="fakta-personer">${musik.slice(0, 2).map(p => `<span class="tp"><button class="namn" type="button" data-personid="${esc(p.id)}">${esc(p.namn)}</button>${foljKnapp({id: p.id, namn: p.namn, bild: p.bild, avd: 'musik'}, true)}</span>`).join('')}</span>`],
-      ['Foto', foto.slice(0, 2).map(p => p.namn).join(', ')],
     ].filter(([, v]) => v);
-    if (fakta.length) html += `<div class="sektion"><p class="sekt-rubrik etikett">Fakta</p><dl class="tfakta">${fakta.map(([k, v, html]) => `<div><dt class="etikett">${k}</dt><dd>${html || esc(v)}</dd></div>`).join('')}</dl></div>`;
+    if (fakta.length) html += `<div class="sektion"><p class="sekt-rubrik etikett">Fakta</p><dl class="tfakta">${fakta.map(([k, v]) => `<div><dt class="etikett">${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>`;
+    // Musik och foto: kompositören och fotografen formar mycket av upplevelsen, så de får en egen del med följknappar som rollistan
+    const bakom = [...musik.slice(0, 3).map(p => [p, 'musik', 'kompositör']), ...foto.slice(0, 2).map(p => [p, 'foto', media === 'tv' ? 'fotograf' : 'filmfotograf'])];
+    if (bakom.length) {
+      const rubrik = musik.length && foto.length ? 'Musik och foto' : musik.length ? 'Musik' : 'Foto';
+      html += `<div class="sektion" id="titel-musikfoto"><p class="sekt-rubrik etikett">${rubrik}</p><div class="tbakom">${bakom.map(([p, avd, sub]) => personRad({...p, avd}, sub)).join('')}</div></div>`;
+    }
     // Rollistan med följ-knappar, de första tolv och resten på begäran
     const roller = (cr.cast || []).map(c => ({...pers(c), roll: c.character || c.roles?.[0]?.character || ''}));
     if (roller.length) {
