@@ -183,7 +183,7 @@ Direkt under Snart på bio ligger **Årets filmmusik**, med stora kvadratiska al
 - Omslaget är albumets officiella omslag från Cover Art Archive. Album utan omslag visas inte.
 - Har albumet en egen artikel på Wikipedia visas de första meningarna med en länk dit, svensk artikel i första hand. Oftast finns bara en engelsk, och då står texten på engelska.
 - Varje kort har länkar till Qobuz och Spotify, direkt till albumet när MusicBrainz känner till det, annars en sökning. Filmens namn leder till filmens sida i appen.
-- Kompositörens namn öppnar personsidan med alla filmer hen gjort musik till, och plusset bredvid följer hen direkt. En följd kompositör fungerar som en regissör: nya filmer hen skriver musik till dyker upp i flödet, märkta *musik*, och i Följer får kompositörer en egen roll, Musik, i filtret.
+- Kompositörens namn öppnar personsidan med alla filmer hen gjort musik till, och plusset bredvid följer hen direkt. Samma sak gäller under Musik i Fakta på varje film- och seriesida. En följd kompositör fungerar som en regissör: nya filmer hen skriver musik till dyker upp i flödet, märkta *musik*, och i Följer får kompositörer en egen roll, Musik, i filtret.
 
 Roboten väljer filmerna en gång per dygn och letar upp högst sex album per körning, så att MusicBrainz inte får för många frågor på en gång. Det som hittats sparas, filmer utan album kollas igen efter två veckor och hittade album kollas om ibland så att länkarna fylls på. Raden visar högst tolv album och syns inte alls om inget hittats.
 
