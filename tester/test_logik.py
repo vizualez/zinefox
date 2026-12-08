@@ -595,5 +595,164 @@ z.musik_till_titlar([
 assert sorted(kollade) == ["inget förr", "ny", "sökning"], kollade
 z.hitta_musik = riktig
 
+# ---------- Årets filmmusik ----------
+# Bara album av filmens kompositör och med ett riktigt omslag. Albumen letas upp några i taget.
+FM = {
+    1001: ("Sanden", "The Sand", "2026-03-01", 8.2, 5000, ["Hans Zimmer"]),
+    1002: ("Tyst", "Tyst", "2026-05-01", 7.6, 900, ["Hildur Guðnadóttir"]),
+    1003: ("Poplåtar", "Pop Songs", "2026-02-01", 7.4, 1500, ["Kompis K"]),
+    1004: ("Utan musik", "No Music", "2026-01-10", 7.3, 2000, []),
+    1005: ("Utan omslag", "No Cover", "2026-04-01", 7.5, 3000, ["Anna A"]),
+    1006: ("Prisfilmen", "The Prize", "2025-10-01", 7.0, 400, ["Pris P", "Andra A", "Tredje T"]),
+}
+fm_anrop = []
+def fm_tmdb(sokvag, **param):
+    delar = sokvag.strip("/").split("/")
+    if delar[0] == "discover":
+        assert param["vote_count.gte"] == 200 and param["vote_average.gte"] == 7.0
+        fm_anrop.append("discover")
+        return {"results": [{"id": i, "vote_average": f[3], "vote_count": f[4]} for i, f in FM.items() if i != 1006] if param["page"] == 1 else []}
+    i = int(delar[1]); t, o, d, b, v, k = FM[i]
+    fm_anrop.append(f"tmdb {i}")
+    return {"id": i, "title": t, "original_title": o, "release_date": d, "vote_average": b, "vote_count": v, "poster_path": f"/fm{i}.jpg",
+            "imdb_id": f"tt{i}", "external_ids": {"wikidata_id": f"Q{i}", "imdb_id": f"tt{i}"},
+            "credits": {"crew": [{"job": "Original Music Composer", "name": n} for n in k] + [{"job": "Director", "name": "Regi R"}]}}
+FM_SOK = {"The Sand": [
+    {"id": "rg-sand-songs", "title": "The Sand (Original Motion Picture Soundtrack)", "first-release-date": "2026-02-20", "primary-type": "Album",
+     "artist-credit": [{"name": "Various Artists"}]},
+    {"id": "rg-sand-old", "title": "The Sand (Original Score)", "first-release-date": "1990-01-01", "primary-type": "Album", "artist-credit": [{"name": "Hans Zimmer"}]},
+    {"id": "rg-sand-single", "title": "The Sand (Original Score)", "first-release-date": "2026-02-01", "primary-type": "Single", "artist-credit": [{"name": "Hans Zimmer"}]},
+    {"id": "rg-sand-score", "title": "The Sand (Original Score)", "first-release-date": "2026-02-27", "primary-type": "Album", "artist-credit": [{"name": "Hans Zimmer"}]}],
+    "Pop Songs": [{"id": "rg-pop", "title": "Pop Songs (Soundtrack)", "first-release-date": "2026-01-01", "primary-type": "Album", "artist-credit": [{"name": "Various Artists"}]}],
+    "No Cover": [{"id": "rg-utan", "title": "No Cover (Original Score)", "first-release-date": "2026-03-01", "primary-type": "Album", "artist-credit": [{"name": "Anna A"}]}],
+    "The Prize": [{"id": "rg-prize", "title": "The Prize (Original Motion Picture Score)", "first-release-date": "2025-09-26", "primary-type": "Album",
+                   "artist-credit": [{"name": "Pris P", "joinphrase": " & "}, {"name": "Andra A"}]}]}
+FM_UTGAVOR = {
+    "rg-sand-score": [{"title": "The Sand (Original Score)", "artist-credit": [{"name": "Hans Zimmer"}], "relations": [
+        {"url": {"resource": "https://www.qobuz.com/se-en/album/the-sand-original-score-hans-zimmer/qz1001"}},
+        {"url": {"resource": "https://open.spotify.com/album/1A2B3C4D5E6F7G8H9I0J1K"}}]}],
+    "rg-tyst": [{"title": "Tyst (Original Soundtrack)", "artist-credit": [{"name": "Hildur Guðnadóttir"}], "relations": []}],
+    "rg-pop": [{"title": "Pop Songs (Soundtrack)", "artist-credit": [{"name": "Various Artists"}], "relations": []}],
+    "rg-prize": [{"title": "The Prize (Original Motion Picture Score)", "artist-credit": [{"name": "Pris P & Andra A"}], "relations": []}],
+}
+FM_OMSLAG = {r: {"images": [{"front": False, "thumbnails": {"500": "http://x/back.jpg"}},
+                            {"front": True, "image": f"http://coverartarchive.org/release/{r}/1.jpg",
+                             "thumbnails": {"500": f"http://coverartarchive.org/release/{r}/1-500.jpg", "1200": f"http://coverartarchive.org/release/{r}/1-1200.jpg"}}]}
+             for r in ("rg-sand-score", "rg-tyst", "rg-prize")}
+LANG = ("The Sand is the soundtrack album to the 2026 film of the same name, composed by Hans Zimmer. "
+        "It was released on 27 February 2026 by WaterTower Music. The score was recorded in Budapest with a large orchestra and a choir of ninety singers. "
+        "Critics praised its scale and its quiet moments alike.")
+fm_mb_fel = []
+def fm_webb(url, data=None, headers=None):
+    u = urllib.parse.urlsplit(url)
+    q = urllib.parse.parse_qs(u.query)
+    if url.startswith("https://query.wikidata.org/"):
+        fraga = q["query"][0]
+        if "P4947" in fraga:
+            for a in z.SCORE_PRIS:
+                assert f"<https://en.wikipedia.org/wiki/{a}>" in fraga
+            fm_anrop.append("pris")
+            rad = lambda t, a, v: {"tmdb": {"value": t}, "artikel": {"value": "https://en.wikipedia.org/wiki/" + a}, "vann": {"value": v}}
+            return json.dumps({"results": {"bindings": [
+                rad("1006", "Academy_Award_for_Best_Original_Score", "false"), rad("1006", "BAFTA_Award_for_Best_Original_Music", "true"),
+                rad("1001", "Golden_Globe_Award_for_Best_Original_Score", "false"), rad("1001", "BAFTA_Award_for_Best_Original_Music", "false"),
+                rad("Q5", "Academy_Award_for_Best_Original_Score", "true")]}})
+        assert "P406" in fraga
+        album = {"Q1002": "rg-tyst", "Q1003": "rg-pop"}
+        return json.dumps({"results": {"bindings": [{"film": {"value": "http://www.wikidata.org/entity/" + f}, "album": {"value": "http://www.wikidata.org/entity/Q7"},
+                                                      "titel": {"value": "Album"}, "mb": {"value": rg}} for f, rg in album.items() if f"wd:{f} " in fraga]}})
+    if url.startswith("https://musicbrainz.org/ws/2/"):
+        fm_anrop.append("mb " + u.path.rsplit("/", 2)[-1] if "release-group/" in u.path else "mb " + u.path.rsplit("/", 1)[-1])
+        if fm_mb_fel:
+            raise RuntimeError("HTTP 503 från MusicBrainz")
+        if u.path.endswith("/url"):
+            raise RuntimeError("HTTP 404 från " + url)
+        if u.path.endswith("/release-group"):
+            assert "secondarytype:soundtrack" in q["query"][0]
+            return json.dumps({"release-groups": next((v for k, v in FM_SOK.items() if f'"{k}"' in q["query"][0]), [])})
+        if "/release-group/" in u.path:
+            rg = u.path.rsplit("/", 1)[-1]
+            assert q["inc"] == ["url-rels"]
+            return json.dumps({"relations": [{"type": "wikidata", "url": {"resource": "https://www.wikidata.org/wiki/Q9001"}}] if rg == "rg-sand-score" else []})
+        if u.path.endswith("/release"):
+            return json.dumps({"releases": FM_UTGAVOR.get(q["release-group"][0], [])})
+    if url.startswith("https://www.wikidata.org/w/api.php"):
+        assert q["ids"] == ["Q9001"]
+        return json.dumps({"entities": {"Q9001": {"sitelinks": {"enwiki": {"title": "The Sand (score)"}}}}})
+    if url.startswith("https://en.wikipedia.org/api/rest_v1/page/summary/"):
+        assert url.endswith("The_Sand_%28score%29"), url
+        return json.dumps({"type": "standard", "extract": LANG, "content_urls": {"desktop": {"page": "https://en.wikipedia.org/wiki/The_Sand_(score)"}}})
+    if url.startswith("https://www.qobuz.com/se-en/search?"):
+        return "<html></html>"
+    raise RuntimeError("HTTP 403 från " + url)
+def fm_http(url, data=None, headers=None, metod=None, forsok=3):
+    assert url.startswith(z.CAA + "/release-group/"), url
+    fm_anrop.append("caa")
+    rg = url.rsplit("/", 1)[-1]
+    if rg not in FM_OMSLAG:
+        raise RuntimeError("HTTP 404 från " + url)
+    return json.dumps(FM_OMSLAG[rg]).encode()
+spar = (z.tmdb, z.hamta_webb, z.hamta_mb, z.http, z.MAX_FILMMUSIK_PER_KORNING)
+z.tmdb, z.hamta_webb, z.http = fm_tmdb, fm_webb, fm_http
+z.hamta_mb = lambda url: fm_webb(url, headers={"User-Agent": z.MB_AGENT})
+z.MAX_FILMMUSIK_PER_KORNING = 3
+till = {}
+nu = idag.replace(microsecond=0)
+# körning 1: de tre bäst rankade kollas. Sanden har ett album, Utan omslag saknar omslag, Tyst hittas via Wikidata.
+r1 = z.hamta_filmmusik(till, nu, z.iso(nu))
+assert [a["film"] for a in r1] == ["Sanden", "Tyst"], r1
+s1 = r1[0]
+assert s1["album"] == "The Sand (Original Score)" and s1["mbid"] == "rg-sand-score", s1
+assert s1["kompositor"] == "Hans Zimmer" and s1["original"] == "The Sand" and s1["ar"] == 2026 and s1["affisch"] == "/fm1001.jpg"
+assert s1["omslag"] == "https://coverartarchive.org/release/rg-sand-score/1-500.jpg" and s1["omslag_stor"].endswith("1-1200.jpg") and s1["omslag_stor"].startswith("https://")
+assert s1["qobuz"] == "https://open.qobuz.com/album/qz1001" and s1["spotify"] == "https://open.spotify.com/album/1A2B3C4D5E6F7G8H9I0J1K"
+assert s1["qobuz_direkt"] and s1["spotify_direkt"]
+assert s1["pris"] == "BAFTA-nominerad", s1["pris"]  # BAFTA går före Golden Globe
+assert s1["text_sprak"] == "en" and s1["text_lank"] == "https://en.wikipedia.org/wiki/The_Sand_(score)"
+assert s1["text"].startswith("The Sand is the soundtrack album") and len(s1["text"]) <= 220 and s1["text"].endswith("WaterTower Music."), s1["text"]
+t1 = r1[1]
+assert t1["mbid"] == "rg-tyst" and t1["kompositor"] == "Hildur Guðnadóttir" and "text" not in t1 and not t1["qobuz_direkt"] and "search" in t1["spotify"]
+assert t1["pris"] == ""
+assert till["filmmusik"]["filmer"]["1005"]["album"] is None and "1006" not in till["filmmusik"]["filmer"]
+# körning 2: resten kollas. Prisfilmen kom bara med för sitt pris och får nu sitt betyg, Poplåtar har bara en samling.
+fm_anrop.clear()
+r2 = z.hamta_filmmusik(till, nu, z.iso(nu))
+assert "discover" not in fm_anrop, "urvalet görs en gång per dygn"
+assert [a["film"] for a in r2] == ["Sanden", "Prisfilmen", "Tyst"], [a["film"] for a in r2]
+assert r2[1]["pris"] == "Vann BAFTA" and r2[1]["kompositor"] == "Pris P, Andra A med flera", r2[1]
+assert all(till["filmmusik"]["filmer"][k]["album"] is None for k in ("1003", "1004"))
+# körning 3: inget att kolla
+fm_anrop.clear()
+r3 = z.hamta_filmmusik(till, nu, z.iso(nu))
+assert r3 == r2 and not fm_anrop, fm_anrop
+# nästa dag väljs filmerna igen, men det som redan kollats kollas inte om. Prisfilmen behåller sitt betyg.
+fm_anrop.clear()
+dag2 = nu + timedelta(days=1)
+r4 = z.hamta_filmmusik(till, dag2, z.iso(dag2))
+assert "discover" in fm_anrop and "pris" in fm_anrop and not [a for a in fm_anrop if a.startswith("mb") or a == "caa"], fm_anrop
+assert [a["film"] for a in r4] == ["Sanden", "Prisfilmen", "Tyst"]
+# efter två veckor kollas filmerna utan album igen, men inte de hittade
+fm_anrop.clear()
+dag15 = nu + timedelta(days=15)
+z.hamta_filmmusik(till, dag15, z.iso(dag15))
+assert {a for a in fm_anrop if a.startswith("tmdb")} == {"tmdb 1003", "tmdb 1004", "tmdb 1005"}, fm_anrop
+# MusicBrainz nere: roboten slutar för den här gången utan att krascha och behåller det den har
+fm_mb_fel.append(1)
+dag30 = nu + timedelta(days=30)
+r5 = z.hamta_filmmusik(till, dag30, z.iso(dag30))
+assert [a["film"] for a in r5] == ["Sanden", "Prisfilmen", "Tyst"], r5
+fm_mb_fel.clear()
+# en ny version av urvalet börjar om
+z.FILMMUSIK_VERSION += 1
+fm_anrop.clear()
+z.hamta_filmmusik(till, dag30, z.iso(dag30))
+assert "discover" in fm_anrop and till["filmmusik"]["version"] == z.FILMMUSIK_VERSION
+z.FILMMUSIK_VERSION -= 1
+# kompositören måste stå som artist på albumet
+assert z.av_kompositor("Trent Reznor & Atticus Ross", ["Atticus Ross"]) and not z.av_kompositor("Hans Zimmerman", ["Hans Zimmer"])
+assert z.av_kompositor("Hildur Guðnadóttir", ["Hildur Guðnadóttir"]) and not z.av_kompositor("Various Artists", ["Kompis K"])
+z.tmdb, z.hamta_webb, z.hamta_mb, z.http, z.MAX_FILMMUSIK_PER_KORNING = spar
+print("Filmmusik:", [a["film"] + " / " + a["album"] for a in r2])
+
 print("Alla tester gick igenom")
 shutil.rmtree(tmp)

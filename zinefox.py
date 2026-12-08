@@ -900,6 +900,297 @@ def musik_till_titlar(poster, nu_dt, budget=MAX_MUSIK_PER_KORNING):
     print(f"Musik: {hittade} av {kollade} titlar har ett album")
 
 
+# ---------- Årets filmmusik: albumen från årets bästa filmer och de prisade ----------
+# Musiken letas upp för filmer med högt betyg från det senaste året och filmer som nominerats eller vunnit
+# Oscar, Golden Globe eller BAFTA för sin musik. Bara album av filmens egen kompositör räknas, så att
+# samlingar med poplåtar inte smyger in, och bara album med ett riktigt omslag visas.
+FILMMUSIK_TIMMAR = 24          # urvalet av filmer byggs om en gång per dygn
+FILMMUSIK_ANTAL = 12
+FILMMUSIK_KOLLA_DAGAR = 14     # filmer utan album kollas igen efter två veckor
+FILMMUSIK_OM_DAGAR = 30        # hittade album kollas om ibland, länkar och omslag fylls på efter hand
+MAX_FILMMUSIK_PER_KORNING = 6
+FILMMUSIK_VERSION = 1
+CAA = "https://coverartarchive.org"
+# Priskategorierna anges med sina artiklar på engelska Wikipedia, så att Wikidata själv slår upp rätt id
+SCORE_PRIS = {
+    "Academy_Award_for_Best_Original_Score": ("Oscar", "Vann Oscar", "Oscarsnominerad"),
+    "BAFTA_Award_for_Best_Original_Music": ("BAFTA", "Vann BAFTA", "BAFTA-nominerad"),
+    "Golden_Globe_Award_for_Best_Original_Score": ("Golden Globe", "Vann Golden Globe", "Golden Globe-nominerad"),
+}
+PRIS_ORDNING = list(SCORE_PRIS)
+
+
+def prisade_filmer(nu_dt):
+    """Filmer från de senaste två åren som nominerats till eller vunnit något av musikprisen, med TMDB-id.
+    Wikidata skriver ibland priset på filmen och ibland på kompositören med filmen som kvalificerare."""
+    fran = (nu_dt - timedelta(days=730)).strftime("%Y-%m-%dT00:00:00Z")
+    artiklar = " ".join(f"<https://en.wikipedia.org/wiki/{a}>" for a in SCORE_PRIS)
+    fraga = ("SELECT DISTINCT ?tmdb ?artikel ?vann WHERE { VALUES ?artikel { " + artiklar + " } ?artikel schema:about ?pris . "
+             "{ ?film wdt:P1411 ?pris . BIND(false AS ?vann) } UNION { ?film wdt:P166 ?pris . BIND(true AS ?vann) } "
+             "UNION { ?x p:P1411 ?s1 . ?s1 ps:P1411 ?pris ; pq:P1686 ?film . BIND(false AS ?vann) } "
+             "UNION { ?x p:P166 ?s2 . ?s2 ps:P166 ?pris ; pq:P1686 ?film . BIND(true AS ?vann) } "
+             "?film wdt:P4947 ?tmdb ; wdt:P577 ?datum . FILTER(?datum >= \"" + fran + "\"^^xsd:dateTime) }")
+    svar = json.loads(hamta_webb(WDQS + "?" + urllib.parse.urlencode({"query": fraga, "format": "json"}),
+                                 headers={"User-Agent": MB_AGENT, "Accept": "application/sparql-results+json"}))
+    ut = {}
+    for rad in (svar.get("results") or {}).get("bindings") or []:
+        tmdb_id = (rad.get("tmdb") or {}).get("value", "")
+        artikel = (rad.get("artikel") or {}).get("value", "").rsplit("/", 1)[-1]
+        if not tmdb_id.isdigit() or artikel not in SCORE_PRIS:
+            continue
+        vann = (rad.get("vann") or {}).get("value") in ("true", "1")
+        nu = (not vann, PRIS_ORDNING.index(artikel))  # vinst före nominering, Oscar före BAFTA och Golden Globe
+        tidigare = ut.get(int(tmdb_id))
+        if not tidigare or nu < tidigare[0]:
+            ut[int(tmdb_id)] = (nu, SCORE_PRIS[artikel][1 if vann else 2])
+    return {k: v[1] for k, v in ut.items()}
+
+
+def filmmusik_kandidater(nu_dt):
+    """Filmerna att leta musik till, bäst först. Betyget räknas så att många röster väger in, och
+    en prisad film får ett litet lyft."""
+    idag, ett_ar = nu_dt.strftime("%Y-%m-%d"), (nu_dt - timedelta(days=365)).strftime("%Y-%m-%d")
+    filmer = {}
+    for sida in (1, 2, 3):
+        svar = tmdb("/discover/movie", language=SPRAK, sort_by="vote_count.desc", include_adult="false", page=sida,
+                    **{"primary_release_date.gte": ett_ar, "primary_release_date.lte": idag, "vote_average.gte": 7.0, "vote_count.gte": 200})
+        for r in svar.get("results") or []:
+            filmer.setdefault(r["id"], {"tmdb": r["id"], "betyg": r.get("vote_average") or 0, "roster": r.get("vote_count") or 0, "pris": ""})
+    try:
+        for tmdb_id, pris in prisade_filmer(nu_dt).items():
+            filmer.setdefault(tmdb_id, {"tmdb": tmdb_id, "betyg": 0, "roster": 0}).update(pris=pris)
+    except (RuntimeError, ValueError) as e:
+        print(f"Prisade filmer gick inte att hämta från Wikidata ({type(e).__name__})")
+    return list(filmer.values())
+
+
+def filmmusik_poang(f, m=800, snitt=6.8):
+    v, b = f.get("roster") or 0, f.get("betyg") or 0
+    lyft = 0.4 if (f.get("pris") or "").startswith("Vann") else 0.2 if f.get("pris") else 0
+    return v / (v + m) * b + m / (v + m) * snitt + lyft
+
+
+def artistnamn(kredit):
+    return "".join((k.get("name") or (k.get("artist") or {}).get("name") or "") + (k.get("joinphrase") or "") for k in kredit or [])
+
+
+def av_kompositor(artist, kompositorer):
+    a = "-" + slugga(artist) + "-"
+    return any(slugga(k) and "-" + slugga(k) + "-" in a for k in kompositorer)
+
+
+def mb_sok_score(titlar, ar, kompositorer):
+    """Ett soundtrack med filmens namn, från rätt år och av filmens kompositör. Album före singlar."""
+    traffar = []
+    for t in titlar:
+        fras = t.replace("\\", " ").replace('"', " ")
+        svar = mb("release-group", query=f'releasegroup:"{fras}" AND secondarytype:soundtrack', limit=25)
+        for rg in svar.get("release-groups") or []:
+            rg_ar = (rg.get("first-release-date") or "")[:4]
+            if not (rg_ar.isdigit() and abs(int(rg_ar) - ar) <= 1 and ar_soundtrack_titel(rg.get("title", ""), t)):
+                continue
+            if av_kompositor(artistnamn(rg.get("artist-credit")), kompositorer):
+                traffar.append((rg.get("primary-type") != "Album", rg["id"]))
+        if traffar:
+            break
+    return min(traffar)[1] if traffar else ""
+
+
+def caa_omslag(rg_id):
+    """Albumets omslag från Cover Art Archive, i två storlekar. Inget omslag ger None."""
+    try:
+        svar = json.loads(http(f"{CAA}/release-group/{rg_id}", headers={"User-Agent": MB_AGENT, "Accept": "application/json"}, forsok=2))
+    except RuntimeError as e:
+        if "HTTP 404" in str(e):
+            return None
+        raise
+    except ValueError:
+        return None
+    bilder = svar.get("images") or []
+    bild = next((b for b in bilder if b.get("front")), None)
+    if not bild:
+        return None
+    tum = bild.get("thumbnails") or {}
+    https = lambda u: re.sub(r"^http://", "https://", u or "")
+    liten = https(tum.get("500") or tum.get("large") or bild.get("image"))
+    stor = https(tum.get("1200") or bild.get("image") or liten)
+    return {"omslag": liten, "omslag_stor": stor} if liten else None
+
+
+def wiki_utdrag(text, max_tecken=220):
+    """Första meningarna ur Wikipedias sammanfattning, högst ungefär två meningar."""
+    text = re.sub(r"\s+", " ", text or "").strip()
+    meningar = re.split(r"(?<=[.!?])\s+(?=[A-ZÅÄÖ0-9\"“])", text)
+    ut = ""
+    for m in meningar:
+        if ut and len(ut) + 1 + len(m) > max_tecken:
+            break
+        ut = (ut + " " + m).strip()
+        if len(ut) >= max_tecken * 0.5:
+            break
+    if len(ut) > max_tecken:
+        ut = ut[:max_tecken - 1].rsplit(" ", 1)[0] + " …"
+    return ut
+
+
+def album_wiki(rg_id):
+    """Albumets egen artikel på Wikipedia, svensk i första hand, via albumets koppling i MusicBrainz."""
+    svar = mb(f"release-group/{rg_id}", inc="url-rels")
+    q = ""
+    artiklar = {}
+    for r in svar.get("relations") or []:
+        url = (r.get("url") or {}).get("resource") or ""
+        m = re.search(r"wikidata\.org/wiki/(Q\d+)", url)
+        if m:
+            q = m.group(1)
+        m = re.match(r"https?://(sv|en)\.wikipedia\.org/wiki/(.+)$", url)
+        if m:
+            artiklar[m.group(1)] = urllib.parse.unquote(m.group(2)).replace("_", " ")
+    if q and not artiklar:
+        s = json.loads(hamta_webb(WIKIDATA_API + "?" + urllib.parse.urlencode(
+            {"action": "wbgetentities", "ids": q, "props": "sitelinks", "sitefilter": "svwiki|enwiki", "format": "json"})))
+        lankar = ((s.get("entities") or {}).get(q) or {}).get("sitelinks") or {}
+        artiklar = {sprak: lankar[f"{sprak}wiki"]["title"] for sprak in ("sv", "en") if f"{sprak}wiki" in lankar}
+    for sprak in ("sv", "en"):
+        if sprak not in artiklar:
+            continue
+        titel = artiklar[sprak]
+        sam = json.loads(hamta_webb(f"https://{sprak}.wikipedia.org/api/rest_v1/page/summary/" + urllib.parse.quote(titel.replace(" ", "_"), safe="")))
+        if sam.get("type") == "disambiguation" or not sam.get("extract"):
+            continue
+        lank = ((sam.get("content_urls") or {}).get("desktop") or {}).get("page") or f"https://{sprak}.wikipedia.org/wiki/" + urllib.parse.quote(titel.replace(" ", "_"))
+        return {"text": wiki_utdrag(sam["extract"]), "text_lank": lank, "text_sprak": sprak}
+    return None
+
+
+def hitta_filmmusik(f, d, wd_album=None):
+    """Albumet med filmens musik, eller None. f har tmdb-id, betyg och eventuellt pris, d är filmen från TMDB."""
+    f["betyg"], f["roster"] = d.get("vote_average") or f.get("betyg") or 0, d.get("vote_count") or f.get("roster") or 0
+    kompositorer = list(dict.fromkeys(c.get("name") for c in (d.get("credits") or {}).get("crew") or []
+                                      if c.get("job") == "Original Music Composer" and c.get("name")))
+    datum = d.get("release_date") or ""
+    if not kompositorer or not datum[:4].isdigit():
+        return None
+    ar = int(datum[:4])
+    titel, original = d.get("title") or "", d.get("original_title") or ""
+    titlar = list(dict.fromkeys(t for t in (original, titel) if t))
+    rg = mb_sok_score(titlar, ar, kompositorer)
+    lankar = None
+    if not rg:
+        imdb = d.get("imdb_id") or (d.get("external_ids") or {}).get("imdb_id") or ""
+        kandidater = ([wd_album["mbid"]] if (wd_album or {}).get("mbid") else []) + [k[0] for k in mb_via_imdb(lank_for("movie", f["tmdb"], imdb))]
+        for kandidat in list(dict.fromkeys(kandidater))[:3]:
+            l = mb_lankar(kandidat)
+            if av_kompositor(l[2], kompositorer):
+                rg, lankar = kandidat, l
+                break
+    if not rg:
+        return None
+    omslag = caa_omslag(rg)
+    if not omslag:
+        return None
+    qobuz, spotify, artist, album = lankar or mb_lankar(rg)
+    if not album:
+        return None
+    if not qobuz:
+        try:
+            qobuz = qobuz_direkt(album, artist)
+        except RuntimeError:
+            pass
+    try:
+        wiki = album_wiki(rg)
+    except (RuntimeError, ValueError):
+        wiki = None
+    ut = {"tmdb": f["tmdb"], "film": titel, "original": original if original != titel else "", "ar": ar,
+          "affisch": d.get("poster_path") or "", "kompositor": " och ".join(kompositorer[:2]) if len(kompositorer) <= 2 else ", ".join(kompositorer[:2]) + " med flera",
+          "album": album, "mbid": rg, **omslag,
+          "qobuz": f"https://open.qobuz.com/album/{qobuz}" if qobuz else qobuz_sok_lank(album), "qobuz_direkt": bool(qobuz),
+          "spotify": f"https://open.spotify.com/album/{spotify}" if spotify else "https://open.spotify.com/search/" + urllib.parse.quote(album),
+          "spotify_direkt": bool(spotify)}
+    if wiki:
+        ut.update(wiki)
+    return ut
+
+
+def hamta_filmmusik(tillstand, nu_dt, tidpunkt):
+    """Bygger raden Årets filmmusik. Filmerna väljs en gång per dygn och albumen letas upp några i taget,
+    så att MusicBrainz inte får för många frågor på en gång. Det som redan hittats sparas i tillståndet."""
+    lager = tillstand.setdefault("filmmusik", {})
+    if lager.get("version") != FILMMUSIK_VERSION:
+        lager.clear()
+        lager["version"] = FILMMUSIK_VERSION
+    filmer = lager.setdefault("filmer", {})
+    try:
+        senast = datetime.strptime(lager.get("valda") or "", "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        gammal = nu_dt - senast >= timedelta(hours=FILMMUSIK_TIMMAR)
+    except ValueError:
+        gammal = True
+    if gammal or not lager.get("kandidater"):
+        try:
+            lager["kandidater"] = filmmusik_kandidater(nu_dt)
+            lager["valda"] = tidpunkt
+        except RuntimeError as e:
+            print(f"Filmmusik: filmerna gick inte att hämta ({type(e).__name__})")
+    # en film som bara kommit med för sitt pris har inget betyg från urvalet, men har fått det när den kollades
+    for f in lager.get("kandidater") or []:
+        k = filmer.get(str(f["tmdb"])) or {}
+        if not f.get("roster") and k.get("roster"):
+            f["betyg"], f["roster"] = k.get("betyg") or 0, k["roster"]
+    kandidater = sorted(lager.get("kandidater") or [], key=filmmusik_poang, reverse=True)
+
+    def dags(f):
+        k = filmer.get(str(f["tmdb"]))
+        if not k:
+            return True
+        try:
+            kollad = datetime.strptime(k.get("kollad") or "", "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        except ValueError:
+            return True
+        a = k.get("album")
+        if a and a.get("qobuz_direkt") and a.get("spotify_direkt"):
+            return nu_dt - kollad >= timedelta(days=FILMMUSIK_OM_DAGAR * 3)
+        return nu_dt - kollad >= timedelta(days=FILMMUSIK_OM_DAGAR if a else FILMMUSIK_KOLLA_DAGAR)
+
+    # de bäst rankade först, men bara så många som behövs för att fylla raden med marginal
+    att_kolla = [f for f in kandidater[:FILMMUSIK_ANTAL * 4] if dags(f)][:MAX_FILMMUSIK_PER_KORNING]
+    if att_kolla:
+        detaljer = {}
+        for f in att_kolla:
+            try:
+                detaljer[f["tmdb"]] = tmdb(f"/movie/{f['tmdb']}", language=SPRAK, append_to_response="credits,external_ids")
+            except RuntimeError as e:
+                print(f"  Filmmusik: film {f['tmdb']} gick inte att hämta ({type(e).__name__})")
+        # soundtracket enligt Wikidata, i en enda fråga för alla filmerna
+        q_for = {t: (d.get("external_ids") or {}).get("wikidata_id") or "" for t, d in detaljer.items()}
+        per_q = wikidata_soundtrack([q for q in q_for.values() if q])
+        hittade = kollade = 0
+        for f in att_kolla:
+            if f["tmdb"] not in detaljer:
+                continue
+            try:
+                album = hitta_filmmusik(f, detaljer[f["tmdb"]], per_q.get(q_for[f["tmdb"]]))
+            except RuntimeError as e:
+                print(f"Filmmusik: MusicBrainz eller TMDB svarade inte, resten kollas nästa gång ({str(e)[:160]})")
+                break
+            filmer[str(f["tmdb"])] = {"kollad": tidpunkt, "album": album, "betyg": f.get("betyg") or 0, "roster": f.get("roster") or 0}
+            hittade += bool(album)
+            kollade += 1
+        print(f"Filmmusik: {hittade} av {kollade} filmer har ett album med omslag")
+        kandidater.sort(key=filmmusik_poang, reverse=True)  # betygen kan ha fyllts på
+    # filmer som inte längre är aktuella glöms efter ett halvår
+    aktuella = {str(f["tmdb"]) for f in kandidater}
+    for k in [k for k, v in filmer.items() if k not in aktuella and (v.get("kollad") or "") < iso(nu_dt - timedelta(days=180))]:
+        del filmer[k]
+    ut = []
+    for f in kandidater:
+        a = (filmer.get(str(f["tmdb"])) or {}).get("album")
+        if a and not any(x["mbid"] == a["mbid"] for x in ut):
+            ut.append({**a, "pris": f.get("pris") or ""})
+        if len(ut) >= FILMMUSIK_ANTAL:
+            break
+    return ut
+
+
 # ---------- nyheter ----------
 
 def normalisera(s):
@@ -1600,11 +1891,17 @@ def bevaka():
             print(f"Utforska gick inte att hämta ({type(e).__name__})")
     wikipedia_lankar([t for r in utforska.get("rader") or [] for t in r["titlar"]], idag_dt)
     musik_till_titlar([t for r in utforska.get("rader") or [] for t in r["titlar"]], idag_dt, budget=10)
+    try:
+        filmmusik = hamta_filmmusik(tillstand, idag_dt, tidpunkt)
+    except RuntimeError as e:
+        print(f"Filmmusik gick inte att bygga ({type(e).__name__})")
+        filmmusik = flode.get("filmmusik") or []
 
     flode = {
         "uppdaterad": tidpunkt,
         "storfilmer": stor,
         "utforska": utforska,
+        "filmmusik": filmmusik,
         "profiler": [{"id": pr["id"], "namn": pr["namn"], "folj": pr["folj"]} for pr in las_profiler()],
         "personer": [{"imdb": nm, "tmdb": personer.get(nm, {}).get("tmdb"), "imdb_id": personer.get(nm, {}).get("imdb_id") or (nm if nm.startswith("nm") else ""),
                       "namn": personer.get(nm, {}).get("namn", nm),

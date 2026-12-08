@@ -175,7 +175,17 @@ Fliken *Utforska* visar nytt utanför dem du följer, för inspiration eller nä
 - **Svenskt just nu:** svenska filmer och serier från det senaste året och ett halvår framåt.
 - **Klassiker att upptäcka:** högt rankade filmer som är minst 25 år gamla. Urvalet roterar från dag till dag.
 
-Direkt under Snart på bio ligger **Mer i din smak**, den enda raden som är olika för varje profil. Den räknas fram i appen, inte av roboten, så att listorna stannar hos profilen:
+Direkt under Snart på bio ligger **Årets filmmusik**, med stora kvadratiska albumomslag att svepa mellan så att raden skiljer sig från filmaffischerna. Så väljs albumen:
+
+- Filmerna är de med högst betyg från det senaste året, räknat som i Högst betyg, plus filmer från de senaste två åren som nominerats till eller vunnit Oscar, BAFTA eller Golden Globe för sin musik. En prisad film får ett litet lyft i ordningen och ett märke på omslaget, som *Vann Oscar* eller *BAFTA-nominerad*. Priserna kommer från Wikidata.
+- Albumet letas upp i MusicBrainz och måste vara utgivet av filmens egen kompositör enligt TMDB, från rätt år och med filmens namn. Samlingar med poplåtar räknas inte. Det är alltså filmens score, inte en låtlista.
+- Omslaget är albumets officiella omslag från Cover Art Archive. Album utan omslag visas inte.
+- Har albumet en egen artikel på Wikipedia visas de första meningarna med en länk dit, svensk artikel i första hand. Oftast finns bara en engelsk, och då står texten på engelska.
+- Varje kort har länkar till Qobuz och Spotify, direkt till albumet när MusicBrainz känner till det, annars en sökning. Filmens namn leder till filmens sida i appen.
+
+Roboten väljer filmerna en gång per dygn och letar upp högst sex album per körning, så att MusicBrainz inte får för många frågor på en gång. Det som hittats sparas, filmer utan album kollas igen efter två veckor och hittade album kollas om ibland så att länkarna fylls på. Raden visar högst tolv album och syns inte alls om inget hittats.
+
+Efter Årets filmmusik ligger **Mer i din smak**, den enda raden som är olika för varje profil. Den räknas fram i appen, inte av roboten, så att listorna stannar hos profilen:
 
 1. Den utgår från de åtta senaste titlarna i Sett och de senaste i Att se, högst tolv sammanlagt. Det man sett väger dubbelt mot det man bara sparat.
 2. För varje sådan titel hämtas TMDB:s rekommendationer, alltså vad andra som gillade den också gillade.

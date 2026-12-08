@@ -934,6 +934,33 @@ body.laddar-text .grind-ruta{opacity:0}
 .rec-knappar .knapp{min-height:44px;padding:0 24px;font-size:14.5px}
 .rec-knappar .knapp:disabled{opacity:.35;cursor:default}
 @media (prefers-reduced-motion:reduce){.rec-panel.in,.rec-panel.ut,.rec-stjarnor button.studs svg{animation:none}}
+/* Årets filmmusik: stora kvadratiska omslag att svepa mellan, så att raden skiljer sig från filmaffischerna */
+.astrip{display:grid;grid-auto-flow:column;grid-auto-columns:min(78vw,320px);gap:16px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding:0 20px;margin:0 -20px;padding:16px 20px 12px;scrollbar-width:none}
+.astrip::-webkit-scrollbar{display:none}
+.akort{scroll-snap-align:start;display:flex;flex-direction:column;min-width:0}
+.akort-omslag{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#151513 url(papper.jpg) center/cover;box-shadow:0 10px 26px rgba(0,0,0,.5)}
+.akort-omslag img{display:block;width:100%;height:100%;object-fit:cover}
+.akort-omslag.utan img{visibility:hidden}
+.akort-pris{position:absolute;left:10px;top:10px;margin:0;padding:5px 10px;border-radius:999px;background:rgba(8,8,7,.8);color:#f4e6c8;font-size:11.5px;font-weight:700;letter-spacing:.01em}
+.akort-titel{margin:14px 0 0;font-size:17px;font-weight:800;line-height:1.25;letter-spacing:-.005em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.akort-av{margin:6px 0 0;font-size:14px;font-weight:600;color:var(--ink)}
+.akort-film{margin:3px 0 0;font-size:13.5px;color:var(--mut)}
+.akort-film a{color:inherit;text-decoration:underline;text-decoration-color:var(--fin);text-underline-offset:3px}
+.akort-film a:hover{color:var(--ink)}
+.akort-text{margin:11px 0 0;font-size:13.5px;line-height:1.45;color:var(--mut);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.akort-kalla{margin:6px 0 0;font-size:12.5px}
+.akort-kalla a{display:inline-flex;align-items:center;gap:4px;color:var(--mut);font-weight:600;text-decoration:none}
+.akort-kalla a:hover{color:var(--ink)}
+.akort-kalla .ut-ikon{width:11px;height:11px;margin-left:0}
+.akort-lankar{margin-top:auto;padding-top:14px}
+.akort-lankar .musik-lank{font-size:13.5px}
+.akort-lankar .musik-ikon{width:16px;height:16px}
+.akort-lankar .ut-ikon{width:11px;height:11px;margin-left:0}
+@media (min-width:700px){
+  .astrip{grid-auto-columns:300px;gap:24px;scrollbar-width:thin;scrollbar-color:var(--fin) transparent}
+  .astrip::-webkit-scrollbar{display:block;height:6px}
+  .astrip::-webkit-scrollbar-thumb{background:var(--fin);border-radius:3px}
+}
 /* Recensionerna i Utforska: affischen till vänster och texten till höger. I telefonen står affischen
    liten bredvid namnet och filmen, och citatet får hela bredden under. */
 .recstrip{display:grid;grid-auto-flow:column;grid-auto-columns:min(84vw,380px);gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding:0 20px;margin:0 -20px;padding:16px 20px 12px;scrollbar-width:none}
@@ -1895,6 +1922,22 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       ${t.folk.length ? `<p class="vem">${folkText(t)}</p>` : ''}
       ${t.varfor ? `<p class="varfor">Eftersom du ${t.varfor.verb} <b>${esc(t.varfor.titel)}</b></p>` : ''}</article>`;
   }
+  // Årets filmmusik: albumen från årets bästa filmer och de prisade, med det riktiga omslaget i kvadrat.
+  // Roboten tar bara med album av filmens egen kompositör. Texten kommer från albumets artikel på Wikipedia när det finns en.
+  function albumKort(a) {
+    const sprak = a.text_sprak && a.text_sprak !== 'sv' ? ` lang="${esc(a.text_sprak)}"` : '';
+    const lank = (url, klass, doman, namn) => `<a class="musik-lank ${klass}" href="${esc(url)}" target="_blank" rel="noopener" aria-label="Lyssna på ${esc(a.album)} på ${namn}">${tjanstIkon(doman)}${namn}${UT}</a>`;
+    return `<article class="akort">
+      <div class="akort-omslag"><img src="${esc(a.omslag)}" srcset="${esc(a.omslag)} 500w, ${esc(a.omslag_stor || a.omslag)} 1200w" sizes="(min-width:700px) 300px, min(78vw, 320px)" alt="Omslaget till ${esc(a.album)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.closest('.akort-omslag').classList.add('utan')">${a.pris ? `<p class="akort-pris">${esc(a.pris)}</p>` : ''}</div>
+      <h3 class="akort-titel">${esc(a.album)}</h3>
+      <p class="akort-av">Musik av ${esc(a.kompositor)}</p>
+      <p class="akort-film">Från <a href="#film-${esc(a.tmdb)}">${esc(a.film)}</a>${a.ar ? ` · ${esc(a.ar)}` : ''}</p>
+      ${a.text ? `<p class="akort-text"${sprak}>${esc(a.text)}</p><p class="akort-kalla"><a href="${esc(a.text_lank)}" target="_blank" rel="noopener">Mer på Wikipedia${UT}</a></p>` : ''}
+      <div class="musik-lankar akort-lankar">${lank(a.qobuz, 'musik-qobuz', 'qobuz.com', 'Qobuz')}${a.spotify ? lank(a.spotify, 'musik-spotify', 'spotify.com', 'Spotify') : ''}</div>
+    </article>`;
+  }
+  const filmmusik = () => (st.data?.filmmusik || []).filter(a => a.omslag && a.album && a.qobuz);
+  const musikRadHtml = album => album.length ? `<div class="sektion urad" id="u-musik"><p class="sekt-rubrik etikett">Årets filmmusik</p><div class="astrip">${album.map(albumKort).join('')}</div></div>` : '';
   // Rader med ett stort block först. Bio fortsätter som en rad att svepa, det omtalade som rutnät.
   const UHERO = {bio: 'svep', omtalat: 'rutnat'};
   function ritaUtforska() {
@@ -1917,11 +1960,15 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     });
     // Mer i din smak, den enda raden som är olika för varje profil, ligger direkt under Snart på bio
     delar.splice(rader.findIndex(r => r.id === 'bio') + 1, 0, '<div class="sektion urad" id="u-smak" hidden></div>');
+    // Årets filmmusik direkt efter Snart på bio, före Mer i din smak
+    const album = filmmusik();
+    if (album.length) delar.splice(rader.findIndex(r => r.id === 'bio') + 1, 0, musikRadHtml(album));
     // Recensionerna från profilerna kommer först. Appen bygger på det sociala.
     delar.unshift('<div class="sektion urad" id="u-rec" hidden></div>');
     const html = delar.join('');
     // Byggs bara om när innehållet ändras, så att en trailer som spelar inte börjar om
-    sattHero('utforska', html, rader.map(r => r.id + ':' + r.titlar.map(t => t.id).join(',')).join('|') + '|' + minaAlla().map(p => p.tmdb).join(','));
+    sattHero('utforska', html, rader.map(r => r.id + ':' + r.titlar.map(t => t.id).join(',')).join('|') + '|' + minaAlla().map(p => p.tmdb).join(',')
+      + '|m:' + album.map(a => [a.mbid, a.omslag, a.pris, a.text ? 1 : 0, a.qobuz, a.spotify].join('~')).join(','));
     ritaSmak();
     ritaRecensioner();
     styrTrailers();
