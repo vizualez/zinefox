@@ -943,7 +943,11 @@ body.laddar-text .grind-ruta{opacity:0}
 .akort-omslag.utan img{visibility:hidden}
 .akort-pris{position:absolute;left:10px;top:10px;margin:0;padding:5px 10px;border-radius:999px;background:rgba(8,8,7,.8);color:#f4e6c8;font-size:11.5px;font-weight:700;letter-spacing:.01em}
 .akort-titel{margin:14px 0 0;font-size:17px;font-weight:800;line-height:1.25;letter-spacing:-.005em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.akort-av{margin:6px 0 0;font-size:14px;font-weight:600;color:var(--ink)}
+.akort-av{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:8px 0 0;font-size:14px}
+.akort-av-text{color:var(--mut);font-weight:600;margin-right:-6px}
+.akort-av .namn,.akort-namn{font-size:14px;font-weight:700;color:var(--ink)}
+.akort-av .namn:hover{text-decoration:underline;text-underline-offset:3px}
+.akort-av .tp{gap:8px}
 .akort-film{margin:3px 0 0;font-size:13.5px;color:var(--mut)}
 .akort-film a{color:inherit;text-decoration:underline;text-decoration-color:var(--fin);text-underline-offset:3px}
 .akort-film a:hover{color:var(--ink)}
@@ -1331,7 +1335,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   // Kommande och Storfilmer är sammanslagna med För dig, gamla länkar hamnar där
   const ALIAS = {flode: 'nytt', folj: 'foljer', kommande: 'nytt', storfilmer: 'utforska', upptack: 'utforska', 'att-se': 'attse', lista: 'attse', historik: 'nyheter'};
   const KICKER = {projekt: 'Nytt projekt', kommande: 'Kommande', senaste: 'Senaste', nyhet: 'Nyhet'};
-  const AVD = {Acting: 'skådespeleri', Directing: 'regi', Writing: 'manus', Production: 'produktion', Camera: 'foto', Editing: 'klippning', Sound: 'ljud', Art: 'scenografi', 'Costume & Make-Up': 'kostym och mask', Crew: 'filmteam', 'Visual Effects': 'visuella effekter', Lighting: 'ljus', Creator: 'skapare'};
+  const AVD = {Acting: 'skådespeleri', Directing: 'regi', Writing: 'manus', Production: 'produktion', Camera: 'foto', Editing: 'klippning', Sound: 'musik', Art: 'scenografi', 'Costume & Make-Up': 'kostym och mask', Crew: 'filmteam', 'Visual Effects': 'visuella effekter', Lighting: 'ljus', Creator: 'skapare'};
   const FILM = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 9h18M3 15h18M8 5v4M16 5v4M8 15v4M16 15v4" stroke="currentColor" stroke-width="1.6"/></svg>';
   const PIL = '<span class="pil"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>';
   const $ = id => document.getElementById(id);
@@ -1926,11 +1930,14 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   // Roboten tar bara med album av filmens egen kompositör. Texten kommer från albumets artikel på Wikipedia när det finns en.
   function albumKort(a) {
     const sprak = a.text_sprak && a.text_sprak !== 'sv' ? ` lang="${esc(a.text_sprak)}"` : '';
+    // kompositörens namn öppnar personsidan, och plusset bredvid följer hen precis som en regissör
+    const komp = a.personer?.length ? a.personer.map(p => `<span class="tp"><button class="namn" type="button" data-personid="${esc(p.id)}">${esc(p.namn)}</button>${foljKnapp({id: p.id, namn: p.namn, bild: p.bild || '', avd: 'musik'}, true)}</span>`).join('')
+      : `<span class="akort-namn">${esc(a.kompositor)}</span>`;
     const lank = (url, klass, doman, namn) => `<a class="musik-lank ${klass}" href="${esc(url)}" target="_blank" rel="noopener" aria-label="Lyssna på ${esc(a.album)} på ${namn}">${tjanstIkon(doman)}${namn}${UT}</a>`;
     return `<article class="akort">
       <div class="akort-omslag"><img src="${esc(a.omslag)}" srcset="${esc(a.omslag)} 500w, ${esc(a.omslag_stor || a.omslag)} 1200w" sizes="(min-width:700px) 300px, min(78vw, 320px)" alt="Omslaget till ${esc(a.album)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.closest('.akort-omslag').classList.add('utan')">${a.pris ? `<p class="akort-pris">${esc(a.pris)}</p>` : ''}</div>
       <h3 class="akort-titel">${esc(a.album)}</h3>
-      <p class="akort-av">Musik av ${esc(a.kompositor)}</p>
+      <div class="akort-av"><span class="akort-av-text">Musik av</span>${komp}</div>
       <p class="akort-film">Från <a href="#film-${esc(a.tmdb)}">${esc(a.film)}</a>${a.ar ? ` · ${esc(a.ar)}` : ''}</p>
       ${a.text ? `<p class="akort-text"${sprak}>${esc(a.text)}</p><p class="akort-kalla"><a href="${esc(a.text_lank)}" target="_blank" rel="noopener">Mer på Wikipedia${UT}</a></p>` : ''}
       <div class="musik-lankar akort-lankar">${lank(a.qobuz, 'musik-qobuz', 'qobuz.com', 'Qobuz')}${a.spotify ? lank(a.spotify, 'musik-spotify', 'spotify.com', 'Spotify') : ''}</div>
@@ -1968,7 +1975,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const html = delar.join('');
     // Byggs bara om när innehållet ändras, så att en trailer som spelar inte börjar om
     sattHero('utforska', html, rader.map(r => r.id + ':' + r.titlar.map(t => t.id).join(',')).join('|') + '|' + minaAlla().map(p => p.tmdb).join(',')
-      + '|m:' + album.map(a => [a.mbid, a.omslag, a.pris, a.text ? 1 : 0, a.qobuz, a.spotify].join('~')).join(','));
+      + '|m:' + album.map(a => [a.mbid, a.omslag, a.pris, a.text ? 1 : 0, a.qobuz, a.spotify, (a.personer || []).map(p => p.id).join('+')].join('~')).join(','));
     ritaSmak();
     ritaRecensioner();
     styrTrailers();
@@ -2291,7 +2298,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   // Sortera: A–Ö, senast följda (nya läggs alltid sist i följlistan), mest på gång och senast aktiv.
   // Visa bara: roll och om personen har något på gång. Valen sparas på enheten.
   const FOLJ_SORT = [['namn', 'A–Ö'], ['senast', 'Senast följda'], ['mest', 'Mest på gång'], ['aktiv', 'Senast aktiv']];
-  const FOLJ_ROLL = {'skådespeleri': 'Skådespelare', 'regi': 'Regi', 'manus': 'Manus'};
+  const FOLJ_ROLL = {'skådespeleri': 'Skådespelare', 'regi': 'Regi', 'manus': 'Manus', 'musik': 'Musik'};
   const rollFor = p => FOLJ_ROLL[p.avdelning] ? p.avdelning : 'ovriga';
   const rollNamn = r => FOLJ_ROLL[r] || 'Övriga';
   // valen sparas per profil, så att den som byter profil på samma telefon inte får någon annans filter

@@ -90,7 +90,7 @@ STATUS = {
 }
 AVDELNING = {
     "Acting": "skådespeleri", "Directing": "regi", "Writing": "manus", "Production": "produktion",
-    "Camera": "foto", "Editing": "klippning", "Sound": "ljud", "Art": "scenografi",
+    "Camera": "foto", "Editing": "klippning", "Sound": "musik", "Art": "scenografi",
     "Costume & Make-Up": "kostym och mask", "Crew": "filmteam", "Visual Effects": "visuella effekter",
     "Lighting": "ljus", "Creator": "skapare",
 }
@@ -1123,6 +1123,8 @@ def hitta_filmmusik(f, d, wd_album=None):
         wiki = None
     ut = {"tmdb": f["tmdb"], "film": titel, "original": original if original != titel else "", "ar": ar,
           "affisch": d.get("poster_path") or "", "kompositor": " och ".join(kompositorer[:2]) if len(kompositorer) <= 2 else ", ".join(kompositorer[:2]) + " med flera",
+          # kompositörerna med TMDB-id, så att de går att följa direkt från albumet
+          "personer": personer_ur([c for c in (d.get("credits") or {}).get("crew") or [] if c.get("job") == "Original Music Composer"], 3),
           "album": album, "mbid": rg, **omslag,
           "qobuz": f"https://open.qobuz.com/album/{qobuz}" if qobuz else qobuz_sok_lank(album), "qobuz_direkt": bool(qobuz),
           "spotify": f"https://open.spotify.com/album/{spotify}" if spotify else "https://open.spotify.com/search/" + urllib.parse.quote(album),
@@ -1206,6 +1208,13 @@ def hamta_filmmusik(tillstand, nu_dt, tidpunkt):
     ut = []
     for f in kandidater:
         a = (filmer.get(str(f["tmdb"])) or {}).get("album")
+        if a and "personer" not in a:
+            # album som hittades innan kompositörerna gick att följa får sina TMDB-id i efterhand
+            try:
+                crew = tmdb(f"/movie/{f['tmdb']}/credits").get("crew") or []
+                a["personer"] = personer_ur([c for c in crew if c.get("job") == "Original Music Composer"], 3)
+            except RuntimeError:
+                pass
         if a and not any(x["mbid"] == a["mbid"] for x in ut):
             ut.append({**a, "pris": f.get("pris") or ""})
         if len(ut) >= FILMMUSIK_ANTAL:

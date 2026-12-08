@@ -614,10 +614,14 @@ def fm_tmdb(sokvag, **param):
         fm_anrop.append("discover")
         return {"results": [{"id": i, "vote_average": f[3], "vote_count": f[4]} for i, f in FM.items() if i not in (1006, 1007)] if param["page"] == 1 else []}
     i = int(delar[1]); t, o, d, b, v, k = FM[i]
+    if len(delar) == 3 and delar[2] == "credits":
+        fm_anrop.append(f"krediter {i}")
+        return {"crew": [{"job": "Original Music Composer", "name": n, "id": 9000 + j} for j, n in enumerate(k)]}
     fm_anrop.append(f"tmdb {i}" if "credits" in param.get("append_to_response", "") else f"betyg {i}")
     return {"id": i, "title": t, "original_title": o, "release_date": d, "vote_average": b, "vote_count": v, "poster_path": f"/fm{i}.jpg",
             "imdb_id": f"tt{i}", "external_ids": {"wikidata_id": f"Q{i}", "imdb_id": f"tt{i}"},
-            "credits": {"crew": [{"job": "Original Music Composer", "name": n} for n in k] + [{"job": "Director", "name": "Regi R"}]}}
+            "credits": {"crew": [{"job": "Original Music Composer", "name": n, "id": 9000 + j, "profile_path": f"/k{j}.jpg"} for j, n in enumerate(k)]
+                        + [{"job": "Director", "name": "Regi R", "id": 8000}]}}
 FM_SOK = {"The Sand": [
     {"id": "rg-sand-songs", "title": "The Sand (Original Motion Picture Soundtrack)", "first-release-date": "2026-02-20", "primary-type": "Album",
      "artist-credit": [{"name": "Various Artists"}]},
@@ -712,6 +716,8 @@ assert "betyg 1006" in fm_anrop and len([a for a in fm_anrop if a.startswith("tm
 assert [a["film"] for a in r1] == ["Sanden", "Prisfilmen", "Tyst"], [a["film"] for a in r1]
 s1 = r1[0]
 assert s1["album"] == "The Sand (Original Score)" and s1["mbid"] == "rg-sand-score", s1
+assert s1["personer"] == [{"id": 9000, "namn": "Hans Zimmer", "bild": "/k0.jpg"}], s1["personer"]
+assert [p["namn"] for p in r1[1]["personer"]] == ["Pris P", "Andra A", "Tredje T"]
 assert s1["kompositor"] == "Hans Zimmer" and s1["original"] == "The Sand" and s1["ar"] == 2026 and s1["affisch"] == "/fm1001.jpg"
 assert s1["omslag"] == "https://coverartarchive.org/release/rg-sand-score/1-500.jpg" and s1["omslag_stor"].endswith("1-1200.jpg") and s1["omslag_stor"].startswith("https://")
 assert s1["qobuz"] == "https://open.qobuz.com/album/qz1001" and s1["spotify"] == "https://open.spotify.com/album/1A2B3C4D5E6F7G8H9I0J1K"
@@ -736,6 +742,14 @@ assert all(till["filmmusik"]["filmer"][k]["album"] is None for k in ("1003", "10
 fm_anrop.clear()
 r3 = z.hamta_filmmusik(till, nu, z.iso(nu))
 assert r3 == r2 and not fm_anrop, fm_anrop
+# ett album som hittades innan kompositörerna gick att följa får sina TMDB-id i efterhand, en gång
+del till["filmmusik"]["filmer"]["1001"]["album"]["personer"]
+fm_anrop.clear()
+r3b = z.hamta_filmmusik(till, nu, z.iso(nu))
+assert fm_anrop == ["krediter 1001"] and r3b[0]["personer"][0]["id"] == 9000, fm_anrop
+fm_anrop.clear()
+z.hamta_filmmusik(till, nu, z.iso(nu))
+assert not fm_anrop
 # nästa dag väljs filmerna igen, men det som redan kollats kollas inte om. Prisfilmen behåller sitt betyg.
 fm_anrop.clear()
 dag2 = nu + timedelta(days=1)
