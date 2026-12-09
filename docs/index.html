@@ -1001,8 +1001,16 @@ body.laddar-text .grind-ruta{opacity:0}
 .recstrip::-webkit-scrollbar{display:none}
 /* en enda recension tar hela bredden. Fler går att svepa i sidled. */
 .recstrip.ensam{grid-auto-columns:100%}
+/* Dölj: ett litet kryss i en vit cirkel uppe till höger. Träffytan är större än cirkeln. */
+.rec-dolj{position:absolute;top:10px;right:10px;z-index:1;display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:#f4f1ea;color:#141413;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35);opacity:.85;transition:opacity .15s,transform .15s}
+.rec-dolj::before{content:"";position:absolute;inset:-8px}
+.rec-dolj svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.rec-dolj:hover,.rec-dolj:focus-visible{opacity:1;transform:scale(1.06)}
+.rec-dolj:focus-visible{outline:2px solid var(--rav);outline-offset:2px}
+.rec-kort.kan-dolja .rec-film{padding-right:26px}
+.rec-kort.doljs{opacity:0;transform:scale(.97);transition:opacity .2s,transform .2s}
 .recstrip.ensam .rec-citat{max-width:62ch}
-.rec-kort{scroll-snap-align:start;display:grid;grid-template-columns:116px minmax(0,1fr);grid-template-areas:"aff film" "citat citat" "vem vem";grid-template-rows:auto 1fr auto;column-gap:16px;padding:18px 18px 16px;border:1px solid var(--fin);border-radius:16px;background:var(--yta)}
+.rec-kort{position:relative;scroll-snap-align:start;display:grid;grid-template-columns:116px minmax(0,1fr);grid-template-areas:"aff film" "citat citat" "vem vem";grid-template-rows:auto 1fr auto;column-gap:16px;padding:18px 18px 16px;border:1px solid var(--fin);border-radius:16px;background:var(--yta)}
 .rec-aff{grid-area:aff;display:grid;place-items:center;width:116px;aspect-ratio:2/3;align-self:start;border-radius:8px;overflow:hidden;background:#111 url(papper.jpg) center/cover;box-shadow:0 8px 22px rgba(0,0,0,.5)}
 .rec-aff img{width:100%;height:100%;object-fit:cover}
 .rec-aff .saff-rav{width:62%;height:auto;object-fit:contain}
@@ -3928,10 +3936,21 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     spara('zinefox-beskrivningar', Object.fromEntries(Object.entries(nu).filter(([k, v]) => visas.has(k) || Date.now() - v.tid < BESKRIVNING_DAGAR * 864e5)));
     document.querySelectorAll('#u-rec .rec-plot').forEach(el => { const b = fatt[el.dataset.k]; if (b) { el.textContent = b.text; el.hidden = !b.text; } });
   }
+  // Var och en kan dölja andras recensioner i Utforska. Valet gäller den egna profilen på den här enheten.
+  // Den som skrev recensionen ser den alltid, både här och i Sett.
+  const recNyckel = r => r.pid + '|' + r.k;
+  const doldaRec = () => new Set(las('zinefox-dolda-rec', {})[st.profil || 'standard'] || []);
+  function sattDoldRec(nyckel, dold) {
+    const alla = las('zinefox-dolda-rec', {}), mina = new Set(alla[st.profil || 'standard'] || []);
+    dold ? mina.add(nyckel) : mina.delete(nyckel);
+    spara('zinefox-dolda-rec', {...alla, [st.profil || 'standard']: [...mina].slice(-400)});
+  }
   function recKort(r, p) {
     const lank = titelHash(r.k), langd = r.text.length <= 40 ? 'kort' : r.text.length <= 90 ? 'mellan' : 'lang';
+    const kanDolja = r.pid !== st.profil;
     const ar = (r.datum || '').slice(0, 4), plot = recBeskrivning(r.k), bild = r.affisch ? `<img src="${BILD}w342${esc(r.affisch)}" alt="" loading="lazy">` : '<img class="saff-rav" src="rav.svg?v=1" alt="">';
-    return `<article class="rec-kort ${langd}">
+    return `<article class="rec-kort ${langd}${kanDolja ? ' kan-dolja' : ''}">
+      ${kanDolja ? `<button class="rec-dolj" type="button" data-dolj-rec="${esc(recNyckel(r))}" aria-label="Dölj ${esc(p.namn)}s recension av ${esc(r.titel)}" title="Dölj"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>` : ''}
       <a class="rec-aff" href="${esc(lank)}" tabindex="-1" aria-hidden="true">${bild}</a>
       <div class="rec-film">${ar || r.media === 'serie' ? `<span class="rec-ar">${esc([ar, r.media === 'serie' ? 'serie' : ''].filter(Boolean).join(' · '))}</span>` : ''}<a href="${esc(lank)}">${esc(r.titel)}</a>
         <p class="rec-plot" data-k="${esc(r.k)}"${plot ? '' : ' hidden'}>${esc(plot)}</p></div>
@@ -3943,16 +3962,28 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   function ritaRecensioner() {
     const box = $('u-rec');
     if (!box) return;
-    const profilerNu = new Map(profiler().map(p => [p.id, p]));
+    const profilerNu = new Map(profiler().map(p => [p.id, p])), dolda = doldaRec();
     const lista = Object.entries(recAlla()).flatMap(([pid, recs]) => Object.values(recs || {})
       .filter(r => r && r.text && r.betyg && profilerNu.has(pid)).map(r => ({...r, pid})))
+      .filter(r => r.pid === st.profil || !dolda.has(recNyckel(r)))
       .sort((a, b) => String(b.andrad || b.tid).localeCompare(String(a.andrad || a.tid))).slice(0, 12);
     box.hidden = !lista.length;
     sattHero('u-rec', lista.length ? `<p class="sekt-rubrik etikett">Recensioner</p><div class="recstrip${lista.length === 1 ? ' ensam' : ''}">${lista.map(r => recKort(r, profilerNu.get(r.pid))).join('')}</div>` : '',
-      lista.map(r => r.pid + r.k + (r.andrad || r.tid) + (profilerNu.get(r.pid)?.namn || '') + (harBild(profilerNu.get(r.pid)) ? 'b' : '')).join('|') || 'tom');
+      (st.profil || '') + '|' + (lista.map(r => r.pid + r.k + (r.andrad || r.tid) + (profilerNu.get(r.pid)?.namn || '') + (harBild(profilerNu.get(r.pid)) ? 'b' : '')).join('|') || 'tom'));
     hamtaBeskrivningar(lista);
     if (st.visaRec && !$('v-utforska').hidden && lista.length) { st.visaRec = false; setTimeout(() => box.scrollIntoView({block: 'start', behavior: rorelseAv ? 'auto' : 'smooth'}), 350); }
   }
+
+  document.addEventListener('click', e => {
+    const knapp = e.target.closest('[data-dolj-rec]');
+    if (!knapp) return;
+    const nyckel = knapp.dataset.doljRec, kort = knapp.closest('.rec-kort');
+    sattDoldRec(nyckel, true);
+    // kortet tonar bort och raden ritas om, med en äldre recension i stället om det finns fler
+    kort.classList.add('doljs');
+    setTimeout(ritaRecensioner, rorelseAv ? 0 : 220);
+    toast('Recensionen är dold för dig.', ['Ångra', location.hash || '#utforska', () => { sattDoldRec(nyckel, false); ritaRecensioner(); }], 6500);
+  });
 
   /* ---------- Filmtips: skickas till andra profiler i en krypterad fil, eller delas som bild ---------- */
   const TIPS = 'familj/tips.json';
