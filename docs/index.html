@@ -3896,7 +3896,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       const medText = text.trim().length > 0;
       stangRecPanel(panel);
       setTimeout(ritaAttSe, rorelseAv ? 0 : 400);
-      toast(medText ? 'Tack! Recensionen syns nu i Utforska.' : 'Tack! Ditt betyg är sparat.', medText ? ['Visa', '#utforska', () => { st.visaRec = true; }] : null);
+      toast(medText ? 'Tack! Nu kan de andra läsa din recension i Utforska.' : 'Tack! Ditt betyg är sparat.');
     } else if ('recStang' in d) {
       stangRecPanel(panel);
     }
@@ -3936,8 +3936,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     spara('zinefox-beskrivningar', Object.fromEntries(Object.entries(nu).filter(([k, v]) => visas.has(k) || Date.now() - v.tid < BESKRIVNING_DAGAR * 864e5)));
     document.querySelectorAll('#u-rec .rec-plot').forEach(el => { const b = fatt[el.dataset.k]; if (b) { el.textContent = b.text; el.hidden = !b.text; } });
   }
-  // Var och en kan dölja andras recensioner i Utforska. Valet gäller den egna profilen på den här enheten.
-  // Den som skrev recensionen ser den alltid, både här och i Sett.
+  // Utforska visar bara andras recensioner, de egna finns i Sett. Var och en kan dölja andras kort,
+  // och valet gäller den egna profilen på den här enheten.
   const recNyckel = r => r.pid + '|' + r.k;
   const doldaRec = () => new Set(las('zinefox-dolda-rec', {})[st.profil || 'standard'] || []);
   function sattDoldRec(nyckel, dold) {
@@ -3947,10 +3947,9 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
   function recKort(r, p) {
     const lank = titelHash(r.k), langd = r.text.length <= 40 ? 'kort' : r.text.length <= 90 ? 'mellan' : 'lang';
-    const kanDolja = r.pid !== st.profil;
     const ar = (r.datum || '').slice(0, 4), plot = recBeskrivning(r.k), bild = r.affisch ? `<img src="${BILD}w342${esc(r.affisch)}" alt="" loading="lazy">` : '<img class="saff-rav" src="rav.svg?v=1" alt="">';
-    return `<article class="rec-kort ${langd}${kanDolja ? ' kan-dolja' : ''}">
-      ${kanDolja ? `<button class="rec-dolj" type="button" data-dolj-rec="${esc(recNyckel(r))}" aria-label="Dölj ${esc(p.namn)}s recension av ${esc(r.titel)}" title="Dölj"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>` : ''}
+    return `<article class="rec-kort ${langd} kan-dolja">
+      <button class="rec-dolj" type="button" data-dolj-rec="${esc(recNyckel(r))}" aria-label="Dölj ${esc(p.namn)}s recension av ${esc(r.titel)}" title="Dölj"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
       <a class="rec-aff" href="${esc(lank)}" tabindex="-1" aria-hidden="true">${bild}</a>
       <div class="rec-film">${ar || r.media === 'serie' ? `<span class="rec-ar">${esc([ar, r.media === 'serie' ? 'serie' : ''].filter(Boolean).join(' · '))}</span>` : ''}<a href="${esc(lank)}">${esc(r.titel)}</a>
         <p class="rec-plot" data-k="${esc(r.k)}"${plot ? '' : ' hidden'}>${esc(plot)}</p></div>
@@ -3965,7 +3964,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const profilerNu = new Map(profiler().map(p => [p.id, p])), dolda = doldaRec();
     const lista = Object.entries(recAlla()).flatMap(([pid, recs]) => Object.values(recs || {})
       .filter(r => r && r.text && r.betyg && profilerNu.has(pid)).map(r => ({...r, pid})))
-      .filter(r => r.pid === st.profil || !dolda.has(recNyckel(r)))
+      .filter(r => r.pid !== st.profil && !dolda.has(recNyckel(r)))
       .sort((a, b) => String(b.andrad || b.tid).localeCompare(String(a.andrad || a.tid))).slice(0, 12);
     box.hidden = !lista.length;
     sattHero('u-rec', lista.length ? `<p class="sekt-rubrik etikett">Recensioner</p><div class="recstrip${lista.length === 1 ? ' ensam' : ''}">${lista.map(r => recKort(r, profilerNu.get(r.pid))).join('')}</div>` : '',
