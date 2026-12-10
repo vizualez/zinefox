@@ -261,6 +261,8 @@ Betygen i appen kommer från IMDb när de finns, med den glimrande stjärnan fr�
 
 ## Profilöversikten
 
+**Profilbilden** under *Din profil* i inställningarna har en liten rund kamera nere till höger, så att det syns att man kan trycka på bilden för att byta den. Har profilen ingen bild än är kameran orange, som en vänlig knuff. Med en bild är den mörk med en tunn ljus kant, så att den syns mot alla bilder.
+
 Den egna profilen, den som enhetens kod hör till, står stort och luftigt mitt under loggan, med smaktiteln under namnet. Under den, efter rubriken *Fler i Zinefox*, står alla andra profiler i en rad med mindre bilder och sist *Ny profil* (för admin) eller *Har du en inbjudan?*. I mobilen sveps raden i sidled, på datorn står den centrerad och bryts vid behov. Den profil som används just nu har den orange ringen, även om det är någon annan än den egna.
 
 Enheten minns vilken profil koden hör till när koden används. Äldre enheter som loggade in innan dess visar adminprofilen överst på en adminenhet, och annars den valda profilen. Finns ingen egen profil än, som för den som kommer via en äldre inbjudningslänk, står alla profiler i en rad med vanlig storlek.

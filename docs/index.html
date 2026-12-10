@@ -1110,6 +1110,10 @@ details>summary::after{content:"+";font-weight:500;font-size:22px;line-height:1;
 details[open]>summary::after{content:"\2212"}
 .profilrad{display:flex;gap:14px;align-items:center;margin-top:12px}
 .pavatar.liten{width:64px;height:64px;margin:0;flex:none;border:0;border-radius:50%;font-size:26px;cursor:pointer}
+.pavatar .kamera{position:absolute;right:-3px;bottom:-3px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#1a1a19;box-shadow:0 0 0 1.5px rgba(244,241,234,.85),0 2px 6px rgba(0,0,0,.4);transition:transform .15s}
+.pavatar .kamera.utan{background:var(--rav);box-shadow:0 0 0 2px var(--bg),0 2px 6px rgba(0,0,0,.4)}
+.pavatar .kamera svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linejoin:round}
+.pavatar.liten:hover .kamera,.pavatar.liten:focus-visible .kamera{transform:scale(1.1)}
 .pavatar.bild,.profilknapp.bild{background-size:cover;background-position:center;color:transparent}
 .radform{display:flex;gap:8px;flex:1}
 .radform input{flex:1}
@@ -3909,12 +3913,15 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const BILD_OK = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
   function harBild(p) { return Boolean(p && BILD_OK.test(st.bilder[p.id] || '')); }
   function avatarStil(p) { return `--ton:${ton(p.namn)}` + (harBild(p) ? `;background-image:url(${st.bilder[p.id]})` : ''); }
+  const KAMERA = '<svg viewBox="0 0 24 24"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.4-2h6.2l1.4 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.6" r="3.4"/></svg>';
   function ritaMinProfil() {
     const p = aktivProfil(), el = $('profil-bild');
     if (!p) return;
     el.className = 'pavatar liten' + (harBild(p) ? ' bild' : '');
     el.setAttribute('style', avatarStil(p));
-    el.textContent = (p.namn || '?').slice(0, 1).toUpperCase();
+    // en liten kamera nere till höger visar att bilden går att byta. Utan bild är den orange, som en vänlig knuff.
+    el.innerHTML = `${esc((p.namn || '?').slice(0, 1).toUpperCase())}<span class="kamera${harBild(p) ? '' : ' utan'}" aria-hidden="true">${KAMERA}</span>`;
+    el.setAttribute('aria-label', harBild(p) ? 'Byt profilbild' : 'Lägg till profilbild');
     $('ta-bort-bild').hidden = !harBild(p);
     $('pin-satt').textContent = harPin(p.id) ? 'Byt pinkod' : 'Lägg till pinkod';
     // pinkoden går att byta men inte ta bort, alla profiler ska ha en
