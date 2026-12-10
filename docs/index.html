@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Zinefox</title>
 <meta name="theme-color" content="#0f0f0f" id="temafarg">
-<link rel="manifest" href="manifest.webmanifest?v=2">
+<link rel="manifest" href="manifest.webmanifest?v=3" id="manifest">
+<link rel="apple-touch-icon" sizes="180x180" href="ikon-180.png?v=3">
+<link rel="icon" type="image/png" sizes="192x192" href="ikon-192.png?v=3">
+<link rel="icon" type="image/png" sizes="512x512" href="ikon-512.png?v=3">
 <link rel="icon" href="ikon.svg?v=3" type="image/svg+xml">
-<link rel="icon" href="ikon-192.png?v=3" sizes="192x192">
-<link rel="apple-touch-icon" href="ikon-180.png?v=3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -2976,7 +2977,34 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     kravPin();
   }
 
+  // Hemskärmen: på iPhone har appen på hemskärmen ett eget minne och vet inte att man redan loggat in i Safari.
+  // Därför står koden i adressen medan man är på huvudflikarna i webbläsaren, och i appens startadress. Lägger man
+  // Zinefox på hemskärmen följer koden med, och appen loggar in direkt. På film- och personsidor tas koden bort ur
+  // adressen, så att den inte följer med om man delar en sida från webbläsaren.
+  const HUVUDVYER = new Set(['', 'nytt', 'nyheter', 'utforska', 'attse', 'tips', 'sett', 'foljer']);
+  function kodAdress() {
+    const kod = inloggad() && inst.kod ? kodVisa(inst.kod) : '';
+    const visa = kod && !somApp && HUVUDVYER.has(location.hash.slice(1));
+    const sok = new URLSearchParams(location.search);
+    if (visa ? sok.get('kod') !== kod : sok.has('kod')) {
+      if (visa) sok.set('kod', kod); else sok.delete('kod');
+      const q = sok.toString();
+      history.replaceState(history.state, '', location.pathname + (q ? '?' + q : '') + location.hash);
+    }
+    // startadressen för hemskärmen, för webbläsare som läser den ur manifestet
+    const m = $('manifest');
+    if (m && kod && !somApp && m.dataset.kod !== kod) {
+      const bas = new URL('./', location.href).href;
+      const man = {name: 'Zinefox', short_name: 'Zinefox', lang: 'sv', start_url: bas + '?kod=' + encodeURIComponent(kod), scope: bas, id: bas, display: 'standalone',
+        background_color: '#0f0f0f', theme_color: '#0f0f0f',
+        icons: [['ikon-192.png?v=3', '192x192', 'any'], ['ikon-512.png?v=3', '512x512', 'any'], ['ikon-maskable-512.png?v=3', '512x512', 'maskable']].map(([src, sizes, purpose]) => ({src: bas + src, sizes, type: 'image/png', purpose}))};
+      if (m.dataset.blob) URL.revokeObjectURL(m.dataset.blob);
+      m.dataset.blob = URL.createObjectURL(new Blob([JSON.stringify(man)], {type: 'application/manifest+json'}));
+      m.href = m.dataset.blob; m.dataset.kod = kod;
+    }
+  }
   function visaVy() {
+    kodAdress();
     let vy = location.hash.slice(1);
     vy = ALIAS[vy] || vy;
     const nyhetsdel = vy === 'nyheter';
@@ -3338,7 +3366,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     $('stang-profiler').hidden = !valfri;
     // Tips om hemskärmen. På iPhone har appen på hemskärmen eget minne, så inbjudan klistras in där en gång.
     let tips = '';
-    if (!somApp && iOS) tips = `<b>Lägg Zinefox på hemskärmen:</b> tryck på Dela-knappen i Safari och välj <b>Lägg till på hemskärmen</b>.${st.inbjuden ? ' Öppna sedan appen och skriv in samma kod en gång.' : ''}`;
+    if (!somApp && iOS) tips = `<b>Lägg Zinefox på hemskärmen:</b> tryck på Dela-knappen i Safari och välj <b>Lägg till på hemskärmen</b>.${st.inbjuden ? ' Koden följer med, så du behöver inte skriva in den igen.' : ''}`;
     else if (!somApp && matchMedia('(pointer: coarse)').matches) tips = '<b>Tips:</b> lägg Zinefox på hemskärmen via webbläsarens meny, så öppnas den som en app utan adressfält.';
     $('hemskarm-tips').innerHTML = tips;
     $('hemskarm-tips').hidden = !tips;
@@ -3549,9 +3577,10 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     'grind-hint': {grupp: 'Startsidan', etikett: 'Hjälptext under kodfältet', flerrad: true, std: 'Zinefox är bara öppet för inbjudna just nu. Koden får du av den som bjöd in dig.'},
     'kod-form': {grupp: 'Startsidan', etikett: 'När koden har fel form', std: 'Koden har tio tecken, till exempel 7K2P9-QXM4H.'},
     'kod-fel': {grupp: 'Startsidan', etikett: 'När koden inte finns', std: 'Den koden hittar vi inte. Kontrollera den eller be om en ny.'},
-    'hemskarm': {grupp: 'Startsidan', etikett: 'Tips om hemskärmen (iPhone)', flerrad: true, std: 'Tips: lägg Zinefox på hemskärmen först. Tryck på Dela i Safari, välj Lägg till på hemskärmen och skriv in koden i appen.'},
+    'hemskarm': {grupp: 'Startsidan', etikett: 'Tips om hemskärmen (iPhone)', flerrad: true, std: 'Tips: lägg Zinefox på hemskärmen. Tryck på Dela i Safari och välj Lägg till på hemskärmen. Koden följer med, så du behöver inte skriva in den igen.'},
     'grind-tidig': {grupp: 'Startsidan', etikett: 'Märkning längst ner', std: 'Tidig version'},
     'grind-fot': {grupp: 'Startsidan', etikett: 'Text längst ner', flerrad: true, std: 'Zinefox byggs fortfarande. Funktioner kan ändras och ibland saknas något.'},
+    'sms-personlig': {grupp: 'Inbjudan', etikett: 'Sist i inbjudan', flerrad: true, std: 'Koden är personlig, så dela den inte med någon annan.'},
     'sms': {grupp: 'Inbjudan', etikett: 'Inbjudan i sms', flerrad: true, std: 'Hej {namn}! Här är din inbjudan till Zinefox. Öppna länken så kommer du in direkt:\n{lank}\n\nEller gå till {adress} och skriv koden {kod}.', hjalp: '{namn}, {kod}, {lank} och {adress} fylls i automatiskt.'},
     'valkommen': {grupp: 'Inbjudan', etikett: 'Hälsning när någon kommer in', std: 'Välkommen {namn}! Sök efter någon att följa.', hjalp: '{namn} byts ut mot personens namn.'},
     'inbjud-hjalp': {grupp: 'Inbjudan', etikett: 'Hjälptext när du bjuder in', flerrad: true, std: 'Skriv namnet. Zinefox skapar en personlig kod som du kan skicka med sms eller dela på annat sätt.'},
@@ -3830,6 +3859,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
           inst.tmdb = d.t; inst.gh = d.g;
           if (d.admin) { delete inst.gast; inst.admin = true; } else { inst.gast = true; inst.admin = false; }
           if (d.profil) inst.egen = d.profil;
+          inst.kod = kodRen(kod);
           spara('zinefox-inst', inst);
           return {namn: d.namn, profil: d.profil};
         } catch (e) { /* inte den här koden */ }
@@ -3838,7 +3868,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     return {fel: txt('kod-fel')};
   }
   const kodLank = kod => `${location.origin}${location.pathname}#kod=${kodVisa(kod)}`;
-  const inbjudanText = (namn, kod) => txt('sms', {namn, kod: kodVisa(kod), lank: kodLank(kod), adress: location.origin + location.pathname});
+  // Påminnelsen om att koden är personlig läggs alltid sist, så att den kommer med även när inbjudningstexten är ändrad
+  const inbjudanText = (namn, kod) => [txt('sms', {namn, kod: kodVisa(kod), lank: kodLank(kod), adress: location.origin + location.pathname}), txt('sms-personlig')].filter(Boolean).join('\n\n');
   const smsLank = (tel, namn, kod) => `sms:${String(tel || '').replace(/[^\d+]/g, '')}?&body=${encodeURIComponent(inbjudanText(namn, kod))}`;
   function visaNyKod(namn, kod, tel, egen) {
     $('ny-kod').innerHTML = `<p class="etikett" style="margin:0">${egen ? 'Din egen kod' : 'Kod till ' + esc(namn)}</p>
@@ -5046,6 +5077,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     $('grind-kod').value = '';
     st.inbjuden = true; st.inbjudan = svar.profil ? svar : null;
     loggaIn();
+    kodAdress();
   }
   $('grind-form').addEventListener('submit', e => { e.preventDefault(); grindKod($('grind-kod').value); });
   $('grind-kod').addEventListener('input', e => {
@@ -5064,11 +5096,15 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     kodFranLank = decodeURIComponent(location.hash.slice(5));
     history.replaceState(null, '', location.pathname + location.search);
   }
+  // Koden i adressen (?kod=…) kommer från en genväg på hemskärmen. Är appen inte inloggad används den, som en inbjudan.
+  const kodIAdress = new URLSearchParams(location.search).get('kod') || '';
+  if (kodIAdress && !kodFranLank && !inloggad()) kodFranLank = kodIAdress;
   if (!las('zinefox-sajt', null)) document.body.classList.add('laddar-text');
   setTimeout(() => document.body.classList.remove('laddar-text'), 1500);
   tillampaSajt();
   hamtaSajt();
   visaVy();
+  if (kodIAdress && somApp) history.replaceState(null, '', location.pathname + location.hash);
   if (kodFranLank) { visaGrind(); $('grind-kod').value = kodVisa(kodRen(kodFranLank)); grindKod(kodFranLank); }
   else if (inloggad()) { hamta(); laddaAdminProfiler(); laddaAttSe(); laddaBilder(); laddaPinkoder(); }
   else visaGrind();

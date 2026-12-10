@@ -69,7 +69,9 @@ Det som syns öppet är koden, loggan och texterna i `docs/data/sajt.json`. Comm
 
 Zinefox har profiler, ungefär som "Vem tittar?" på Netflix. Varje profil har en egen följlista i mappen `profiler/`, till exempel `profiler/kristian.krypt`. För dig och Följer är personliga. Roboten hämtar varje person en gång, även om flera profiler följer samma.
 
-**På hemskärmen:** öppna Zinefox i Safari och välj Dela, *Lägg till på hemskärmen*. På iPhone har appen på hemskärmen eget minne, så koden skrivs in en gång i appen. Byt profil med den runda knappen bredvid kugghjulet.
+**På hemskärmen:** öppna Zinefox i webbläsaren och välj Dela, *Lägg till på hemskärmen*. På iPhone har appen på hemskärmen eget minne och vet inte att man loggat in i Safari. Därför sparar enheten koden när den används och visar den i adressen som `?kod=…` medan man är på huvudflikarna, och lägger den i appens startadress i manifestet. Genvägen på hemskärmen får då med koden, och appen loggar in direkt första gången den öppnas. Sedan tas koden bort ur adressen i appen. På film- och personsidor står koden inte i adressen, så att den inte följer med om man delar en sida från webbläsaren. Den som har genvägens adress kan logga in, precis som med själva inbjudningslänken, så inbjudan avslutas med en påminnelse om att koden är personlig (texten *Sist i inbjudan* under kugghjulet). Enheter som loggade in innan koden började sparas behöver logga in med koden en gång till för att få med den.
+
+**Ikonen:** de första ikonerna sidan pekar på är PNG (180, 192 och 512 pixlar), så att alla webbläsare, även Firefox, använder räven för genvägen i stället för en bokstav. SVG-ikonen kommer sist, för flikarna i webbläsaren på datorn.
 
 ## Installation
 
