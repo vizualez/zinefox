@@ -4251,6 +4251,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
   function stangStory({tillbaka = true} = {}) {
     if (!storyOppen()) return;
+    if (storyVantar) { clearTimeout(storyVantar.timer); storyVantar = null; }
     const pid = sv.folk[sv.pi]?.p.id;
     clearTimeout(sv.timer); clearInterval(sv.bildTimer); sv.bildNr++;
     $('story').hidden = true;
@@ -4422,25 +4423,39 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     t.timer = setTimeout(() => { t.hall = true; pausaStory('hall', true); }, 220);
     storyTryck = t;
   });
+  // Ett tryck utförs först när telefonens eget klick har kommit fram, och klicket stannar i berättelsen.
+  // Stängdes berättelsen redan när fingret släppte hamnade klicket på sidan under, till exempel på Spela trailer.
+  // Kommer inget klick alls utförs trycket ändå efter en kort stund. Klick utanför strax efter att den stängts slängs.
+  let storyVantar = null;
+  function utforTryck() {
+    const v = storyVantar;
+    if (!v) return;
+    storyVantar = null;
+    clearTimeout(v.timer);
+    if (v.pek) sv.svaljTill = performance.now() + 600;
+    if (storyOppen()) (v.bak ? forraStory : nastaStory)();
+  }
   $('story-ram').addEventListener('pointerup', e => {
     const t = storyTryck;
     if (!t || e.pointerId !== t.id) return;
     storyTryck = null;
     clearTimeout(t.timer);
-    // klicket som telefonen skickar strax efter trycket får inte nå sidan under, om berättelsen stängs av trycket
-    if (e.pointerType !== 'mouse') sv.svaljTill = performance.now() + 500;
+    const pek = e.pointerType !== 'mouse';
     if (t.hall) pausaStory('hall', false);
     const dx = e.clientX - t.x, dy = e.clientY - t.y;
-    if (dy > 90 && Math.abs(dx) < dy) return stangStory();
-    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) return bytStoryPerson(dx < 0 ? 1 : -1);
+    if (dy > 90 && Math.abs(dx) < dy) { if (pek) sv.svaljTill = performance.now() + 600; return stangStory(); }
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) { if (pek) sv.svaljTill = performance.now() + 600; return bytStoryPerson(dx < 0 ? 1 : -1); }
     if (t.hall || Math.hypot(dx, dy) > 12) return;
     const yta = $('story-ram').getBoundingClientRect();
-    (e.clientX - yta.left < yta.width * .3 ? forraStory : nastaStory)();
+    if (storyVantar) utforTryck();
+    storyVantar = {bak: e.clientX - yta.left < yta.width * .3, pek};
+    storyVantar.timer = setTimeout(utforTryck, 400);
   });
-  // Telefonen skickar ett klick efter varje tryck, och det klicket hamnar på det som ligger under fingret när det
-  // kommer. Stängs berättelsen av trycket landar det annars på sidan under, till exempel på Spela trailer.
-  // Tryck på berättelsens yta ger därför inget klick, och klick strax efter att den stängts slängs.
-  $('story-ram').addEventListener('touchend', e => { if (!e.target.closest('a,button')) e.preventDefault(); }, {passive: false});
+  $('story-ram').addEventListener('click', e => {
+    if (e.target.closest('a,button')) return;
+    e.preventDefault();
+    utforTryck();
+  });
   document.addEventListener('click', e => {
     if (performance.now() < (sv.svaljTill || 0) && !$('story').contains(e.target)) { e.preventDefault(); e.stopPropagation(); }
   }, true);
