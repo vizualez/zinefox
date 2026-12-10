@@ -2327,7 +2327,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     ritaVantar();
     $('rapport-nytt').innerHTML = n ? `Förslag baserat på ${n === 1 ? '' : 'de '}<button class="lank" type="button" data-visa-foljer style="display:inline;min-height:0;text-decoration:none;font-size:inherit;font-weight:500;color:var(--mut)">${vilka}</button> du följer`
       + (antalNya ? ` · <b>${antalNya} ${antalNya === 1 ? 'nytt' : 'nya'}</b> sedan senast` : '') : '';
-    if (!n) { sattHero('nytt-hero', '', ''); $('nytt').innerHTML = tomt('Du följer ingen än', 'Sök efter en skådespelare, en regissör, en kompositör eller en film du gillar. Följ dem du vill hålla koll på, så samlar Zineast deras nya projekt och premiärer här.', sokKnapp); return; }
+    if (!n) { sattHero('nytt-hero', '', ''); $('nytt').innerHTML = tomt('Du följer ingen än', 'Sök efter en skådespelare, en regissör, en kompositör eller en film du gillar. Följ dem du vill hålla koll på, så samlar Zineast deras nya projekt och premiärer här. Hela filmografin finns på varje persons sida.', sokKnapp); return; }
 
     const titlar = gruppera(poster().filter(p => p.typ !== 'nyhet'));
     const nyaTitlar = titlar.filter(g => dagarSedan(g.tid) <= 30).sort((a, b) => b.tid.localeCompare(a.tid));
