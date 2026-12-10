@@ -4427,6 +4427,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if (!t || e.pointerId !== t.id) return;
     storyTryck = null;
     clearTimeout(t.timer);
+    // klicket som telefonen skickar strax efter trycket får inte nå sidan under, om berättelsen stängs av trycket
+    if (e.pointerType !== 'mouse') sv.svaljTill = performance.now() + 500;
     if (t.hall) pausaStory('hall', false);
     const dx = e.clientX - t.x, dy = e.clientY - t.y;
     if (dy > 90 && Math.abs(dx) < dy) return stangStory();
@@ -4435,6 +4437,13 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const yta = $('story-ram').getBoundingClientRect();
     (e.clientX - yta.left < yta.width * .3 ? forraStory : nastaStory)();
   });
+  // Telefonen skickar ett klick efter varje tryck, och det klicket hamnar på det som ligger under fingret när det
+  // kommer. Stängs berättelsen av trycket landar det annars på sidan under, till exempel på Spela trailer.
+  // Tryck på berättelsens yta ger därför inget klick, och klick strax efter att den stängts slängs.
+  $('story-ram').addEventListener('touchend', e => { if (!e.target.closest('a,button')) e.preventDefault(); }, {passive: false});
+  document.addEventListener('click', e => {
+    if (performance.now() < (sv.svaljTill || 0) && !$('story').contains(e.target)) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
   $('story-ram').addEventListener('pointercancel', () => {
     if (!storyTryck) return;
     clearTimeout(storyTryck.timer);
