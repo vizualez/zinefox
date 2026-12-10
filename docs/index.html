@@ -4218,7 +4218,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     box.hidden = !folk.length;
     // varje recension är ett Zine: "1 nytt Zine", "2 nya Zines", och "3 Zines" när allt är sett
     const zines = (n, ny) => n === 1 ? (ny ? '1 nytt Zine' : '1 Zine') : `${n} ${ny ? 'nya ' : ''}Zines`;
-    sattHero('u-rec', folk.length ? `<p class="sekt-rubrik etikett">Recensioner</p><div class="storyrad">${folk.map(f => `<button class="storyknapp${f.nya ? ' osedd' : ''}" type="button" data-story="${esc(f.p.id)}"
+    sattHero('u-rec', folk.length ? `<p class="sekt-rubrik etikett">Zines</p><div class="storyrad">${folk.map(f => `<button class="storyknapp${f.nya ? ' osedd' : ''}" type="button" data-story="${esc(f.p.id)}"
         aria-label="${esc(f.p.namn)}, ${f.nya ? zines(f.nya, true) : zines(f.lista.length, false) + ', alla sedda'}">
         <span class="storyring">${storyAvatar(f.p)}</span><span class="storynamn">${esc(f.p.namn)}</span>
         <span class="storyinfo">${f.nya ? zines(f.nya, true) : zines(f.lista.length, false)}</span></button>`).join('')}</div>` : '',
