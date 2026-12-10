@@ -1064,6 +1064,8 @@ body.laddar-text .grind-ruta{opacity:0}
 .storyknapp{flex:none;display:flex;flex-direction:column;align-items:center;width:90px;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .storyring{display:block;width:84px;height:84px;padding:3px;border-radius:50%;background:#3a3936;transition:transform .2s}
 .storyknapp.osedd .storyring{background:conic-gradient(from 210deg,#ff7436,#f5c518 45%,#ff7436 80%)}
+/* de egna Zinen: magenta ring, så att de skiljer sig från de andras */
+.storyknapp.egen .storyring{background:conic-gradient(from 210deg,#d61f8c,#ff5fb4 45%,#d61f8c 80%)}
 .storyring .pavatar{width:100%;height:100%;margin:0;border:3px solid var(--bg);font-size:31px;transition:none}
 .storyknapp:hover .storyring{transform:scale(1.05)}
 .storyknapp:focus-visible{outline:none}
@@ -1071,6 +1073,7 @@ body.laddar-text .grind-ruta{opacity:0}
 .storynamn{max-width:100%;margin-top:8px;font-size:13.5px;font-weight:800;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .storyinfo{margin-top:3px;font-size:11.5px;font-weight:700;line-height:1.2;color:var(--mut);white-space:nowrap}
 .storyknapp.osedd .storyinfo{color:var(--rav)}
+.storyknapp.egen .storyinfo{color:#ff5fb4}
 @media (min-width:700px){.storyrad{gap:22px}.storyknapp{width:104px}.storyring{width:96px;height:96px}.storyring .pavatar{font-size:36px}}
 
 /* Berättelsen: hela skärmen i telefonen, en stående ram mitt på i datorn. Stillbilder från filmen glider
@@ -4253,14 +4256,16 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
   const storyAvatar = p => `<span class="pavatar${harBild(p) ? ' bild' : ''}" style="${avatarStil(p)}" aria-hidden="true">${esc((p.namn || '?').slice(0, 1).toUpperCase())}</span>`;
   // En berättelse per person med de senaste recensionerna i tidsordning. De med något nytt står först.
+  // De egna Zinen står först, med magenta ring. De räknas aldrig som nya och går inte att dölja.
   function recPersoner() {
     const profilerNu = new Map(profiler().map(p => [p.id, p])), dolda = doldaRec(), sedda = seddaRec();
-    return Object.entries(recAlla()).filter(([pid]) => pid !== st.profil && profilerNu.has(pid)).map(([pid, recs]) => {
+    return Object.entries(recAlla()).filter(([pid]) => profilerNu.has(pid)).map(([pid, recs]) => {
+      const egen = pid === st.profil;
       const lista = Object.values(recs || {}).filter(r => r && r.text && r.betyg).map(r => ({...r, pid}))
-        .filter(r => !dolda.has(recNyckel(r))).sort((x, y) => recNar(x).localeCompare(recNar(y))).slice(-STORY_MAX);
-      const forsta = lista.findIndex(r => !sedda.has(seddNyckel(r)));
-      return {p: profilerNu.get(pid), lista, start: Math.max(0, forsta), nya: lista.filter(r => !sedda.has(seddNyckel(r))).length, senast: recNar(lista[lista.length - 1] || {})};
-    }).filter(f => f.lista.length).sort((x, y) => (y.nya > 0) - (x.nya > 0) || y.senast.localeCompare(x.senast));
+        .filter(r => egen || !dolda.has(recNyckel(r))).sort((x, y) => recNar(x).localeCompare(recNar(y))).slice(-STORY_MAX);
+      const forsta = egen ? 0 : lista.findIndex(r => !sedda.has(seddNyckel(r)));
+      return {p: profilerNu.get(pid), egen, lista, start: Math.max(0, forsta), nya: egen ? 0 : lista.filter(r => !sedda.has(seddNyckel(r))).length, senast: recNar(lista[lista.length - 1] || {})};
+    }).filter(f => f.lista.length).sort((x, y) => y.egen - x.egen || (y.nya > 0) - (x.nya > 0) || y.senast.localeCompare(x.senast));
   }
   function ritaRecensioner() {
     const box = $('u-rec');
@@ -4269,11 +4274,11 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     box.hidden = !folk.length;
     // varje recension är ett Zine: "1 nytt Zine", "2 nya Zines", och "3 Zines" när allt är sett
     const zines = (n, ny) => n === 1 ? (ny ? '1 nytt Zine' : '1 Zine') : `${n} ${ny ? 'nya ' : ''}Zines`;
-    sattHero('u-rec', folk.length ? `<p class="sekt-rubrik etikett">Zines</p><div class="storyrad">${folk.map(f => `<button class="storyknapp${f.nya ? ' osedd' : ''}" type="button" data-story="${esc(f.p.id)}"
-        aria-label="${esc(f.p.namn)}, ${f.nya ? zines(f.nya, true) : zines(f.lista.length, false) + ', alla sedda'}">
-        <span class="storyring">${storyAvatar(f.p)}</span><span class="storynamn">${esc(f.p.namn)}</span>
+    sattHero('u-rec', folk.length ? `<p class="sekt-rubrik etikett">Zines</p><div class="storyrad">${folk.map(f => `<button class="storyknapp${f.egen ? ' egen' : f.nya ? ' osedd' : ''}" type="button" data-story="${esc(f.p.id)}"
+        aria-label="${f.egen ? 'Dina Zines, ' + zines(f.lista.length, false) : `${esc(f.p.namn)}, ${f.nya ? zines(f.nya, true) : zines(f.lista.length, false) + ', alla sedda'}`}">
+        <span class="storyring">${storyAvatar(f.p)}</span><span class="storynamn">${f.egen ? 'Du' : esc(f.p.namn)}</span>
         <span class="storyinfo">${f.nya ? zines(f.nya, true) : zines(f.lista.length, false)}</span></button>`).join('')}</div>` : '',
-      (st.profil || '') + '|' + (folk.map(f => [f.p.id, f.p.namn, (st.bilder[f.p.id] || '').length, f.nya, f.lista.length, f.senast].join('~')).join('|') || 'tom'));
+      (st.profil || '') + '|' + (folk.map(f => [f.p.id, f.egen ? 'du' : '', f.p.namn, (st.bilder[f.p.id] || '').length, f.nya, f.lista.length, f.senast].join('~')).join('|') || 'tom'));
     // handlingen och stillbilderna hämtas i förväg för de recensioner man troligen ser först
     hamtaBeskrivningar(folk.flatMap(f => f.lista.slice(f.start, f.start + 2)).slice(0, 16));
     if (st.visaRec && !$('v-utforska').hidden && folk.length) { st.visaRec = false; setTimeout(() => box.scrollIntoView({block: 'start', behavior: rorelseAv ? 'auto' : 'smooth'}), 350); }
@@ -4346,10 +4351,10 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
         <a class="story-titel" href="${esc(lank)}" data-story-till>${esc(r.titel)}</a></div></div>
       <p class="story-plot" data-story-plot${info.text ? '' : ' hidden'}>${esc(info.text || '')}</p>
       <div class="story-knappar"><a class="story-till" href="${esc(lank)}" data-story-till>Till filmen ${PIL_HOGER}</a>
-        <button class="story-dolj" type="button" data-story-dolj aria-label="Dölj recensionen i Utforska">${OGA_AV}Dölj</button></div>`;
+        ${r.pid === st.profil ? '' : `<button class="story-dolj" type="button" data-story-dolj aria-label="Dölj recensionen i Utforska">${OGA_AV}Dölj</button>`}</div>`;
     inne.classList.remove('in'); void inne.offsetWidth; inne.classList.add('in');
     sattStoryBakgrund(r, info);
-    markeraSeddRec(r);
+    if (r.pid !== st.profil) markeraSeddRec(r);
     if (!Array.isArray(info.bilder)) hamtaBeskrivningar([r]);
     // nästa recension förbereds medan man läser den här
     const nasta = f.lista[ri + 1] || (sv.folk[sv.pi + 1] && sv.folk[sv.pi + 1].lista[sv.folk[sv.pi + 1].start]);
