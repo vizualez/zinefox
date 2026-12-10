@@ -595,17 +595,17 @@ span.ring{cursor:default}
 
 /* profiler: välj vem som tittar */
 .valjare{background:var(--bg);align-items:start;overflow-y:auto}
-.valj-ruta{width:min(720px,100%);margin:max(48px,8vh) auto 40px;text-align:center}
+.valj-ruta{width:min(720px,100%);margin:max(calc(env(safe-area-inset-top) + 14px),3vh) auto 40px;text-align:center}
 .valj-ruta h2{margin:14px 0 6px;font-size:clamp(30px,6vw,44px);font-weight:800;letter-spacing:-.03em}
 .valj-ruta>.rapport{max-width:46ch;margin:0 auto}
-.profilgrid{margin:30px 0 10px}
+.profilgrid{margin:26px 0 10px}
 /* den egna profilen stort och luftigt under loggan */
 .pegen{display:flex;justify-content:center;margin:0 0 6px}
-.ptile.stor{width:auto;min-width:160px;max-width:min(320px,90vw);color:var(--ink)}
-.ptile.stor .pavatar{width:148px;height:148px;margin-bottom:14px;font-size:58px}
-.ptile.stor .pnamn{display:block;font-size:22px;font-weight:800;letter-spacing:-.01em}
-.ptile.stor .psmak{max-width:none;margin-top:6px;font-size:16px;-webkit-line-clamp:1}
-.ptile.stor .plas{width:36px;height:36px;right:2px;bottom:2px}
+.ptile.stor{width:auto;min-width:180px;max-width:min(380px,90vw);color:var(--ink)}
+.ptile.stor .pavatar{width:188px;height:188px;margin-bottom:18px;font-size:74px}
+.ptile.stor .pnamn{display:block;font-size:30px;font-weight:800;line-height:1.15;letter-spacing:-.02em}
+.ptile.stor .psmak{max-width:none;margin-top:6px;font-size:20px;-webkit-line-clamp:1}
+.ptile.stor .plas{width:40px;height:40px;right:6px;bottom:6px}
 /* de andra i en ren rad: centrerad på datorn, att svepa i sidled i mobilen */
 .pandra-rubrik{margin:34px 0 14px;color:var(--mut)}
 .pandra{display:flex;flex-wrap:wrap;justify-content:center;gap:22px 18px;padding:4px 0 8px}
@@ -622,7 +622,9 @@ span.ring{cursor:default}
   .pandra:not(.utan-egen){flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;margin:0 -20px;padding:4px 20px 12px;scrollbar-width:none}
   .pandra:not(.utan-egen)::-webkit-scrollbar{display:none}
   .pandra:not(.utan-egen) .ptile{flex:none;scroll-snap-align:start}
-  .ptile.stor .pavatar{width:132px;height:132px;font-size:52px}
+  .ptile.stor .pavatar{width:168px;height:168px;font-size:66px}
+  .ptile.stor .pnamn{font-size:28px}
+  .ptile.stor .psmak{font-size:19px}
 }
 .ptile{width:112px;border:0;background:none;padding:0;cursor:pointer;color:var(--mut);font-weight:700;font-size:15px}
 .ptile:hover,.ptile[aria-current=true]{color:var(--ink)}
@@ -1130,8 +1132,9 @@ body.story-oppen .toast{top:calc(env(safe-area-inset-top) + 76px);bottom:auto}
 @media (min-width:760px){.topp .egen-logga{height:64px}.topp .std-logga{margin-left:-8px}}
 .valj-logga{display:flex;justify-content:center;align-items:center;gap:10px;font-size:13px;font-weight:800;letter-spacing:.28em}
 .valj-logga svg{width:34px;height:34px}
-.valj-logga .egen-logga{height:120px;max-width:min(400px,86vw)}
-.valj-logga{margin-bottom:18px}
+/* loggan liten högst upp, så att profilen får ta plats */
+.valj-logga .egen-logga{height:72px;max-width:min(260px,66vw)}
+.valj-logga{margin-bottom:8px}
 
 /* inställningar: profil, tema, inbjudningar, utseende */
 .ruta h3{margin:0 0 6px;font-size:17px;font-weight:800}
@@ -3392,9 +3395,19 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if (enhetAdmin()) { const a = [...adminProfiler].find(id => ids.has(id)); if (a) return a; }
     return '';
   }
-  const smakRad = id => { const t = profilSmak(id); return `<span class="psmak" data-smak="${esc(id)}"${t ? '' : ' hidden'}>${esc(t)}</span>`; };
+  // Den som inte sett nog för en smaktitel än får en titel för dem som var med från början.
+  // Har profilen sett nog men genrerna inte hämtats än väntar titeln, så att den inte blinkar förbi.
+  const SMAK_NY = 'Premiärgästen';
+  function smakVisas(id) {
+    const t = profilSmak(id);
+    if (t) return t;
+    const sett = attseAlla()['sett:' + id] || [];
+    if (sett.length >= SMAK_MIN && inst.tmdb && sett.some(x => /^(movie|tv):\d+$/.test(x.k) && !genreCache()[x.k])) return '';
+    return SMAK_NY;
+  }
+  const smakRad = id => { const t = smakVisas(id); return `<span class="psmak" data-smak="${esc(id)}"${t ? '' : ' hidden'}>${esc(t)}</span>`; };
   function ritaSmakTitlar() {
-    document.querySelectorAll('#profilgrid [data-smak]').forEach(el => { const t = profilSmak(el.dataset.smak); el.textContent = t; el.hidden = !t; });
+    document.querySelectorAll('#profilgrid [data-smak]').forEach(el => { const t = smakVisas(el.dataset.smak); el.textContent = t; el.hidden = !t; });
   }
   function visaProfiler() {
     const alla = profiler();

@@ -265,7 +265,7 @@ Betygen i appen kommer från IMDb när de finns, med den glimrande stjärnan fr�
 
 **Profilbilden** under *Din profil* i inställningarna har en liten rund kamera nere till höger, så att det syns att man kan trycka på bilden för att byta den. Har profilen ingen bild än är kameran orange, som en vänlig knuff. Med en bild är den mörk med en tunn ljus kant, så att den syns mot alla bilder.
 
-Profilen man är inne på just nu står stort och luftigt mitt under loggan, med smaktiteln under namnet, så att var och en ser sig själv överst. Byter man profil byter de plats. Innan någon profil är vald står den som enhetens kod hör till där. Under den, efter rubriken *Fler i Zinefox*, står alla andra profiler i en rad med mindre bilder och sist *Ny profil* (för admin) eller *Har du en inbjudan?*. I mobilen sveps raden i sidled, på datorn står den centrerad och bryts vid behov. Den stora profilen har den orange ringen.
+Loggan står liten högst upp. Profilen man är inne på just nu står stort och luftigt under den, med stort namn och smaktiteln under, så att var och en ser sig själv överst. Byter man profil byter de plats. Innan någon profil är vald står den som enhetens kod hör till där. Under den, efter rubriken *Fler i Zinefox*, står alla andra profiler i en rad med mindre bilder och sist *Ny profil* (för admin) eller *Har du en inbjudan?*. I mobilen sveps raden i sidled, på datorn står den centrerad och bryts vid behov. Den stora profilen har den orange ringen.
 
 Enheten minns vilken profil koden hör till när koden används. Äldre enheter som loggade in innan dess visar adminprofilen överst på en adminenhet, och annars den valda profilen. Finns ingen egen profil än, som för den som kommer via en äldre inbjudningslänk, står alla profiler i en rad med vanlig storlek.
 
@@ -274,7 +274,7 @@ Enheten minns vilken profil koden hör till när koden används. Äldre enheter 
 I stället för en nivå står en kort titel under namnet i profilöversikten, som beskriver smaken i stället för att räkna. Appen tittar på genrerna i det profilen har sett och kombinerar de två som väger tyngst: sci-fi och drama blir *Rymdpoeten*, western och action *Spaghettisheriffen*, kriminal och thriller *Neonnoir-poeten*, skräck och thriller *Giallo-gourmet*. Ligger tvåan långt efter ettan används ettans egen titel, till exempel *Deckarräven* eller *Dammiga stövlar*. Drama väger lättare, och thriller och komedi lite lättare, eftersom nästan allt är drama.
 
 - Titeln syns bara i profilöversikten, under namnet, i kursiv stil. Under den egna profilen står den större på en rad, under de andra mindre och högst två rader. Titlarna är högst 18 tecken.
-- Den kräver minst fem sedda titlar med kända genrer. Har en profil färre står ingen titel.
+- Den kräver minst fem sedda titlar med kända genrer. Har en profil färre står *Premiärgästen* under namnet, en titel för dem som var med från början (`SMAK_NY` i `docs/index.html`). Har profilen sett nog men genrerna inte hämtats än står ingen titel tills de kommit, så att Premiärgästen inte blinkar förbi.
 - Genrerna hämtas från TMDB en gång per titel, några i taget när profilöversikten öppnas, och sparas på enheten. Titeln ändras långsamt när man ser annat.
 - Tv-genrer räknas som sina filmsyskon (Action & Adventure som action, Sci-Fi & Fantasy som sci-fi), och nyheter, reality, talkshow och såpa räknas inte.
 - Titlarna finns i `SMAK_EN` (en genre) och `SMAK_PAR` (två genrer) i `docs/index.html` och går lätt att byta eller fylla på.
