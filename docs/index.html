@@ -1364,6 +1364,10 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script>
+  // Nivåmätaren är pausad: stjärnan och siffran i toppen, mätaren i Sett, nivåbubblan, titlarna och texterna.
+  // Den kändes stressande och lockade till att samla filmer för poängens skull. All kod ligger kvar, så den går att
+  // slå på igen med true. Senaste versionen med mätaren påslagen är commit df16dab.
+  const MATARE = false;
 {
   const BILD = 'https://image.tmdb.org/t/p/';
   const TMDB = 'https://api.themoviedb.org/3';
@@ -3103,8 +3107,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   function visaProfilknapp() {
     const p = aktivProfil(), b = $('profilknapp');
     b.hidden = !p || profiler().length < 2 && !inst.gh;
-    $('toppniva').hidden = b.hidden;
-    if (p) nivaMarke($('toppniva'), p.id);
+    $('toppniva').hidden = b.hidden || !MATARE;
+    if (p && MATARE) nivaMarke($('toppniva'), p.id);
     if (p) {
       b.textContent = (p.namn || '?').slice(0, 1).toUpperCase(); b.style.setProperty('--ton', ton(p.namn)); b.setAttribute('aria-label', 'Profil: ' + p.namn + '. Byt profil');
       b.classList.toggle('bild', harBild(p)); b.style.backgroundImage = harBild(p) ? `url(${st.bilder[p.id]})` : '';
@@ -3192,7 +3196,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     $('profil-rubrik').hidden = !$('profil-rubrik').textContent;
     $('profil-text').textContent = st.inbjuden && !valfri ? 'Skapa din egen profil, eller välj din om du redan har en.' : '';
     $('profilgrid').innerHTML = alla.map(p => `<button class="ptile" type="button" data-valj-profil="${esc(p.id)}" aria-current="${p.id === st.profil}">
-        <span class="pavatar${harBild(p) ? ' bild' : ''}" style="${avatarStil(p)}">${esc((p.namn || '?').slice(0, 1).toUpperCase())}${harPin(p.id) ? `<span class="plas" title="Låst med pinkod">${LAS_SVG}</span>` : ''}</span>${esc(p.namn)}${profilNiva(p.id)}</button>`).join('') +
+        <span class="pavatar${harBild(p) ? ' bild' : ''}" style="${avatarStil(p)}">${esc((p.namn || '?').slice(0, 1).toUpperCase())}${harPin(p.id) ? `<span class="plas" title="Låst med pinkod">${LAS_SVG}</span>` : ''}</span>${esc(p.namn)}${MATARE ? profilNiva(p.id) : ''}</button>`).join('') +
       (kanSkapaProfil() ? `<button class="ptile" type="button" data-ny-profil><span class="pavatar plus">+</span>Ny profil</button>`
                   : `<button class="ptile" type="button" data-har-inbjudan><span class="pavatar plus">+</span>Har du en inbjudan?</button>`);
     $('ny-profil').hidden = true;
@@ -4484,17 +4488,28 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       return [attse.filter(x => x.k !== k), [post, ...sett.filter(x => x.k !== k)]];
     }, '');
     const nyTitel = nivaTitel(nivaFor(n)) !== nivaTitel(nivaFor(fore)) ? nivaTitel(nivaFor(n)) : '';
-    const text = upp ? `Nivå ${upp}${nyTitel ? ': ' + nyTitel : ''}! ${nivaText(n)}`.trim()
+    const text = !MATARE ? 'Tillagd i Sett.' : upp ? `Nivå ${upp}${nyTitel ? ': ' + nyTitel : ''}! ${nivaText(n)}`.trim()
       : nyTitel ? `Ny titel: ${nyTitel}! ${nivaText(n)}`.trim() : nivaText(n) || `Du har sett ${plural(n, 'film', 'filmer')}.`;
     if (minRec(k)) toast(text, ['Till Sett', '#sett']);
     else toast(text, ['Betygsätt', '#sett', () => { if (location.hash === '#sett') setTimeout(() => oppnaRecPanel(k, {visa: true}), 50); else st.recOppna = k; }], 6500);
     document.querySelectorAll(`[data-sett-direkt="${CSS.escape(k)}"]`).forEach(b => { b.classList.remove('pling'); void b.offsetWidth; b.classList.add('pling'); });
     const topp = $('toppniva');
+    if (!MATARE) return;
     topp.classList.remove('pling'); void topp.offsetWidth; topp.classList.add('pling');
     setTimeout(() => topp.classList.remove('pling'), 1200);
   }
   function markeraSett(k) {
     st.nyssSett = k; st.settSok = '';
+    if (!MATARE) {
+      // utan mätaren: titeln flyttas till Sett, och frågan om vad man tyckte kommer direkt i raden
+      if (!minRec(k)) st.recOppna = k;
+      andraListor((attse, sett) => {
+        const t = attse.find(x => x.k === k);
+        return [attse.filter(x => x.k !== k), t ? [{...t, sett: new Date().toISOString()}, ...sett.filter(x => x.k !== k)] : sett];
+      }, '');
+      if (location.hash !== '#sett') location.hash = '#sett';
+      return;
+    }
     st.recFraga = minRec(k) ? null : k;
     const fore = settLista().filter(x => x.k !== k).length, n = fore + 1;
     // pratbubblan kommer varje gång, och berättar när man nått en ny nivå
@@ -4549,7 +4564,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
         : tomt('Inget nytt just nu', 'När någon delar en film eller serie från sin egen profil, hamnar den här hos dig. Vad sägs om att ta första steget?', '<a class="knapp" href="#utforska">Hitta något att dela med andra</a>');
     } else if (del === 'sett') {
       rapport = sett.length ? plural(sett.length, 'titel', 'titlar') : '';
-      html = sett.length ? `<div class="settlista">${nivaBar(sett.length)}${sett.length >= SETT_SOK_FRAN ? settFilterFalt() : ''}<ol class="settrader">${sett.map(settRad).join('')}</ol><p class="sett-sok-tom" hidden></p></div>`
+      html = sett.length ? `<div class="settlista">${MATARE ? nivaBar(sett.length) : ''}${sett.length >= SETT_SOK_FRAN ? settFilterFalt() : ''}<ol class="settrader">${sett.map(settRad).join('')}</ol><p class="sett-sok-tom" hidden></p></div>`
         : tomt('Inget sett än', 'Tryck på ✓ Har sett på något i Att se, så hamnar det här och mätaren börjar fyllas.', '<a class="knapp" href="#attse">Till Att se</a>');
     } else {
       rapport = lista.length ? plural(lista.length, 'titel', 'titlar') : '';
