@@ -1031,63 +1031,96 @@ body.laddar-text .grind-ruta{opacity:0}
   .astrip::-webkit-scrollbar{display:block;height:6px}
   .astrip::-webkit-scrollbar-thumb{background:var(--fin);border-radius:3px}
 }
-/* Recensionerna i Utforska: affischen till vänster och texten till höger. I telefonen står affischen
-   liten bredvid namnet och filmen, och citatet får hela bredden under. */
-.recstrip{display:grid;grid-auto-flow:column;grid-auto-columns:min(84vw,380px);gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding:0 20px;margin:0 -20px;padding:16px 20px 12px;scrollbar-width:none}
-.recstrip::-webkit-scrollbar{display:none}
-/* en enda recension tar hela bredden. Fler går att svepa i sidled. */
-.recstrip.ensam{grid-auto-columns:100%}
-/* Dölj: ett litet kryss i en vit cirkel uppe till höger. Träffytan är större än cirkeln. */
-.rec-dolj{position:absolute;top:10px;right:10px;z-index:1;display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:#f4f1ea;color:#141413;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35);opacity:.85;transition:opacity .15s,transform .15s}
-.rec-dolj::before{content:"";position:absolute;inset:-8px}
-.rec-dolj svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
-.rec-dolj:hover,.rec-dolj:focus-visible{opacity:1;transform:scale(1.06)}
-.rec-dolj:focus-visible{outline:2px solid var(--rav);outline-offset:2px}
-.rec-kort.kan-dolja .rec-film{padding-right:26px}
-.rec-kort.doljs{opacity:0;transform:scale(.97);transition:opacity .2s,transform .2s}
-.recstrip.ensam .rec-citat{max-width:62ch}
-.rec-kort{position:relative;scroll-snap-align:start;display:grid;grid-template-columns:116px minmax(0,1fr);grid-template-areas:"aff film" "citat citat" "vem vem";grid-template-rows:auto 1fr auto;column-gap:16px;padding:18px 18px 16px;border:1px solid var(--fin);border-radius:16px;background:var(--yta)}
-.rec-aff{grid-area:aff;display:grid;place-items:center;width:116px;aspect-ratio:2/3;align-self:start;border-radius:8px;overflow:hidden;background:#111 url(papper.jpg) center/cover;box-shadow:0 8px 22px rgba(0,0,0,.5)}
-.rec-aff img{width:100%;height:100%;object-fit:cover}
-.rec-aff .saff-rav{width:62%;height:auto;object-fit:contain}
-/* titeln och året stort bredvid affischen */
-.rec-film{grid-area:film;align-self:center;min-width:0;margin:0;line-height:1.2}
-.rec-ar{display:block;margin-bottom:5px;font-size:13px;font-weight:700;letter-spacing:.03em;color:var(--mut)}
-.rec-film a{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--ink);font-size:21px;font-weight:800;letter-spacing:-.01em;text-decoration:none}
-.rec-film a:hover{text-decoration:underline;text-underline-offset:4px}
-/* handlingen i några rader under titeln */
-.rec-plot{margin:7px 0 0;font-size:13.5px;line-height:1.45;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.rec-citat{grid-area:citat;align-self:start;margin:18px 0 0;padding:0}
-.rec-citat::before{content:"”";display:block;height:.42em;margin:0 0 6px -2px;font-family:Fraunces,Georgia,serif;font-style:italic;font-size:58px;line-height:.9;color:var(--rav)}
-.rec-citat p{margin:0;font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:500;color:var(--ink);text-wrap:pretty;overflow-wrap:anywhere}
-.rec-kort.kort .rec-citat p{font-size:24px;line-height:1.22;letter-spacing:-.01em}
-.rec-kort.mellan .rec-citat p{font-size:19px;line-height:1.38}
-.rec-kort.lang .rec-citat p{font-size:16.5px;line-height:1.5}
-/* vem som skrev och betyget, längst ner under recensionen */
-.rec-vem{grid-area:vem;display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;column-gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--fin)}
-.pavatar.mini{width:44px;height:44px;margin:0;flex:none;font-size:17px;cursor:default;transition:none}
-/* namnet med stjärnorna under, mitt för profilbilden. Stjärnorna och tiden delar en egen rad och står på
-   samma baslinje: stjärnornas nederkant på textens baslinje, oavsett typsnitt och webbläsare. */
-.rec-vem-text{display:flex;flex-direction:column;min-width:0}
-.rec-namn{position:relative;top:-2px;max-width:100%;font-size:15px;font-weight:800;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rec-rad2{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.rec-vem .rec-stjarnrad{flex:none;display:flex;gap:4px}
-.rec-vem .rec-stjarnrad i{width:11px;height:10.25px}
-.rec-nar{font-size:12.5px;font-weight:600;line-height:1.2;color:var(--mut);white-space:nowrap}
-@media (min-width:700px){
-  .recstrip{grid-auto-columns:580px;gap:18px}
-  .rec-kort{grid-template-columns:184px minmax(0,1fr);grid-template-areas:"aff film" "aff citat" "aff vem";grid-template-rows:auto 1fr auto;column-gap:24px;padding:20px 22px 18px 20px}
-  .rec-aff{width:184px;border-radius:10px}
-  .rec-film{align-self:start}
-  .rec-film a{font-size:24px}
-  .rec-plot{font-size:14.5px;-webkit-line-clamp:3;max-width:62ch}
-  .rec-citat{margin-top:16px}
-  .rec-kort.kort .rec-citat p{font-size:30px}
-  .rec-kort.mellan .rec-citat p{font-size:22px}
-  .rec-kort.lang .rec-citat p{font-size:18px}
-  .recstrip.ensam .rec-aff{width:210px}
-  .recstrip.ensam .rec-kort{grid-template-columns:210px minmax(0,1fr)}
+/* Recensionerna i Utforska som berättelser: en rund profilbild per person. Ringen är orange när det finns
+   recensioner man inte sett, grå när allt är sett. */
+.storyrad{display:flex;gap:14px;overflow-x:auto;overscroll-behavior-x:contain;margin:0 -20px;padding:6px 20px 10px;scrollbar-width:none}
+.storyrad::-webkit-scrollbar{display:none}
+.storyknapp{flex:none;display:flex;flex-direction:column;align-items:center;width:90px;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.storyring{display:block;width:84px;height:84px;padding:3px;border-radius:50%;background:#3a3936;transition:transform .2s}
+.storyknapp.osedd .storyring{background:conic-gradient(from 210deg,#ff7436,#f5c518 45%,#ff7436 80%)}
+.storyring .pavatar{width:100%;height:100%;margin:0;border:3px solid var(--bg);font-size:31px;transition:none}
+.storyknapp:hover .storyring{transform:scale(1.05)}
+.storyknapp:focus-visible{outline:none}
+.storyknapp:focus-visible .storyring{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.storynamn{max-width:100%;margin-top:8px;font-size:13.5px;font-weight:800;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.storyinfo{margin-top:3px;font-size:11.5px;font-weight:700;line-height:1.2;color:var(--mut);white-space:nowrap}
+.storyknapp.osedd .storyinfo{color:var(--rav)}
+@media (min-width:700px){.storyrad{gap:22px}.storyknapp{width:104px}.storyring{width:96px;height:96px}.storyring .pavatar{font-size:36px}}
+
+/* Berättelsen: hela skärmen i telefonen, en stående ram mitt på i datorn. Stillbilder från filmen glider
+   långsamt i sidled bakom recensionen och tonar över i varandra. Bara en eller två bilder rör sig samtidigt. */
+.story{position:fixed;inset:0;z-index:55;display:flex;align-items:center;justify-content:center;gap:28px;background:#050505}
+.story-ram{position:relative;flex:none;width:100%;height:100%;overflow:hidden;background:#0b0b0b;color:#fff;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;cursor:default}
+.story-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.story-ram img{-webkit-user-drag:none}
+.story-bg img{position:absolute;top:0;left:50%;height:100%;width:auto;max-width:none;min-width:100%;object-fit:cover;opacity:0;transform:translate3d(-50%,0,0) scale(1.06);transition:opacity 1.2s ease}
+.story-bg img.pa{opacity:1}
+.story-bg img.pan{animation:story-pan 10s linear both;will-change:transform}
+.story-bg img.pan.bak{animation-name:story-pan-bak}
+@keyframes story-pan{from{transform:translate3d(-57%,0,0) scale(1.06)}to{transform:translate3d(-43%,0,0) scale(1.12)}}
+@keyframes story-pan-bak{from{transform:translate3d(-43%,0,0) scale(1.12)}to{transform:translate3d(-57%,0,0) scale(1.06)}}
+.story-dim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.62) 0,rgba(0,0,0,.1) 17%,rgba(0,0,0,.08) 30%,rgba(0,0,0,.6) 52%,rgba(0,0,0,.9) 74%,rgba(0,0,0,.96) 100%)}
+.story-topp{position:absolute;z-index:2;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 10px) 12px 0 14px}
+.story-staplar{display:flex;gap:4px}
+.story-staplar i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
+.story-staplar b{display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:left}
+.story-staplar i.klar b{transform:none}
+.story-staplar i.nu b{animation:story-fyll 8s linear forwards}
+@keyframes story-fyll{to{transform:none}}
+.story.paus .story-staplar i.nu b,.story.paus .story-bg img{animation-play-state:paused}
+.story-huvud{display:flex;align-items:center;gap:10px;margin-top:10px}
+.story-vem{display:flex;align-items:center;gap:10px;min-width:0;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.story-vem .pavatar{width:36px;height:36px;margin:0;flex:none;font-size:15px;cursor:inherit;transition:none;box-shadow:0 0 0 1.5px rgba(255,255,255,.85)}
+.story-namn{font-size:15px;font-weight:800;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.story-nar{flex:none;font-size:13px;font-weight:600;color:rgba(255,255,255,.72);white-space:nowrap}
+.story-stang{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:0 -4px 0 auto;padding:0;border:0;border-radius:50%;background:none;color:#fff;cursor:pointer}
+.story-stang svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;filter:drop-shadow(0 1px 4px rgba(0,0,0,.5))}
+.story-stang:focus-visible,.story-inne a:focus-visible,.story-inne button:focus-visible,.story-pil:focus-visible{outline:2px solid var(--rav);outline-offset:2px}
+.story-inne{position:absolute;z-index:1;left:0;right:0;bottom:0;padding:0 22px calc(env(safe-area-inset-bottom) + 18px);text-shadow:0 1px 14px rgba(0,0,0,.5)}
+.story-inne.in{animation:story-in .45s cubic-bezier(.2,.9,.3,1) both}
+@keyframes story-in{from{opacity:0;transform:translate3d(0,12px,0)}}
+.story-betyg{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:rgba(255,255,255,.78)}
+.story-betyg .rec-stjarnrad{gap:3px}
+.story-betyg .rec-stjarnrad i{width:19px;height:19px}
+.story-betyg .rec-stjarnrad svg{fill:rgba(255,255,255,.26)}
+.story-betyg .rec-stjarnrad i.pa svg{fill:#f5b942}
+.story-citat{margin:12px 0 0;padding:0}
+.story-citat::before{content:"”";display:block;height:.42em;margin:0 0 6px -2px;font-family:Fraunces,Georgia,serif;font-style:italic;font-size:64px;line-height:.9;color:var(--rav)}
+.story-citat p{margin:0;font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:500;color:#fff;text-wrap:pretty;overflow-wrap:anywhere}
+.story-citat.kort p{font-size:34px;line-height:1.16;letter-spacing:-.01em}
+.story-citat.mellan p{font-size:27px;line-height:1.26}
+.story-citat.lang p{font-size:22px;line-height:1.38}
+.story-film{display:grid;grid-template-columns:54px minmax(0,1fr);gap:14px;align-items:center;margin-top:22px;padding-top:18px;border-top:1px solid rgba(255,255,255,.16)}
+.story-aff{display:grid;place-items:center;width:54px;aspect-ratio:2/3;border-radius:6px;overflow:hidden;background:#111 url(papper.jpg) center/cover;box-shadow:0 6px 18px rgba(0,0,0,.55)}
+.story-aff img{width:100%;height:100%;object-fit:cover}
+.story-aff .saff-rav{width:62%;height:auto;object-fit:contain}
+.story-ar{display:flex;align-items:center;flex-wrap:wrap;gap:0 10px;margin:0 0 4px;font-size:12.5px;font-weight:700;letter-spacing:.03em;color:rgba(255,255,255,.72)}
+.story-ar .betyg{margin:0;font-size:12.5px}
+.story-titel{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#fff;font-size:20px;font-weight:800;line-height:1.2;letter-spacing:-.01em;text-decoration:none}
+.story-titel:hover{text-decoration:underline;text-underline-offset:4px}
+.story-plot{margin:12px 0 0;font-size:14px;line-height:1.5;color:rgba(255,255,255,.8);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-wrap:pretty}
+.story-knappar{display:flex;gap:10px;margin-top:18px}
+.story-knappar a,.story-knappar button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;font:inherit;font-size:14.5px;font-weight:700;text-decoration:none;text-shadow:none;cursor:pointer;transition:opacity .2s,background .2s}
+.story-knappar svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.story-till{flex:1;border:0;background:#fff;color:#111}
+.story-till:hover{opacity:.9}
+.story-dolj{border:1px solid rgba(255,255,255,.28);background:rgba(20,20,19,.55);color:#fff}
+.story-dolj:hover{background:rgba(40,40,38,.75)}
+.story-pil{display:none;place-items:center;flex:none;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;cursor:pointer;transition:background .2s}
+.story-pil:hover{background:rgba(255,255,255,.2)}
+.story-pil svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* toasten hamnar överst medan berättelsen är öppen, så att knapparna längst ner syns */
+body.story-oppen .toast{top:calc(env(safe-area-inset-top) + 76px);bottom:auto}
+@media (min-width:600px){
+  .story{background:rgba(8,8,8,.95)}
+  .story-ram{width:auto;height:min(calc(100dvh - 48px),900px);aspect-ratio:9/16;border-radius:18px;box-shadow:var(--flyt)}
+  .story-topp{padding:14px 12px 0 16px}
+  .story-inne{padding:0 24px 22px}
+  .story-pil{display:grid}
+  body.story-oppen .toast{top:24px}
 }
+@media (max-width:360px){.story-citat.kort p{font-size:30px}.story-citat.mellan p{font-size:24px}.story-citat.lang p{font-size:20px}.story-plot{-webkit-line-clamp:2}}
+@media (prefers-reduced-motion:reduce){.story-bg img.pan,.story-inne.in{animation:none}.story-bg img{transition:none}}
 @media (min-width:760px){.galleri{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:44px 28px}}
 
 /* loggan, egen eller standard */
@@ -1400,6 +1433,19 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     <p class="hint" id="tipsa-ingen" hidden>Det finns inga andra profiler att tipsa i Zinefox än. Du kan dela tipset som en bild till vem du vill.</p>
     <div class="knappar"><button class="knapp" type="button" data-skicka-tips id="skicka-tips">Skicka</button><button class="knapp ljus" type="button" data-dela-tips>Dela som bild</button><button class="lank dampad" type="button" data-stang-tips>Avbryt</button></div>
   </div>
+</div>
+<div class="story" id="story" hidden role="dialog" aria-modal="true" aria-label="Recensioner">
+  <button class="story-pil" type="button" data-story-forra aria-label="Föregående recension"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="story-ram" id="story-ram">
+    <div class="story-bg" id="story-bg" aria-hidden="true"></div>
+    <div class="story-dim" aria-hidden="true"></div>
+    <div class="story-topp">
+      <div class="story-staplar" id="story-staplar" aria-hidden="true"></div>
+      <div class="story-huvud"><div class="story-vem" id="story-vem"></div><button class="story-stang" id="story-stang" type="button" aria-label="Stäng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    </div>
+    <div class="story-inne" id="story-inne" aria-live="polite"></div>
+  </div>
+  <button class="story-pil" type="button" data-story-nasta aria-label="Nästa recension"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
@@ -2578,6 +2624,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   function styrTrailers() {
     const alla = [...document.querySelectorAll('.film[data-trailer]')];
     alla.forEach(el => { if (trailerVakt && !el.dataset.bevakad) { el.dataset.bevakad = '1'; trailerVakt.observe(el); } });
+    // medan en berättelse är öppen står alla trailers still
+    if (!$('story').hidden) { alla.forEach(el => { if (el.dataset.startad) yt(el, 'pauseVideo'); }); return; }
     const synliga = alla.filter(synlig);
     let aktiv = synliga.find(el => el.classList.contains('spelare') && (synlighet.get(el) ?? 1) > 0) || null;
     if (!aktiv && !trailerVakt) aktiv = synliga[0] || null;
@@ -4094,28 +4142,35 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const recBeskrivningar = () => las('zinefox-beskrivningar', {});
   const recBeskrivning = k => { const b = recBeskrivningar()[k]; return b && Date.now() - b.tid < BESKRIVNING_DAGAR * 864e5 ? b.text : ''; };
   const beskrivningHamtas = new Set();
+  // Handlingen, betyget och några stillbilder utan text hämtas i samma fråga och sparas i en månad
+  const recInfo = k => { const b = recBeskrivningar()[k]; return b && Date.now() - b.tid < BESKRIVNING_DAGAR * 864e5 ? b : null; };
   async function hamtaBeskrivningar(lista) {
-    if (!inst.tmdb) return;
-    const minne = recBeskrivningar();
-    const saknas = lista.filter(r => /^(movie|tv):\d+$/.test(r.k) && !(minne[r.k] && Date.now() - minne[r.k].tid < BESKRIVNING_DAGAR * 864e5) && !beskrivningHamtas.has(r.k));
-    if (!saknas.length) return;
-    saknas.forEach(r => beskrivningHamtas.add(r.k));
+    if (!inst.tmdb) return {};
+    const minne = recBeskrivningar(), farsk = b => b && Date.now() - b.tid < BESKRIVNING_DAGAR * 864e5 && Array.isArray(b.bilder);
+    const saknas = [...new Set(lista.map(r => r.k))].filter(k => /^(movie|tv):\d+$/.test(k) && !farsk(minne[k]) && !beskrivningHamtas.has(k));
+    if (!saknas.length) return {};
+    saknas.forEach(k => beskrivningHamtas.add(k));
     const fatt = {};
-    await Promise.all(saknas.map(async r => {
-      const [m, id] = r.k.split(':');
+    await Promise.all(saknas.map(async k => {
+      const [m, id] = k.split(':');
       try {
-        let text = ((await tmdb(`/${m}/${id}`)).overview || '').trim();
+        const d = await tmdb(`/${m}/${id}`, {append_to_response: 'images', include_image_language: 'null'});
+        let text = (d.overview || '').trim();
         if (!text) text = ((await tmdb(`/${m}/${id}`, {language: 'en-US'})).overview || '').trim();
-        fatt[r.k] = {text, tid: Date.now()};
+        // stillbilder utan text, de mest omtyckta först. Finns inga används filmens vanliga bakgrundsbild.
+        const utan = (d.images?.backdrops || []).filter(x => x.file_path && !x.iso_639_1)
+          .sort((x, y) => (y.vote_average || 0) - (x.vote_average || 0) || (y.vote_count || 0) - (x.vote_count || 0)).map(x => x.file_path);
+        fatt[k] = {text, tid: Date.now(), b: d.vote_average || 0, r: d.vote_count || 0, bilder: (utan.length ? utan : [d.backdrop_path].filter(Boolean)).slice(0, STORY_BILDER)};
       } catch (e) { /* försöker igen nästa gång */ }
-      finally { beskrivningHamtas.delete(r.k); }
+      finally { beskrivningHamtas.delete(k); }
     }));
     // bara de som visas eller är färska sparas, så att minnet inte växer
     const visas = new Set(lista.map(r => r.k)), nu = {...recBeskrivningar(), ...fatt};
     spara('zinefox-beskrivningar', Object.fromEntries(Object.entries(nu).filter(([k, v]) => visas.has(k) || Date.now() - v.tid < BESKRIVNING_DAGAR * 864e5)));
-    document.querySelectorAll('#u-rec .rec-plot').forEach(el => { const b = fatt[el.dataset.k]; if (b) { el.textContent = b.text; el.hidden = !b.text; } });
+    storyInfoKlar(fatt);
+    return fatt;
   }
-  // Utforska visar bara andras recensioner, de egna finns i Sett. Var och en kan dölja andras kort,
+  // Utforska visar bara andras recensioner, de egna finns i Sett. Var och en kan dölja andras,
   // och valet gäller den egna profilen på den här enheten.
   const recNyckel = r => r.pid + '|' + r.k;
   const doldaRec = () => new Set(las('zinefox-dolda-rec', {})[st.profil || 'standard'] || []);
@@ -4124,44 +4179,274 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     dold ? mina.add(nyckel) : mina.delete(nyckel);
     spara('zinefox-dolda-rec', {...alla, [st.profil || 'standard']: [...mina].slice(-400)});
   }
-  function recKort(r, p) {
-    const lank = titelHash(r.k), langd = r.text.length <= 40 ? 'kort' : r.text.length <= 90 ? 'mellan' : 'lang';
-    const ar = (r.datum || '').slice(0, 4), plot = recBeskrivning(r.k), bild = r.affisch ? `<img src="${BILD}w342${esc(r.affisch)}" alt="" loading="lazy">` : '<img class="saff-rav" src="rav.svg?v=1" alt="">';
-    return `<article class="rec-kort ${langd} kan-dolja">
-      <button class="rec-dolj" type="button" data-dolj-rec="${esc(recNyckel(r))}" aria-label="Dölj ${esc(p.namn)}s recension av ${esc(r.titel)}" title="Dölj"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
-      <a class="rec-aff" href="${esc(lank)}" tabindex="-1" aria-hidden="true">${bild}</a>
-      <div class="rec-film">${ar || r.media === 'serie' ? `<span class="rec-ar">${esc([ar, r.media === 'serie' ? 'serie' : ''].filter(Boolean).join(' · '))}</span>` : ''}<a href="${esc(lank)}">${esc(r.titel)}</a>
-        <p class="rec-plot" data-k="${esc(r.k)}"${plot ? '' : ' hidden'}>${esc(plot)}</p></div>
-      <blockquote class="rec-citat"><p>${esc(r.text)}</p></blockquote>
-      <div class="rec-vem"><span class="pavatar mini${harBild(p) ? ' bild' : ''}" style="${avatarStil(p)}" aria-hidden="true">${esc((p.namn || '?').slice(0, 1).toUpperCase())}</span>
-        <span class="rec-vem-text"><span class="rec-namn">${esc(p.namn)}</span><span class="rec-rad2">${stjarnRad(r.betyg, 'liten')}<span class="rec-nar">${esc(sedan(r.andrad || r.tid))}</span></span></span></div>
-    </article>`;
+  /* ---------- Recensionerna som berättelser ----------
+     En rund profilbild per person i Utforska. Trycker man öppnas personens senaste recensioner en i taget,
+     med stillbilder från filmen bakom, och berättelsen går vidare av sig själv. Ingen tidsgräns: en recension
+     ligger kvar tills man döljer den. Det man sett minns enheten per profil, och en ändrad recension blir ny igen. */
+  const STORY_MAX = 10, STORY_BILDER = 3;
+  const recNar = r => String(r.andrad || r.tid || '');
+  const seddNyckel = r => recNyckel(r) + '|' + recNar(r);
+  const seddaRec = () => new Set(las('zinefox-sedda-rec', {})[st.profil || 'standard'] || []);
+  function markeraSeddRec(r) {
+    const alla = las('zinefox-sedda-rec', {}), mina = alla[st.profil || 'standard'] || [], n = seddNyckel(r);
+    if (!mina.includes(n)) spara('zinefox-sedda-rec', {...alla, [st.profil || 'standard']: [...mina, n].slice(-600)});
+  }
+  const storyAvatar = p => `<span class="pavatar${harBild(p) ? ' bild' : ''}" style="${avatarStil(p)}" aria-hidden="true">${esc((p.namn || '?').slice(0, 1).toUpperCase())}</span>`;
+  // En berättelse per person med de senaste recensionerna i tidsordning. De med något nytt står först.
+  function recPersoner() {
+    const profilerNu = new Map(profiler().map(p => [p.id, p])), dolda = doldaRec(), sedda = seddaRec();
+    return Object.entries(recAlla()).filter(([pid]) => pid !== st.profil && profilerNu.has(pid)).map(([pid, recs]) => {
+      const lista = Object.values(recs || {}).filter(r => r && r.text && r.betyg).map(r => ({...r, pid}))
+        .filter(r => !dolda.has(recNyckel(r))).sort((x, y) => recNar(x).localeCompare(recNar(y))).slice(-STORY_MAX);
+      const forsta = lista.findIndex(r => !sedda.has(seddNyckel(r)));
+      return {p: profilerNu.get(pid), lista, start: Math.max(0, forsta), nya: lista.filter(r => !sedda.has(seddNyckel(r))).length, senast: recNar(lista[lista.length - 1] || {})};
+    }).filter(f => f.lista.length).sort((x, y) => (y.nya > 0) - (x.nya > 0) || y.senast.localeCompare(x.senast));
   }
   function ritaRecensioner() {
     const box = $('u-rec');
     if (!box) return;
-    const profilerNu = new Map(profiler().map(p => [p.id, p])), dolda = doldaRec();
-    const lista = Object.entries(recAlla()).flatMap(([pid, recs]) => Object.values(recs || {})
-      .filter(r => r && r.text && r.betyg && profilerNu.has(pid)).map(r => ({...r, pid})))
-      .filter(r => r.pid !== st.profil && !dolda.has(recNyckel(r)))
-      .sort((a, b) => String(b.andrad || b.tid).localeCompare(String(a.andrad || a.tid))).slice(0, 12);
-    box.hidden = !lista.length;
-    sattHero('u-rec', lista.length ? `<p class="sekt-rubrik etikett">Recensioner</p><div class="recstrip${lista.length === 1 ? ' ensam' : ''}">${lista.map(r => recKort(r, profilerNu.get(r.pid))).join('')}</div>` : '',
-      (st.profil || '') + '|' + (lista.map(r => r.pid + r.k + (r.andrad || r.tid) + (profilerNu.get(r.pid)?.namn || '') + (harBild(profilerNu.get(r.pid)) ? 'b' : '')).join('|') || 'tom'));
-    hamtaBeskrivningar(lista);
-    if (st.visaRec && !$('v-utforska').hidden && lista.length) { st.visaRec = false; setTimeout(() => box.scrollIntoView({block: 'start', behavior: rorelseAv ? 'auto' : 'smooth'}), 350); }
+    const folk = recPersoner();
+    box.hidden = !folk.length;
+    const antal = (n, en, flera) => n + ' ' + (n === 1 ? en : flera);
+    sattHero('u-rec', folk.length ? `<p class="sekt-rubrik etikett">Recensioner</p><div class="storyrad">${folk.map(f => `<button class="storyknapp${f.nya ? ' osedd' : ''}" type="button" data-story="${esc(f.p.id)}"
+        aria-label="${esc(f.p.namn)}, ${f.nya ? antal(f.nya, 'ny recension', 'nya recensioner') : antal(f.lista.length, 'recension', 'recensioner') + ', alla sedda'}">
+        <span class="storyring">${storyAvatar(f.p)}</span><span class="storynamn">${esc(f.p.namn)}</span>
+        <span class="storyinfo">${f.nya ? antal(f.nya, 'ny', 'nya') : antal(f.lista.length, 'recension', 'recensioner')}</span></button>`).join('')}</div>` : '',
+      (st.profil || '') + '|' + (folk.map(f => [f.p.id, f.p.namn, (st.bilder[f.p.id] || '').length, f.nya, f.lista.length, f.senast].join('~')).join('|') || 'tom'));
+    // handlingen och stillbilderna hämtas i förväg för de recensioner man troligen ser först
+    hamtaBeskrivningar(folk.flatMap(f => f.lista.slice(f.start, f.start + 2)).slice(0, 16));
+    if (st.visaRec && !$('v-utforska').hidden && folk.length) { st.visaRec = false; setTimeout(() => box.scrollIntoView({block: 'start', behavior: rorelseAv ? 'auto' : 'smooth'}), 350); }
+  }
+
+  const sv = {folk: [], pi: 0, ri: 0, timer: 0, slut: 0, kvar: 0, paus: new Set(), bildTimer: 0, bildNr: 0, bgNyckel: '', bgFilm: '', fran: null};
+  const storyOppen = () => !$('story').hidden;
+  const storyRec = () => sv.folk[sv.pi]?.lista[sv.ri] || null;
+  // En omladdning medan berättelsen var öppen lämnar ett steg i historiken. Det städas bort, annars skulle
+  // nästa stängning backa ut ur sidan.
+  if (history.state?.story) history.replaceState({...history.state, story: false}, '');
+  function oppnaStory(pid) {
+    const folk = recPersoner(), pi = folk.findIndex(f => f.p.id === pid);
+    if (pi < 0) return;
+    Object.assign(sv, {folk, fran: document.activeElement, bgNyckel: '', bgFilm: ''});
+    sv.paus.clear();
+    $('story').classList.remove('paus');
+    $('story').hidden = false;
+    document.body.classList.add('story-oppen');
+    document.body.style.overflow = 'hidden';
+    // Telefonens bakåtknapp stänger berättelsen i stället för att lämna Utforska
+    if (!history.state?.story) history.pushState({...(history.state || {}), story: true}, '');
+    document.querySelectorAll('.film[data-startad]').forEach(el => yt(el, 'pauseVideo'));
+    visaPerson(pi, folk[pi].start);
+    $('story-stang').focus({preventScroll: true});
+  }
+  function stangStory({tillbaka = true} = {}) {
+    if (!storyOppen()) return;
+    const pid = sv.folk[sv.pi]?.p.id;
+    clearTimeout(sv.timer); clearInterval(sv.bildTimer); sv.bildNr++;
+    $('story').hidden = true;
+    $('story-bg').innerHTML = ''; $('story-inne').innerHTML = '';
+    document.body.classList.remove('story-oppen');
+    document.body.style.overflow = '';
+    if (tillbaka && history.state?.story) history.back();
+    ritaRecensioner();
+    styrTrailers();
+    const knapp = sv.fran?.isConnected ? sv.fran : pid && document.querySelector(`[data-story="${CSS.escape(pid)}"]`);
+    knapp?.focus?.({preventScroll: true});
+  }
+  function visaPerson(pi, ri = 0) {
+    sv.pi = pi;
+    const f = sv.folk[pi];
+    $('story-vem').innerHTML = `${storyAvatar(f.p)}<span class="story-namn">${esc(f.p.namn)}</span><span class="story-nar" id="story-nar"></span>`;
+    $('story').setAttribute('aria-label', `${f.p.namn}s recensioner`);
+    visaStory(Math.max(0, Math.min(ri, f.lista.length - 1)));
+  }
+  const OGA_AV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0 1 12 5c5 0 9 4.5 10 7-.4 1-1.2 2.3-2.4 3.6M6.6 6.7C4.4 8 2.8 10.1 2 12c1 2.5 5 7 10 7 1.9 0 3.6-.6 5.1-1.5M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+  const PIL_HOGER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  function visaStory(ri) {
+    const f = sv.folk[sv.pi], r = f.lista[ri];
+    sv.ri = ri;
+    $('story-staplar').innerHTML = f.lista.map((x, j) => `<i class="${j < ri ? 'klar' : j === ri ? 'nu' : ''}"><b></b></i>`).join('');
+    $('story-nar').textContent = sedan(r.andrad || r.tid);
+    const info = recInfo(r.k) || {}, lank = titelHash(r.k) || '#utforska', ar = (r.datum || '').slice(0, 4);
+    const langd = r.text.length <= 40 ? 'kort' : r.text.length <= 90 ? 'mellan' : 'lang';
+    const aff = r.affisch ? `<img src="${BILD}w185${esc(r.affisch)}" alt="">` : '<img class="saff-rav" src="rav.svg?v=1" alt="">';
+    const inne = $('story-inne');
+    inne.innerHTML = `<div class="story-betyg">${stjarnRad(r.betyg)}<span>${esc(REC_ORD[r.betyg] || '')}</span></div>
+      <blockquote class="story-citat ${langd}"><p>${esc(r.text)}</p></blockquote>
+      <div class="story-film"><a class="story-aff" href="${esc(lank)}" data-story-till tabindex="-1" aria-hidden="true">${aff}</a>
+        <div><p class="story-ar"><span>${esc([ar, r.media === 'serie' ? 'Serie' : 'Film'].filter(Boolean).join(' · '))}</span><span data-story-betyg>${betyg(info.b, info.r, false, r.k)}</span></p>
+        <a class="story-titel" href="${esc(lank)}" data-story-till>${esc(r.titel)}</a></div></div>
+      <p class="story-plot" data-story-plot${info.text ? '' : ' hidden'}>${esc(info.text || '')}</p>
+      <div class="story-knappar"><a class="story-till" href="${esc(lank)}" data-story-till>Till filmen ${PIL_HOGER}</a>
+        <button class="story-dolj" type="button" data-story-dolj aria-label="Dölj recensionen i Utforska">${OGA_AV}Dölj</button></div>`;
+    inne.classList.remove('in'); void inne.offsetWidth; inne.classList.add('in');
+    sattStoryBakgrund(r, info);
+    markeraSeddRec(r);
+    if (!Array.isArray(info.bilder)) hamtaBeskrivningar([r]);
+    // nästa recension förbereds medan man läser den här
+    const nasta = f.lista[ri + 1] || (sv.folk[sv.pi + 1] && sv.folk[sv.pi + 1].lista[sv.folk[sv.pi + 1].start]);
+    if (nasta) hamtaBeskrivningar([nasta]).then(() => { const u = recInfo(nasta.k)?.bilder?.[0]; if (u && !rorelseAv) new Image().src = BILD + 'w1280' + u; });
+    // längre text får längre tid, mellan sju och fjorton sekunder
+    startaStoryTid(7000 + 50 * r.text.length);
+  }
+  // Handling, betyg och bilder som kommer fram medan recensionen visas fylls i på plats
+  function storyInfoKlar(fatt) {
+    if (!storyOppen()) return;
+    const r = storyRec(), info = r && fatt[r.k];
+    if (!info) return;
+    const plot = $('story-inne').querySelector('[data-story-plot]'), b = $('story-inne').querySelector('[data-story-betyg]');
+    if (plot) { plot.textContent = info.text; plot.hidden = !info.text; }
+    if (b) b.innerHTML = betyg(info.b, info.r, false, r.k);
+    sattStoryBakgrund(r, info);
+  }
+  /* Bakgrunden: filmens stillbilder glider långsamt i sidled och tonar över i varandra. En bild laddas
+     i taget, nästa först när den förra syns. Byter man film tonar den gamla bilden bort direkt, så att
+     fel film aldrig står bakom en recension. Med minskad rörelse står första bilden still. */
+  function sattStoryBakgrund(r, info) {
+    const urls = info?.bilder?.length ? info.bilder.map(x => BILD + 'w1280' + x) : r.affisch ? [BILD + 'w780' + r.affisch] : [];
+    const nyckel = r.k + '|' + urls.join(',');
+    if (sv.bgNyckel === nyckel) return;
+    sv.bgNyckel = nyckel;
+    clearInterval(sv.bildTimer);
+    const box = $('story-bg'), nr = ++sv.bildNr, sammaFilm = sv.bgFilm === r.k;
+    sv.bgFilm = r.k;
+    box.querySelectorAll('img:not(.pa)').forEach(g => g.remove());
+    if (!sammaFilm) box.querySelectorAll('img.pa').forEach(g => { g.classList.remove('pa'); setTimeout(() => g.remove(), 1300); });
+    let bilder = (rorelseAv ? urls.slice(0, 1) : urls).map((u, j) => Object.assign(document.createElement('img'), {alt: '', decoding: 'async', draggable: false, className: j % 2 ? 'bak' : '', u}));
+    let nu = null;
+    const visa = im => {
+      if (nr !== sv.bildNr || !im || im === nu) return;
+      box.querySelectorAll('img.pa').forEach(g => {
+        g.classList.remove('pa');
+        setTimeout(() => { if (g.classList.contains('pa')) return; if (nr === sv.bildNr && bilder.includes(g)) g.classList.remove('pan'); else g.remove(); }, 1300);
+      });
+      if (!rorelseAv) { im.classList.remove('pan'); void im.offsetWidth; im.classList.add('pan'); }
+      im.classList.add('pa');
+      nu = im;
+    };
+    const ladda = (im, sedan) => {
+      if (!im || nr !== sv.bildNr) return;
+      if (im.src) { if (im.complete && im.naturalWidth) sedan?.(); return; }
+      im.onload = () => sedan?.();
+      im.onerror = () => { bilder = bilder.filter(x => x !== im); im.remove(); if (!nu && bilder[0]) ladda(bilder[0], () => { visa(bilder[0]); ladda(bilder[1]); }); };
+      box.append(im);
+      im.src = im.u;
+    };
+    ladda(bilder[0], () => { visa(bilder[0]); ladda(bilder[1]); });
+    if (bilder.length > 1) sv.bildTimer = setInterval(() => {
+      if (sv.paus.size || !nu || nr !== sv.bildNr) return;
+      const j = (bilder.indexOf(nu) + 1) % bilder.length, im = bilder[j];
+      if (im.complete && im.naturalWidth && im.src) { visa(im); ladda(bilder[(j + 1) % bilder.length]); } else ladda(im);
+    }, 4400);
+  }
+  // Tiden räknas i koden, stapeln överst är bara bilden av den. Båda stannar när man håller fingret på skärmen.
+  function startaStoryTid(ms) {
+    clearTimeout(sv.timer);
+    sv.kvar = ms; sv.slut = performance.now() + ms;
+    const b = $('story-staplar').querySelector('i.nu b');
+    if (b) b.style.animationDuration = ms + 'ms';
+    if (!sv.paus.size) sv.timer = setTimeout(nastaStory, ms);
+  }
+  function pausaStory(orsak, pa) {
+    const fore = sv.paus.size;
+    pa ? sv.paus.add(orsak) : sv.paus.delete(orsak);
+    if (!fore && sv.paus.size) { clearTimeout(sv.timer); sv.kvar = Math.max(0, sv.slut - performance.now()); }
+    else if (fore && !sv.paus.size && storyOppen()) { sv.slut = performance.now() + sv.kvar; clearTimeout(sv.timer); sv.timer = setTimeout(nastaStory, sv.kvar); }
+    $('story').classList.toggle('paus', sv.paus.size > 0);
+  }
+  function nastaStory() {
+    const f = sv.folk[sv.pi];
+    if (!f) return stangStory();
+    if (sv.ri < f.lista.length - 1) visaStory(sv.ri + 1);
+    else if (sv.pi < sv.folk.length - 1) visaPerson(sv.pi + 1, sv.folk[sv.pi + 1].start);
+    else stangStory();
+  }
+  function forraStory() {
+    if (sv.ri > 0) visaStory(sv.ri - 1);
+    else if (sv.pi > 0) visaPerson(sv.pi - 1, sv.folk[sv.pi - 1].lista.length - 1);
+    else visaStory(0);
+  }
+  // Svep i sidled byter person, som i andra appar med berättelser
+  function bytStoryPerson(steg) {
+    const pi = sv.pi + steg;
+    if (pi < 0) visaStory(0);
+    else if (pi >= sv.folk.length) stangStory();
+    else visaPerson(pi, sv.folk[pi].start);
+  }
+  function doljStory() {
+    const f = sv.folk[sv.pi], r = storyRec();
+    if (!r) return;
+    const nyckel = recNyckel(r);
+    sattDoldRec(nyckel, true);
+    toast('Recensionen är dold för dig.', ['Ångra', location.hash || '#utforska', () => { sattDoldRec(nyckel, false); ritaRecensioner(); }], 6500);
+    f.lista.splice(sv.ri, 1);
+    if (f.lista.length) return visaStory(Math.min(sv.ri, f.lista.length - 1));
+    sv.folk.splice(sv.pi, 1);
+    if (sv.pi < sv.folk.length) visaPerson(sv.pi, sv.folk[sv.pi].start);
+    else stangStory();
   }
 
   document.addEventListener('click', e => {
-    const knapp = e.target.closest('[data-dolj-rec]');
-    if (!knapp) return;
-    const nyckel = knapp.dataset.doljRec, kort = knapp.closest('.rec-kort');
-    sattDoldRec(nyckel, true);
-    // kortet tonar bort och raden ritas om, med en äldre recension i stället om det finns fler
-    kort.classList.add('doljs');
-    setTimeout(ritaRecensioner, rorelseAv ? 0 : 220);
-    toast('Recensionen är dold för dig.', ['Ångra', location.hash || '#utforska', () => { sattDoldRec(nyckel, false); ritaRecensioner(); }], 6500);
+    const ring = e.target.closest('[data-story]');
+    if (ring) { oppnaStory(ring.dataset.story); return; }
+    if (!storyOppen()) return;
+    if (e.target === $('story')) return stangStory();
+    if (e.target.closest('#story-stang')) return stangStory();
+    if (e.target.closest('[data-story-dolj]')) return doljStory();
+    if (e.target.closest('[data-story-forra]')) return forraStory();
+    if (e.target.closest('[data-story-nasta]')) return nastaStory();
+    const till = e.target.closest('[data-story-till]');
+    if (till) {
+      // filmsidan tar berättelsens plats i historiken, så att bakåt från filmen leder till Utforska
+      e.preventDefault();
+      stangStory({tillbaka: false});
+      location.replace(till.getAttribute('href'));
+    }
   });
+  // Tryck till vänster går bakåt, resten av ytan framåt. Håller man kvar fingret står berättelsen still,
+  // och ett svep nedåt stänger den.
+  let storyTryck = null;
+  $('story-ram').addEventListener('pointerdown', e => {
+    if (e.button || e.target.closest('a,button')) return;
+    const t = {x: e.clientX, y: e.clientY, id: e.pointerId, hall: false};
+    t.timer = setTimeout(() => { t.hall = true; pausaStory('hall', true); }, 220);
+    storyTryck = t;
+  });
+  $('story-ram').addEventListener('pointerup', e => {
+    const t = storyTryck;
+    if (!t || e.pointerId !== t.id) return;
+    storyTryck = null;
+    clearTimeout(t.timer);
+    if (t.hall) pausaStory('hall', false);
+    const dx = e.clientX - t.x, dy = e.clientY - t.y;
+    if (dy > 90 && Math.abs(dx) < dy) return stangStory();
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) return bytStoryPerson(dx < 0 ? 1 : -1);
+    if (t.hall || Math.hypot(dx, dy) > 12) return;
+    const yta = $('story-ram').getBoundingClientRect();
+    (e.clientX - yta.left < yta.width * .3 ? forraStory : nastaStory)();
+  });
+  $('story-ram').addEventListener('pointercancel', () => {
+    if (!storyTryck) return;
+    clearTimeout(storyTryck.timer);
+    if (storyTryck.hall) pausaStory('hall', false);
+    storyTryck = null;
+  });
+  document.addEventListener('keydown', e => {
+    if (!storyOppen()) return;
+    if (e.key === 'Escape') { e.preventDefault(); stangStory(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); nastaStory(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); forraStory(); }
+    else if (e.key === ' ' && !e.target.closest('a,button')) { e.preventDefault(); pausaStory('tangent', !sv.paus.has('tangent')); }
+    else if (e.key === 'Tab') {
+      // fokus stannar i berättelsen medan den är öppen
+      const varv = [...$('story').querySelectorAll('button,a[href]:not([tabindex="-1"])')].filter(x => x.offsetParent !== null);
+      if (!varv.length) return;
+      const i = varv.indexOf(document.activeElement), nasta = e.shiftKey ? (i <= 0 ? varv.length - 1 : i - 1) : (i === varv.length - 1 ? 0 : i + 1);
+      e.preventDefault(); varv[nasta].focus();
+    }
+  });
+  addEventListener('popstate', () => { if (storyOppen()) stangStory({tillbaka: false}); });
+  document.addEventListener('visibilitychange', () => { if (storyOppen()) pausaStory('dold', document.hidden); });
 
   /* ---------- Filmtips: skickas till andra profiler i en krypterad fil, eller delas som bild ---------- */
   const TIPS = 'familj/tips.json';
