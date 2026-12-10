@@ -595,10 +595,12 @@ span.ring{cursor:default}
 
 /* profiler: välj vem som tittar */
 .valjare{background:var(--bg);align-items:start;overflow-y:auto}
-.valj-ruta{width:min(720px,100%);margin:max(calc(env(safe-area-inset-top) + 14px),3vh) auto 40px;text-align:center}
+/* ingen logga: alla vet hur den ser ut, och den egna profilen står överst */
+.valj-ruta{width:min(720px,100%);margin:max(calc(env(safe-area-inset-top) + 28px),6vh) auto 40px;text-align:center}
 .valj-ruta h2{margin:14px 0 6px;font-size:clamp(30px,6vw,44px);font-weight:800;letter-spacing:-.03em}
 .valj-ruta>.rapport{max-width:46ch;margin:0 auto}
-.profilgrid{margin:26px 0 10px}
+.profilgrid{margin:0 0 10px}
+.valj-ruta h2:not([hidden])~.profilgrid,.valj-ruta .rapport:not(:empty)~.profilgrid{margin-top:26px}
 /* den egna profilen stort och luftigt under loggan */
 .pegen{display:flex;justify-content:center;margin:0 0 6px}
 .ptile.stor{width:auto;min-width:180px;max-width:min(380px,90vw);color:var(--ink)}
@@ -1130,11 +1132,6 @@ body.story-oppen .toast{top:calc(env(safe-area-inset-top) + 76px);bottom:auto}
 /* Loggan har luft runt sig i bilden. I toppen dras den in så att räven linjerar med innehållet under */
 .topp .std-logga{margin-left:-7px}
 @media (min-width:760px){.topp .egen-logga{height:64px}.topp .std-logga{margin-left:-8px}}
-.valj-logga{display:flex;justify-content:center;align-items:center;gap:10px;font-size:13px;font-weight:800;letter-spacing:.28em}
-.valj-logga svg{width:34px;height:34px}
-/* loggan liten högst upp, så att profilen får ta plats */
-.valj-logga .egen-logga{height:72px;max-width:min(260px,66vw)}
-.valj-logga{margin-bottom:8px}
 
 /* inställningar: profil, tema, inbjudningar, utseende */
 .ruta h3{margin:0 0 6px;font-size:17px;font-weight:800}
@@ -1399,7 +1396,6 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
 </div>
 <div class="lager valjare" id="profiler" hidden role="dialog" aria-modal="true" aria-label="Välj profil">
   <div class="valj-ruta">
-    <div class="valj-logga" data-logga></div>
     <h2 id="profil-rubrik" hidden></h2>
     <p class="rapport" id="profil-text"></p>
     <div class="profilgrid" id="profilgrid"></div>
