@@ -592,7 +592,15 @@ span.ring{cursor:default}
    som glider långsamt bakom en mörk platta. Smaken styr vilka som syns mest. Utan sedda titlar syns den vanliga
    bakgrunden. Bara spalterna rör sig, inte varje affisch, så att det flyter även i telefonen. */
 .valjare{-webkit-backdrop-filter:none;backdrop-filter:none}
-.valjare>.valj-ruta{position:relative;z-index:1}
+.valjare>.valj-ruta{position:relative;z-index:1;padding-bottom:100px}
+/* Stäng ligger fast längst ned, så att den alltid syns. Ingen suddning bakom, eftersom affischerna rör sig. */
+.valj-stang{position:fixed;z-index:2;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:min(260px,calc(100vw - 48px));min-height:52px;padding:0 28px;border:1px solid rgba(255,255,255,.24);border-radius:999px;background:rgba(28,28,27,.96);color:var(--ink);font:inherit;font-size:16px;font-weight:800;cursor:pointer;box-shadow:var(--flyt);transition:background .2s,border-color .2s}
+.valj-stang[hidden]{display:none}
+/* rutan med meddelanden hamnar ovanför Stäng medan översikten är öppen */
+#profiler:not([hidden]) ~ .toast{bottom:calc(env(safe-area-inset-bottom) + 90px)}
+.valj-stang:hover{background:#2a2a28;border-color:rgba(255,255,255,.4)}
+.valj-stang:focus-visible{outline:2px solid var(--rav);outline-offset:3px}
+.valj-stang svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 .pbak{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 1.2s ease}
 .pbak.syns{opacity:1}
 /* den snedställda ytan är precis så stor som behövs för att täcka skärmen, och spalterna börjar i dess överkant,
@@ -1423,8 +1431,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       <button class="knapp" type="submit">Använd</button>
     </form>
     <div class="valj-tips" id="hemskarm-tips" hidden></div>
-    <p style="margin-top:22px"><button class="lank dampad" type="button" data-stang-profiler id="stang-profiler">Stäng</button></p>
   </div>
+  <button class="valj-stang" type="button" data-stang-profiler id="stang-profiler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Stäng</button>
 </div>
 <div class="lager" id="pin" hidden role="dialog" aria-modal="true" aria-labelledby="pin-rubrik">
   <form class="ruta pinruta" id="pin-form" novalidate>
