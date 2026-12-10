@@ -3335,12 +3335,14 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if (!$('profiler').hidden) ritaSmakTitlar();
     if (profiler().some(p => (attseAlla()['sett:' + p.id] || []).some(t => !genreCache()[t.k]))) setTimeout(hamtaSmakGenrer, 4000);
   }
-  // Profilen som enhetens kod hör till. Äldre enheter utan uppgift: adminprofilen på en adminenhet, annars den valda.
+  // Den som står stort i översikten är profilen man är inne på just nu, så att var och en ser sig själv överst.
+  // Innan någon profil är vald: profilen som enhetens kod hör till, eller adminprofilen på en adminenhet.
   function egenProfilId() {
     const ids = new Set(profiler().map(p => p.id));
+    if (st.profil && ids.has(st.profil)) return st.profil;
     if (inst.egen && ids.has(inst.egen)) return inst.egen;
     if (enhetAdmin()) { const a = [...adminProfiler].find(id => ids.has(id)); if (a) return a; }
-    return st.profil && ids.has(st.profil) ? st.profil : '';
+    return '';
   }
   const smakRad = id => { const t = profilSmak(id); return `<span class="psmak" data-smak="${esc(id)}"${t ? '' : ' hidden'}>${esc(t)}</span>`; };
   function ritaSmakTitlar() {
@@ -3353,7 +3355,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     $('profil-rubrik').textContent = st.inbjuden && !valfri ? 'Välkommen till Zinefox' : '';
     $('profil-rubrik').hidden = !$('profil-rubrik').textContent;
     $('profil-text').textContent = st.inbjuden && !valfri ? 'Skapa din egen profil, eller välj din om du redan har en.' : '';
-    // Den egna profilen, den som enhetens kod hör till, står stort under loggan. De andra står i en rad med
+    // Profilen man är inne på står stort under loggan. De andra står i en rad med
     // mindre bilder under, så att översikten håller sig lugn även när fler i familjen och bland vännerna kommer med.
     const tile = (p, stor) => `<button class="ptile${stor ? ' stor' : ''}" type="button" data-valj-profil="${esc(p.id)}" aria-current="${p.id === st.profil}">
         <span class="pavatar${harBild(p) ? ' bild' : ''}" style="${avatarStil(p)}">${esc((p.namn || '?').slice(0, 1).toUpperCase())}${harPin(p.id) ? `<span class="plas" title="Låst med pinkod">${LAS_SVG}</span>` : ''}</span><span class="pnamn">${esc(p.namn)}</span>${MATARE ? profilNiva(p.id) : ''}${smakRad(p.id)}</button>`;
