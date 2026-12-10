@@ -248,6 +248,15 @@ Koden ligger kvar orörd bakom en enda brytare, `const MATARE = false` överst i
 
 En tanke för en eventuell ny version är något som utgår från hur man faktiskt tittar, till exempel betygen på filmerna man ser, snarare än hur många titlar man har samlat.
 
+## IMDb-betyg
+
+Betygen i appen kommer från IMDb när de finns, med den glimrande stjärnan från den gamla nivåmätaren i IMDb:s guldgula ton framför siffran. Stjärnorna glimrar till en i taget, någon av dem som syns, så att det aldrig blir många rörelser samtidigt. På film- och seriesidan står under Fakta till exempel *8,5 av 10 på IMDb, 612 000 röster*. Saknas ett IMDb-betyg visas publikbetyget från TMDB som förut, med en ljus stjärna och *på TMDB*.
+
+- IMDb delar en fil med betyg och antal röster för alla titlar, för personligt och icke-kommersiellt bruk, och uppdaterar den varje dag (`https://datasets.imdbws.com/title.ratings.tsv.gz`). Ingen nyckel eller konto behövs, och ingen sida skrapas.
+- Roboten hämtar filen högst en gång per dag, och igen samma dag bara om nya titlar dykt upp. Den plockar ut betygen för titlarna i flödet, i Utforska och i Årets filmmusik, och för hela filmografin hos alla som följs. Börjar man följa någon har deras filmer därför betyg så fort roboten kört, oftast inom några minuter.
+- TMDB-titlarna kopplas till IMDb via Wikidata i stora frågor, och det som saknas där via TMDB, högst 80 per körning. Titlar utan IMDb-id prövas igen efter en månad. Kopplingarna sparas i det krypterade tillståndet, betygen i det krypterade flödet. Bara betyg med minst 25 röster visas.
+- Går filen inte att hämta används betygen från förra flödet.
+
 ## Smaktitel i profilöversikten
 
 I stället för en nivå står en kort titel under namnet i profilöversikten, som beskriver smaken i stället för att räkna. Appen tittar på genrerna i det profilen har sett och kombinerar de två som väger tyngst: sci-fi och drama blir *Rymdpoeten*, western och action *Spaghettisheriffen*, kriminal och thriller *Neonnoir-poeten*, skräck och thriller *Giallo-gourmet*. Ligger tvåan långt efter ettan används ettans egen titel, till exempel *Deckarräven* eller *Dammiga stövlar*. Drama väger lättare, och thriller och komedi lite lättare, eftersom nästan allt är drama.

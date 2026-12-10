@@ -443,6 +443,13 @@ h3 a:hover,.hero h2 a:hover{text-decoration:underline;text-decoration-thickness:
 .betyg{display:inline-flex;align-items:center;gap:3px;margin-left:10px;font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink);font-variant-numeric:tabular-nums;vertical-align:1px;white-space:nowrap}
 .betyg svg{width:11px;height:11px;fill:currentColor;opacity:.7}
 .betyg.forst{margin-left:0}
+/* IMDb: den glimrande stjärnan och siffran i IMDb:s guldgula ton */
+.betyg.imdb{color:#f5c518;gap:4px}
+.betyg.imdb svg{fill:#f5c518;opacity:1}
+.betyg.imdb .stjarna-glimt::after{width:6px;height:6px;right:-3px;top:-3px}
+.film-meta .betyg.imdb{color:#f5c518}
+.betyg.imdb .stjarna-glimt.pling svg{animation:stjarna-glimt 1.1s ease-in-out -.92s 1}
+.betyg.imdb .stjarna-glimt.pling::after{animation:stjarna-gnista 1.1s ease-in-out -.92s 1}
 .film-meta .betyg,.meta .betyg,.ssub .betyg{margin-left:0;font-size:inherit;vertical-align:0}
 .film-meta .betyg{color:#fff}
 .kort h3{font-size:16px;line-height:1.3}
@@ -1626,7 +1633,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
           const ar = (r.release_date || r.first_air_date || '').slice(0, 4);
           const nyckel = r.media_type + ':' + r.id;
           return `<div class="srad" data-titel="${esc(nyckel)}" aria-expanded="false"><span class="saff">${r.poster_path ? `<img src="${BILD}w92${esc(r.poster_path)}" alt="" loading="lazy">` : ''}</span>
-            <div><button class="snamn" type="button" data-titel-knapp>${esc(r.title || r.name)}</button><span class="ssub">${esc([ar, r.media_type === 'tv' ? 'serie' : 'film'].filter(Boolean).join(' · '))}${betyg(r.vote_average, r.vote_count) ? ' · ' + betyg(r.vote_average, r.vote_count) : ''}. Visa mer</span></div>${PIL}</div>
+            <div><button class="snamn" type="button" data-titel-knapp>${esc(r.title || r.name)}</button><span class="ssub">${esc([ar, r.media_type === 'tv' ? 'serie' : 'film'].filter(Boolean).join(' · '))}${betyg(r.vote_average, r.vote_count, false, r.media_type + ':' + r.id) ? ' · ' + betyg(r.vote_average, r.vote_count, false, r.media_type + ':' + r.id) : ''}. Visa mer</span></div>${PIL}</div>
             <div class="sfolk" data-folk="${esc(nyckel)}" hidden></div>`;
         }).join('');
         panel.innerHTML = html || `<p class="stom">Inga träffar på "${esc(q)}".</p>`;
@@ -1816,12 +1823,28 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   // Publikbetyget på TMDB visas bara när tillräckligt många har röstat, så att några enstaka röster inte ger ett missvisande betyg
   const MIN_ROSTER = 25;
   const STJARNA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 17l-5.8 3.3 1.4-6.4-4.9-4.4 6.5-.7z"/></svg>';
-  function betyg(b, roster, forst) {
+  // Betyget från IMDb visas när roboten har det, med den glimrande stjärnan i IMDb:s guldgula färg.
+  // Annars visas publikbetyget på TMDB som förut, med en ljus stjärna.
+  const imdbBetyg = k => (k && st.data?.imdb?.[k]) || null;
+  const nyckelAv = g => g?.k || (g?.id && String(g.id).split(':').length >= 2 ? titelNyckel(g) : '');
+  const betygTal = b => (Math.round(b * 10) / 10).toFixed(1).replace('.', ',');
+  function betyg(b, roster, forst, k) {
+    const i = imdbBetyg(k);
+    if (i) return `<span class="betyg imdb${forst ? ' forst' : ''}" title="Betyg på IMDb, ${Number(i[1]).toLocaleString('sv-SE')} röster" aria-label="IMDb-betyg ${betygTal(i[0])} av 10"><i class="stjarna-glimt">${STJARNA}</i>${betygTal(i[0])}</span>`;
     if (!b || (roster || 0) < MIN_ROSTER) return '';
-    const v = (Math.round(b * 10) / 10).toFixed(1).replace('.', ',');
+    const v = betygTal(b);
     return `<span class="betyg${forst ? ' forst' : ''}" title="Publikbetyg på TMDB, ${Number(roster).toLocaleString('sv-SE')} röster" aria-label="Betyg ${v} av 10">${STJARNA}${v}</span>`;
   }
-  const metaText = g => [g.media, datumText(g.datum), g.status].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(' · ') + (betyg(g.betyg, g.roster) ? ' · ' + betyg(g.betyg, g.roster) : '');
+  // Stjärnorna glimrar till en i taget, någon av dem som syns, så att det aldrig blir många rörelser samtidigt
+  setInterval(() => {
+    if (document.hidden || rorelseAv) return;
+    const h = innerHeight, syns = [...document.querySelectorAll('.betyg.imdb .stjarna-glimt')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < h; });
+    if (!syns.length) return;
+    const e = syns[Math.floor(Math.random() * syns.length)];
+    e.classList.remove('pling'); void e.offsetWidth; e.classList.add('pling');
+    setTimeout(() => e.classList.remove('pling'), 1200);
+  }, 2600);
+  const metaText = g => [g.media, datumText(g.datum), g.status].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(' · ') + (betyg(g.betyg, g.roster, false, nyckelAv(g)) ? ' · ' + betyg(g.betyg, g.roster, false, nyckelAv(g)) : '');
   const kicker = (ny, text) => `<p class="kicker etikett">${ny ? '<span class="ny">Ny</span>' : ''}<span>${esc(text)}</span></p>`;
   /* Regi och manus på film- och seriesidan: varje namn leder till personsidan och har en egen följ-knapp.
      I listorna visas inte regi, manus och rollista, där finns de en knapptryckning bort på filmsidan. */
@@ -1856,7 +1879,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const datum = g.datum ? datumText(g.datum, true) : 'datum ej satt';
     const forst = opt.typ ? (KICKER[g.typ] ? esc(KICKER[g.typ]) + ' · ' : '') : nyttMarke(g);
     return `<article class="bredkort">${affisch(g)}<div>
-      <div class="bk-huvud"><p class="datum etikett">${forst}${esc(datum)}${g.status ? ' · ' + esc(g.status) : ''}${betyg(g.betyg, g.roster)}</p>
+      <div class="bk-huvud"><p class="datum etikett">${forst}${esc(datum)}${g.status ? ' · ' + esc(g.status) : ''}${betyg(g.betyg, g.roster, false, nyckelAv(g))}</p>
       <h3>${titelRubrik(g)}</h3>
       <p class="vem">${folkText(g)}</p></div>
       ${g.oversikt ? `<p class="oversikt">${esc(g.oversikt)}</p>` : ''}
@@ -1879,7 +1902,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const datum = g.datum ? datumText(g.datum, true) : (g.status || 'datum ej satt');
     const forst = opt.typ ? (KICKER[g.typ] ? esc(KICKER[g.typ]) + ' · ' : '') : nyttMarke(g);
     return `<article class="kort">${affisch(g)}${attseKnapp(g, 'ikon')}${settKnapp(g, 'ikon')}
-      <p class="datum etikett">${forst}${esc(datum)}${betyg(g.betyg, g.roster)}</p>
+      <p class="datum etikett">${forst}${esc(datum)}${betyg(g.betyg, g.roster, false, nyckelAv(g))}</p>
       <h3>${titelRubrik(g)}</h3>
       <p class="vem">${folkText(g)}</p>
       ${MUSIK_I_LISTOR ? musikRad(g, true) : ''}
@@ -1949,7 +1972,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   function uKort(g, radId) {
     const datum = radId === 'bio' && g.datum ? datumText(g.datum, true) : [g.datum ? g.datum.slice(0, 4) : '', g.media === 'serie' ? 'serie' : ''].filter(Boolean).join(' · ');
     return `<article class="kort ukort">${affisch(g)}${attseKnapp(g, 'ikon')}${settKnapp(g, 'ikon')}
-      <p class="datum etikett">${esc(datum)}${betyg(g.betyg, g.roster)}</p>
+      <p class="datum etikett">${esc(datum)}${betyg(g.betyg, g.roster, false, nyckelAv(g))}</p>
       <h3>${titelRubrik(g)}</h3>
       ${g.folk.length ? `<p class="vem">${folkText(g)}</p>` : ''}
       ${MUSIK_I_LISTOR ? musikRad(g, true) : ''}
@@ -1958,7 +1981,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   // Ett litet kort i en rad att svepa. I topp 10 står placeringen som en stor siffra bakom affischen.
   function sKort(t, radId, plats) {
     const meta = (radId === 'bio' || radId === 'handelse') && t.datum ? datumText(t.datum, true) : [t.datum ? t.datum.slice(0, 4) : '', t.media === 'serie' ? 'serie' : ''].filter(Boolean).join(' · ');
-    const b = betyg(t.betyg, t.roster);
+    const b = betyg(t.betyg, t.roster, false, nyckelAv(t));
     return `<article class="skort${plats ? ' rankad' : ''}"><div class="skort-bild">${plats ? `<span class="rank" aria-hidden="true">${plats}</span>` : ''}${affisch(t)}${attseKnapp(t, 'ikon')}${settKnapp(t, 'ikon')}</div>
       ${t.handelse ? `<p class="skort-handelse">${esc(t.handelse)}</p>` : ''}<h3>${plats ? `<span class="sr">${plats}. </span>` : ''}${titelRubrik(t)}</h3>
       <p class="meta">${esc(meta)}${b ? (meta ? ' · ' : '') + b : ''}</p>
@@ -2717,7 +2740,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       const lank = `https://www.themoviedb.org/${t.media}/${t.id}`;
       const tg = {k: t.media + ':' + t.id, lank, affisch: t.affisch, titel: t.titel, datum: t.datum, media: t.media === 'tv' ? 'serie' : 'film', betyg: t.betyg, roster: t.roster};
       return `<article class="kort">${affisch(tg)}${attseKnapp(tg, 'ikon', t.media + ':' + t.id)}${settKnapp(tg, 'ikon', t.media + ':' + t.id)}
-        <p class="datum etikett">${esc(!t.datum ? 'datum ej satt' : arKom(t) ? datumText(t.datum, true) : t.datum.slice(0, 4))}${betyg(t.betyg, t.roster)}</p>
+        <p class="datum etikett">${esc(!t.datum ? 'datum ej satt' : arKom(t) ? datumText(t.datum, true) : t.datum.slice(0, 4))}${betyg(t.betyg, t.roster, false, t.media + ':' + t.id)}</p>
         <h3><a href="#${t.media === 'tv' ? 'serie' : 'film'}-${esc(t.id)}">${esc(t.titel)}</a></h3>
         <p class="vem">${esc(t.roller.slice(0, 2).join(', '))}${t.media === 'tv' ? ' · serie' : ''}</p></article>`;
     };
@@ -2870,7 +2893,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const skapare = (d.created_by || []).map(pers);
     const team = `<dl class="team">${teamRad('Regi', regi, {antal: 3}) + teamRad('Skapad av', skapare, {antal: 3}) + teamRad('Manus', manus, {antal: 3})}</dl>`;
     const meta = [it.media, (it.datum || '').slice(0, 4), (d.genres || []).slice(0, 2).map(g => g.name.toLowerCase()).join(', '), langd(d.runtime)].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(' · ')
-      + (betyg(it.betyg, it.roster) ? ' · ' + betyg(it.betyg, it.roster) : '');
+      + (betyg(it.betyg, it.roster, false, media + ':' + d.id) ? ' · ' + betyg(it.betyg, it.roster, false, media + ':' + d.id) : '');
     const extra = `<div id="titel-extra">${kortKnappar(it, false, titelExtraVal(it))}</div>`;
     const etikett = media === 'tv' ? 'Serie' : 'Film';
     // Utan bakgrundsbild står affischen och rubriken bredvid varandra överst. Knapparna har samma gruppering som
@@ -2891,7 +2914,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       ['Säsonger', media === 'tv' && d.number_of_seasons ? `${plural(d.number_of_seasons, 'säsong', 'säsonger')}, ${plural(d.number_of_episodes || 0, 'avsnitt', 'avsnitt')}` : ''],
       ['Kanal', (d.networks || []).slice(0, 2).map(n => n.name).join(', ')],
       ['Genre', (d.genres || []).map(g => g.name.toLowerCase()).join(', ')],
-      ['Betyg', d.vote_count >= 25 ? `${d.vote_average.toFixed(1).replace('.', ',')} av 10, ${d.vote_count.toLocaleString('sv-SE')} röster` : ''],
+      ['Betyg', imdbBetyg(media + ':' + d.id) ? `${betygTal(imdbBetyg(media + ':' + d.id)[0])} av 10 på IMDb, ${imdbBetyg(media + ':' + d.id)[1].toLocaleString('sv-SE')} röster`
+        : d.vote_count >= 25 ? `${d.vote_average.toFixed(1).replace('.', ',')} av 10 på TMDB, ${d.vote_count.toLocaleString('sv-SE')} röster` : ''],
       ['Status', it.status && it.status !== 'släppt' ? it.status : ''],
     ].filter(([, v]) => v);
     if (fakta.length) html += `<div class="sektion"><p class="sekt-rubrik etikett">Fakta</p><dl class="tfakta">${fakta.map(([k, v]) => `<div><dt class="etikett">${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>`;
@@ -4261,7 +4285,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
           <span><strong>${t.last ? '' : '<span class="ny">Ny</span>'}${esc(t.titel)}</strong><span class="ssub">från ${esc(t.franNamn || 'någon')} · ${esc(nar)}${t.text ? ` · ”${esc(t.text)}”` : ''}</span></span>${PIL_H}</button>
         <div class="tips-mer" hidden>${affisch(t, 'w342')}<div>
           ${t.text ? `<p class="tips-halsning">”${esc(t.text)}” · ${esc(t.franNamn || '')}</p>` : ''}
-          <p class="meta">${[t.media, (t.datum || '').slice(0, 4)].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(' · ')}${betyg(t.betyg, t.roster) ? ' · ' + betyg(t.betyg, t.roster) : ''}</p>
+          <p class="meta">${[t.media, (t.datum || '').slice(0, 4)].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(' · ')}${betyg(t.betyg, t.roster, false, nyckelAv(t)) ? ' · ' + betyg(t.betyg, t.roster, false, nyckelAv(t)) : ''}</p>
           ${t.oversikt ? `<p class="oversikt">${esc(t.oversikt)}</p>` : ''}
           <div class="kort-knappar">${hash ? `<a class="ut-knapp" href="${hash}">Visa ${t.media === 'serie' ? 'serien' : 'filmen'}</a>` : ''}<button class="trivia-knapp attse-knapp" type="button" data-tips-attse="${esc(t.k)}">${BOKMARKE}<span>${t.media === 'serie' ? 'Lägg till serie' : 'Lägg till film'}</span></button><button class="bort-knapp" type="button" data-tips-bort="${esc(t.id)}">Ta bort</button></div>
         </div></div></div>`;
@@ -4606,7 +4630,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if (nyss) st.nyssAttse = null;
     return `<article${nyss ? ' class="nyss"' : ''}>${affisch({k: t.k, lank: t.lank, affisch: t.affisch, bakgrund: t.bakgrund, titel: t.titel, datum: t.datum, media: t.media}, 'w342')}
       <h3><a href="${esc(lank)}"${titelHash(t.k) ? '' : ' target="_blank" rel="noopener"'}>${esc(t.titel)}</a></h3>
-      <p class="meta">${meta}${betyg(t.betyg, t.roster) ? ' · ' + betyg(t.betyg, t.roster) : ''}</p>${tipsFran(t)}
+      <p class="meta">${meta}${betyg(t.betyg, t.roster, false, nyckelAv(t)) ? ' · ' + betyg(t.betyg, t.roster, false, nyckelAv(t)) : ''}</p>${tipsFran(t)}
       <div class="galleri-knappar"><button class="sett-knapp" type="button" data-sett="${esc(t.k)}" aria-label="Har sett, flytta ${esc(t.titel)} till Sett">✓ Har sett</button>
          <button class="bort-knapp" type="button" data-attse-bort="${esc(t.k)}" aria-label="Ta bort ${esc(t.titel)} från Att se">Ta bort</button></div></article>`;
   }
@@ -4620,7 +4644,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if (nyss) st.nyssSett = null;
     return `<li class="sett-rad${nyss ? ' nyss' : ''}" data-k="${esc(t.k)}" data-sok="${esc(sokNorm([t.titel, t.original, ar].filter(Boolean).join(' ')))}"><a class="saff" href="${lank}"${ut} tabindex="-1" aria-hidden="true">${bild}</a>
       <div class="sett-text"><a class="sett-titel" href="${lank}"${ut}>${esc(t.titel)}</a>
-      <p class="meta">${meta}${betyg(t.betyg, t.roster) ? ' · ' + betyg(t.betyg, t.roster) : ''}</p>${tipsFran(t)}${minRecRad(t)}</div>
+      <p class="meta">${meta}${betyg(t.betyg, t.roster, false, nyckelAv(t)) ? ' · ' + betyg(t.betyg, t.roster, false, nyckelAv(t)) : ''}</p>${tipsFran(t)}${minRecRad(t)}</div>
       <button class="bort-knapp" type="button" data-sett-bort="${esc(t.k)}" aria-label="Ta bort ${esc(t.titel)} från Sett">Ta bort</button></li>`;
   }
   function ritaAttSe() {

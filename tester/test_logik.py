@@ -817,5 +817,63 @@ assert z.av_kompositor("Hildur Guðnadóttir", ["Hildur Guðnadóttir"]) and not
 z.tmdb, z.hamta_webb, z.hamta_mb, z.http, z.MAX_FILMMUSIK_PER_KORNING = spar
 print("Filmmusik:", [a["film"] + " / " + a["album"] for a in r2])
 
+# ---------- IMDb-betyg ----------
+import gzip as _gz
+IMDB_RADER = "tconst\taverageRating\tnumVotes\ntt0000001\t5.7\t2100\ntt1160419\t8.0\t980000\ntt0903747\t9.5\t2300000\ntt0000002\t6.1\t12\ntt9999999\t7.0\t5000\n"
+im_anrop = []
+im_fel = []
+def im_webb(url, data=None, headers=None):
+    q = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+    assert url.startswith(z.WDQS)
+    fraga = q["query"][0]
+    im_anrop.append("wd " + ("film" if "P4947" in fraga else "tv"))
+    karta = {"P4947": {"438631": "tt1160419", "42": "tt0000002"}, "P4983": {"1396": "tt0903747"}}
+    prop = "P4947" if "P4947" in fraga else "P4983"
+    return json.dumps({"results": {"bindings": [{"tmdb": {"value": k}, "imdb": {"value": v}} for k, v in karta[prop].items() if f'"{k}"' in fraga]}})
+def im_tmdb(sokvag, **param):
+    im_anrop.append("tmdb " + sokvag)
+    return {"imdb_id": {"/movie/77/external_ids": "tt0000001"}.get(sokvag, "")}
+def im_http(url, data=None, headers=None, metod=None, forsok=3):
+    assert url == z.IMDB_BETYG_URL
+    im_anrop.append("fil")
+    if im_fel:
+        raise RuntimeError("HTTP 503 från datasets.imdbws.com")
+    return _gz.compress(IMDB_RADER.encode())
+spar = (z.hamta_webb, z.tmdb, z.http)
+z.hamta_webb, z.tmdb, z.http = im_webb, im_tmdb, im_http
+till = {}
+nu = idag.replace(microsecond=0)
+nycklar = {"movie:438631", "tv:1396", "movie:42", "movie:77", "movie:5"}
+b1 = z.imdb_betyg(till, nycklar, nu)
+# Dune och Breaking Bad via Wikidata, movie:77 via TMDB, movie:42 har för få röster, movie:5 saknas helt
+assert b1 == {"movie:438631": [8.0, 980000], "tv:1396": [9.5, 2300000], "movie:77": [5.7, 2100]}, b1
+assert im_anrop.count("fil") == 1 and "wd film" in im_anrop and "wd tv" in im_anrop
+assert [a for a in im_anrop if a.startswith("tmdb")] == ["tmdb /movie/5/external_ids", "tmdb /movie/77/external_ids"], im_anrop
+assert till["imdb"]["id"]["movie:77"] == "tt0000001" and "movie:5" in till["imdb"]["tom"] and "betyg" not in till["imdb"], "betygen sparas inte i tillståndet"
+# samma dag och samma urval: varken Wikidata, TMDB eller filen igen
+im_anrop.clear()
+b2 = z.imdb_betyg(till, nycklar, nu, b1)
+assert b2 == b1 and im_anrop == [], im_anrop
+# en ny titel samma dag: kopplas och filen läses igen
+im_anrop.clear()
+z.imdb_betyg(till, nycklar | {"movie:9"}, nu, b1)
+assert im_anrop.count("fil") == 0, "movie:9 fick inget IMDb-id, så urvalet är detsamma"
+assert till["imdb"]["tom"]["movie:9"] == nu.strftime("%Y-%m-%d")
+# nästa dag läses filen igen, men titlar utan id prövas inte förrän efter en månad
+im_anrop.clear()
+dag2 = nu + timedelta(days=1)
+z.imdb_betyg(till, nycklar, dag2, b1)
+assert im_anrop == ["fil"], im_anrop
+im_anrop.clear()
+z.imdb_betyg(till, nycklar, nu + timedelta(days=31), b1)
+assert "tmdb /movie/5/external_ids" in im_anrop
+# filen går inte att hämta: förra flödets betyg används, bara för aktuella titlar
+im_fel.append(1)
+b3 = z.imdb_betyg(till, {"movie:438631"}, nu + timedelta(days=40), b1)
+assert b3 == {"movie:438631": [8.0, 980000]}, b3
+im_fel.clear()
+z.hamta_webb, z.tmdb, z.http = spar
+print("IMDb:", b1)
+
 print("Alla tester gick igenom")
 shutil.rmtree(tmp)

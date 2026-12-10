@@ -1273,6 +1273,109 @@ def hamta_filmmusik(tillstand, nu_dt, tidpunkt):
     return ut
 
 
+# ---------- IMDb-betyg ----------
+# IMDb delar en fil med betyg och antal röster för alla titlar, för personligt och icke-kommersiellt bruk. Den uppdateras
+# varje dag. Roboten hämtar den högst en gång per dag, plus när nya titlar dykt upp, och plockar ut betygen för titlarna i
+# flödet och för hela filmografin hos alla som följs, så att betyget finns direkt när man börjar följa någon.
+# TMDB-titlarna kopplas till IMDb via Wikidata i stora frågor, och det som saknas där via TMDB några i taget.
+# Kopplingarna sparas i det krypterade tillståndet, och betygen läggs i det krypterade flödet.
+IMDB_BETYG_URL = "https://datasets.imdbws.com/title.ratings.tsv.gz"
+IMDB_MIN_ROSTER = 25
+IMDB_WD_BATCH = 200
+IMDB_TMDB_BUDGET = 80
+IMDB_PROVA_IGEN_DAGAR = 30
+
+
+def imdb_koppla(nycklar, koppling, tom, nu_dt):
+    """Fyller koppling[nyckel] = 'tt…'. Titlar utan IMDb-id antecknas i tom med datum och prövas igen efter en månad,
+    eftersom nya titlar ofta får sitt id efter hand. Wikidata först, sedan TMDB för det som saknas."""
+    idag = nu_dt.strftime("%Y-%m-%d")
+    gammal = (nu_dt - timedelta(days=IMDB_PROVA_IGEN_DAGAR)).strftime("%Y-%m-%d")
+    saknas = [k for k in nycklar if not koppling.get(k) and tom.get(k, "") < gammal]
+    if not saknas:
+        return 0
+    hittade = 0
+    for media, prop in (("movie", "P4947"), ("tv", "P4983")):
+        ids = [k.split(":")[1] for k in saknas if k.startswith(media + ":")]
+        for i in range(0, len(ids), IMDB_WD_BATCH):
+            varden = " ".join(f'"{x}"' for x in ids[i:i + IMDB_WD_BATCH] if x.isdigit())
+            if not varden:
+                continue
+            fraga = f"SELECT ?tmdb ?imdb WHERE {{ VALUES ?tmdb {{ {varden} }} ?item wdt:{prop} ?tmdb ; wdt:P345 ?imdb . }}"
+            try:
+                svar = json.loads(hamta_webb(WDQS + "?" + urllib.parse.urlencode({"query": fraga, "format": "json"}),
+                                             headers={"User-Agent": MB_AGENT, "Accept": "application/sparql-results+json"}))
+            except (RuntimeError, ValueError) as e:
+                print(f"IMDb: Wikidata svarade inte ({type(e).__name__}), resten kopplas nästa gång")
+                break
+            for rad in (svar.get("results") or {}).get("bindings") or []:
+                tt, nr = (rad.get("imdb") or {}).get("value", ""), (rad.get("tmdb") or {}).get("value", "")
+                k = f"{media}:{nr}"
+                if re.fullmatch(r"tt\d+", tt) and nr and not koppling.get(k):
+                    koppling[k] = tt
+                    tom.pop(k, None)
+                    hittade += 1
+    # det Wikidata inte kände till frågas TMDB om, några i taget
+    for k in [k for k in saknas if not koppling.get(k)][:IMDB_TMDB_BUDGET]:
+        media, nr = k.split(":")
+        try:
+            tt = (tmdb(f"/{media}/{nr}/external_ids").get("imdb_id") or "").strip()
+        except RuntimeError:
+            continue
+        if re.fullmatch(r"tt\d+", tt):
+            koppling[k] = tt
+            tom.pop(k, None)
+            hittade += 1
+        else:
+            tom[k] = idag
+    return hittade
+
+
+def imdb_las_betyg(tt_ids):
+    """Betyg och röster för de efterfrågade titlarna ur IMDb:s dagliga fil."""
+    data = gzip.decompress(http(IMDB_BETYG_URL, headers={"Accept-Encoding": "identity"}, forsok=2)).decode("utf-8", "replace")
+    ut = {}
+    for rad in data.split("\n"):
+        flik = rad.find("\t")
+        if flik < 0 or rad[:flik] not in tt_ids:
+            continue
+        delar = rad.split("\t")
+        try:
+            ut[delar[0]] = [round(float(delar[1]), 1), int(delar[2])]
+        except (IndexError, ValueError):
+            continue
+    return ut
+
+
+def imdb_betyg(tillstand, nycklar, nu_dt, forra=None):
+    """{'movie:123': [7.9, 245000], …} för titlarna som har ett IMDb-betyg med tillräckligt många röster.
+    Filen hämtas högst en gång per dag, och igen samma dag bara om urvalet av titlar ändrats. Annars, och om
+    hämtningen misslyckas, används betygen från förra flödet. Själva betygen sparas inte i tillståndet, så att det
+    inte skrivs om varje dag."""
+    lager = tillstand.setdefault("imdb", {})
+    koppling, tom = lager.setdefault("id", {}), lager.setdefault("tom", {})
+    nycklar = sorted(set(nycklar))
+    try:
+        ny = imdb_koppla(nycklar, koppling, tom, nu_dt)
+        if ny:
+            print(f"IMDb: {ny} titlar kopplade")
+    except RuntimeError as e:
+        print(f"IMDb: kopplingen gick inte ({type(e).__name__})")
+    tt_ids = {koppling[k] for k in nycklar if koppling.get(k)}
+    idag = nu_dt.strftime("%Y-%m-%d")
+    urval = hashlib.sha256(" ".join(sorted(tt_ids)).encode()).hexdigest()[:12]
+    forra = forra or {}
+    if tt_ids and (lager.get("datum") != idag or lager.get("urval") != urval or not forra):
+        try:
+            betyg = imdb_las_betyg(tt_ids)
+            lager["datum"], lager["urval"] = idag, urval
+            print(f"IMDb: betyg för {len(betyg)} av {len(tt_ids)} titlar")
+            return {k: betyg[koppling[k]] for k in nycklar if koppling.get(k) in betyg and betyg[koppling[k]][1] >= IMDB_MIN_ROSTER}
+        except (RuntimeError, OSError, EOFError) as e:
+            print(f"IMDb: betygen gick inte att hämta ({str(e)[:120]}), förra flödets används")
+    return {k: v for k, v in forra.items() if k in set(nycklar)}
+
+
 # ---------- nyheter ----------
 
 def normalisera(s):
@@ -1979,11 +2082,25 @@ def bevaka():
         print(f"Filmmusik gick inte att bygga ({type(e).__name__})")
         filmmusik = flode.get("filmmusik") or []
 
+    # IMDb-betyg för titlarna i flödet och hela filmografin hos alla som följs
+    imdb_nycklar = {t for p in tillstand.get("personer", {}).values() for t in (p.get("titlar") or [])}
+    imdb_nycklar |= {titel_nyckel(x) for x in poster if x.get("typ") != "nyhet"}
+    imdb_nycklar |= {titel_nyckel(t) for r in utforska.get("rader") or [] for t in r["titlar"]}
+    imdb_nycklar |= {titel_nyckel(t) for t in stor if t.get("id")}
+    imdb_nycklar |= {f"movie:{a['tmdb']}" for a in filmmusik if a.get("tmdb")}
+    imdb_nycklar = {k for k in imdb_nycklar if re.fullmatch(r"(movie|tv):\d+", k)}
+    try:
+        imdb = imdb_betyg(tillstand, imdb_nycklar, idag_dt, flode.get("imdb"))
+    except Exception as e:  # betygen får aldrig stoppa flödet
+        print(f"IMDb: något gick fel ({type(e).__name__})")
+        imdb = flode.get("imdb") or {}
+
     flode = {
         "uppdaterad": tidpunkt,
         "storfilmer": stor,
         "utforska": utforska,
         "filmmusik": filmmusik,
+        "imdb": imdb,
         "profiler": [{"id": pr["id"], "namn": pr["namn"], "folj": pr["folj"]} for pr in las_profiler()],
         "personer": [{"imdb": nm, "tmdb": personer.get(nm, {}).get("tmdb"), "imdb_id": personer.get(nm, {}).get("imdb_id") or (nm if nm.startswith("nm") else ""),
                       "namn": personer.get(nm, {}).get("namn", nm),
