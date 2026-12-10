@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Zinefox</title>
+<title>Zineast</title>
 <meta name="theme-color" content="#0f0f0f" id="temafarg">
 <link rel="manifest" href="manifest.webmanifest?v=3" id="manifest">
 <link rel="apple-touch-icon" sizes="180x180" href="ikon-180.png?v=3">
@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="Zinefox">
+<meta name="apple-mobile-web-app-title" content="Zineast">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -718,7 +718,7 @@ body.laddar-text .grind-ruta{opacity:0}
 .tidig{justify-self:start;margin-bottom:4px;padding:5px 11px;border-radius:999px;border:1px solid var(--fin);color:var(--ink);font-size:10.5px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
 [data-text]{white-space:pre-line}
 
-/* knappar och länkar som lämnar Zinefox säger vart de leder och har en pil */
+/* knappar och länkar som lämnar Zineast säger vart de leder och har en pil */
 .ut-ikon{display:inline-block;width:.78em;height:.78em;margin-left:.3em;vertical-align:-.02em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
 .knapp .ut-ikon{width:13px;height:13px;margin-left:7px;opacity:.9}
 
@@ -1201,8 +1201,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
 <body>
 <header class="topp">
   <div class="sida rad1">
-    <a class="logga" href="#nytt" aria-label="Zinefox, till För dig" data-logga>
-      <img class="egen-logga std-logga" src="logga.svg?v=4" width="2440" height="824" alt="">
+    <a class="logga" href="#nytt" aria-label="Zineast, till För dig" data-logga>
+      <img class="egen-logga std-logga" src="logga.svg?v=5" width="2440" height="824" alt="">
     </a>
     <nav class="flikar" aria-label="Vyer">
       <a href="#nytt" id="f-nytt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.1 5.4L19.5 10l-5.4 2.1L12 17.5l-2.1-5.4L4.5 10l5.4-1.6z"/><path d="M18.5 16.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>För dig<span class="prick" id="prick" hidden></span></a>
@@ -1320,7 +1320,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
 
     <section class="inst-del" id="utseende" hidden>
       <h3>Utseende</h3>
-      <p class="hint">Gäller hela Zinefox, även startsidan som alla ser. Bara du ser den här delen.</p>
+      <p class="hint">Gäller hela Zineast, även startsidan som alla ser. Bara du ser den här delen.</p>
       <div class="loggor">
         <div class="loggaval"><div class="loggaprov mork" data-logga-prov></div>
           <span class="lankar"><button class="lank" type="button" data-byt-logga>Byt logga</button><button class="lank dampad" type="button" data-aterstall-logga hidden>Återställ</button></span></div>
@@ -1358,7 +1358,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     </details>
 
     <section class="inst-del" id="om">
-      <h3>Om Zinefox</h3>
+      <h3>Om Zineast</h3>
       <p class="hint" data-text="om"></p>
       <div class="tmdb-ruta">
         <a class="tmdb-lank" href="https://www.themoviedb.org" target="_blank" rel="noopener" aria-label="The Movie Database"><img class="tmdb-logga" src="https://www.themoviedb.org/assets/v4/logos/v2/blue_square_2-d537fb228cf3ded904ef09b136fe3fec72548ebc1fea3fbbd1ad9e36364db38b.svg" alt="TMDB" onerror="this.remove()"></a>
@@ -1429,7 +1429,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       <label for="tipsa-text">Hälsning <span class="valfri">(valfritt)</span></label>
       <input id="tipsa-text" type="text" maxlength="140" placeholder="Den här måste du se!" autocomplete="off">
     </div>
-    <p class="hint" id="tipsa-ingen" hidden>Det finns inga andra profiler att tipsa i Zinefox än. Du kan dela tipset som en bild till vem du vill.</p>
+    <p class="hint" id="tipsa-ingen" hidden>Det finns inga andra profiler att tipsa i Zineast än. Du kan dela tipset som en bild till vem du vill.</p>
     <div class="knappar"><button class="knapp" type="button" data-skicka-tips id="skicka-tips">Skicka</button><button class="knapp ljus" type="button" data-dela-tips>Dela som bild</button><button class="lank dampad" type="button" data-stang-tips>Avbryt</button></div>
   </div>
 </div>
@@ -1622,7 +1622,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
         delete st.vantar.folj[id]; sparaVantar(); uppdateraAllt(); toast('Kunde inte spara: ' + e.message);
       });
     } else if (agare) {
-      window.open(arende('Följ tmdb:' + id, `${p.namn}\nhttps://www.themoviedb.org/person/${id}\nprofil: ${st.profil}\n\nSkicka bara in, Zinefox sköter resten.`), '_blank', 'noopener');
+      window.open(arende('Följ tmdb:' + id, `${p.namn}\nhttps://www.themoviedb.org/person/${id}\nprofil: ${st.profil}\n\nSkicka bara in, Zineast sköter resten.`), '_blank', 'noopener');
       toast('Skicka ärendet på GitHub så läggs ' + p.namn + ' till. Med en GitHub-nyckel under kugghjulet slipper du det steget.');
     } else {
       toast('Att följa fungerar när sidan ligger på GitHub Pages.');
@@ -1774,7 +1774,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const init = !p.namn || NM.test(p.namn) || p.namn.startsWith('tmdb:') ? '?' : p.namn.split(' ').map(x => x[0]).join('').slice(0, 2);
     return `<span class="port tom">${esc(init)}</span>`;
   }
-  // Knappar ut från Zinefox säger vilken sajt de leder till och har en pil
+  // Knappar ut från Zineast säger vilken sajt de leder till och har en pil
   const UT = '<svg class="ut-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>';
   const sajtNamn = url => /imdb\.com/.test(url) ? 'IMDb' : /themoviedb\.org/.test(url) ? 'TMDB' : '';
   // Att se: ett bokmärke på varje titel. Knappen minns vad den gäller, så att listan får titel och affisch.
@@ -2327,7 +2327,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     ritaVantar();
     $('rapport-nytt').innerHTML = n ? `Förslag baserat på ${n === 1 ? '' : 'de '}<button class="lank" type="button" data-visa-foljer style="display:inline;min-height:0;text-decoration:none;font-size:inherit;font-weight:500;color:var(--mut)">${vilka}</button> du följer`
       + (antalNya ? ` · <b>${antalNya} ${antalNya === 1 ? 'nytt' : 'nya'}</b> sedan senast` : '') : '';
-    if (!n) { sattHero('nytt-hero', '', ''); $('nytt').innerHTML = tomt('Du följer ingen än', 'Sök efter en skådespelare, en regissör, en kompositör eller en film du gillar. Följ dem du vill hålla koll på, så samlar Zinefox deras nya projekt och premiärer här.', sokKnapp); return; }
+    if (!n) { sattHero('nytt-hero', '', ''); $('nytt').innerHTML = tomt('Du följer ingen än', 'Sök efter en skådespelare, en regissör, en kompositör eller en film du gillar. Följ dem du vill hålla koll på, så samlar Zineast deras nya projekt och premiärer här.', sokKnapp); return; }
 
     const titlar = gruppera(poster().filter(p => p.typ !== 'nyhet'));
     const nyaTitlar = titlar.filter(g => dagarSedan(g.tid) <= 30).sort((a, b) => b.tid.localeCompare(a.tid));
@@ -3030,7 +3030,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
 
   // Hemskärmen: på iPhone har appen på hemskärmen ett eget minne och vet inte att man redan loggat in i Safari.
   // Därför står koden i adressen medan man är på huvudflikarna i webbläsaren, och i appens startadress. Lägger man
-  // Zinefox på hemskärmen följer koden med, och appen loggar in direkt. På film- och personsidor tas koden bort ur
+  // Zineast på hemskärmen följer koden med, och appen loggar in direkt. På film- och personsidor tas koden bort ur
   // adressen, så att den inte följer med om man delar en sida från webbläsaren.
   const HUVUDVYER = new Set(['', 'nytt', 'nyheter', 'utforska', 'attse', 'tips', 'sett', 'foljer']);
   function kodAdress() {
@@ -3046,7 +3046,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const m = $('manifest');
     if (m && kod && !somApp && m.dataset.kod !== kod) {
       const bas = new URL('./', location.href).href;
-      const man = {name: 'Zinefox', short_name: 'Zinefox', lang: 'sv', start_url: bas + '?kod=' + encodeURIComponent(kod), scope: bas, id: bas, display: 'standalone',
+      const man = {name: 'Zineast', short_name: 'Zineast', lang: 'sv', start_url: bas + '?kod=' + encodeURIComponent(kod), scope: bas, id: bas, display: 'standalone',
         background_color: '#0f0f0f', theme_color: '#0f0f0f',
         icons: [['ikon-192.png?v=3', '192x192', 'any'], ['ikon-512.png?v=3', '512x512', 'any'], ['ikon-maskable-512.png?v=3', '512x512', 'maskable']].map(([src, sizes, purpose]) => ({src: bas + src, sizes, type: 'image/png', purpose}))};
       if (m.dataset.blob) URL.revokeObjectURL(m.dataset.blob);
@@ -3409,7 +3409,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const alla = profiler();
     const valfri = Boolean(aktivProfil());
     // Rubriken behövs bara när någon kommer in första gången. Annars räcker loggan och profilerna.
-    $('profil-rubrik').textContent = st.inbjuden && !valfri ? 'Välkommen till Zinefox' : '';
+    $('profil-rubrik').textContent = st.inbjuden && !valfri ? 'Välkommen till Zineast' : '';
     $('profil-rubrik').hidden = !$('profil-rubrik').textContent;
     $('profil-text').textContent = st.inbjuden && !valfri ? 'Skapa din egen profil, eller välj din om du redan har en.' : '';
     // Profilen man är inne på står stort under loggan. De andra står i en rad med
@@ -3421,7 +3421,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const plus = kanSkapaProfil() ? `<button class="ptile plus-tile" type="button" data-ny-profil><span class="pavatar plus">+</span><span class="pnamn">Ny profil</span></button>`
       : `<button class="ptile plus-tile" type="button" data-har-inbjudan><span class="pavatar plus">+</span><span class="pnamn">Har du en inbjudan?</span></button>`;
     $('profilgrid').innerHTML = (egen ? `<div class="pegen">${tile(egen, true)}</div>` : '')
-      + (egen && andra.length ? '<p class="pandra-rubrik etikett">Fler i Zinefox</p>' : '')
+      + (egen && andra.length ? '<p class="pandra-rubrik etikett">Fler i Zineast</p>' : '')
       + `<div class="pandra${egen ? '' : ' utan-egen'}">${andra.map(p => tile(p, false)).join('')}${plus}</div>`;
     $('ny-profil').hidden = true;
     hamtaSmakGenrer();
@@ -3429,8 +3429,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     $('stang-profiler').hidden = !valfri;
     // Tips om hemskärmen. På iPhone har appen på hemskärmen eget minne, så inbjudan klistras in där en gång.
     let tips = '';
-    if (!somApp && iOS) tips = `<b>Lägg Zinefox på hemskärmen:</b> tryck på Dela-knappen i Safari och välj <b>Lägg till på hemskärmen</b>.${st.inbjuden ? ' Koden följer med, så du behöver inte skriva in den igen.' : ''}`;
-    else if (!somApp && matchMedia('(pointer: coarse)').matches) tips = '<b>Tips:</b> lägg Zinefox på hemskärmen via webbläsarens meny, så öppnas den som en app utan adressfält.';
+    if (!somApp && iOS) tips = `<b>Lägg Zineast på hemskärmen:</b> tryck på Dela-knappen i Safari och välj <b>Lägg till på hemskärmen</b>.${st.inbjuden ? ' Koden följer med, så du behöver inte skriva in den igen.' : ''}`;
+    else if (!somApp && matchMedia('(pointer: coarse)').matches) tips = '<b>Tips:</b> lägg Zineast på hemskärmen via webbläsarens meny, så öppnas den som en app utan adressfält.';
     $('hemskarm-tips').innerHTML = tips;
     $('hemskarm-tips').hidden = !tips;
     $('profiler').hidden = false;
@@ -3447,7 +3447,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     namn = namn.trim().replace(/\s+/g, ' ').slice(0, 24);
     if (!namn) return;
     const id = fastId || profilId(namn);
-    const svar = await skrivProfilFil(id, `# namn: ${namn}\n# ${namn}s följlista i Zinefox. En rad per person, sköts enklast via appen.\n`, null, 'Zinefox: ny profil');
+    const svar = await skrivProfilFil(id, `# namn: ${namn}\n# ${namn}s följlista i Zineast. En rad per person, sköts enklast via appen.\n`, null, 'Zinefox: ny profil');
     if (!svar.ok && !(fastId && svar.status === 422)) throw new Error(svar.status === 422 ? 'Profilen finns redan' : 'GitHub svarade ' + svar.status);
     spara('zinefox-nya-profiler', [...egnaProfiler(), {id, namn, tid: Date.now()}]);
     st.inbjuden = false;
@@ -3475,7 +3475,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
 
   /* ---------- inställningar ---------- */
-  if (agare) $('skapa-gh').href = 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({name: 'Zinefox', description: 'Följ och sluta följa från Zinefox', target_name: agare, expires_in: '365', contents: 'write'});
+  if (agare) $('skapa-gh').href = 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({name: 'Zineast', description: 'Följ och sluta följa från Zineast', target_name: agare, expires_in: '365', contents: 'write'});
   async function oppnaInst() {
     if (enhetAdmin() && !adminLaddad) await laddaAdminProfiler();
     const p = aktivProfil(), inne = kanSkapa(), admin = inne && arAdmin();
@@ -3596,7 +3596,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       const text = d.baraKod !== undefined ? kodVisa(d.kopieraKod) : inbjudanText(d.namn, d.kopieraKod);
       navigator.clipboard.writeText(text).then(() => toast(d.baraKod !== undefined ? 'Koden är kopierad.' : 'Inbjudan är kopierad. Skicka den privat.'), () => toast('Kunde inte kopiera.'));
     }
-    else if ('delaKod' in d) { navigator.share({title: 'Zinefox', text: inbjudanText(d.namn, d.delaKod)}).catch(() => {}); }
+    else if ('delaKod' in d) { navigator.share({title: 'Zineast', text: inbjudanText(d.namn, d.delaKod)}).catch(() => {}); }
     else if ('taBortInbjudan' in d) {
       if (!t.classList.contains('fraga')) { t.classList.add('fraga'); t.textContent = 'Ta bort?'; return; }
       t.disabled = true;
@@ -3635,25 +3635,25 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   // Varje text har ett standardvärde. Ändringar sparas öppet i docs/data/sajt.json, eftersom startsidan behöver dem.
   const TEXTER = {
     'grind-rubrik': {grupp: 'Startsidan', etikett: 'Rubrik', std: 'Följ dem som gör filmerna du älskar.'},
-    'grind-text': {grupp: 'Startsidan', etikett: 'Beskrivning', flerrad: true, std: 'Zinefox håller koll på skådespelare, regissörer och manusförfattare åt dig. När någon du följer dyker upp i ett nytt projekt hamnar det i ditt flöde, tillsammans med kommande premiärer, trailers och nyheter. Ett lugnt flöde utan reklam och algoritmer.'},
+    'grind-text': {grupp: 'Startsidan', etikett: 'Beskrivning', flerrad: true, std: 'Zineast håller koll på skådespelare, regissörer och manusförfattare åt dig. När någon du följer dyker upp i ett nytt projekt hamnar det i ditt flöde, tillsammans med kommande premiärer, trailers och nyheter. Ett lugnt flöde utan reklam och algoritmer.'},
     'grind-fraga': {grupp: 'Startsidan', etikett: 'Frågan om kod', std: 'Har du en inbjudningskod?'},
-    'grind-hint': {grupp: 'Startsidan', etikett: 'Hjälptext under kodfältet', flerrad: true, std: 'Zinefox är bara öppet för inbjudna just nu. Koden får du av den som bjöd in dig.'},
+    'grind-hint': {grupp: 'Startsidan', etikett: 'Hjälptext under kodfältet', flerrad: true, std: 'Zineast är bara öppet för inbjudna just nu. Koden får du av den som bjöd in dig.'},
     'kod-form': {grupp: 'Startsidan', etikett: 'När koden har fel form', std: 'Koden har tio tecken, till exempel 7K2P9-QXM4H.'},
     'kod-fel': {grupp: 'Startsidan', etikett: 'När koden inte finns', std: 'Den koden hittar vi inte. Kontrollera den eller be om en ny.'},
-    'hemskarm': {grupp: 'Startsidan', etikett: 'Tips om hemskärmen (iPhone)', flerrad: true, std: 'Tips: lägg Zinefox på hemskärmen. Tryck på Dela i Safari och välj Lägg till på hemskärmen. Koden följer med, så du behöver inte skriva in den igen.'},
+    'hemskarm': {grupp: 'Startsidan', etikett: 'Tips om hemskärmen (iPhone)', flerrad: true, std: 'Tips: lägg Zineast på hemskärmen. Tryck på Dela i Safari och välj Lägg till på hemskärmen. Koden följer med, så du behöver inte skriva in den igen.'},
     'grind-tidig': {grupp: 'Startsidan', etikett: 'Märkning längst ner', std: 'Tidig version'},
-    'grind-fot': {grupp: 'Startsidan', etikett: 'Text längst ner', flerrad: true, std: 'Zinefox byggs fortfarande. Funktioner kan ändras och ibland saknas något.'},
+    'grind-fot': {grupp: 'Startsidan', etikett: 'Text längst ner', flerrad: true, std: 'Zineast byggs fortfarande. Funktioner kan ändras och ibland saknas något.'},
     'sms-personlig': {grupp: 'Inbjudan', etikett: 'Sist i inbjudan', flerrad: true, std: 'Koden är personlig, så dela den inte med någon annan.'},
-    'sms': {grupp: 'Inbjudan', etikett: 'Inbjudan i sms', flerrad: true, std: 'Hej {namn}! Här är din inbjudan till Zinefox. Öppna länken så kommer du in direkt:\n{lank}\n\nEller gå till {adress} och skriv koden {kod}.', hjalp: '{namn}, {kod}, {lank} och {adress} fylls i automatiskt.'},
+    'sms': {grupp: 'Inbjudan', etikett: 'Inbjudan i sms', flerrad: true, std: 'Hej {namn}! Här är din inbjudan till Zineast. Öppna länken så kommer du in direkt:\n{lank}\n\nEller gå till {adress} och skriv koden {kod}.', hjalp: '{namn}, {kod}, {lank} och {adress} fylls i automatiskt.'},
     'valkommen': {grupp: 'Inbjudan', etikett: 'Hälsning när någon kommer in', std: 'Välkommen {namn}! Sök efter någon att följa.', hjalp: '{namn} byts ut mot personens namn.'},
-    'inbjud-hjalp': {grupp: 'Inbjudan', etikett: 'Hjälptext när du bjuder in', flerrad: true, std: 'Skriv namnet. Zinefox skapar en personlig kod som du kan skicka med sms eller dela på annat sätt.'},
-    'egen-kod': {grupp: 'Inbjudan', etikett: 'Text till din egen kod', flerrad: true, std: 'Öppna Zinefox på telefonen och skriv in koden. Du loggas in som admin, precis som här.'},
+    'inbjud-hjalp': {grupp: 'Inbjudan', etikett: 'Hjälptext när du bjuder in', flerrad: true, std: 'Skriv namnet. Zineast skapar en personlig kod som du kan skicka med sms eller dela på annat sätt.'},
+    'egen-kod': {grupp: 'Inbjudan', etikett: 'Text till din egen kod', flerrad: true, std: 'Öppna Zineast på telefonen och skriv in koden. Du loggas in som admin, precis som här.'},
     'pin-ny-rubrik': {grupp: 'Profil', etikett: 'Rubrik när en ny profil väljer pinkod', std: 'Välj en pinkod för din profil'},
     'pin-ny': {grupp: 'Profil', etikett: 'Text när pinkod erbjuds', flerrad: true, std: 'Välj fyra siffror. Pinkoden behövs när någon byter till din profil, till exempel på en surfplatta som ni delar. Du kan ändra den under kugghjulet.'},
     'pin-krav-rubrik': {grupp: 'Profil', etikett: 'Rubrik när en profil saknar pinkod', std: 'Dags att välja en pinkod'},
-    'pin-krav': {grupp: 'Profil', etikett: 'Text när en profil saknar pinkod', flerrad: true, std: 'Nu har alla profiler i Zinefox en pinkod, så att ingen råkar öppna någon annans. Välj fyra siffror. Du kan byta dem under kugghjulet.'},
+    'pin-krav': {grupp: 'Profil', etikett: 'Text när en profil saknar pinkod', flerrad: true, std: 'Nu har alla profiler i Zineast en pinkod, så att ingen råkar öppna någon annans. Välj fyra siffror. Du kan byta dem under kugghjulet.'},
     'pin-las': {grupp: 'Profil', etikett: 'Text när pinkod efterfrågas', flerrad: true, std: 'Glömt den? Be den som är admin att ta bort pinkoden.'},
-    'om': {grupp: 'Om', etikett: 'Om Zinefox', flerrad: true, std: 'Zinefox är en privat app för familjen. Här följer vi skådespelare, regissörer och manusförfattare och ser deras nya och kommande filmer och serier. Appen är icke-kommersiell och bara öppen för inbjudna.'},
+    'om': {grupp: 'Om', etikett: 'Om Zineast', flerrad: true, std: 'Zineast är en privat app för familjen. Här följer vi skådespelare, regissörer och manusförfattare och ser deras nya och kommande filmer och serier. Appen är icke-kommersiell och bara öppen för inbjudna.'},
   };
   function txt(nyckel, ers = {}) {
     const egen = String((st.sajt.texter || {})[nyckel] || '').trim();
@@ -3733,7 +3733,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
   $('logga-fil').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) bytLogga(f); });
 
-  // Zinefox finns bara i mörkt. Ett gammalt temaval från när det gick att välja ljust städas bort.
+  // Zineast finns bara i mörkt. Ett gammalt temaval från när det gick att välja ljust städas bort.
   try { localStorage.removeItem('zinefox-teman'); } catch (e) {}
 
   /* ---------- krypterade filer i repot ---------- */
@@ -3905,7 +3905,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   // Tar emot en kod, en länk med kod eller en äldre inbjudningslänk
   async function losInKod(text) {
     const s = String(text || '').trim();
-    if (/inbjudan=/.test(s)) return lasInbjudan(s) ? {} : {fel: 'Det där ser inte ut som en inbjudan från Zinefox.'};
+    if (/inbjudan=/.test(s)) return lasInbjudan(s) ? {} : {fel: 'Det där ser inte ut som en inbjudan från Zineast.'};
     const m = s.match(/kod=([0-9A-Za-z-]+)/);
     // Följer det med annan text, till exempel en rubrik när koden kopierats, plockas själva koden ut
     const kandidat = m ? decodeURIComponent(m[1]) : s;
@@ -3913,7 +3913,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const kod = kodRen(hittad ? hittad[0] : kandidat);
     if (!kodOk(kod)) return {fel: txt('kod-form')};
     let fil;
-    try { fil = (await lasRepoFil(INBJUDNINGAR)).json; } catch (e) { return {fel: 'Kunde inte nå Zinefox just nu. Försök igen om en stund.'}; }
+    try { fil = (await lasRepoFil(INBJUDNINGAR)).json; } catch (e) { return {fel: 'Kunde inte nå Zineast just nu. Försök igen om en stund.'}; }
     if (fil?.koder?.length) {
       const nyckel = await kodNyckel(kod, fil.salt, fil.varv);
       for (const k of fil.koder) {

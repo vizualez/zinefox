@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zinefox: bevakar personer från IMDb och samlar deras nya projekt och nyheter.
+"""Roboten bakom Zineast (hette tidigare Zinefox): bevakar personer från IMDb och samlar deras nya projekt och nyheter.
 
 Kommandon:
   python3 zinefox.py bevaka   Kolla alla i folj.txt, uppdatera flödet, skicka notiser
@@ -255,7 +255,7 @@ def skicka_notis(rubrik, text, lank=""):
         meddelande["click"] = lank
     sida = sidans_adress()
     if sida:
-        meddelande["actions"] = [{"action": "view", "label": "Öppna Zinefox", "url": sida}]
+        meddelande["actions"] = [{"action": "view", "label": "Öppna Zineast", "url": sida}]
     try:
         http(server, data=json.dumps(meddelande).encode("utf-8"),
              headers={"Content-Type": "application/json"}, metod="POST")

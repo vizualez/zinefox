@@ -1,6 +1,8 @@
-# Zinefox
+# Zineast
 
-Följ skådespelare, regissörer och andra filmarbetare. Zinefox kollar var fjärde timme om någon du följer har dykt upp i ett nytt projekt. Allt samlas på flödessidan: nya projekt, kommande titlar och nyheter om personerna. Pushnotiser till mobilen finns som tillval.
+*Appen hette tidigare Zinefox. Repot, adressen, roboten `zinefox.py`, arbetsflödet och de interna nycklarna heter fortfarande zinefox, så att inget som redan används går sönder.*
+
+Följ skådespelare, regissörer och andra filmarbetare. Zineast kollar var fjärde timme om någon du följer har dykt upp i ett nytt projekt. Allt samlas på flödessidan: nya projekt, kommande titlar och nyheter om personerna. Pushnotiser till mobilen finns som tillval.
 
 ## Så fungerar det
 
@@ -27,15 +29,15 @@ I listorna visar varje titel handlingen och knapparna, men inte regi, manus och 
 
 ## Startsidan och inloggning
 
-Zinefox är bara öppet för inbjudna. Den som öppnar adressen utan inbjudan ser loggan, en kort beskrivning, frågan *Har du en inbjudningskod?* och en rad om att det är en tidig version. Inga flöden, sökningar eller nycklar syns förrän en giltig kod har skrivits in.
+Zineast är bara öppet för inbjudna. Den som öppnar adressen utan inbjudan ser loggan, en kort beskrivning, frågan *Har du en inbjudningskod?* och en rad om att det är en tidig version. Inga flöden, sökningar eller nycklar syns förrän en giltig kod har skrivits in.
 
-**Bjud in någon:** kugghjulet, *Bjud in*. Skriv namnet och tryck *Skapa inbjudan*. Zinefox skapar en personlig kod, till exempel `7K2P9-QXM4H`, som du skickar med sms, kopierar eller delar tillsammans med en länk. Den inbjudna skriver in koden eller trycker på länken och hamnar direkt på sin egen profil. Samma kod fungerar på fler enheter och i hemskärmsappen.
+**Bjud in någon:** kugghjulet, *Bjud in*. Skriv namnet och tryck *Skapa inbjudan*. Zineast skapar en personlig kod, till exempel `7K2P9-QXM4H`, som du skickar med sms, kopierar eller delar tillsammans med en länk. Den inbjudna skriver in koden eller trycker på länken och hamnar direkt på sin egen profil. Samma kod fungerar på fler enheter och i hemskärmsappen.
 
 **Aktiva koder** listas under Bjud in. *Ta bort* gör att koden slutar fungera, men den som redan är inloggad förblir det. Vill du stänga ute alla skapar du en ny GitHub-nyckel och tar bort den gamla.
 
 **Din egen telefon:** *Skapa en kod till din egen telefon* ger en kod som loggar in dig som admin.
 
-**Admin och gäster:** bara adminprofilen, den profil som har en adminkod, ser Bjud in, Profiler, Utseende och Nycklar under kugghjulet. Det gäller även på adminens egna enheter: byter admin till en annan profil syns inget av det. Alla andra ser sin profil och Om Zinefox.
+**Admin och gäster:** bara adminprofilen, den profil som har en adminkod, ser Bjud in, Profiler, Utseende och Nycklar under kugghjulet. Det gäller även på adminens egna enheter: byter admin till en annan profil syns inget av det. Alla andra ser sin profil och Om Zineast.
 
 **Ta bort en profil:** under *Bjud in* listas alla profiler utom adminprofilen. *Ta bort profil*, och ett andra tryck för att bekräfta, tar bort profilens följlista, inbjudningskoder, profilbild, pinkod och Att se. Roboten tar bort profilen ur flödet inom några minuter. Den som redan är inloggad på en enhet loggas inte ut, men kan inte längre komma in med sin gamla kod.
 
@@ -46,7 +48,7 @@ Zinefox är bara öppet för inbjudna. Den som öppnar adressen utan inbjudan se
 ## Profil och utseende
 
 - **Namn och bild:** under *Din profil* byter var och en namn och laddar upp en profilbild. Bilderna sparas krypterade i `familj/bilder.json`, så de syns inte publikt.
-- **Mörkt:** Zinefox finns bara i mörkt utseende, oavsett vad enheten är inställd på.
+- **Mörkt:** Zineast finns bara i mörkt utseende, oavsett vad enheten är inställd på.
 - **Pinkod:** varje profil måste ha en pinkod på fyra siffror. Den väljs direkt när profilen skapas, och en profil som saknar pinkod, till exempel en från innan det blev ett krav, får välja en så fort den öppnas. Frågan går inte att hoppa över. Pinkoden kan bytas under *Din profil* men inte tas bort. Den behövs när någon byter till profilen, till exempel på en surfplatta som familjen delar. Glömmer någon sin pinkod tar admin bort den under *Låsta profiler*, och personen väljer en ny nästa gång profilen öppnas. Det är ett enkelt lås mellan familjemedlemmar, inget starkt skydd.
 - **Nya profiler:** bara admin, alltså adminprofilen på en adminenhet, kan skapa nya profiler med *Ny profil*. Alla andra får sin profil genom sin personliga inbjudningskod, och ser *Har du en inbjudan?* i stället, så att flera i familjen kan dela en enhet. Den som kommer via en äldre inbjudningslänk utan profil kan fortfarande skapa sin egen, en gång, så att redan skickade inbjudningar fungerar som förut. Det är en spärr i appen, inte i GitHub.
 - **Utseende (admin):** byt loggan. Den visas på mörk bakgrund, så den ska vara ljus. SVG är bäst. Annars PNG med genomskinlig bakgrund, minst 120 pixlar hög, till exempel 600 × 120, högst 1 MB.
@@ -67,9 +69,9 @@ Det som syns öppet är koden, loggan och texterna i `docs/data/sajt.json`. Comm
 
 ## Familjeprofiler
 
-Zinefox har profiler, ungefär som "Vem tittar?" på Netflix. Varje profil har en egen följlista i mappen `profiler/`, till exempel `profiler/kristian.krypt`. För dig och Följer är personliga. Roboten hämtar varje person en gång, även om flera profiler följer samma.
+Zineast har profiler, ungefär som "Vem tittar?" på Netflix. Varje profil har en egen följlista i mappen `profiler/`, till exempel `profiler/kristian.krypt`. För dig och Följer är personliga. Roboten hämtar varje person en gång, även om flera profiler följer samma.
 
-**På hemskärmen:** öppna Zinefox i webbläsaren och välj Dela, *Lägg till på hemskärmen*. På iPhone har appen på hemskärmen eget minne och vet inte att man loggat in i Safari. Därför sparar enheten koden när den används och visar den i adressen som `?kod=…` medan man är på huvudflikarna, och lägger den i appens startadress i manifestet. Genvägen på hemskärmen får då med koden, och appen loggar in direkt första gången den öppnas. Sedan tas koden bort ur adressen i appen. På film- och personsidor står koden inte i adressen, så att den inte följer med om man delar en sida från webbläsaren. Den som har genvägens adress kan logga in, precis som med själva inbjudningslänken, så inbjudan avslutas med en påminnelse om att koden är personlig (texten *Sist i inbjudan* under kugghjulet). Enheter som loggade in innan koden började sparas behöver logga in med koden en gång till för att få med den.
+**På hemskärmen:** öppna Zineast i webbläsaren och välj Dela, *Lägg till på hemskärmen*. På iPhone har appen på hemskärmen eget minne och vet inte att man loggat in i Safari. Därför sparar enheten koden när den används och visar den i adressen som `?kod=…` medan man är på huvudflikarna, och lägger den i appens startadress i manifestet. Genvägen på hemskärmen får då med koden, och appen loggar in direkt första gången den öppnas. Sedan tas koden bort ur adressen i appen. På film- och personsidor står koden inte i adressen, så att den inte följer med om man delar en sida från webbläsaren. Den som har genvägens adress kan logga in, precis som med själva inbjudningslänken, så inbjudan avslutas med en påminnelse om att koden är personlig (texten *Sist i inbjudan* under kugghjulet). Enheter som loggade in innan koden började sparas behöver logga in med koden en gång till för att få med den.
 
 **Ikonen:** de första ikonerna sidan pekar på är PNG (180, 192 och 512 pixlar), så att alla webbläsare, även Firefox, använder räven för genvägen i stället för en bokstav. SVG-ikonen kommer sist, för flikarna i webbläsaren på datorn.
 
@@ -139,7 +141,7 @@ Forka repot och följ installationsstegen med egna nycklar. Allt är personligt 
 
 ## TMDB:s krav på attribution
 
-Appen har en del som heter *Om Zinefox* längst ner i inställningarna. Dit kommer man också via länken i sidfoten. Där, i sidfoten och på startsidan står TMDB:s notis på engelska, exakt som de kräver, med en länk till themoviedb.org. TMDB:s officiella logga (den blå fyrkantiga) hämtas direkt från TMDB:s egen adress, så den är alltid oförändrad. Den visas mindre än Zinefox egen logga. Byter TMDB adress på loggan döljs den automatiskt tills adressen uppdateras.
+Appen har en del som heter *Om Zineast* längst ner i inställningarna. Dit kommer man också via länken i sidfoten. Där, i sidfoten och på startsidan står TMDB:s notis på engelska, exakt som de kräver, med en länk till themoviedb.org. TMDB:s officiella logga (den blå fyrkantiga) hämtas direkt från TMDB:s egen adress, så den är alltid oförändrad. Den visas mindre än Zineast egen logga. Byter TMDB adress på loggan döljs den automatiskt tills adressen uppdateras.
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
 
@@ -246,7 +248,7 @@ Fliken *Arkivet* har tre flöden i en undermeny, som För dig: *Att se* (det man
 
 ## Mätaren och nivåer (pausad)
 
-**Mätaren är pausad sedan december 2026.** Den kändes stressande, och den gjorde Zinefox till en tävling där man lägger till filmer för poängens skull, gärna gamla, i stället för att följa dem som gör filmerna. Allt som beskrivs nedan är därför dolt: stjärnan och siffran i toppen, mätaren i Sett, nivån under namnen i profilöversikten, pratbubblan, titlarna och nivåtexterna i meddelandena. Recensionerna och betygen finns kvar som förut.
+**Mätaren är pausad sedan december 2026.** Den kändes stressande, och den gjorde Zineast till en tävling där man lägger till filmer för poängens skull, gärna gamla, i stället för att följa dem som gör filmerna. Allt som beskrivs nedan är därför dolt: stjärnan och siffran i toppen, mätaren i Sett, nivån under namnen i profilöversikten, pratbubblan, titlarna och nivåtexterna i meddelandena. Recensionerna och betygen finns kvar som förut.
 
 Koden ligger kvar orörd bakom en enda brytare, `const MATARE = false` överst i skriptet i `docs/index.html`. Sätts den till `true` kommer allt tillbaka som det var. Den senaste versionen med mätaren påslagen är commit `df16dab`. Testerna `niva_test` och `profilniva_test` hoppar över sig själva så länge mätaren är pausad.
 
@@ -265,7 +267,7 @@ Betygen i appen kommer från IMDb när de finns, med den glimrande stjärnan fr�
 
 **Profilbilden** under *Din profil* i inställningarna har en liten rund kamera nere till höger, så att det syns att man kan trycka på bilden för att byta den. Har profilen ingen bild än är kameran orange, som en vänlig knuff. Med en bild är den mörk med en tunn ljus kant, så att den syns mot alla bilder.
 
-Översikten har ingen logga, alla vet redan hur den ser ut. Profilen man är inne på just nu står stort och luftigt överst, med stort namn och smaktiteln under, så att var och en ser sig själv överst. Byter man profil byter de plats. Innan någon profil är vald står den som enhetens kod hör till där. Under den, efter rubriken *Fler i Zinefox*, står alla andra profiler i en rad med mindre bilder och sist *Ny profil* (för admin) eller *Har du en inbjudan?*. I mobilen sveps raden i sidled, på datorn står den centrerad och bryts vid behov. Den stora profilen har den orange ringen.
+Översikten har ingen logga, alla vet redan hur den ser ut. Profilen man är inne på just nu står stort och luftigt överst, med stort namn och smaktiteln under, så att var och en ser sig själv överst. Byter man profil byter de plats. Innan någon profil är vald står den som enhetens kod hör till där. Under den, efter rubriken *Fler i Zineast*, står alla andra profiler i en rad med mindre bilder och sist *Ny profil* (för admin) eller *Har du en inbjudan?*. I mobilen sveps raden i sidled, på datorn står den centrerad och bryts vid behov. Den stora profilen har den orange ringen.
 
 Enheten minns vilken profil koden hör till när koden används. Äldre enheter som loggade in innan dess visar adminprofilen överst på en adminenhet, och annars den valda profilen. Finns ingen egen profil än, som för den som kommer via en äldre inbjudningslänk, står alla profiler i en rad med vanlig storlek.
 
@@ -274,7 +276,7 @@ Enheten minns vilken profil koden hör till när koden används. Äldre enheter 
 I stället för en nivå står en kort titel under namnet i profilöversikten, som beskriver smaken i stället för att räkna. Appen tittar på genrerna i det profilen har sett och kombinerar de två som väger tyngst: sci-fi och drama blir *Rymdpoeten*, western och action *Spaghettisheriffen*, kriminal och thriller *Neonnoir-poeten*, skräck och thriller *Giallo-gourmet*. Ligger tvåan långt efter ettan används ettans egen titel, till exempel *Deckarräven* eller *Dammiga stövlar*. Drama väger lättare, och thriller och komedi lite lättare, eftersom nästan allt är drama.
 
 - Titeln syns bara i profilöversikten, under namnet, i kursiv stil. Under den egna profilen står den större på en rad, under de andra mindre och högst två rader. Titlarna är högst 18 tecken.
-- Den kräver minst fem sedda titlar med kända genrer. Har en profil färre står *Zineasten* under namnet, en ordlek på cineast och Zinefox för dem som var med från början (`SMAK_NY` i `docs/index.html`). Har profilen sett nog men genrerna inte hämtats än står ingen titel tills de kommit, så att Zineasten inte blinkar förbi.
+- Den kräver minst fem sedda titlar med kända genrer. Har en profil färre står *Zineasten* under namnet, appens eget namn i titelform, för dem som var med från början (`SMAK_NY` i `docs/index.html`). Har profilen sett nog men genrerna inte hämtats än står ingen titel tills de kommit, så att Zineasten inte blinkar förbi.
 - Genrerna hämtas från TMDB en gång per titel, några i taget när profilöversikten öppnas, och sparas på enheten. Titeln ändras långsamt när man ser annat.
 - Tv-genrer räknas som sina filmsyskon (Action & Adventure som action, Sci-Fi & Fantasy som sci-fi), och nyheter, reality, talkshow och såpa räknas inte.
 - Titlarna finns i `SMAK_EN` (en genre) och `SMAK_PAR` (två genrer) i `docs/index.html` och går lätt att byta eller fylla på.
