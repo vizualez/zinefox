@@ -593,14 +593,13 @@ span.ring{cursor:default}
    bakgrunden. Bara spalterna rör sig, inte varje affisch, så att det flyter även i telefonen. */
 .valjare{-webkit-backdrop-filter:none;backdrop-filter:none}
 .valjare>.valj-ruta{position:relative;z-index:1;padding-bottom:100px}
-/* Stäng ligger fast längst ned, så att den alltid syns. Ingen suddning bakom, eftersom affischerna rör sig. */
-.valj-stang{position:fixed;z-index:2;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:min(260px,calc(100vw - 48px));min-height:52px;padding:0 28px;border:1px solid rgba(255,255,255,.24);border-radius:999px;background:rgba(28,28,27,.96);color:var(--ink);font:inherit;font-size:16px;font-weight:800;cursor:pointer;box-shadow:var(--flyt);transition:background .2s,border-color .2s}
+/* Stäng är en vit knapp fast längst ned, så att den alltid syns */
+.valj-stang{position:fixed;z-index:2;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:min(260px,calc(100vw - 48px));min-height:52px;padding:0 28px;border:0;border-radius:999px;background:#fff;color:#111;font:inherit;font-size:16px;font-weight:800;cursor:pointer;box-shadow:var(--flyt);transition:opacity .2s}
 .valj-stang[hidden]{display:none}
 /* rutan med meddelanden hamnar ovanför Stäng medan översikten är öppen */
 #profiler:not([hidden]) ~ .toast{bottom:calc(env(safe-area-inset-bottom) + 90px)}
-.valj-stang:hover{background:#2a2a28;border-color:rgba(255,255,255,.4)}
+.valj-stang:hover{opacity:.9}
 .valj-stang:focus-visible{outline:2px solid var(--rav);outline-offset:3px}
-.valj-stang svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 .pbak{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 1.2s ease}
 .pbak.syns{opacity:1}
 /* den snedställda ytan är precis så stor som behövs för att täcka skärmen, och spalterna börjar i dess överkant,
@@ -615,7 +614,7 @@ span.ring{cursor:default}
 .pspalt img:nth-child(3n){transform:rotate(2.2deg)}
 .pspalt img:nth-child(4n+1){transform:rotate(-1.6deg)}
 .pbak-papper{position:absolute;inset:0;background:url(papper.jpg) center/520px;opacity:.07}
-.pbak::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 75% 50% at 50% 26%,rgba(15,15,15,.95),rgba(15,15,15,.87) 75%),linear-gradient(180deg,rgba(15,15,15,.45),rgba(15,15,15,0) 28%,rgba(15,15,15,0) 72%,rgba(15,15,15,.6))}
+.pbak::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 75% 50% at 50% 26%,rgba(15,15,15,.96),rgba(15,15,15,.89) 75%),linear-gradient(180deg,rgba(15,15,15,.5),rgba(15,15,15,0) 28%,rgba(15,15,15,0) 72%,rgba(15,15,15,.65))}
 @media (prefers-reduced-motion:reduce){.pspalt{animation:none}}
 /* ingen logga: alla vet hur den ser ut, och den egna profilen står överst */
 .valj-ruta{width:min(720px,100%);margin:max(calc(env(safe-area-inset-top) + 28px),6vh) auto 40px;text-align:center}
@@ -631,13 +630,14 @@ span.ring{cursor:default}
 .ptile.stor .psmak{max-width:none;margin-top:6px;font-size:20px;-webkit-line-clamp:1}
 .ptile.stor .plas{width:40px;height:40px;right:6px;bottom:6px}
 /* de andra i en ren rad: centrerad på datorn, att svepa i sidled i mobilen */
-.pandra-rubrik{margin:34px 0 14px;color:var(--mut)}
+.pandra-rubrik{margin:64px 0 16px;color:var(--mut)}
 .pandra{display:flex;flex-wrap:wrap;justify-content:center;gap:22px 18px;padding:4px 0 8px}
-.pandra .ptile{width:92px;font-size:15.5px;font-weight:800;color:#cfcfcb}
-.pandra .pavatar{width:72px;height:72px;margin-bottom:8px;font-size:28px}
+.pandra .ptile{width:124px;font-size:16px;font-weight:800;color:#cfcfcb}
+.pandra .pavatar{width:80px;height:80px;margin-bottom:9px;font-size:31px}
 .pandra .plas{width:24px;height:24px;right:-3px;bottom:-3px}
 .pandra .plas svg{width:12px;height:12px}
-.pandra .psmak{max-width:92px;font-size:12px}
+/* den längsta titeln, Framtidsdrömmaren, är 120 px bred i 12,5 px, så alla får plats på en rad */
+.pandra .psmak{display:block;max-width:124px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pandra .pnamn{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.005em}
 .pandra.utan-egen{margin-top:6px}
 .pandra.utan-egen .ptile{width:112px;font-size:16.5px}
@@ -1432,7 +1432,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     </form>
     <div class="valj-tips" id="hemskarm-tips" hidden></div>
   </div>
-  <button class="valj-stang" type="button" data-stang-profiler id="stang-profiler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Stäng</button>
+  <button class="valj-stang" type="button" data-stang-profiler id="stang-profiler">Stäng</button>
 </div>
 <div class="lager" id="pin" hidden role="dialog" aria-modal="true" aria-labelledby="pin-rubrik">
   <form class="ruta pinruta" id="pin-form" novalidate>
