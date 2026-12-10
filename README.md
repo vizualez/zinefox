@@ -257,11 +257,17 @@ Betygen i appen kommer från IMDb när de finns, med den glimrande stjärnan fr�
 - TMDB-titlarna kopplas till IMDb via Wikidata i stora frågor, och det som saknas där via TMDB, högst 80 per körning. Titlar utan IMDb-id prövas igen efter en månad. Kopplingarna sparas i det krypterade tillståndet, betygen i det krypterade flödet. Bara betyg med minst 25 röster visas.
 - Går filen inte att hämta används betygen från förra flödet.
 
+## Profilöversikten
+
+Den egna profilen, den som enhetens kod hör till, står stort och luftigt mitt under loggan, med smaktiteln under namnet. Under den, efter rubriken *Fler i Zinefox*, står alla andra profiler i en rad med mindre bilder och sist *Ny profil* (för admin) eller *Har du en inbjudan?*. I mobilen sveps raden i sidled, på datorn står den centrerad och bryts vid behov. Den profil som används just nu har den orange ringen, även om det är någon annan än den egna.
+
+Enheten minns vilken profil koden hör till när koden används. Äldre enheter som loggade in innan dess visar adminprofilen överst på en adminenhet, och annars den valda profilen. Finns ingen egen profil än, som för den som kommer via en äldre inbjudningslänk, står alla profiler i en rad med vanlig storlek.
+
 ## Smaktitel i profilöversikten
 
 I stället för en nivå står en kort titel under namnet i profilöversikten, som beskriver smaken i stället för att räkna. Appen tittar på genrerna i det profilen har sett och kombinerar de två som väger tyngst: sci-fi och drama blir *Rymdpoeten*, western och action *Spaghettisheriffen*, kriminal och thriller *Neonnoir-poeten*, skräck och thriller *Giallo-gourmet*. Ligger tvåan långt efter ettan används ettans egen titel, till exempel *Deckarräven* eller *Dammiga stövlar*. Drama väger lättare, och thriller och komedi lite lättare, eftersom nästan allt är drama.
 
-- Titeln syns bara i profilöversikten, under namnet. Den står i liten kursiv stil, högst två rader, så att den inte tränger sig in mot grannarna. Titlarna är högst 18 tecken.
+- Titeln syns bara i profilöversikten, under namnet, i kursiv stil. Under den egna profilen står den större på en rad, under de andra mindre och högst två rader. Titlarna är högst 18 tecken.
 - Den kräver minst fem sedda titlar med kända genrer. Har en profil färre står ingen titel.
 - Genrerna hämtas från TMDB en gång per titel, några i taget när profilöversikten öppnas, och sparas på enheten. Titeln ändras långsamt när man ser annat.
 - Tv-genrer räknas som sina filmsyskon (Action & Adventure som action, Sci-Fi & Fantasy som sci-fi), och nyheter, reality, talkshow och såpa räknas inte.

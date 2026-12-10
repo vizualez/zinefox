@@ -597,7 +597,32 @@ span.ring{cursor:default}
 .valj-ruta{width:min(720px,100%);margin:max(48px,8vh) auto 40px;text-align:center}
 .valj-ruta h2{margin:14px 0 6px;font-size:clamp(30px,6vw,44px);font-weight:800;letter-spacing:-.03em}
 .valj-ruta>.rapport{max-width:46ch;margin:0 auto}
-.profilgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:26px 22px;margin:34px 0 10px}
+.profilgrid{margin:30px 0 10px}
+/* den egna profilen stort och luftigt under loggan */
+.pegen{display:flex;justify-content:center;margin:0 0 6px}
+.ptile.stor{width:auto;min-width:160px;max-width:min(320px,90vw);color:var(--ink)}
+.ptile.stor .pavatar{width:148px;height:148px;margin-bottom:14px;font-size:58px}
+.ptile.stor .pnamn{display:block;font-size:22px;font-weight:800;letter-spacing:-.01em}
+.ptile.stor .psmak{max-width:none;margin-top:6px;font-size:16px;-webkit-line-clamp:1}
+.ptile.stor .plas{width:36px;height:36px;right:2px;bottom:2px}
+/* de andra i en ren rad: centrerad på datorn, att svepa i sidled i mobilen */
+.pandra-rubrik{margin:34px 0 14px;color:var(--mut)}
+.pandra{display:flex;flex-wrap:wrap;justify-content:center;gap:22px 18px;padding:4px 0 8px}
+.pandra .ptile{width:92px;font-size:14px}
+.pandra .pavatar{width:72px;height:72px;margin-bottom:8px;font-size:28px}
+.pandra .plas{width:24px;height:24px;right:-3px;bottom:-3px}
+.pandra .plas svg{width:12px;height:12px}
+.pandra .psmak{max-width:92px;font-size:12px}
+.pandra .pnamn{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pandra.utan-egen{margin-top:6px}
+.pandra.utan-egen .ptile{width:112px;font-size:15px}
+.pandra.utan-egen .pavatar{width:104px;height:104px;font-size:42px}
+@media (max-width:600px){
+  .pandra:not(.utan-egen){flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;margin:0 -20px;padding:4px 20px 12px;scrollbar-width:none}
+  .pandra:not(.utan-egen)::-webkit-scrollbar{display:none}
+  .pandra:not(.utan-egen) .ptile{flex:none;scroll-snap-align:start}
+  .ptile.stor .pavatar{width:132px;height:132px;font-size:52px}
+}
 .ptile{width:112px;border:0;background:none;padding:0;cursor:pointer;color:var(--mut);font-weight:700;font-size:15px}
 .ptile:hover,.ptile[aria-current=true]{color:var(--ink)}
 /* smaktiteln under namnet: liten, kursiv och högst två rader, så att den aldrig tränger sig in mot grannarna */
@@ -3278,6 +3303,13 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if (!$('profiler').hidden) ritaSmakTitlar();
     if (profiler().some(p => (attseAlla()['sett:' + p.id] || []).some(t => !genreCache()[t.k]))) setTimeout(hamtaSmakGenrer, 4000);
   }
+  // Profilen som enhetens kod hör till. Äldre enheter utan uppgift: adminprofilen på en adminenhet, annars den valda.
+  function egenProfilId() {
+    const ids = new Set(profiler().map(p => p.id));
+    if (inst.egen && ids.has(inst.egen)) return inst.egen;
+    if (enhetAdmin()) { const a = [...adminProfiler].find(id => ids.has(id)); if (a) return a; }
+    return st.profil && ids.has(st.profil) ? st.profil : '';
+  }
   const smakRad = id => { const t = profilSmak(id); return `<span class="psmak" data-smak="${esc(id)}"${t ? '' : ' hidden'}>${esc(t)}</span>`; };
   function ritaSmakTitlar() {
     document.querySelectorAll('#profilgrid [data-smak]').forEach(el => { const t = profilSmak(el.dataset.smak); el.textContent = t; el.hidden = !t; });
@@ -3289,10 +3321,17 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     $('profil-rubrik').textContent = st.inbjuden && !valfri ? 'Välkommen till Zinefox' : '';
     $('profil-rubrik').hidden = !$('profil-rubrik').textContent;
     $('profil-text').textContent = st.inbjuden && !valfri ? 'Skapa din egen profil, eller välj din om du redan har en.' : '';
-    $('profilgrid').innerHTML = alla.map(p => `<button class="ptile" type="button" data-valj-profil="${esc(p.id)}" aria-current="${p.id === st.profil}">
-        <span class="pavatar${harBild(p) ? ' bild' : ''}" style="${avatarStil(p)}">${esc((p.namn || '?').slice(0, 1).toUpperCase())}${harPin(p.id) ? `<span class="plas" title="Låst med pinkod">${LAS_SVG}</span>` : ''}</span>${esc(p.namn)}${MATARE ? profilNiva(p.id) : ''}${smakRad(p.id)}</button>`).join('') +
-      (kanSkapaProfil() ? `<button class="ptile" type="button" data-ny-profil><span class="pavatar plus">+</span>Ny profil</button>`
-                  : `<button class="ptile" type="button" data-har-inbjudan><span class="pavatar plus">+</span>Har du en inbjudan?</button>`);
+    // Den egna profilen, den som enhetens kod hör till, står stort under loggan. De andra står i en rad med
+    // mindre bilder under, så att översikten håller sig lugn även när fler i familjen och bland vännerna kommer med.
+    const tile = (p, stor) => `<button class="ptile${stor ? ' stor' : ''}" type="button" data-valj-profil="${esc(p.id)}" aria-current="${p.id === st.profil}">
+        <span class="pavatar${harBild(p) ? ' bild' : ''}" style="${avatarStil(p)}">${esc((p.namn || '?').slice(0, 1).toUpperCase())}${harPin(p.id) ? `<span class="plas" title="Låst med pinkod">${LAS_SVG}</span>` : ''}</span><span class="pnamn">${esc(p.namn)}</span>${MATARE ? profilNiva(p.id) : ''}${smakRad(p.id)}</button>`;
+    const egen = alla.find(p => p.id === egenProfilId());
+    const andra = alla.filter(p => p !== egen);
+    const plus = kanSkapaProfil() ? `<button class="ptile plus-tile" type="button" data-ny-profil><span class="pavatar plus">+</span><span class="pnamn">Ny profil</span></button>`
+      : `<button class="ptile plus-tile" type="button" data-har-inbjudan><span class="pavatar plus">+</span><span class="pnamn">Har du en inbjudan?</span></button>`;
+    $('profilgrid').innerHTML = (egen ? `<div class="pegen">${tile(egen, true)}</div>` : '')
+      + (egen && andra.length ? '<p class="pandra-rubrik etikett">Fler i Zinefox</p>' : '')
+      + `<div class="pandra${egen ? '' : ' utan-egen'}">${andra.map(p => tile(p, false)).join('')}${plus}</div>`;
     $('ny-profil').hidden = true;
     hamtaSmakGenrer();
     $('anvand-inbjudan').hidden = kanSkapa() || !(somApp || st.inbjudanFel);
@@ -3790,6 +3829,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
           const d = await dekryptera(nyckel, k.kod);
           inst.tmdb = d.t; inst.gh = d.g;
           if (d.admin) { delete inst.gast; inst.admin = true; } else { inst.gast = true; inst.admin = false; }
+          if (d.profil) inst.egen = d.profil;
           spara('zinefox-inst', inst);
           return {namn: d.namn, profil: d.profil};
         } catch (e) { /* inte den här koden */ }
