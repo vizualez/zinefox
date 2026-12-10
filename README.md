@@ -273,7 +273,7 @@ Enheten minns vilken profil koden hör till när koden används. Äldre enheter 
 
 ## Smaktitel i profilöversikten
 
-I stället för en nivå står en kort titel under namnet i profilöversikten, som beskriver smaken i stället för att räkna. Appen tittar på genrerna i det profilen har sett och kombinerar de två som väger tyngst: sci-fi och drama blir *Rymdpoeten*, western och action *Spaghettisheriffen*, kriminal och thriller *Neonnoir-poeten*, skräck och thriller *Giallo-gourmet*. Ligger tvåan långt efter ettan används ettans egen titel, till exempel *Deckarräven* eller *Dammiga stövlar*. Drama väger lättare, och thriller och komedi lite lättare, eftersom nästan allt är drama.
+I stället för en nivå står en kort titel under namnet i profilöversikten, som beskriver smaken i stället för att räkna. Appen tittar på genrerna i det profilen har sett och kombinerar de två som väger tyngst: sci-fi och drama blir *Rymdpoeten*, western och action *Spaghettisheriffen*, kriminal och thriller *Neonnoir-nörden*, skräck och thriller *Giallo-gourmet*. Ligger tvåan långt efter ettan används ettans egen titel, till exempel *Deckarräven* eller *Dammiga stövlar*. Drama väger lättare, och thriller och komedi lite lättare, eftersom nästan allt är drama.
 
 - Titeln syns bara i profilöversikten, under namnet, i kursiv stil. Under den egna profilen står den större på en rad, under de andra mindre och högst två rader. Titlarna är högst 18 tecken.
 - Den kräver minst fem sedda titlar med kända genrer. Har en profil färre står *Zineast* under namnet, appens eget namn, för dem som var med från början (`SMAK_NY` i `docs/index.html`). Har profilen sett nog men genrerna inte hämtats än står ingen titel tills de kommit, så att Zineasten inte blinkar förbi.
