@@ -1053,7 +1053,7 @@ body.laddar-text .grind-ruta{opacity:0}
 
 /* Berättelsen: hela skärmen i telefonen, en stående ram mitt på i datorn. Stillbilder från filmen glider
    långsamt i sidled bakom recensionen och tonar över i varandra. Bara en eller två bilder rör sig samtidigt. */
-.story{position:fixed;inset:0;z-index:55;display:flex;align-items:center;justify-content:center;gap:28px;background:#050505}
+.story{position:fixed;inset:0;z-index:55;touch-action:none;overscroll-behavior:contain;display:flex;align-items:center;justify-content:center;gap:28px;background:#050505}
 .story-ram{position:relative;flex:none;width:100%;height:100%;overflow:hidden;background:#0b0b0b;color:#fff;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;cursor:default}
 .story-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .story-ram img{-webkit-user-drag:none}
@@ -4241,8 +4241,10 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     sv.paus.clear();
     $('story').classList.remove('paus');
     $('story').hidden = false;
+    // Sidan bakom låses inte med overflow på body. I iPhone hamnade då menyn längst ner på fel ställe efter stängning,
+    // så att ett tryck på den nådde sidan under, till exempel Spela trailer, tills man hade scrollat.
+    // Berättelsen tar själv hand om svep, scrollhjul och tangenter medan den är öppen.
     document.body.classList.add('story-oppen');
-    document.body.style.overflow = 'hidden';
     // Telefonens bakåtknapp stänger berättelsen i stället för att lämna Utforska
     if (!history.state?.story) history.pushState({...(history.state || {}), story: true}, '');
     document.querySelectorAll('.film[data-startad]').forEach(el => yt(el, 'pauseVideo'));
@@ -4257,7 +4259,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     $('story').hidden = true;
     $('story-bg').innerHTML = ''; $('story-inne').innerHTML = '';
     document.body.classList.remove('story-oppen');
-    document.body.style.overflow = '';
+    // samma sak som när man själv scrollar: telefonen räknar om var menyn och knapparna ligger
+    const y = window.scrollY; window.scrollTo(0, y > 0 ? y - 1 : y + 1); window.scrollTo(0, y);
     if (tillbaka && history.state?.story) history.back();
     ritaRecensioner();
     styrTrailers();
@@ -4459,6 +4462,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   document.addEventListener('click', e => {
     if (performance.now() < (sv.svaljTill || 0) && !$('story').contains(e.target)) { e.preventDefault(); e.stopPropagation(); }
   }, true);
+  $('story').addEventListener('wheel', e => e.preventDefault(), {passive: false});
   $('story-ram').addEventListener('pointercancel', () => {
     if (!storyTryck) return;
     clearTimeout(storyTryck.timer);
@@ -4471,6 +4475,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     else if (e.key === 'ArrowRight') { e.preventDefault(); nastaStory(); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); forraStory(); }
     else if (e.key === ' ' && !e.target.closest('a,button')) { e.preventDefault(); pausaStory('tangent', !sv.paus.has('tangent')); }
+    else if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(e.key)) e.preventDefault();
     else if (e.key === 'Tab') {
       // fokus stannar i berättelsen medan den är öppen
       const varv = [...$('story').querySelectorAll('button,a[href]:not([tabindex="-1"])')].filter(x => x.offsetParent !== null);
