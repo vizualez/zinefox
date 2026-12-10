@@ -248,6 +248,16 @@ Koden ligger kvar orörd bakom en enda brytare, `const MATARE = false` överst i
 
 En tanke för en eventuell ny version är något som utgår från hur man faktiskt tittar, till exempel betygen på filmerna man ser, snarare än hur många titlar man har samlat.
 
+## Smaktitel i profilöversikten
+
+I stället för en nivå står en kort titel under namnet i profilöversikten, som beskriver smaken i stället för att räkna. Appen tittar på genrerna i det profilen har sett och kombinerar de två som väger tyngst: sci-fi och drama blir *Rymdpoeten*, western och action *Spaghettisheriffen*, kriminal och thriller *Neonnoir-poeten*, skräck och thriller *Giallo-gourmet*. Ligger tvåan långt efter ettan används ettans egen titel, till exempel *Deckarräven* eller *Dammiga stövlar*. Drama väger lättare, och thriller och komedi lite lättare, eftersom nästan allt är drama.
+
+- Titeln syns bara i profilöversikten, under namnet. Den står i liten kursiv stil, högst två rader, så att den inte tränger sig in mot grannarna. Titlarna är högst 18 tecken.
+- Den kräver minst fem sedda titlar med kända genrer. Har en profil färre står ingen titel.
+- Genrerna hämtas från TMDB en gång per titel, några i taget när profilöversikten öppnas, och sparas på enheten. Titeln ändras långsamt när man ser annat.
+- Tv-genrer räknas som sina filmsyskon (Action & Adventure som action, Sci-Fi & Fantasy som sci-fi), och nyheter, reality, talkshow och såpa räknas inte.
+- Titlarna finns i `SMAK_EN` (en genre) och `SMAK_PAR` (två genrer) i `docs/index.html` och går lätt att byta eller fylla på.
+
 Så här fungerade den:
 
 Överst i Sett finns mätaren, en turkos stapel som visar hur långt man kommit mot nästa nivå. Nivåerna räknas från listan Sett, så tar man bort titlar sjunker nivån igen.

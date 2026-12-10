@@ -593,6 +593,9 @@ span.ring{cursor:default}
 .profilgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:26px 22px;margin:34px 0 10px}
 .ptile{width:112px;border:0;background:none;padding:0;cursor:pointer;color:var(--mut);font-weight:700;font-size:15px}
 .ptile:hover,.ptile[aria-current=true]{color:var(--ink)}
+/* smaktiteln under namnet: liten, kursiv och högst två rader, så att den aldrig tränger sig in mot grannarna */
+.psmak{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:4px auto 0;max-width:112px;font-family:Fraunces,Georgia,serif;font-style:italic;font-size:13px;font-weight:500;line-height:1.25;color:var(--mut);text-wrap:balance;overflow-wrap:anywhere}
+.psmak[hidden]{display:none}
 .pavatar{display:grid;place-items:center;width:104px;height:104px;margin:0 auto 10px;border-radius:50%;background:linear-gradient(160deg,var(--ton) 0%,color-mix(in srgb,var(--ton) 55%,#000) 100%);color:#fff;font-size:42px;font-weight:800;transition:transform .2s,box-shadow .2s}
 .ptile:hover .pavatar,.ptile:focus-visible .pavatar{transform:translateY(-3px);box-shadow:0 0 0 3px var(--ink)}
 .ptile[aria-current=true] .pavatar{box-shadow:0 0 0 3px var(--rav)}
@@ -3188,6 +3191,73 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   function uppdateraProfilNivaer() {
     document.querySelectorAll('[data-pniva]').forEach(el => nivaMarke(el, el.dataset.pniva));
   }
+  /* ---------- Smaktitel: ett kort namn under profilen, utifrån genrerna i det man sett ---------- */
+  // De två genrer som väger tyngst i Sett blir en titel, till exempel sci-fi och drama: Rymdpoeten. Det beskriver
+  // smaken, det är ingen poäng att jaga. Titeln syns bara i profilöversikten. Genrerna hämtas från TMDB en gång per
+  // titel och sparas på enheten. Under fem sedda titlar med kända genrer blir det ingen titel.
+  const SMAK_MIN = 5;
+  // TV-genrerna räknas som sina filmsyskon, och nyheter, reality, talkshow och såpa räknas inte
+  const GENRE_TV = {10759: 28, 10765: 878, 10768: 10752, 10762: 10751, 10770: 18};
+  const GENRE_BORT = new Set([10763, 10764, 10766, 10767]);
+  // nästan allt är drama, och mycket är thriller och komedi, så de väger lite lättare
+  const GENRE_VIKT = {18: .45, 53: .8, 35: .85};
+  const SMAK_EN = {28: 'Actionhjälten', 12: 'Äventyraren', 16: 'Animatören', 35: 'Komedikännaren', 80: 'Deckarräven', 99: 'Verklighetsjägaren',
+    18: 'Dramaturgen', 10751: 'Soffkaptenen', 14: 'Drömvandraren', 36: 'Tidsresenären', 27: 'Skräckgourmeten', 10402: 'Musikälskaren',
+    9648: 'Gåtlösaren', 10749: 'Romantikern', 878: 'Framtidsdrömmaren', 53: 'Nagelbitaren', 10752: 'Krigshistorikern', 37: 'Dammiga stövlar'};
+  const SMAK_PAR = {
+    '18+878': 'Rymdpoeten', '53+878': 'Rymdparanoikern', '28+878': 'Rymdkrigaren', '12+878': 'Stjärnresenären', '27+878': 'Alienjägaren', '14+878': 'Världsbyggaren',
+    '53+80': 'Neonnoir-poeten', '18+80': 'Kriminalpoeten', '18+53': 'Nervpoeten', '28+80': 'Biljaktsexperten', '35+80': 'Kuppkomikern', '80+9648': 'Mästerdetektiven',
+    '27+53': 'Giallo-gourmet', '27+9648': 'Spökjägaren', '18+27': 'Mörkerpoeten', '27+35': 'Skräckskrattaren', '14+27': 'Monsterfantasten',
+    '28+37': 'Spaghettisheriffen', '12+37': 'Spaghettisheriffen', '18+37': 'Präriepoeten', '37+80': 'Laglösa ryttaren',
+    '18+35': 'Tragikomikern', '10749+35': 'Romkom-räven', '28+35': 'Actionclownen', '10751+35': 'Familjeclownen', '16+35': 'Familjeclownen', '12+35': 'Skojaren',
+    '10749+18': 'Hjärtekrossaren', '28+53': 'Pulshöjaren', '12+28': 'Äventyrshjälten', '18+28': 'Actionpoeten', '12+14': 'Sagoresenären',
+    '10751+12': 'Familjeäventyraren', '12+16': 'Familjeäventyraren', '10751+16': 'Barnsligt nyfiken', '16+14': 'Tecknade drömmar',
+    '36+99': 'Verklighetspoeten', '18+99': 'Verklighetspoeten', '10402+99': 'Backstagegästen', '18+36': 'Kostymdramatikern', '10752+36': 'Krigshistorikern',
+    '10752+18': 'Frontpoeten', '53+9648': 'Ledtrådsjägaren', '18+9648': 'Gåtpoeten', '14+18': 'Sagopoeten', '14+28': 'Svärdsbäraren', '10402+18': 'Musikpoeten'};
+  const genreCache = () => las('zinefox-genrer', {});
+  function profilSmak(id) {
+    const cache = genreCache(), vikt = {};
+    let kanda = 0;
+    for (const t of attseAlla()['sett:' + id] || []) {
+      const g = cache[t.k];
+      if (!g) continue;
+      kanda++;
+      new Set(g.map(x => GENRE_TV[x] || x).filter(x => !GENRE_BORT.has(x) && SMAK_EN[x])).forEach(x => { vikt[x] = (vikt[x] || 0) + (GENRE_VIKT[x] || 1); });
+    }
+    if (kanda < SMAK_MIN) return '';
+    const topp = Object.entries(vikt).sort((a, b) => b[1] - a[1] || a[0] - b[0]);
+    if (!topp.length) return '';
+    const [[a, va], [b, vb] = []] = topp;
+    // är tvåan långt efter ettan räcker ettans egen titel
+    const par = vb >= va * .35 ? SMAK_PAR[[a, b].sort().join('+')] : '';
+    return par || SMAK_EN[a] || '';
+  }
+  // Genrerna för de sedda titlarna i alla profiler, några i taget. Det som hämtats sparas, så det görs bara en gång.
+  let smakHamtar = false;
+  async function hamtaSmakGenrer() {
+    if (smakHamtar || !inst.tmdb) return;
+    const cache = genreCache();
+    const saknas = [...new Set(profiler().flatMap(p => (attseAlla()['sett:' + p.id] || []).map(t => t.k)))].filter(k => !cache[k] && /^(movie|tv):\d+$/.test(k)).slice(0, 60);
+    if (!saknas.length) return;
+    smakHamtar = true;
+    try {
+      for (let i = 0; i < saknas.length; i += 4) {
+        const svar = await Promise.all(saknas.slice(i, i + 4).map(async k => {
+          const [m, nr] = k.split(':');
+          try { return [k, ((await tmdb(`/${m}/${nr}`)).genres || []).map(g => g.id)]; } catch (e) { return [k, null]; }
+        }));
+        const nu = genreCache();
+        svar.forEach(([k, g]) => { if (g) nu[k] = g; });
+        spara('zinefox-genrer', nu);
+      }
+    } finally { smakHamtar = false; }
+    if (!$('profiler').hidden) ritaSmakTitlar();
+    if (profiler().some(p => (attseAlla()['sett:' + p.id] || []).some(t => !genreCache()[t.k]))) setTimeout(hamtaSmakGenrer, 4000);
+  }
+  const smakRad = id => { const t = profilSmak(id); return `<span class="psmak" data-smak="${esc(id)}"${t ? '' : ' hidden'}>${esc(t)}</span>`; };
+  function ritaSmakTitlar() {
+    document.querySelectorAll('#profilgrid [data-smak]').forEach(el => { const t = profilSmak(el.dataset.smak); el.textContent = t; el.hidden = !t; });
+  }
   function visaProfiler() {
     const alla = profiler();
     const valfri = Boolean(aktivProfil());
@@ -3196,10 +3266,11 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     $('profil-rubrik').hidden = !$('profil-rubrik').textContent;
     $('profil-text').textContent = st.inbjuden && !valfri ? 'Skapa din egen profil, eller välj din om du redan har en.' : '';
     $('profilgrid').innerHTML = alla.map(p => `<button class="ptile" type="button" data-valj-profil="${esc(p.id)}" aria-current="${p.id === st.profil}">
-        <span class="pavatar${harBild(p) ? ' bild' : ''}" style="${avatarStil(p)}">${esc((p.namn || '?').slice(0, 1).toUpperCase())}${harPin(p.id) ? `<span class="plas" title="Låst med pinkod">${LAS_SVG}</span>` : ''}</span>${esc(p.namn)}${MATARE ? profilNiva(p.id) : ''}</button>`).join('') +
+        <span class="pavatar${harBild(p) ? ' bild' : ''}" style="${avatarStil(p)}">${esc((p.namn || '?').slice(0, 1).toUpperCase())}${harPin(p.id) ? `<span class="plas" title="Låst med pinkod">${LAS_SVG}</span>` : ''}</span>${esc(p.namn)}${MATARE ? profilNiva(p.id) : ''}${smakRad(p.id)}</button>`).join('') +
       (kanSkapaProfil() ? `<button class="ptile" type="button" data-ny-profil><span class="pavatar plus">+</span>Ny profil</button>`
                   : `<button class="ptile" type="button" data-har-inbjudan><span class="pavatar plus">+</span>Har du en inbjudan?</button>`);
     $('ny-profil').hidden = true;
+    hamtaSmakGenrer();
     $('anvand-inbjudan').hidden = kanSkapa() || !(somApp || st.inbjudanFel);
     $('stang-profiler').hidden = !valfri;
     // Tips om hemskärmen. På iPhone har appen på hemskärmen eget minne, så inbjudan klistras in där en gång.
