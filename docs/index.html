@@ -588,7 +588,7 @@ span.ring{cursor:default}
 
 /* profiler: välj vem som tittar */
 .valjare{background:var(--bg);align-items:start;overflow-y:auto}
-/* Profilöversiktens bakgrund: affischer från det profilen sett, som urklipp i ett fanzine, i snedställda spalter
+/* Profilöversiktens bakgrund: affischer från det profilen sett, som urklipp i ett fanzine utan ramar, i snedställda spalter
    som glider långsamt bakom en mörk platta. Smaken styr vilka som syns mest. Utan sedda titlar syns den vanliga
    bakgrunden. Bara spalterna rör sig, inte varje affisch, så att det flyter även i telefonen. */
 .valjare{-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -603,11 +603,11 @@ span.ring{cursor:default}
 .pspalt:nth-child(3n){animation-duration:104s}
 .pspalt:nth-child(3n+1){animation-duration:72s}
 @keyframes pspalt{to{transform:translate3d(0,-50%,0)}}
-.pspalt img{display:block;width:var(--paff,104px);aspect-ratio:2/3;margin:0 0 16px;object-fit:cover;background:#1c1b19;border:3px solid #e6dcc6;border-radius:2px;box-shadow:0 8px 20px rgba(0,0,0,.55)}
+.pspalt img{display:block;width:var(--paff,104px);aspect-ratio:2/3;margin:0 0 16px;object-fit:cover;background:#1c1b19;border-radius:3px;box-shadow:0 8px 20px rgba(0,0,0,.55)}
 .pspalt img:nth-child(3n){transform:rotate(2.2deg)}
 .pspalt img:nth-child(4n+1){transform:rotate(-1.6deg)}
 .pbak-papper{position:absolute;inset:0;background:url(papper.jpg) center/520px;opacity:.07}
-.pbak::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 75% 50% at 50% 26%,rgba(15,15,15,.93),rgba(15,15,15,.82) 75%),linear-gradient(180deg,rgba(15,15,15,.4),rgba(15,15,15,0) 28%,rgba(15,15,15,0) 72%,rgba(15,15,15,.55))}
+.pbak::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 75% 50% at 50% 26%,rgba(15,15,15,.95),rgba(15,15,15,.87) 75%),linear-gradient(180deg,rgba(15,15,15,.45),rgba(15,15,15,0) 28%,rgba(15,15,15,0) 72%,rgba(15,15,15,.6))}
 @media (prefers-reduced-motion:reduce){.pspalt{animation:none}}
 /* ingen logga: alla vet hur den ser ut, och den egna profilen står överst */
 .valj-ruta{width:min(720px,100%);margin:max(calc(env(safe-area-inset-top) + 28px),6vh) auto 40px;text-align:center}
@@ -3419,7 +3419,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const poang = t => { const g = smakGenrer(cache[t.k]); return (g.includes(+a) ? 2 : 0) + (g.includes(+b) ? 1 : 0); };
     const unika = [...new Map(sett.filter(t => t && t.affisch).map((t, i) => [t.affisch, {t, i}])).values()];
     const pool = unika.sort((x, y) => poang(y.t) - poang(x.t) || x.i - y.i).slice(0, 24).map(x => x.t.affisch);
-    const smal = innerWidth < 700, w = smal ? 104 : 132, h = w * 1.5 + 22;
+    const smal = innerWidth < 700, w = smal ? 104 : 132, h = w * 1.5 + 16;
     // så många spalter och rader som behövs för att den snedställda ytan ska täcka skärmen, inte fler
     const sin = Math.sin(9 * Math.PI / 180), cos = Math.cos(9 * Math.PI / 180);
     const ytaB = innerWidth * cos + innerHeight * sin, ytaH = innerWidth * sin + innerHeight * cos;
