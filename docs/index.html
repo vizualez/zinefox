@@ -588,6 +588,27 @@ span.ring{cursor:default}
 
 /* profiler: välj vem som tittar */
 .valjare{background:var(--bg);align-items:start;overflow-y:auto}
+/* Profilöversiktens bakgrund: affischer från det profilen sett, som urklipp i ett fanzine, i snedställda spalter
+   som glider långsamt bakom en mörk platta. Smaken styr vilka som syns mest. Utan sedda titlar syns den vanliga
+   bakgrunden. Bara spalterna rör sig, inte varje affisch, så att det flyter även i telefonen. */
+.valjare{-webkit-backdrop-filter:none;backdrop-filter:none}
+.valjare>.valj-ruta{position:relative;z-index:1}
+.pbak{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 1.2s ease}
+.pbak.syns{opacity:1}
+/* den snedställda ytan är precis så stor som behövs för att täcka skärmen, och spalterna börjar i dess överkant,
+   så att de täcker hela vägen medan de glider ett varv */
+.pbak-spalter{position:absolute;left:50%;top:50%;width:var(--pb-b);height:var(--pb-h);margin:calc(var(--pb-h) / -2) 0 0 calc(var(--pb-b) / -2);display:flex;justify-content:center;align-items:flex-start;gap:16px;transform:rotate(-9deg)}
+.pspalt{flex:none;animation:pspalt 84s linear infinite;will-change:transform}
+.pspalt:nth-child(even){animation-direction:reverse}
+.pspalt:nth-child(3n){animation-duration:104s}
+.pspalt:nth-child(3n+1){animation-duration:72s}
+@keyframes pspalt{to{transform:translate3d(0,-50%,0)}}
+.pspalt img{display:block;width:var(--paff,104px);aspect-ratio:2/3;margin:0 0 16px;object-fit:cover;background:#1c1b19;border:3px solid #e6dcc6;border-radius:2px;box-shadow:0 8px 20px rgba(0,0,0,.55)}
+.pspalt img:nth-child(3n){transform:rotate(2.2deg)}
+.pspalt img:nth-child(4n+1){transform:rotate(-1.6deg)}
+.pbak-papper{position:absolute;inset:0;background:url(papper.jpg) center/520px;opacity:.07}
+.pbak::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 75% 50% at 50% 26%,rgba(15,15,15,.93),rgba(15,15,15,.82) 75%),linear-gradient(180deg,rgba(15,15,15,.4),rgba(15,15,15,0) 28%,rgba(15,15,15,0) 72%,rgba(15,15,15,.55))}
+@media (prefers-reduced-motion:reduce){.pspalt{animation:none}}
 /* ingen logga: alla vet hur den ser ut, och den egna profilen står överst */
 .valj-ruta{width:min(720px,100%);margin:max(calc(env(safe-area-inset-top) + 28px),6vh) auto 40px;text-align:center}
 .valj-ruta h2{margin:14px 0 6px;font-size:clamp(30px,6vw,44px);font-weight:800;letter-spacing:-.03em}
@@ -1388,6 +1409,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   </div>
 </div>
 <div class="lager valjare" id="profiler" hidden role="dialog" aria-modal="true" aria-label="Välj profil">
+  <div class="pbak" id="profil-bak" aria-hidden="true"></div>
   <div class="valj-ruta">
     <h2 id="profil-rubrik" hidden></h2>
     <p class="rapport" id="profil-text"></p>
@@ -3321,17 +3343,22 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     '36+99': 'Verklighetspoeten', '18+99': 'Verklighetspoeten', '10402+99': 'Backstagegästen', '18+36': 'Kostymdramatikern', '10752+36': 'Krigshistorikern',
     '10752+18': 'Frontpoeten', '53+9648': 'Ledtrådsjägaren', '18+9648': 'Gåtpoeten', '14+18': 'Sagopoeten', '14+28': 'Svärdsbäraren', '10402+18': 'Musikpoeten'};
   const genreCache = () => las('zinefox-genrer', {});
-  function profilSmak(id) {
+  // Genrerna för en sedd titel, med seriernas genrer översatta till filmernas
+  const smakGenrer = (g) => [...new Set((g || []).map(x => GENRE_TV[x] || x).filter(x => !GENRE_BORT.has(x) && SMAK_EN[x]))];
+  function smakVikter(id) {
     const cache = genreCache(), vikt = {};
     let kanda = 0;
     for (const t of attseAlla()['sett:' + id] || []) {
       const g = cache[t.k];
       if (!g) continue;
       kanda++;
-      new Set(g.map(x => GENRE_TV[x] || x).filter(x => !GENRE_BORT.has(x) && SMAK_EN[x])).forEach(x => { vikt[x] = (vikt[x] || 0) + (GENRE_VIKT[x] || 1); });
+      smakGenrer(g).forEach(x => { vikt[x] = (vikt[x] || 0) + (GENRE_VIKT[x] || 1); });
     }
+    return {kanda, topp: Object.entries(vikt).sort((a, b) => b[1] - a[1] || a[0] - b[0])};
+  }
+  function profilSmak(id) {
+    const {kanda, topp} = smakVikter(id);
     if (kanda < SMAK_MIN) return '';
-    const topp = Object.entries(vikt).sort((a, b) => b[1] - a[1] || a[0] - b[0]);
     if (!topp.length) return '';
     const [[a, va], [b, vb] = []] = topp;
     // är tvåan långt efter ettan räcker ettans egen titel
@@ -3380,7 +3407,44 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     return SMAK_NY;
   }
   const smakRad = id => { const t = smakVisas(id); return `<span class="psmak" data-smak="${esc(id)}"${t ? '' : ' hidden'}>${esc(t)}</span>`; };
+  /* Bakgrunden i profilöversikten. Affischerna från profilens sedda titlar sorteras efter smaken: de i profilens
+     största genre först, sedan tvåans, sedan resten i den ordning de setts. Högst 24 olika. Spalterna fylls så att
+     grannar börjar på olika affischer, och varje spalt finns två gånger på höjden så att glidningen kan gå runt. */
+  let profilBakNyckel = '';
+  function ritaProfilBak() {
+    const box = $('profil-bak'), id = egenProfilId();
+    if (!box) return;
+    const sett = (id && attseAlla()['sett:' + id]) || [], cache = genreCache();
+    const [[a] = [], [b] = []] = smakVikter(id).topp;
+    const poang = t => { const g = smakGenrer(cache[t.k]); return (g.includes(+a) ? 2 : 0) + (g.includes(+b) ? 1 : 0); };
+    const unika = [...new Map(sett.filter(t => t && t.affisch).map((t, i) => [t.affisch, {t, i}])).values()];
+    const pool = unika.sort((x, y) => poang(y.t) - poang(x.t) || x.i - y.i).slice(0, 24).map(x => x.t.affisch);
+    const smal = innerWidth < 700, w = smal ? 104 : 132, h = w * 1.5 + 22;
+    // så många spalter och rader som behövs för att den snedställda ytan ska täcka skärmen, inte fler
+    const sin = Math.sin(9 * Math.PI / 180), cos = Math.cos(9 * Math.PI / 180);
+    const ytaB = innerWidth * cos + innerHeight * sin, ytaH = innerWidth * sin + innerHeight * cos;
+    const spalter = Math.ceil((ytaB + 16) / (w + 16)), rader = Math.ceil(ytaH / h) + 1;
+    // ordningen ingår inte, så att bakgrunden inte byts ut när genrerna hämtats klart
+    const nyckel = id + '|' + [...pool].sort().join(',') + '|' + spalter + 'x' + rader;
+    if (nyckel === profilBakNyckel) return;
+    profilBakNyckel = nyckel;
+    if (!pool.length) { box.classList.remove('syns'); box.innerHTML = ''; return; }
+    const bild = j => `<img src="${BILD}w185${esc(pool[j % pool.length])}" alt="" decoding="async">`;
+    box.style.setProperty('--paff', w + 'px');
+    box.style.setProperty('--pb-b', Math.ceil(ytaB) + 'px');
+    box.style.setProperty('--pb-h', Math.ceil(ytaH) + 'px');
+    box.classList.remove('syns');
+    box.innerHTML = '<div class="pbak-spalter">' + Array.from({length: spalter}, (_, c) => {
+      // varje spalt börjar tre steg längre in i listan, så att smakens affischer syns i flest spalter
+      const rad = Array.from({length: rader}, (_, r) => bild(c * 3 + r)).join('');
+      return `<div class="pspalt">${rad}${rad}</div>`;
+    }).join('') + '</div><div class="pbak-papper"></div>';
+    requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('syns')));
+  }
+  let profilBakTimer = 0;
+  addEventListener('resize', () => { clearTimeout(profilBakTimer); profilBakTimer = setTimeout(() => { if (!$('profiler').hidden) ritaProfilBak(); }, 300); });
   function ritaSmakTitlar() {
+    ritaProfilBak();
     document.querySelectorAll('#profilgrid [data-smak]').forEach(el => { const t = smakVisas(el.dataset.smak); el.textContent = t; el.hidden = !t; });
   }
   function visaProfiler() {
@@ -3402,6 +3466,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       + (egen && andra.length ? '<p class="pandra-rubrik etikett">Andra Zineaster</p>' : '')
       + `<div class="pandra${egen ? '' : ' utan-egen'}">${andra.map(p => tile(p, false)).join('')}${plus}</div>`;
     $('ny-profil').hidden = true;
+    ritaProfilBak();
     hamtaSmakGenrer();
     $('anvand-inbjudan').hidden = kanSkapa() || !(somApp || st.inbjudanFel);
     $('stang-profiler').hidden = !valfri;
