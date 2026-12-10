@@ -4259,8 +4259,11 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     $('story').hidden = true;
     $('story-bg').innerHTML = ''; $('story-inne').innerHTML = '';
     document.body.classList.remove('story-oppen');
-    // samma sak som när man själv scrollar: telefonen räknar om var menyn och knapparna ligger
-    const y = window.scrollY; window.scrollTo(0, y > 0 ? y - 1 : y + 1); window.scrollTo(0, y);
+    // Samma sak som när man själv scrollar: telefonen räknar om var menyn och knapparna ligger.
+    // Sidan står en pixel förskjuten i två bildrutor, annars tar de två flyttarna ut varandra innan telefonen hinner se dem.
+    const y = window.scrollY, knuff = y > 0 ? y - 1 : y + 1;
+    window.scrollTo(0, knuff);
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (Math.round(window.scrollY) === knuff) window.scrollTo(0, y); }));
     if (tillbaka && history.state?.story) history.back();
     ritaRecensioner();
     styrTrailers();
@@ -4463,6 +4466,17 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if (performance.now() < (sv.svaljTill || 0) && !$('story').contains(e.target)) { e.preventDefault(); e.stopPropagation(); }
   }, true);
   $('story').addEventListener('wheel', e => e.preventDefault(), {passive: false});
+  // Krysset stänger med fingret på samma sätt som ett svep nedåt: när fingret släpper, och klicket efteråt slängs.
+  // Stängdes berättelsen först i klicket krånglade menyn längst ner ibland i iPhone. Med mus och tangentbord stänger klicket som vanligt.
+  let kryssTryck = null;
+  $('story-stang').addEventListener('pointerdown', e => { kryssTryck = e.pointerType === 'mouse' ? null : {x: e.clientX, y: e.clientY, id: e.pointerId}; });
+  $('story-stang').addEventListener('pointercancel', () => { kryssTryck = null; });
+  $('story-stang').addEventListener('pointerup', e => {
+    const t = kryssTryck; kryssTryck = null;
+    if (!t || e.pointerId !== t.id || !storyOppen() || Math.hypot(e.clientX - t.x, e.clientY - t.y) > 12) return;
+    sv.svaljTill = performance.now() + 600;
+    stangStory();
+  });
   $('story-ram').addEventListener('pointercancel', () => {
     if (!storyTryck) return;
     clearTimeout(storyTryck.timer);
