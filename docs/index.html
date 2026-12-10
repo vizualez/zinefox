@@ -3393,7 +3393,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
   // Den som inte sett nog för en smaktitel än får en titel för dem som var med från början.
   // Har profilen sett nog men genrerna inte hämtats än väntar titeln, så att den inte blinkar förbi.
-  const SMAK_NY = 'Zineasten';
+  const SMAK_NY = 'Zineast';
   function smakVisas(id) {
     const t = profilSmak(id);
     if (t) return t;
@@ -3421,7 +3421,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const plus = kanSkapaProfil() ? `<button class="ptile plus-tile" type="button" data-ny-profil><span class="pavatar plus">+</span><span class="pnamn">Ny profil</span></button>`
       : `<button class="ptile plus-tile" type="button" data-har-inbjudan><span class="pavatar plus">+</span><span class="pnamn">Har du en inbjudan?</span></button>`;
     $('profilgrid').innerHTML = (egen ? `<div class="pegen">${tile(egen, true)}</div>` : '')
-      + (egen && andra.length ? '<p class="pandra-rubrik etikett">Fler i Zineast</p>' : '')
+      + (egen && andra.length ? '<p class="pandra-rubrik etikett">Andra Zineaster</p>' : '')
       + `<div class="pandra${egen ? '' : ' utan-egen'}">${andra.map(p => tile(p, false)).join('')}${plus}</div>`;
     $('ny-profil').hidden = true;
     hamtaSmakGenrer();
@@ -3653,7 +3653,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     'pin-krav-rubrik': {grupp: 'Profil', etikett: 'Rubrik när en profil saknar pinkod', std: 'Dags att välja en pinkod'},
     'pin-krav': {grupp: 'Profil', etikett: 'Text när en profil saknar pinkod', flerrad: true, std: 'Nu har alla profiler i Zineast en pinkod, så att ingen råkar öppna någon annans. Välj fyra siffror. Du kan byta dem under kugghjulet.'},
     'pin-las': {grupp: 'Profil', etikett: 'Text när pinkod efterfrågas', flerrad: true, std: 'Glömt den? Be den som är admin att ta bort pinkoden.'},
-    'om': {grupp: 'Om', etikett: 'Om Zineast', flerrad: true, std: 'Zineast är en privat app för familjen. Här följer vi skådespelare, regissörer och manusförfattare och ser deras nya och kommande filmer och serier. Appen är icke-kommersiell och bara öppen för inbjudna.'},
+    'om': {grupp: 'Om', etikett: 'Om Zineast', flerrad: true, std: 'Namnet Zineast kommer från cineast. Appen är lite som ett fanzine för cineaster. Zineast är en privat app för familjen. Här följer vi skådespelare, regissörer och manusförfattare och ser deras nya och kommande filmer och serier. Appen är icke-kommersiell och bara öppen för inbjudna.'},
   };
   function txt(nyckel, ers = {}) {
     const egen = String((st.sajt.texter || {})[nyckel] || '').trim();
@@ -4069,7 +4069,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       <p class="rec-fraga">Vad tyckte du om <b>${esc(t.titel)}</b>?</p>
       <div class="rec-stjarnor" role="radiogroup" aria-label="Ditt betyg">${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" aria-checked="${n === b}" aria-label="${n} av 5, ${REC_ORD[n]}" data-rec-stjarna="${n}"${n <= b ? ' class="pa"' : ''}>${STJARNA}</button>`).join('')}
         <span class="rec-ord" aria-live="polite">${b ? REC_ORD[b] : 'Välj stjärnor'}</span></div>
-      <p class="rec-not" id="rec-not">Skriver du några rader syns recensionen för de andra profilerna i Utforska. Bara stjärnor stannar hos dig.</p>
+      <p class="rec-not" id="rec-not">Skriv gärna några rader om det du sett. Publiceringar syns på andra profilers Utforska-sida. Om du bara sätter ett betyg med stjärnorna syns det bara för dig.</p>
       <label class="rec-falt"><span class="sr">Några rader om ${esc(t.titel)}, frivilligt</span>
         <textarea maxlength="${REC_MAX}" rows="3" aria-describedby="rec-not" placeholder="Några rader om du vill. Kort eller lite längre.">${esc(text)}</textarea>
         <span class="rec-rakna"><span>${text.length}</span>/${REC_MAX}</span></label>
@@ -4216,11 +4216,12 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if (!box) return;
     const folk = recPersoner();
     box.hidden = !folk.length;
-    const antal = (n, en, flera) => n + ' ' + (n === 1 ? en : flera);
+    // varje recension är ett Zine: "1 nytt Zine", "2 nya Zines", och "3 Zines" när allt är sett
+    const zines = (n, ny) => n === 1 ? (ny ? '1 nytt Zine' : '1 Zine') : `${n} ${ny ? 'nya ' : ''}Zines`;
     sattHero('u-rec', folk.length ? `<p class="sekt-rubrik etikett">Recensioner</p><div class="storyrad">${folk.map(f => `<button class="storyknapp${f.nya ? ' osedd' : ''}" type="button" data-story="${esc(f.p.id)}"
-        aria-label="${esc(f.p.namn)}, ${f.nya ? antal(f.nya, 'ny recension', 'nya recensioner') : antal(f.lista.length, 'recension', 'recensioner') + ', alla sedda'}">
+        aria-label="${esc(f.p.namn)}, ${f.nya ? zines(f.nya, true) : zines(f.lista.length, false) + ', alla sedda'}">
         <span class="storyring">${storyAvatar(f.p)}</span><span class="storynamn">${esc(f.p.namn)}</span>
-        <span class="storyinfo">${f.nya ? antal(f.nya, 'ny', 'nya') : antal(f.lista.length, 'recension', 'recensioner')}</span></button>`).join('')}</div>` : '',
+        <span class="storyinfo">${f.nya ? zines(f.nya, true) : zines(f.lista.length, false)}</span></button>`).join('')}</div>` : '',
       (st.profil || '') + '|' + (folk.map(f => [f.p.id, f.p.namn, (st.bilder[f.p.id] || '').length, f.nya, f.lista.length, f.senast].join('~')).join('|') || 'tom'));
     // handlingen och stillbilderna hämtas i förväg för de recensioner man troligen ser först
     hamtaBeskrivningar(folk.flatMap(f => f.lista.slice(f.start, f.start + 2)).slice(0, 16));
