@@ -3501,7 +3501,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   // De två genrer som väger tyngst i Sett blir en titel, till exempel sci-fi och drama: Rymdpoeten. Det beskriver
   // smaken, det är ingen poäng att jaga. Titeln syns bara i profilöversikten. Genrerna hämtas från TMDB en gång per
   // titel och sparas på enheten. Under fem sedda titlar med kända genrer blir det ingen titel.
-  const SMAK_MIN = 5;
+  const SMAK_MIN = 1;  // test: en titel räcker. Var 5 innan.
   // TV-genrerna räknas som sina filmsyskon, och nyheter, reality, talkshow och såpa räknas inte
   const GENRE_TV = {10759: 28, 10765: 878, 10768: 10752, 10762: 10751, 10770: 18};
   const GENRE_BORT = new Set([10763, 10764, 10766, 10767]);

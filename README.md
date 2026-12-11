@@ -285,7 +285,7 @@ I stället för en nivå står en kort titel under namnet i profilöversikten, s
 
 - Titeln syns bara i profilöversikten, under namnet, i kursiv stil. Under den egna profilen står den större på en rad, under de andra mindre och högst två rader. Titlarna är högst 18 tecken.
 - Det man sett väger fullt och det man vill se väger hälften, eftersom det man faktiskt tittat på säger mest om smaken. En titel som finns i båda listorna räknas bara som sedd.
-- Den kräver minst fem titlar med kända genrer, i Sett och Att se tillsammans. Har en profil färre står *Zineasten* under namnet, efter appens eget namn, för dem som var med från början (`SMAK_NY` i `docs/index.html`). Har profilen nog med titlar men genrerna inte hämtats än står ingen titel tills de kommit, så att Zineasten inte blinkar förbi.
+- Den kräver titlar med kända genrer, i Sett och Att se tillsammans. Just nu räcker en enda titel, som ett test (`SMAK_MIN` i `docs/index.html`, var fem innan). Har en profil inga står *Zineasten* under namnet, efter appens eget namn, för dem som var med från början (`SMAK_NY` i `docs/index.html`). Har profilen nog med titlar men genrerna inte hämtats än står ingen titel tills de kommit, så att Zineasten inte blinkar förbi.
 - Genrerna hämtas från TMDB en gång per titel, några i taget när profilöversikten öppnas, och sparas på enheten. Titeln ändras långsamt när man ser annat.
 - Tv-genrer räknas som sina filmsyskon (Action & Adventure som action, Sci-Fi & Fantasy som sci-fi), och nyheter, reality, talkshow och såpa räknas inte.
 - Titlarna finns i `SMAK_EN` (en genre) och `SMAK_PAR` (två genrer) i `docs/index.html` och går lätt att byta eller fylla på.
