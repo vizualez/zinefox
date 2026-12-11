@@ -73,6 +73,8 @@ Zineast har profiler, ungefär som "Vem tittar?" på Netflix. Varje profil har e
 
 **På hemskärmen:** öppna Zineast i webbläsaren och välj Dela, *Lägg till på hemskärmen*. På iPhone har appen på hemskärmen eget minne och vet inte att man loggat in i Safari. Därför sparar enheten koden när den används och visar den i adressen som `?kod=…` medan man är på huvudflikarna, och lägger den i appens startadress i manifestet. Genvägen på hemskärmen får då med koden, och appen loggar in direkt första gången den öppnas. Sedan tas koden bort ur adressen i appen. På film- och personsidor står koden inte i adressen, så att den inte följer med om man delar en sida från webbläsaren. Den som har genvägens adress kan logga in, precis som med själva inbjudningslänken, så inbjudan avslutas med en påminnelse om att koden är personlig (texten *Sist i inbjudan* under kugghjulet). Enheter som loggade in innan koden började sparas behöver logga in med koden en gång till för att få med den.
 
+**Dra ned för att uppdatera:** appen på hemskärmen har ingen egen dra ned-funktion, så Zineast har en. Står man högst upp och drar ned med fingret glider räven fram under toppen och ringen runt den fylls. Släpper man när ringen är full väntar appen in det som håller på att sparas, hämtar en färsk kopia och laddar om på samma vy, med nytt innehåll och senaste versionen av appen. Den gör ingenting när sidan är nedscrollad, när en berättelse, en ruta eller en skrivruta är öppen eller när man drar i sidled, och på datorn med mus.
+
 **Ikonen:** de första ikonerna sidan pekar på är PNG (180, 192 och 512 pixlar), så att alla webbläsare, även Firefox, använder räven för genvägen i stället för en bokstav. SVG-ikonen kommer sist, för flikarna i webbläsaren på datorn.
 
 ## Installation
