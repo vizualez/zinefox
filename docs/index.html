@@ -1031,19 +1031,40 @@ body.laddar-text .grind-ruta{opacity:0}
 .rec-knappar .knapp{min-height:44px;padding:0 24px;font-size:14.5px}
 .rec-knappar .knapp:disabled{opacity:.35;cursor:default}
 @media (prefers-reduced-motion:reduce){.rec-panel.in,.rec-panel.ut,.rec-stjarnor button.studs svg{animation:none}}
-/* Längtar: en krämvit etikett i rävens pälsfärg, så att en längtan aldrig tas för ett omdöme */
-.zine-chip{display:inline-flex;align-items:center;flex:none;padding:3px 10px 2px;border-radius:999px;background:#fceecd;color:#2a1a0e;font-size:11px;font-weight:800;line-height:1.4;letter-spacing:.08em;text-transform:uppercase;text-shadow:none}
-.rec-info,.tzine-info{font-size:13px;font-weight:700;color:var(--mut)}
-.rec-fraga .zine-chip{margin-right:10px}
 .min-rec-langtan{margin:6px 0 0;font-family:Fraunces,Georgia,serif;font-style:italic;font-size:14.5px;line-height:1.4;color:var(--mut);text-wrap:pretty}
 .min-rec-langtan span{margin-right:6px;font-family:Manrope,system-ui,sans-serif;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#d9ceb4}
 .rec-inre .min-rec-langtan{margin:0 0 10px}
-/* Zines på filmsidan */
-.tzine-start{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 20px;padding:18px;border:1px solid var(--fin);border-radius:14px;background:var(--yta)}
-.tzine-start p{margin:0;font-size:15.5px;line-height:1.4;color:var(--mut)}
-.tzine-start p b{color:var(--ink)}
-.tzine-start .knapp{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;font-size:14.5px}
-.tzine-start .knapp svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+/* Zines på filmsidan: mer luft ovanför, och en hög bildruta med filmens stillbilder bakom en mörk platta */
+#titel-zines{margin-top:64px}
+.tzine-cta{position:relative;isolation:isolate;display:grid;place-items:center;min-height:320px;padding:48px 24px;border-radius:18px;overflow:hidden;background:#0b0b0b;text-align:center}
+.tzine-bg{position:absolute;inset:0;z-index:-2}
+.tzine-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;animation:tzine-tona3 18s linear infinite,tzine-glid 18s ease-in-out infinite alternate;animation-delay:calc(var(--i) * 6s),0s;will-change:opacity,transform}
+.tzine-cta.n2 .tzine-bg img{animation-name:tzine-tona2,tzine-glid;animation-duration:12s,18s;animation-delay:calc(var(--i) * 6s),0s}
+.tzine-cta.n1 .tzine-bg img{opacity:1;animation:tzine-glid 20s ease-in-out infinite alternate}
+@keyframes tzine-tona3{0%{opacity:0}6%{opacity:1}33%{opacity:1}39%{opacity:0}100%{opacity:0}}
+@keyframes tzine-tona2{0%{opacity:0}8%{opacity:1}50%{opacity:1}58%{opacity:0}100%{opacity:0}}
+@keyframes tzine-glid{from{transform:scale(1.06) translate3d(-2%,0,0)}to{transform:scale(1.14) translate3d(2%,0,0)}}
+.tzine-cta::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 85% 75% at 50% 50%,rgba(12,12,12,.74),rgba(12,12,12,.9));pointer-events:none}
+.tzine-inne{display:flex;flex-direction:column;align-items:center;width:100%}
+.tzine-titel{margin:0;max-width:16ch;font-size:clamp(30px,7.5vw,44px);font-weight:800;line-height:1.06;letter-spacing:-.02em;color:#fff;text-wrap:balance;text-shadow:0 2px 18px rgba(0,0,0,.5)}
+.tzine-titel.liten{max-width:none;font-size:clamp(22px,5vw,28px)}
+.tzine-premiar{margin:10px 0 0;font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#fceecd}
+.tzine-cta .knapp.vit{display:inline-flex;align-items:center;gap:9px;min-height:50px;margin-top:24px;padding:0 28px;font-size:15.5px}
+.tzine-cta .knapp svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.tzine-pitch{margin:16px 0 0;max-width:300px;font-size:13.5px;line-height:1.5;color:rgba(255,255,255,.78);text-wrap:pretty}
+.tzine-cta .rec-panel{width:min(100%,540px)}
+.tzine-cta .rec-inre{margin:0;padding:0;border:0;background:none}
+.tzine-cta .rec-stjarnor{justify-content:center;margin-top:14px}
+.tzine-cta .rec-ord{color:#fff}
+.tzine-cta .rec-falt{margin-top:16px;text-align:left}
+.tzine-cta .rec-falt textarea{background:rgba(8,8,8,.62);border-color:rgba(255,255,255,.22);color:#fff;font-size:17px}
+.tzine-cta .rec-falt textarea:focus{border-color:rgba(255,255,255,.5)}
+.tzine-cta .rec-knappar{justify-content:center;margin-top:16px}
+.tzine-cta .rec-knappar .knapp.vit{margin:0;min-height:46px}
+.tzine-cta .rec-lank{color:rgba(255,255,255,.75)}
+.tzine-cta .min-rec-langtan{margin:12px 0 0;color:rgba(255,255,255,.8)}
+@media (min-width:700px){.tzine-cta{min-height:360px;padding:56px 40px}}
+@media (prefers-reduced-motion:reduce){.tzine-bg img{animation:none}.tzine-bg img:first-child{opacity:1}}
 .tzines{display:grid;gap:12px;margin-top:12px}
 @media (min-width:700px){.tzines{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tzine{padding:16px 18px 12px;border:1px solid var(--fin);border-radius:14px;background:var(--yta)}
@@ -3050,19 +3071,19 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     styrTrailers();
   }
 
-  /* Zines på filmsidan. Har man inte sett titeln blir det en Längtar, utan stjärnor och med premiären om den är
-     framåt. Har man sett den skriver man vad man tyckte, med stjärnor om man vill. Under står de andras Zines. */
+  /* Zines på filmsidan. Har man inte sett titeln skriver man utan stjärnor, och premiären står med om den är
+     framåt. Har man sett den finns stjärnor om man vill. Under står de andras Zines. */
   const PENNA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg>';
   function zineKort(r, {egen = false, sett = false} = {}) {
     const p = egen ? aktivProfil() : profiler().find(x => x.id === r.pid);
-    const langtar = zineTyp(r) === 'langtar', info = langtar ? langtarInfo(r, egen ? st.profil || 'standard' : r.pid) : '';
-    const topp = langtar ? `<span class="zine-chip">Längtar</span>${info ? `<span class="tzine-info">${esc(info)}</span>` : ''}` : r.betyg ? stjarnRad(r.betyg) + `<span class="tzine-info">${esc(REC_ORD[r.betyg] || '')}</span>` : '';
+    const langtar = zineTyp(r) === 'langtar', info = langtar ? langtarInfo(r) : '';
+    const topp = langtar ? (info ? `<span class="tzine-info">${esc(info)}</span>` : '') : r.betyg ? stjarnRad(r.betyg) + `<span class="tzine-info">${esc(REC_ORD[r.betyg] || '')}</span>` : '';
     const knappar = egen ? `<span class="min-rec-knappar"><button class="rec-lank" type="button" data-zine-skriv="${esc(r.k)}">${langtar && sett ? 'Vad tyckte du?' : 'Ändra'}</button><button class="rec-lank" type="button" data-rec-bort="${esc(r.k)}">${r.text ? 'Ta bort Zine' : 'Ta bort betyg'}</button></span>` : '';
     return `<article class="tzine${egen ? ' egen' : ''}">
       <div class="tzine-vem">${p ? storyAvatar(p) : ''}<span class="tzine-namn">${egen ? 'Du' : esc(p?.namn || r.namn || '')}</span><span class="tzine-nar">${esc(sedan(r.andrad || r.tid))}</span></div>
       ${topp ? `<div class="tzine-topp">${topp}</div>` : ''}
       ${r.text ? `<p class="tzine-text">${esc(r.text)}</p>` : '<p class="tzine-not">Bara stjärnor. De syns bara för dig.</p>'}
-      ${r.langtan?.text ? langtanRad(r.langtan.text, egen ? 'Du längtade' : 'Längtade innan') : ''}
+      ${r.langtan?.text ? langtanRad(r.langtan.text, egen ? 'Du skrev innan' : 'Skrev innan') : ''}
       ${knappar}</article>`;
   }
   function titelZinesHtml() {
@@ -3072,9 +3093,21 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const andra = Object.entries(recAlla()).filter(([pid]) => pid !== st.profil && profilerNu.has(pid))
       .map(([pid, recs]) => recs?.[k]?.text ? {...recs[k], pid} : null).filter(r => r && !dolda.has(recNyckel(r)))
       .sort((x, y) => recNar(y).localeCompare(recNar(x)));
+    const prem = sett ? '' : langtarInfo(zineMeta(k)), vad = it.media === 'serie' ? 'serien' : 'filmen';
     const mitt = egen ? zineKort(egen, {egen: true, sett})
-      : `<div class="tzine-start"><p>${sett ? `Vad tyckte du om <b>${esc(it.titel)}</b>?` : `Längtar du efter <b>${esc(it.titel)}</b>?`}</p><button class="knapp" type="button" data-zine-skriv="${esc(k)}">${PENNA}Skriv ett Zine</button></div>`;
+      : tzineRam(`<p class="tzine-titel">${esc(it.titel)}</p>${prem ? `<p class="tzine-premiar">${esc(prem)}</p>` : ''}
+        <button class="knapp vit" type="button" data-zine-skriv="${esc(k)}">${PENNA}Skriv ett Zine</button>
+        <p class="tzine-pitch">Några rader om ${vad}, före eller efter att du sett den. Ditt Zine syns för de andra i Utforska.</p>`, k);
     return `<div class="sektion" id="titel-zines"><p class="sekt-rubrik etikett">Zines</p><div class="tzine-egen">${mitt}</div>${andra.length ? `<div class="tzines">${andra.map(r => zineKort(r)).join('')}</div>` : ''}</div>`;
+  }
+  // Bildrutan: filmens stillbilder glider långsamt och tonar över i varandra bakom en mörk platta, som i berättelserna.
+  // Stillbilderna hämtas en gång och sparas en månad. Tills de finns används filmens bakgrundsbild.
+  function tzineRam(inre, k) {
+    const info = recInfo(k), bak = st.tdata?.d?.backdrop_path;
+    const bilder = (info?.bilder?.length ? info.bilder : [bak]).filter(Boolean).slice(0, 3);
+    if (!info && inst.tmdb) hamtaBeskrivningar([{k}]).then(f => { if (f[k]?.bilder?.length > 1) ritaTitelZines(); });
+    return `<div class="tzine-cta n${bilder.length}"><div class="tzine-bg" aria-hidden="true">${bilder.map((x, i) => `<img src="${BILD}w1280${esc(x)}" alt="" style="--i:${i}" decoding="async">`).join('')}</div>
+      <div class="tzine-inne">${inre}</div></div>`;
   }
   // medan man skriver ritas inget om, det görs när rutan stängs
   function ritaTitelZines() {
@@ -3087,9 +3120,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if (!b || !st.tdata) return;
     const k = b.dataset.zineSkriv, ruta = document.querySelector('#titel-zines .tzine-egen');
     if (!ruta) return;
-    ruta.innerHTML = recPanel({k, ...zineMeta(k)}, minRec(k), {langtar: !harSett(k)});
+    ruta.innerHTML = tzineRam(recPanel({k, ...zineMeta(k)}, minRec(k), {langtar: !harSett(k), film: true}), k);
     const p = ruta.querySelector('.rec-panel'), f = p.querySelector('textarea');
-    if (!rorelseAv) p.classList.add('in');
     f.focus({preventScroll: true}); f.setSelectionRange(f.value.length, f.value.length);
     setTimeout(() => p.scrollIntoView({block: 'nearest', behavior: rorelseAv ? 'auto' : 'smooth'}), 120);
   });
@@ -4142,10 +4174,10 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
   /* ---------- Recensioner: stjärnor och några rader om det man sett ---------- */
   // Zines sparas för hela familjen i en krypterad fil, en lista per profil. Ett Zine med text syns i Utforska,
-  // bara stjärnor stannar i ens egen Sett-lista. Det finns två sorter: Längtar, för det man inte sett än (kommande
-  // eller äldre), utan stjärnor, och Sett, där stjärnorna är frivilliga. När man ser något man längtat efter sparas
-  // längtan i det nya Zinet, så att förväntan och omdöme står bredvid varandra. Tar man bort titeln från Sett
-  // försvinner det Zinet, men en tidigare längtan kommer tillbaka.
+  // bara stjärnor stannar i ens egen Sett-lista. Ett Zine kan skrivas före eller efter att man sett titeln. Innan
+  // finns inga stjärnor och ingen etikett, eftersom man inte vet vad det handlar om, bara premiären om den är
+  // framåt. När man sett titeln och skriver igen följer det man skrev innan med, så att det står bredvid. Tar man
+  // bort titeln från Sett blir det man skrev innan Zinet igen.
   const RECENSIONER = 'familj/recensioner.json', REC_MAX = 140;
   const REC_ORD = ['', 'Inte för mig', 'Sådär', 'Helt okej', 'Riktigt bra', 'Mästerverk'];
   const recAlla = () => las('zinefox-recensioner', {});
@@ -4209,12 +4241,11 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const rec = {...rest, typ: 'langtar', betyg: 0, text: langtan.text, tid: langtan.tid || r.tid, andrad: langtan.tid || r.andrad};
     andraRecensioner(alla => ({...alla, [profil]: {...(alla[profil] || {}), [k]: rec}}));
   }
-  // Under en Längtar i berättelsen och på filmsidan: premiären om den är framåt, annars att man inte sett den än
-  function langtarInfo(r, pid) {
-    const datum = (r.premiar || r.datum || '').slice(0, 10), idag = new Date().toISOString().slice(0, 10);
-    if (datum && datum > idag) return 'Premiär ' + langdatum(datum);
-    const sett = (attseAlla()[SETT(pid || r.pid || st.profil || 'standard')] || []).some(x => x.k === r.k);
-    return sett ? '' : 'Har inte sett den än';
+  // Ett Zine skrivet innan man sett titeln får ingen etikett, eftersom man inte vet vad det handlar om.
+  // Bara premiären står med om den är framåt.
+  function langtarInfo(r) {
+    const datum = (r?.premiar || r?.datum || '').slice(0, 10), idag = new Date().toISOString().slice(0, 10);
+    return datum && datum > idag ? 'Premiär ' + langdatum(datum) : '';
   }
   function taBortRec(k) {
     const profil = st.profil || 'standard';
@@ -4223,7 +4254,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
   // I Sett: ens eget Zine under titeln, eller en liten knapp för att skriva ett. Längtade man efter titeln står
   // längtan där med en fråga om vad man tyckte.
-  const langtanRad = (text, vem = 'Du längtade') => `<p class="min-rec-langtan"><span>${vem}</span> ”${esc(text)}”</p>`;
+  const langtanRad = (text, vem = 'Du skrev innan') => `<p class="min-rec-langtan"><span>${vem}</span> ”${esc(text)}”</p>`;
   function minRecRad(t) {
     const rec = minRec(t.k), k = esc(t.k);
     if (!rec) return `<button class="rec-knapp" type="button" data-rec-andra="${k}">${STJARNA}<span>Skriv ett Zine</span></button>`;
@@ -4232,24 +4263,32 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     return `<div class="min-rec">${rec.betyg ? stjarnRad(rec.betyg) : ''}${rec.text ? `<p class="min-rec-text">${esc(rec.text)}</p>` : ''}${rec.langtan?.text ? langtanRad(rec.langtan.text) : ''}
       <span class="min-rec-knappar"><button class="rec-lank" type="button" data-rec-andra="${k}">Ändra</button><button class="rec-lank" type="button" data-rec-bort="${k}">${rec.text ? 'Ta bort Zine' : 'Ta bort betyg'}</button></span></div>`;
   }
-  // Rutan för att skriva ett Zine. Om något man sett: stjärnor om man vill och några rader, och en tidigare längtan
-  // står ovanför. Om något man inte sett än: en Längtar utan stjärnor, med premiären om den är framåt.
-  function recPanel(t, varden, {langtar = false} = {}) {
+  // Rutan för att skriva ett Zine. Om något man sett: stjärnor om man vill och några rader, och det man skrev
+  // innan står ovanför. På filmsidan ligger rutan i bildrutan, utan etikett och lång förklaring, med premiären
+  // om den är framåt och stjärnor bara om man sett titeln.
+  function recPanel(t, varden, {langtar = false, film = false} = {}) {
     const forut = varden && zineTyp(varden) === 'langtar' && !langtar ? varden : null;
     const b = forut || langtar ? 0 : varden?.betyg || 0, text = forut ? '' : varden?.text || '';
-    const langtan = forut?.text || (!langtar && varden?.langtan?.text) || '';
-    const info = langtar ? langtarInfo({...t, ...(varden || {})}, st.profil || 'standard') : '';
-    return `<div class="rec-panel${langtar ? ' langtar' : ''}" data-k="${esc(t.k)}" data-betyg="${b}"${langtar ? ' data-typ="langtar"' : ''}><div class="rec-inre">
-      ${langtar
-        ? `<p class="rec-fraga"><span class="zine-chip">Längtar</span>${info ? `<span class="rec-info">${esc(info)}</span>` : ''}</p><p class="rec-fraga">Vad ser du fram emot med <b>${esc(t.titel)}</b>?</p>`
-        : `<p class="rec-fraga">Vad tyckte du om <b>${esc(t.titel)}</b>?</p>${langtan ? langtanRad(langtan) : ''}
-      <div class="rec-stjarnor" role="radiogroup" aria-label="Ditt betyg, frivilligt">${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" aria-checked="${n === b}" aria-label="${n} av 5, ${REC_ORD[n]}" data-rec-stjarna="${n}"${n <= b ? ' class="pa"' : ''}>${STJARNA}</button>`).join('')}
-        <span class="rec-ord" aria-live="polite">${b ? REC_ORD[b] : 'Stjärnor om du vill'}</span></div>`}
-      <p class="rec-not" id="rec-not">${langtar ? 'Ditt Zine syns på andra profilers Utforska-sida. När du sett den kan du skriva vad du tyckte, och din längtan står kvar bredvid.' : 'Skriv gärna några rader om det du sett. Publiceringar syns på andra profilers Utforska-sida. Om du bara sätter ett betyg med stjärnorna syns det bara för dig.'}</p>
-      <label class="rec-falt"><span class="sr">${langtar ? 'Vad du ser fram emot med' : 'Några rader om'} ${esc(t.titel)}</span>
-        <textarea maxlength="${REC_MAX}" rows="3" aria-describedby="rec-not" placeholder="${langtar ? 'Vad ser du fram emot?' : 'Några rader om du vill. Kort eller lite längre.'}">${esc(text)}</textarea>
-        <span class="rec-rakna"><span>${text.length}</span>/${REC_MAX}</span></label>
-      <div class="rec-knappar"><button class="knapp" type="button" data-rec-spara${b || text.trim() ? '' : ' disabled'}>${langtar ? 'Publicera' : 'Spara'}</button><button class="rec-lank" type="button" data-rec-stang>Inte nu</button></div>
+    const innan = forut?.text || (!langtar && varden?.langtan?.text) || '';
+    const stjarnor = langtar ? '' : `<div class="rec-stjarnor" role="radiogroup" aria-label="Ditt betyg, frivilligt">${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" aria-checked="${n === b}" aria-label="${n} av 5, ${REC_ORD[n]}" data-rec-stjarna="${n}"${n <= b ? ' class="pa"' : ''}>${STJARNA}</button>`).join('')}
+        <span class="rec-ord" aria-live="polite">${b ? REC_ORD[b] : 'Stjärnor om du vill'}</span></div>`;
+    // vanligt textfält för telefonens tangentbord: rättstavning, versal i början, emoji och andra språk
+    const falt = `<label class="rec-falt"><span class="sr">Några rader om ${esc(t.titel)}</span>
+        <textarea maxlength="${REC_MAX}" rows="3" lang="sv" autocapitalize="sentences" autocorrect="on" spellcheck="true"${film ? '' : ' aria-describedby="rec-not"'} placeholder="${film ? `Några rader om ${t.media === 'serie' ? 'serien' : 'filmen'}` : 'Några rader om du vill. Kort eller lite längre.'}">${esc(text)}</textarea>
+        <span class="rec-rakna"><span>${text.length}</span>/${REC_MAX}</span></label>`;
+    const knappar = `<div class="rec-knappar"><button class="knapp${film ? ' vit' : ''}" type="button" data-rec-spara${b || text.trim() ? '' : ' disabled'}>${film ? 'Publicera' : 'Spara'}</button><button class="rec-lank" type="button" data-rec-stang>Inte nu</button></div>`;
+    const attr = `data-k="${esc(t.k)}" data-betyg="${b}"${langtar ? ' data-typ="langtar"' : ''}`;
+    if (film) {
+      const prem = langtar ? langtarInfo({...t, ...(varden || {})}) : '';
+      return `<div class="rec-panel film" ${attr}><div class="rec-inre">
+      <p class="tzine-titel liten">${esc(t.titel)}</p>${prem ? `<p class="tzine-premiar">${esc(prem)}</p>` : ''}
+      ${innan ? langtanRad(innan) : ''}${stjarnor}${falt}${knappar}</div></div>`;
+    }
+    return `<div class="rec-panel" ${attr}><div class="rec-inre">
+      <p class="rec-fraga">Vad tyckte du om <b>${esc(t.titel)}</b>?</p>${innan ? langtanRad(innan) : ''}
+      ${stjarnor}
+      <p class="rec-not" id="rec-not">Skriv gärna några rader om det du sett. Publiceringar syns på andra profilers Utforska-sida. Om du bara sätter ett betyg med stjärnorna syns det bara för dig.</p>
+      ${falt}${knappar}
     </div></div>`;
   }
   // Rutan fälls ut inne i Sett-listan, under raden, och trycker ner det som kommer efter i stället för att täcka det
@@ -4274,7 +4313,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const paTitel = Boolean(p.closest('#titel-zines'));
     // det som väntade medan man skrev ritas nu
     const sen = () => { p.remove(); if (st.recRitaSen) ritaAttSe(); if (paTitel) ritaTitelZines(); };
-    if (rorelseAv) { sen(); return; }
+    if (rorelseAv || p.classList.contains('film')) { sen(); return; }
     p.classList.add('ut'); setTimeout(sen, 380);
   }
   const recFragor = new WeakMap();
@@ -4469,13 +4508,13 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const langd = r.text.length <= 40 ? 'kort' : r.text.length <= 90 ? 'mellan' : 'lang';
     const aff = r.affisch ? `<img src="${BILD}w185${esc(r.affisch)}" alt="">` : '<img class="saff-rav" src="rav.svg?v=1" alt="">';
     const inne = $('story-inne');
-    // en Längtar får en tydlig etikett och premiären i stället för stjärnor, så att ingen tar den för ett omdöme
+    // ett Zine skrivet innan man sett titeln har inga stjärnor, bara premiären om den är framåt
     const infoL = zineTyp(r) === 'langtar' ? langtarInfo(r) : '';
-    const ovanfor = zineTyp(r) === 'langtar' ? `<div class="story-betyg"><span class="zine-chip">Längtar</span>${infoL ? `<span>${esc(infoL)}</span>` : ''}</div>`
+    const ovanfor = zineTyp(r) === 'langtar' ? (infoL ? `<div class="story-betyg"><span>${esc(infoL)}</span></div>` : '')
       : r.betyg ? `<div class="story-betyg">${stjarnRad(r.betyg)}<span>${esc(REC_ORD[r.betyg] || '')}</span></div>` : '';
     inne.innerHTML = `${ovanfor}
       <blockquote class="story-citat ${langd}"><p>${esc(r.text)}</p></blockquote>
-      ${r.langtan?.text ? `<p class="story-langtan"><span>Längtade innan</span> ”${esc(r.langtan.text)}”</p>` : ''}
+      ${r.langtan?.text ? `<p class="story-langtan"><span>Skrev innan</span> ”${esc(r.langtan.text)}”</p>` : ''}
       <div class="story-film"><a class="story-aff" href="${esc(lank)}" data-story-till tabindex="-1" aria-hidden="true">${aff}</a>
         <div><p class="story-ar"><span>${esc([ar, r.media === 'serie' ? 'Serie' : 'Film'].filter(Boolean).join(' · '))}</span><span data-story-betyg>${betyg(info.b, info.r, false)}</span></p>
         <a class="story-titel" href="${esc(lank)}" data-story-till>${esc(r.titel)}</a></div></div>
@@ -5189,10 +5228,10 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const nyTitel = nivaTitel(nivaFor(n)) !== nivaTitel(nivaFor(fore)) ? nivaTitel(nivaFor(n)) : '';
     const text = !MATARE ? 'Tillagd i Sett.' : upp ? `Nivå ${upp}${nyTitel ? ': ' + nyTitel : ''}! ${nivaText(n)}`.trim()
       : nyTitel ? `Ny titel: ${nyTitel}! ${nivaText(n)}`.trim() : nivaText(n) || `Du har sett ${plural(n, 'film', 'filmer')}.`;
-    // längtade man efter titeln frågar appen vad man tyckte, och längtan står kvar i rutan
+    // skrev man om titeln innan frågar appen vad man tyckte, och det man skrev står kvar i rutan
     const forut = minRec(k), langtade = forut && zineTyp(forut) === 'langtar';
     if (forut && !langtade) toast(text, ['Till Sett', '#sett']);
-    else toast(langtade ? text + ' Du längtade efter den här.' : text, [langtade ? 'Vad tyckte du?' : 'Skriv ett Zine', '#sett', () => { if (location.hash === '#sett') setTimeout(() => oppnaRecPanel(k, {visa: true}), 50); else st.recOppna = k; }], 6500);
+    else toast(langtade ? text + ' Du skrev om den här innan.' : text, [langtade ? 'Vad tyckte du?' : 'Skriv ett Zine', '#sett', () => { if (location.hash === '#sett') setTimeout(() => oppnaRecPanel(k, {visa: true}), 50); else st.recOppna = k; }], 6500);
     document.querySelectorAll(`[data-sett-direkt="${CSS.escape(k)}"]`).forEach(b => { b.classList.remove('pling'); void b.offsetWidth; b.classList.add('pling'); });
     const topp = $('toppniva');
     if (!MATARE) return;
