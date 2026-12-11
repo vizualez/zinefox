@@ -3523,14 +3523,21 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const genreCache = () => las('zinefox-genrer', {});
   // Genrerna för en sedd titel, med seriernas genrer översatta till filmernas
   const smakGenrer = (g) => [...new Set((g || []).map(x => GENRE_TV[x] || x).filter(x => !GENRE_BORT.has(x) && SMAK_EN[x]))];
+  // Smaken räknas från både Sett och Att se. Det man sett väger fullt och det man vill se hälften,
+  // och en titel som finns i båda listorna räknas bara som sedd.
+  const SMAK_ATTSE = .5;
+  const smakTitlar = id => {
+    const sett = attseAlla()['sett:' + id] || [], settK = new Set(sett.map(t => t.k));
+    return [...sett.map(t => [t.k, 1]), ...(attseAlla()[id] || []).filter(t => !settK.has(t.k)).map(t => [t.k, SMAK_ATTSE])];
+  };
   function smakVikter(id) {
     const cache = genreCache(), vikt = {};
     let kanda = 0;
-    for (const t of attseAlla()['sett:' + id] || []) {
-      const g = cache[t.k];
+    for (const [k, del] of smakTitlar(id)) {
+      const g = cache[k];
       if (!g) continue;
       kanda++;
-      smakGenrer(g).forEach(x => { vikt[x] = (vikt[x] || 0) + (GENRE_VIKT[x] || 1); });
+      smakGenrer(g).forEach(x => { vikt[x] = (vikt[x] || 0) + (GENRE_VIKT[x] || 1) * del; });
     }
     return {kanda, topp: Object.entries(vikt).sort((a, b) => b[1] - a[1] || a[0] - b[0])};
   }
@@ -3543,12 +3550,12 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const par = vb >= va * .35 ? SMAK_PAR[[a, b].sort().join('+')] : '';
     return par || SMAK_EN[a] || '';
   }
-  // Genrerna för de sedda titlarna i alla profiler, några i taget. Det som hämtats sparas, så det görs bara en gång.
+  // Genrerna för titlarna i Sett och Att se i alla profiler, några i taget. Det som hämtats sparas, så det görs bara en gång.
   let smakHamtar = false;
   async function hamtaSmakGenrer() {
     if (smakHamtar || !inst.tmdb) return;
     const cache = genreCache();
-    const saknas = [...new Set(profiler().flatMap(p => (attseAlla()['sett:' + p.id] || []).map(t => t.k)))].filter(k => !cache[k] && /^(movie|tv):\d+$/.test(k)).slice(0, 60);
+    const saknas = [...new Set(profiler().flatMap(p => smakTitlar(p.id).map(([k]) => k)))].filter(k => !cache[k] && /^(movie|tv):\d+$/.test(k)).slice(0, 60);
     if (!saknas.length) return;
     smakHamtar = true;
     try {
@@ -3563,7 +3570,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       }
     } finally { smakHamtar = false; }
     if (!$('profiler').hidden) ritaSmakTitlar();
-    if (profiler().some(p => (attseAlla()['sett:' + p.id] || []).some(t => !genreCache()[t.k]))) setTimeout(hamtaSmakGenrer, 4000);
+    if (profiler().some(p => smakTitlar(p.id).some(([k]) => !genreCache()[k] && /^(movie|tv):\d+$/.test(k)))) setTimeout(hamtaSmakGenrer, 4000);
   }
   // Den som står stort i översikten är profilen man är inne på just nu, så att var och en ser sig själv överst.
   // Innan någon profil är vald: profilen som enhetens kod hör till, eller adminprofilen på en adminenhet.
@@ -3580,8 +3587,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   function smakVisas(id) {
     const t = profilSmak(id);
     if (t) return t;
-    const sett = attseAlla()['sett:' + id] || [];
-    if (sett.length >= SMAK_MIN && inst.tmdb && sett.some(x => /^(movie|tv):\d+$/.test(x.k) && !genreCache()[x.k])) return '';
+    const alla = smakTitlar(id);
+    if (alla.length >= SMAK_MIN && inst.tmdb && alla.some(([k]) => /^(movie|tv):\d+$/.test(k) && !genreCache()[k])) return '';
     return SMAK_NY;
   }
   const smakRad = id => { const t = smakVisas(id); return `<span class="psmak" data-smak="${esc(id)}"${t ? '' : ' hidden'}>${esc(t)}</span>`; };
