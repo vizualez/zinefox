@@ -41,6 +41,8 @@ Zineast är bara öppet för inbjudna. Den som öppnar adressen utan inbjudan se
 
 **Ta bort en profil:** under *Bjud in* listas alla profiler utom adminprofilen. *Ta bort profil*, och ett andra tryck för att bekräfta, tar bort profilens följlista, inbjudningskoder, profilbild, pinkod och Att se. Roboten tar bort profilen ur flödet inom några minuter. Den som redan är inloggad på en enhet loggas inte ut, men kan inte längre komma in med sin gamla kod.
 
+**Redaktören:** i samma lista kan admin välja *Gör till redaktör* på en profil, tänkt för räven Mr. Fox som ska berätta om nyheter i appen. Det finns bara en redaktör och bara admin kan välja den. Redaktören syns inte i profilöversikten, i raden *Andra Zineaster* eller bland mottagarna när någon tipsar, men det den skriver i Zines syns i Utforska. På adminenheten står *Växla till Mr. Fox* i kugghjulet, och inne som räven står *Tillbaka till Kristian*, som frågar efter pinkoden precis som ett vanligt profilbyte. Redaktören behöver ingen egen pinkod. Valet ligger krypterat med familjenyckeln i `familj/redaktor.json` och gäller direkt för alla. *Ta bort som redaktör* gör profilen vanlig igen.
+
 **Så skyddas nycklarna:** koderna sparas krypterade i `familj/inbjudningar.json`. Bara rätt kod låser upp nycklarna (PBKDF2 och AES-GCM). Listan med namn och koder är krypterad med GitHub-nyckeln, som bara inloggade har.
 
 *Logga ut på den här enheten* längst ner i inställningarna tar bort nycklarna från enheten.

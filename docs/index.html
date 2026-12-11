@@ -542,6 +542,7 @@ span.ring{cursor:default}
 .dra-ladda.laddar svg{animation:dra-snurr .8s linear infinite}
 @keyframes dra-snurr{from{transform:rotate(-90deg)}to{transform:rotate(270deg)}}
 @media (prefers-reduced-motion:reduce){.dra-ladda.laddar svg{animation-duration:2.4s}}
+#redaktor-vaxla{margin-top:6px}
 .toast{position:fixed;z-index:60;left:50%;bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:12px 18px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;box-shadow:var(--flyt)}
 @media (min-width:760px){.toast{bottom:28px}}
 
@@ -1426,6 +1427,12 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       <p class="lankar" style="margin:0"><button class="lank" type="button" data-pin-satt id="pin-satt">Lägg till pinkod</button><button class="lank dampad" type="button" data-pin-bort id="pin-bort" hidden>Ta bort pinkod</button></p>
     </section>
 
+    <section class="inst-del" id="inst-redaktor" hidden>
+      <h3>Redaktören</h3>
+      <p class="hint" id="redaktor-text"></p>
+      <button class="knapp" type="button" id="redaktor-vaxla" data-redaktor-vaxla></button>
+    </section>
+
     <section class="inst-del" id="inbjud" hidden>
       <h3>Bjud in</h3>
       <p class="hint" data-text="inbjud-hjalp"></p>
@@ -1635,6 +1642,12 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       .map(p => byten[p.id] ? {...p, namn: byten[p.id].namn} : p);
   }
   const aktivProfil = () => profiler().find(p => p.id === st.profil);
+  /* Redaktören: en profil som admin väljer, tänkt för räven som ska berätta om nyheter i appen. Den syns inte i
+     profilöversikten eller bland mottagarna av tips, men det den skriver i Zines syns. Bara admin kan välja den,
+     och bara på adminenheten går det att växla till den. Valet ligger krypterat i familj/redaktor.json. */
+  const REDAKTOR = 'familj/redaktor.json';
+  let redaktor = las('zinefox-redaktor', '') || '';
+  const synligaProfiler = () => profiler().filter(p => p.id !== redaktor || p.id === st.profil);
   // Personer som den aktiva profilen följer. Gammal data utan profiler: alla.
   function minaAlla() {
     const alla = st.data?.personer || [];
@@ -3385,7 +3398,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     }
     if (!harProfiler()) return true;
     if (aktivProfil()) return true;
-    const alla = profiler();
+    const alla = synligaProfiler();
     if (alla.length === 1 && !st.inbjuden) { valjProfil(alla[0].id, true); return true; }
     return false;
   }
@@ -3613,7 +3626,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     document.querySelectorAll('#profilgrid [data-smak]').forEach(el => { const t = smakVisas(el.dataset.smak); el.textContent = t; el.hidden = !t; });
   }
   function visaProfiler() {
-    const alla = profiler();
+    const alla = synligaProfiler();
     const valfri = Boolean(aktivProfil());
     // Rubriken behövs bara när någon kommer in första gången. Annars räcker loggan och profilerna.
     $('profil-rubrik').textContent = st.inbjuden && !valfri ? 'Välkommen till Zineast' : '';
@@ -3691,6 +3704,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if (p) { $('profil-namn').value = p.namn; ritaMinProfil(); }
     $('inbjud').hidden = !admin;
     $('utseende').hidden = !admin;
+    visaRedaktor();
     $('inst-nycklar').hidden = !arAdmin();
     if (!arAdmin()) { $('inbjudningar').innerHTML = ''; $('pinlista').innerHTML = ''; $('ny-kod').innerHTML = ''; $('texter-falt').innerHTML = ''; $('inst-tmdb').value = ''; $('inst-gh').value = ''; }
     $('inst-nycklar').open = !inst.tmdb || !inst.gh;
@@ -3699,6 +3713,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     $('inst').hidden = false;
     if (admin) { visaInbjudningar(); ritaPinlista(); ritaTexter(); tillampaSajt(); }
     if (arAdmin()) kollaNyckel();
+    if (enhetAdmin()) laddaRedaktor();
   }
   const stangInst = () => { $('inst').hidden = true; };
   $('inst-form').addEventListener('submit', e => {
@@ -3721,7 +3736,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if (e.detail === 0) stangOvriga(traffadeSok(e));
     // mätarens bubbla ligger ovanpå innehållet: ett tryck utanför den stänger den
     if (st.nivaRuta && !st.nivaRuta.vantar && !e.target.closest('.niva-ruta,[data-niva-info]')) stangNiva();
-    const t = e.target.closest('[data-folj],[data-person],[data-hperson],[data-histtyp],[data-kom],[data-fler],[data-allanyheter],[data-oppna-inst],[data-stang-inst],[data-fokus-sok],[data-visa-foljer],[data-personid],[data-histperson],[data-tillbaka],[data-trivia],[data-attse],[data-sett],[data-attse-bort],[data-sett-bort],[data-tipsa],[data-mottagare],[data-skicka-tips],[data-dela-tips],[data-stang-tips],[data-tips-rad],[data-tips-bort],[data-tips-attse],[data-sett-direkt],[data-musik-vis],[data-stang-niva],[data-niva-info],[data-ptyp],[data-helbio],[data-stor],[data-spela],[data-ljud],[data-stang-spelare],[data-oppna-profiler],[data-valj-profil],[data-ny-profil],[data-har-inbjudan],[data-stang-profiler],[data-byt-bild],[data-ta-bort-bild],[data-egen-kod],[data-kopiera-kod],[data-dela-kod],[data-ta-bort-inbjudan],[data-byt-logga],[data-aterstall-logga],[data-aterstall-texter],[data-pin-satt],[data-pin-bort],[data-pin-bort-for],[data-ta-bort-profil],[data-pin-avbryt],[data-oppna-om],[data-nperson],[data-nyhetfler],[data-fler-roller]');
+    const t = e.target.closest('[data-folj],[data-person],[data-hperson],[data-histtyp],[data-kom],[data-fler],[data-allanyheter],[data-oppna-inst],[data-stang-inst],[data-fokus-sok],[data-visa-foljer],[data-personid],[data-histperson],[data-tillbaka],[data-trivia],[data-attse],[data-sett],[data-attse-bort],[data-sett-bort],[data-tipsa],[data-mottagare],[data-skicka-tips],[data-dela-tips],[data-stang-tips],[data-tips-rad],[data-tips-bort],[data-tips-attse],[data-sett-direkt],[data-musik-vis],[data-stang-niva],[data-niva-info],[data-ptyp],[data-helbio],[data-stor],[data-spela],[data-ljud],[data-stang-spelare],[data-oppna-profiler],[data-valj-profil],[data-redaktor-satt],[data-redaktor-vaxla],[data-ny-profil],[data-har-inbjudan],[data-stang-profiler],[data-byt-bild],[data-ta-bort-bild],[data-egen-kod],[data-kopiera-kod],[data-dela-kod],[data-ta-bort-inbjudan],[data-byt-logga],[data-aterstall-logga],[data-aterstall-texter],[data-pin-satt],[data-pin-bort],[data-pin-bort-for],[data-ta-bort-profil],[data-pin-avbryt],[data-oppna-om],[data-nperson],[data-nyhetfler],[data-fler-roller]');
     if (!t) return;
     const d = t.dataset;
     if ('folj' in d) {
@@ -3779,6 +3794,22 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       else { st.inbjuden = false; valjProfil(d.valjProfil); }
     }
     else if ('pinSatt' in d) { visaPin({typ: 'ny', id: st.profil}); }
+    else if ('redaktorSatt' in d) {
+      if (!arAdmin()) return;
+      const id = d.redaktorSatt, p = profiler().find(x => x.id === id);
+      t.disabled = true;
+      sattRedaktor(id).then(() => toast(id ? `${p?.namn || 'Profilen'} är redaktör och syns inte längre i översikten för de andra.` : 'Ingen profil är redaktör längre.'),
+        err => { toast('Kunde inte spara: ' + err.message); t.disabled = false; });
+    }
+    else if ('redaktorVaxla' in d) {
+      const till = d.till;
+      if (!enhetAdmin() || !till || !profiler().some(p => p.id === till)) return;
+      if (till === redaktor) spara('zinefox-redaktor-tillbaka', st.profil);
+      stangInst();
+      // tillbaka till en låst profil kräver dess pinkod, som vid vanligt profilbyte
+      if (harPin(till) && till !== st.profil) visaPin({typ: 'las', id: till});
+      else valjProfil(till);
+    }
     else if ('taBortProfil' in d) {
       if (!arAdmin()) return;
       const p = profiler().find(x => x.id === d.taBortProfil);
@@ -4961,7 +4992,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     st.tipsar = {k, till: new Set()};
     $('tipsa-rubrik').textContent = t.titel;
     $('tipsa-aff').innerHTML = t.affisch ? `<img src="${BILD}w185${esc(t.affisch)}" alt="">` : '';
-    const andra = profiler().filter(p => p.id !== st.profil);
+    const andra = synligaProfiler().filter(p => p.id !== st.profil);
     $('tipsa-mottagare').innerHTML = andra.map(p => `<button class="mottagare" type="button" data-mottagare="${esc(p.id)}" aria-pressed="false">${profilMini(p)}${esc(p.namn)}</button>`).join('');
     const kan = andra.length && agare && inst.gh;
     $('tipsa-till').hidden = !kan; $('skicka-tips').hidden = !kan; $('tipsa-ingen').hidden = Boolean(kan);
@@ -5672,6 +5703,36 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const LAS_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>';
   function harPin(id) { return Boolean(st.pinkoder && st.pinkoder[id]); }
   async function pinHash(pin, salt) { return tillB64(await crypto.subtle.digest('SHA-256', bytes(salt + ':' + pin))); }
+  async function laddaRedaktor() {
+    if (!agare || !inst.gh) return;
+    try {
+      const {json} = await lasRepoFil(REDAKTOR);
+      const id = json?.paket ? (await dekryptera(await familjNyckel(), json.paket))?.id || '' : '';
+      if (id === redaktor) return;
+      redaktor = id; spara('zinefox-redaktor', id);
+      if (!$('profiler').hidden) visaProfiler();
+      if (!$('inst').hidden) { ritaPinlista(); visaRedaktor(); }
+    } catch (e) { /* försöker igen nästa gång */ }
+  }
+  async function sattRedaktor(id) {
+    const fam = await familjNyckel();
+    await andraRepoFil(REDAKTOR, async () => ({paket: await kryptera(fam, {id})}), id ? 'Zinefox: redaktör' : 'Zinefox: ingen redaktör');
+    redaktor = id; spara('zinefox-redaktor', id);
+    ritaPinlista(); visaRedaktor();
+  }
+  // Raden i kugghjulet: admin växlar till redaktören och tillbaka till profilen man kom från
+  const tillbakaProfil = () => profiler().find(p => p.id === las('zinefox-redaktor-tillbaka', '') && p.id !== redaktor)
+    || profiler().find(p => adminProfiler.has(p.id) && p.id !== redaktor);
+  function visaRedaktor() {
+    const red = profiler().find(p => p.id === redaktor), pa = Boolean(red) && st.profil === red.id, tillbaka = tillbakaProfil();
+    const syns = Boolean(red && kanSkapa() && enhetAdmin() && (pa ? tillbaka : arAdmin()));
+    $('inst-redaktor').hidden = !syns;
+    if (!syns) return;
+    $('redaktor-text').textContent = pa ? `Du är inne som ${red.namn}. Profilen syns inte för de andra, men det den skriver i Zines gör.`
+      : `${red.namn} är redaktör och syns inte i översikten för de andra. Bara du kan växla dit.`;
+    $('redaktor-vaxla').textContent = pa ? `Tillbaka till ${tillbaka.namn}` : `Växla till ${red.namn}`;
+    $('redaktor-vaxla').dataset.till = pa ? tillbaka.id : red.id;
+  }
   async function laddaPinkoder() {
     if (!agare || !inst.gh) return;
     try {
@@ -5701,8 +5762,9 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   function ritaPinlista() {
     const andra = profiler().filter(p => p.id !== st.profil && !adminProfiler.has(p.id));
     $('pinlista').innerHTML = andra.length ? `<p class="etikett" style="margin:20px 0 4px">Profiler</p><ul class="kodlista">${andra.map(p => `<li>
-      <span><b>${esc(p.namn)}</b>${harPin(p.id) ? ' <span class="kod">låst</span>' : ''}</span>
-      <span class="lankar">${harPin(p.id) ? `<button class="lank" type="button" data-pin-bort-for="${esc(p.id)}">Ta bort pinkod</button>` : ''}<button class="lank dampad" type="button" data-ta-bort-profil="${esc(p.id)}">Ta bort profil</button></span></li>`).join('')}</ul>` : '';
+      <span><b>${esc(p.namn)}</b>${harPin(p.id) ? ' <span class="kod">låst</span>' : ''}${p.id === redaktor ? ' <span class="kod">redaktör</span>' : ''}</span>
+      <span class="lankar">${harPin(p.id) ? `<button class="lank" type="button" data-pin-bort-for="${esc(p.id)}">Ta bort pinkod</button>` : ''}${p.id === redaktor
+        ? `<button class="lank" type="button" data-redaktor-satt="">Ta bort som redaktör</button>` : `<button class="lank" type="button" data-redaktor-satt="${esc(p.id)}">Gör till redaktör</button>`}<button class="lank dampad" type="button" data-ta-bort-profil="${esc(p.id)}">Ta bort profil</button></span></li>`).join('')}</ul>` : '';
   }
   // Tar bort profilens följlista, koder, bild, pinkod och Att se. Roboten tar bort den ur flödet vid nästa körning,
   // som startar direkt eftersom en följlista ändras. Fram till dess döljs profilen här på enheten.
@@ -5744,7 +5806,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   function kravPin() {
     if (!agare || !inst.gh || !st.pinLaddad || !$('pin').hidden || !$('profiler').hidden || !$('grind').hidden) return;
     const p = aktivProfil();
-    if (!p || harPin(p.id)) return;
+    // redaktören nås bara från adminenheten och behöver ingen egen pinkod
+    if (!p || harPin(p.id) || p.id === redaktor) return;
     // en profil som just skapats här får den vanliga texten för nya profiler
     visaPin({typ: 'ny', id: p.id, krav: true, forsta: egnaProfiler().some(x => x.id === p.id)});
   }
@@ -5908,7 +5971,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   visaVy();
   if (kodIAdress && somApp) history.replaceState(null, '', location.pathname + location.hash);
   if (kodFranLank) { visaGrind(); $('grind-kod').value = kodVisa(kodRen(kodFranLank)); grindKod(kodFranLank); }
-  else if (inloggad()) { hamta(); laddaAdminProfiler(); laddaAttSe(); laddaBilder(); laddaPinkoder(); }
+  else if (inloggad()) { hamta(); laddaAdminProfiler(); laddaAttSe(); laddaBilder(); laddaPinkoder(); laddaRedaktor(); }
   else visaGrind();
 }
 </script>
