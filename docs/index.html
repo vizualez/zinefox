@@ -2369,7 +2369,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       box.hidden ? 'tom' : (st.profil || 'standard') + c.sig + c.tid);
   }
 
-  /* ---------- Eftersom du verkar intresserad av: en karusell i För dig med oväntade titlar i en genre ---------- */
+  /* ---------- Sugen på …?: en karusell i För dig med oväntade titlar i en genre ---------- */
   // Genren räknas fram från de senaste titlarna i Sett och Att se. Sedda väger fullt, sparade hälften och ju nyare
   // desto mer, så att den följer vad man är inne på just nu. Karusellen roterar mellan de två eller tre starkaste
   // genrerna, en per dag. Titlarna kommer från TMDB: filmer och serier med bra betyg som inte är de allra mest
@@ -2445,7 +2445,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const c = genreTipsAlla()[st.profil || 'standard'], iFlodet = new Set(st.flodeK || []), titlar = (c?.titlar || []).filter(t => !iFlodet.has(t.k));
     const ok = Boolean(titlar.length >= 4 && GENRE_OM[c?.genre]);
     box.hidden = !ok;
-    sattHero('nytt-genre', ok ? `<p class="sekt-rubrik etikett">Eftersom du verkar intresserad av ${esc(GENRE_OM[c.genre])}</p>
+    sattHero('nytt-genre', ok ? `<p class="sekt-rubrik etikett">Sugen på ${esc(GENRE_OM[c.genre])}?</p>
       <div class="ustrip">${titlar.map(t => sKort(smakTitel(t), 'genre')).join('')}</div>` : '', ok ? (st.profil || 'standard') + c.dag + c.genre + titlar.length : 'tom');
   }
 
