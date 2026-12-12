@@ -531,14 +531,14 @@ span.ring{cursor:default}
 .ruta .hint{margin:8px 0 0;font-size:13.5px;color:var(--mut)}
 .ruta ol{margin:8px 0 0;padding-left:20px;font-size:13.5px;color:var(--mut)}
 .ruta .knappar{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
-/* dra ned för att uppdatera: räven glider ned under toppen, ringen fylls och snurrar när appen laddas om */
-.dra-ladda{position:fixed;z-index:25;left:50%;top:0;width:46px;height:46px;margin-left:-23px;border-radius:50%;background:#1d1d1c;box-shadow:0 8px 24px rgba(0,0,0,.5);display:grid;place-items:center;pointer-events:none;opacity:0;transform:translate3d(0,-60px,0);transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s}
+/* dra ned för att uppdatera: en ljus ring glider ned under toppen, fylls medan man drar och snurrar när appen laddas om */
+.dra-ladda{position:fixed;z-index:25;left:50%;top:0;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:#1d1d1c;box-shadow:0 8px 24px rgba(0,0,0,.5);display:grid;place-items:center;pointer-events:none;opacity:0;transform:translate3d(0,-60px,0);transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s}
 .dra-ladda.drar{transition:none}
-.dra-ladda img{width:27px;height:27px;transition:transform .2s}
-.dra-ladda.redo img{transform:scale(1.12)}
 .dra-ladda svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
-.dra-ladda circle{fill:none;stroke:#f0484d;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:119.4;stroke-dashoffset:119.4}
-.dra-ladda.laddar circle{stroke-dashoffset:84;transition:none}
+.dra-ladda circle{fill:none;stroke-width:3}
+.dra-ladda .spar{stroke:rgba(255,255,255,.16)}
+.dra-ladda .bage{stroke:#f2f2ef;stroke-linecap:round;stroke-dasharray:81.7;stroke-dashoffset:81.7}
+.dra-ladda.laddar .bage{stroke-dashoffset:58;transition:none}
 .dra-ladda.laddar svg{animation:dra-snurr .8s linear infinite}
 @keyframes dra-snurr{from{transform:rotate(-90deg)}to{transform:rotate(270deg)}}
 @media (prefers-reduced-motion:reduce){.dra-ladda.laddar svg{animation-duration:2.4s}}
@@ -1342,7 +1342,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     <button class="ikon" type="button" data-oppna-inst aria-label="Inställningar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
   </div>
 </header>
-<div class="dra-ladda" id="dra-ladda" aria-hidden="true"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/></svg><img src="rav.svg" alt=""></div>
+<div class="dra-ladda" id="dra-ladda" aria-hidden="true"><svg viewBox="0 0 40 40"><circle class="spar" cx="20" cy="20" r="13"/><circle class="bage" cx="20" cy="20" r="13"/></svg></div>
 
 <main class="sida">
   <section id="v-nytt">
@@ -5997,7 +5997,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
      Drar man i sidled är det de vågräta raderna som får rörelsen. Släpper man efter tröskeln väntar appen in det
      som håller på att sparas, hämtar en färsk kopia av appen och laddar om på samma vy. */
   (() => {
-    const ind = $('dra-ladda'), ring = ind.querySelector('circle'), TROSKEL = 78, OMKRETS = 119.4;
+    const ind = $('dra-ladda'), ring = ind.querySelector('.bage'), TROSKEL = 78, OMKRETS = 81.7;
     let drag = null, laddar = false;
     const toppKant = () => (document.querySelector('.topp')?.getBoundingClientRect().bottom || 0) + 14;
     const fritt = e => !laddar && e.touches.length === 1 && (document.scrollingElement?.scrollTop || 0) <= 0
@@ -6008,7 +6008,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       const mal = toppKant(), y = -60 + (mal + 60) * Math.min(1, d / TROSKEL) + Math.max(0, d - TROSKEL) * .25;
       ind.style.transform = `translate3d(0,${y}px,0)`;
       ind.style.opacity = Math.min(1, d / 30);
-      ring.style.strokeDashoffset = OMKRETS * (1 - Math.min(1, d / TROSKEL) * .92);
+      ring.style.strokeDashoffset = OMKRETS * (1 - Math.min(1, d / TROSKEL));
       ind.classList.toggle('redo', d >= TROSKEL);
     }
     function aterstall() {
@@ -6028,7 +6028,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
         drag.igang = true; ind.classList.add('drar');
       }
       e.preventDefault();
-      // motståndet gör att fingret får dra ungefär dubbelt så långt som räven rör sig
+      // motståndet gör att fingret får dra ungefär dubbelt så långt som ringen rör sig
       drag.d = Math.max(0, dy) * .5;
       visa(drag.d);
     }, {passive: false});
