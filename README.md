@@ -163,6 +163,13 @@ Listan är personlig för varje profil och följer med mellan enheter. Den spara
 - Premiärer i dag, i morgon och resten av veckan, till exempel *Premiär på fredag*. De räknas fram i appen.
 - Händelser från roboten de senaste tre veckorna: *Inspelningen har börjat*, *Inspelningen är klar*, *Ny trailer*, *Har fått premiärdatum* och *Nytt premiärdatum*.
 
+**Eftersom du verkar intresserad av …** kommer efter Händer just nu, med oväntade tips i den genre profilen är inne på just nu. Den räknas fram i appen, inte av roboten:
+- Genren kommer från de senaste titlarna i Sett och Att se. Sedda väger fullt, sparade hälften och ju nyare desto mer. Karusellen roterar mellan de två eller tre starkaste genrerna, en per dag. Drama blir genren bara när inget annat sticker ut, eftersom nästan allt är drama.
+- Titlarna kommer från TMDB:s sökning per genre: filmer och serier med bra betyg som inte är de allra mest kända, från en slumpad sida, ungefär var tredje en serie. För skräck, thriller, romantik, historia och musik finns inga seriegenrer, så där blir det bara filmer.
+- Det man redan sett, sparat, fått tipsat om eller har i flödet sorteras bort.
+- Urvalet gäller hela dagen och sparas i telefonen per profil, så att TMDB bara frågas en gång om dagen och raden står still medan man tittar. Nästa dag kommer ett nytt.
+- Utan titlar i Sett eller Att se visas ingen karusell.
+
 Roboten jämför varje uppdatering med förra gången. Status och trailer hämtas om var tredje dag för kommande titlar, och premiärdatum vid varje körning. Händelserna sparas på posten i flödet, högst fem per titel. Status och premiärdatum som redan ligger i flödet räknas som senast kända läge, så de händelserna fungerar direkt. Trailern får sin jämförelsepunkt första gången titeln hämtas om, så att inte alla äldre titlar får en *Ny trailer* på en gång.
 
 ## Publicering av webbplatsen

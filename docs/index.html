@@ -2369,6 +2369,86 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       box.hidden ? 'tom' : (st.profil || 'standard') + c.sig + c.tid);
   }
 
+  /* ---------- Eftersom du verkar intresserad av: en karusell i För dig med oväntade titlar i en genre ---------- */
+  // Genren räknas fram från de senaste titlarna i Sett och Att se. Sedda väger fullt, sparade hälften och ju nyare
+  // desto mer, så att den följer vad man är inne på just nu. Karusellen roterar mellan de två eller tre starkaste
+  // genrerna, en per dag. Titlarna kommer från TMDB: filmer och serier med bra betyg som inte är de allra mest
+  // kända, från en slumpad sida. Det man redan sett, sparat, fått tipsat om eller har i flödet sorteras bort.
+  // Urvalet gäller hela dagen och sparas på enheten, så att TMDB bara frågas en gång om dagen.
+  const GENRE_OM = {28: 'action', 12: 'äventyr', 16: 'animerat', 35: 'komedi', 80: 'deckare', 99: 'dokumentärer', 18: 'drama', 10751: 'familjefilm',
+    14: 'fantasy', 36: 'historia', 27: 'skräck', 10402: 'musik', 9648: 'mysterier', 10749: 'romantik', 878: 'sci-fi', 53: 'thrillers', 10752: 'krig', 37: 'western'};
+  // seriernas egna genrer på TMDB. Skräck, thriller, romantik, historia och musik saknas för serier.
+  const GENRE_TILL_TV = {28: 10759, 12: 10759, 878: 10765, 14: 10765, 10752: 10768, 16: 16, 35: 35, 80: 80, 99: 99, 18: 18, 10751: 10751, 9648: 9648, 37: 37};
+  const GENRETIPS_SENASTE = 16, GENRETIPS_ANTAL = 10;
+  let genreTipsPagar = false;
+  const genreTipsAlla = () => las('zinefox-genretips', {});
+  const genreDag = () => new Date().toLocaleDateString('sv-SE');
+  // samma frö ger samma ordning, så att urvalet står still under dagen
+  function slump(fro) {
+    let h = 2166136261;
+    for (const c of fro) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    return () => { h = h + 0x6D2B79F5 | 0; let t = Math.imul(h ^ h >>> 15, 1 | h); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+  function genrerNu() {
+    const cache = genreCache(), sett = settLista(), settK = new Set(sett.map(t => t.k));
+    const alla = [...sett.map(t => ({k: t.k, nar: t.sett || t.tid || '', del: 1})),
+      ...attseLista().filter(t => !settK.has(t.k)).map(t => ({k: t.k, nar: t.tillagd || t.tid || '', del: SMAK_ATTSE}))]
+      .filter(x => cache[x.k]).sort((a, b) => String(b.nar).localeCompare(String(a.nar))).slice(0, GENRETIPS_SENASTE);
+    const vikt = {};
+    alla.forEach((x, i) => smakGenrer(cache[x.k]).forEach(g => { vikt[g] = (vikt[g] || 0) + (GENRE_VIKT[g] || 1) * x.del * (1 - i * .03); }));
+    const rang = Object.entries(vikt).filter(([g]) => GENRE_OM[g]).sort((a, b) => b[1] - a[1]);
+    const ut = rang.filter(([, v], i) => i < 3 && v >= rang[0][1] * .4).map(([g]) => +g);
+    // nästan allt är drama, så det blir genren bara när inget annat sticker ut
+    return ut.length > 1 ? ut.filter(g => g !== 18) : ut;
+  }
+  async function hamtaGenreTips(genre, bort, s) {
+    const hamta = async (m, param, sidor) => {
+      const sida = 1 + Math.floor(s() * sidor);
+      let d = await tmdb(`/discover/${m}`, {...param, page: sida});
+      if ((d.results || []).length < 8 && sida > 1) d = await tmdb(`/discover/${m}`, {...param, page: 1});
+      return (d.results || []).filter(r => r.poster_path && !r.adult).map(r => ({k: `${m}:${r.id}`, titel: r.title || r.name || '', datum: r.release_date || r.first_air_date || '',
+        affisch: r.poster_path, bakgrund: r.backdrop_path || '', betyg: Math.round((r.vote_average || 0) * 10) / 10, roster: r.vote_count || 0}));
+    };
+    const tv = GENRE_TILL_TV[genre];
+    const [filmer, serier] = await Promise.all([
+      hamta('movie', {with_genres: genre, without_genres: genre === 99 ? '' : '99', sort_by: 'vote_average.desc', 'vote_count.gte': 150, 'vote_count.lte': 6000, 'vote_average.gte': 6.8, include_adult: false}, 6),
+      tv ? hamta('tv', {with_genres: tv, without_genres: '10763,10764,10766,10767' + (tv === 99 ? '' : ',99'), sort_by: 'vote_average.desc', 'vote_count.gte': 80, 'vote_count.lte': 5000, 'vote_average.gte': 7.2}, 3).catch(() => []) : []]);
+    const blanda = a => a.map(x => [s(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+    const f = blanda(filmer.filter(t => !bort.has(t.k))), sr = blanda(serier.filter(t => !bort.has(t.k)));
+    // ungefär var tredje är en serie, när det finns serier i genren
+    const ut = [];
+    while (ut.length < GENRETIPS_ANTAL && (f.length || sr.length)) ut.push((((ut.length % 3 === 2) && sr.length) || !f.length ? sr : f).shift());
+    return ut;
+  }
+  async function uppdateraGenreTips() {
+    // väntar tills flödet är ritat, så att det som redan står där kan sorteras bort
+    if (genreTipsPagar || !inst.tmdb || !st.flodeK) return;
+    const profil = st.profil || 'standard', c = genreTipsAlla()[profil], dag = genreDag();
+    if (c && c.dag === dag) return ritaGenreTips();
+    const genrer = genrerNu();
+    if (!genrer.length) { ritaGenreTips(); if (settLista().length || attseLista().length) hamtaSmakGenrer(); return; }
+    const genre = genrer[Math.floor(Date.parse(dag) / 864e5) % genrer.length];
+    genreTipsPagar = true;
+    try {
+      const bort = new Set([...smakBort(), ...(st.flodeK || [])]);
+      const titlar = await hamtaGenreTips(genre, bort, slump(profil + '|' + dag + '|' + genre));
+      if (titlar.length >= 4) { const nu = genreTipsAlla(); nu[profil] = {dag, genre, titlar}; spara('zinefox-genretips', nu); }
+    } catch (e) { /* gårdagens urval får stå kvar, nästa försök vid nästa ritning */ }
+    finally { genreTipsPagar = false; }
+    if (profil === (st.profil || 'standard')) ritaGenreTips();
+  }
+  // Raden byts inte ut medan man tittar på den. Ett nytt urval kommer först nästa dag.
+  function ritaGenreTips() {
+    const box = $('nytt-genre');
+    if (!box) return;
+    // det som dykt upp i flödet sedan urvalet gjordes visas inte två gånger
+    const c = genreTipsAlla()[st.profil || 'standard'], iFlodet = new Set(st.flodeK || []), titlar = (c?.titlar || []).filter(t => !iFlodet.has(t.k));
+    const ok = Boolean(titlar.length >= 4 && GENRE_OM[c?.genre]);
+    box.hidden = !ok;
+    sattHero('nytt-genre', ok ? `<p class="sekt-rubrik etikett">Eftersom du verkar intresserad av ${esc(GENRE_OM[c.genre])}</p>
+      <div class="ustrip">${titlar.map(t => sKort(smakTitel(t), 'genre')).join('')}</div>` : '', ok ? (st.profil || 'standard') + c.dag + c.genre + titlar.length : 'tom');
+  }
+
   // Den man nyss börjat följa: roboten startar direkt men behöver några minuter. Raden står kvar tills projekten
   // finns här. Tar det längre än vanligt, till exempel när GitHub krånglar, säger raden det med glimten i ögat.
   const VANTAR_TROTT = 6, VANTAR_SOVER = 20;   // minuter
@@ -2468,6 +2548,9 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const handelser = handelserNu(titlar).filter(x => !iBlock.has(x.g)).slice(0, 16);
     if (handelser.length) html += `<div class="sektion urad handelser"><p class="sekt-rubrik etikett">Händer just nu</p>
       <div class="ustrip">${handelser.map(x => sKort({...x.g, handelse: x.text}, 'handelse')).join('')}</div></div>`;
+    // genretipsen kommer efter Händer just nu, och det som redan finns i flödet tipsas inte om
+    const genreHar = html.length;
+    st.flodeK = titlar.flatMap(g => [g.k, titelNyckel(g)].filter(Boolean));
 
     // Premiärer framåt, per år, med filter för film och serie
     const framat = kommande.filter(g => !iBlock.has(g));
@@ -2487,7 +2570,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     }
     ritaNyheter();
     if (!html && !block.length) { $('nytt').innerHTML = tomt('Lugnt just nu', 'Inga nya projekt eller kommande premiärer just nu. Roboten kollar var fjärde timme.', '<a class="knapp ljus" href="#nyheter">Läs nyheterna</a>'); return; }
-    $('nytt').innerHTML = html;
+    $('nytt').innerHTML = html.slice(0, genreHar) + '<div class="sektion urad" id="nytt-genre" hidden></div>' + html.slice(genreHar);
+    uppdateraGenreTips();
   }
 
   // Nyheterna ligger under en egen flik i För dig. Alla personer visas med sina senaste rubriker,
@@ -3557,7 +3641,9 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   async function hamtaSmakGenrer() {
     if (smakHamtar || !inst.tmdb) return;
     const cache = genreCache();
-    const saknas = [...new Set(profiler().flatMap(p => smakTitlar(p.id).map(([k]) => k)))].filter(k => !cache[k] && /^(movie|tv):\d+$/.test(k)).slice(0, 60);
+    // den egna profilen först, också innan profilerna hunnit laddas, så att genretipsen i För dig kan räknas fram
+    const ids = [...new Set([st.profil || 'standard', ...profiler().map(p => p.id)])];
+    const saknas = [...new Set(ids.flatMap(id => smakTitlar(id).map(([k]) => k)))].filter(k => !cache[k] && /^(movie|tv):\d+$/.test(k)).slice(0, 60);
     if (!saknas.length) return;
     smakHamtar = true;
     try {
@@ -3571,6 +3657,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
         spara('zinefox-genrer', nu);
       }
     } finally { smakHamtar = false; }
+    // nu kan genretipsen räknas fram. Bara när det finns en genre, så att det inte blir en slinga tillbaka hit.
+    if (!genreTipsAlla()[st.profil || 'standard'] && genrerNu().length) uppdateraGenreTips();
     if (!$('profiler').hidden) ritaSmakTitlar();
     if (profiler().some(p => smakTitlar(p.id).some(([k]) => !genreCache()[k] && /^(movie|tv):\d+$/.test(k)))) setTimeout(hamtaSmakGenrer, 4000);
   }
@@ -4247,7 +4335,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       const {json} = await lasRepoFil(ATTSE);
       const alla = json?.paket ? await dekryptera(await familjNyckel(), json.paket) : {};
       // Ändringar som inte hunnit sparas än ligger kvar lokalt tills de är skrivna
-      if (!st.attseVantar) { spara('zinefox-attse', alla); ritaAttSe(); uppdateraAttseKnappar(); uppdateraProfilNivaer(); }
+      if (!st.attseVantar) { spara('zinefox-attse', alla); ritaAttSe(); uppdateraAttseKnappar(); uppdateraProfilNivaer(); uppdateraGenreTips(); }
     } catch (e) { /* listan på enheten duger tills vidare */ }
   }
   function uppdateraAttseKnappar() {
