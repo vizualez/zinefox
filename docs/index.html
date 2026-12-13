@@ -2241,6 +2241,20 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const musikRadHtml = album => album.length ? `<div class="sektion urad" id="u-musik"><p class="sekt-rubrik etikett">Årets filmmusik</p><div class="astrip">${album.map(albumKort).join('')}</div></div>` : '';
   // Rader med ett stort block först. Bio fortsätter som en rad att svepa, det omtalade som rutnät.
   const UHERO = {bio: 'svep', omtalat: 'rutnat'};
+  // Blocket i Snart på bio byter film varje gång appen öppnas: ett frö per session väljer bland de åtta närmaste
+  // premiärerna med bild, och den med trailer får försprång. Under sessionen står valet still, även vid omladdning.
+  const BIO_URVAL = 8;
+  function bioFro() {
+    try {
+      let f = sessionStorage.getItem('zinefox-bio');
+      if (!f) { f = Math.random().toString(36).slice(2); sessionStorage.setItem('zinefox-bio', f); }
+      return f;
+    } catch (e) { return idag(); }
+  }
+  function valjBioBlock(titlar) {
+    const s = dagensSlump(bioFro());
+    return titlar.filter(t => t.bakgrund).slice(0, BIO_URVAL).map(t => ({t, v: s() + (t.trailer ? .35 : 0)})).sort((a, b) => b.v - a.v)[0]?.t || null;
+  }
   function ritaUtforska() {
     const rader = (st.data?.utforska?.rader || []).filter(r => r.titlar?.length);
     if (!rader.length) { sattHero('utforska', st.data ? tomt('Utforska fylls snart', 'Roboten hämtar premiärer, det mest omtalade och det med högst betyg en gång per dygn. Titta in igen om en stund.') : '', 'tom'); return; }
@@ -2251,7 +2265,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       const rubrik = `<p class="sekt-rubrik etikett">${esc(r.rubrik)}</p>`;
       if (r.id === 'betyg') return `<div class="sektion urad">${rubrik}<div class="ustrip topplista">${titlar.slice(0, 10).map((t, i) => sKort(t, r.id, i + 1)).join('')}</div></div>`;
       if (!UHERO[r.id]) return `<div class="sektion urad">${rubrik}<div class="ustrip">${titlar.map(t => sKort(t, r.id)).join('')}</div></div>`;
-      const forst = titlar.find(t => t.bakgrund) || null;
+      const forst = r.id === 'bio' ? valjBioBlock(titlar) : titlar.find(t => t.bakgrund) || null;
       const ovriga = titlar.filter(t => t !== forst);
       const block = forst ? filmHero(forst, {nyckel: 'u:' + r.id + ':' + titelNyckel(forst), etikett: UETIKETT[r.id] || r.rubrik, meta: metaText(forst),
         vem: forst.folk.length ? `<p class="vem">${folkText(forst)}</p>` : '', trivia: kortKnappar(forst, false, {hero: true})}) : '';

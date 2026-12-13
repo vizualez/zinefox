@@ -184,7 +184,7 @@ Medan appen syns kollar den var 30:e sekund om roboten har skrivit ett nytt flö
 
 Fliken *Utforska* visar nytt utanför dem du följer, för inspiration eller när du precis har börjat. De här sex raderna är lika för alla profiler:
 
-- **Snart på bio i Sverige:** filmer med svensk biopremiär inom fyra månader, sorterade efter datum. Ett stort block med trailer, sedan en rad att svepa.
+- **Snart på bio i Sverige:** filmer med svensk biopremiär inom fyra månader, sorterade efter datum. Ett stort block med trailer, sedan en rad att svepa. Blocket byter film varje gång appen öppnas: det väljs bland de åtta närmaste premiärerna med bild, och filmer med trailer får försprång. Under tiden appen är öppen står valet still, även när man drar ned för att uppdatera. Raden under står kvar i datumordning, utan filmen i blocket.
 - **Högst betyg senaste året:** en topp 10 med stora siffror bakom affischerna. Titlar med högt snitt och många röster, där antalet röster vägs in så att smala titlar med några hundra entusiastiska röster inte hamnar överst. Betyget är publikens på TMDB, inte kritikernas.
 - **Mest omtalat just nu:** det som trendar på TMDB den här veckan, filmer och serier. Ett stort block med trailer och sedan ett rutnät.
 - **Nytt att streama i Sverige:** filmer som släppts digitalt och serier som haft premiär de senaste två månaderna, på tjänster som ingår i ett abonnemang i Sverige.
