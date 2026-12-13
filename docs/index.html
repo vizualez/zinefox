@@ -1107,9 +1107,10 @@ body.laddar-text .grind-ruta{opacity:0}
 .tzine-cta .zine-lagg{color:#fff;border-color:rgba(255,255,255,.5)}
 .tzine-cta .zine-sida-falt textarea{background:rgba(8,8,8,.62);border-color:rgba(255,255,255,.22);color:#fff}
 .tzine-cta .zine-sida-bort{color:rgba(255,255,255,.75)}
-#nytt-genre .skort{transition:opacity .3s ease,transform .3s ease}
-#nytt-genre .skort.tonar-ut{opacity:0;transform:scale(.94)}
-@media (prefers-reduced-motion:reduce){#nytt-genre .skort{transition:none}#nytt-genre .skort.tonar-ut{transform:none}}
+#nytt .skort,#nytt-hero .hero{transition:opacity .3s ease,transform .3s ease}
+#nytt .skort.tonar-ut{opacity:0;transform:scale(.94)}
+#nytt-hero .hero.tonar-ut{opacity:0;transform:scale(.98)}
+@media (prefers-reduced-motion:reduce){#nytt .skort,#nytt-hero .hero{transition:none}#nytt .skort.tonar-ut,#nytt-hero .hero.tonar-ut{transform:none}}
 .zine-tummar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:460px;margin-top:14px}
 .zine-tumme{margin:0;min-width:0}
 .zine-tumme>span{display:block;aspect-ratio:4/5;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.06)}
@@ -2486,18 +2487,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     nu[profil] = cc; spara('zinefox-genretips', nu);
     const kort = [...document.querySelectorAll('#nytt-genre .skort')].find(el => el.querySelector(`[data-attse="${CSS.escape(k)}"]`));
     if (!kort) return ritaGenreTips();
-    const lugn = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    kort.classList.add('tonar-ut');
-    setTimeout(() => {
-      if (!kort.isConnected) return;
-      if (!ny) { kort.remove(); if (cc.titlar.length < 4) ritaGenreTips(); return; }
-      const tmp = document.createElement('div');
-      tmp.innerHTML = sKort(smakTitel(ny), 'genre');
-      const nytt = tmp.firstElementChild;
-      if (!lugn) nytt.classList.add('tonar-ut');
-      kort.replaceWith(nytt);
-      requestAnimationFrame(() => requestAnimationFrame(() => nytt.classList.remove('tonar-ut')));
-    }, lugn ? 0 : 300);
+    bytPaPlats(kort, ny ? sKort(smakTitel(ny), 'genre') : '', () => { if (cc.titlar.length < 4) ritaGenreTips(); });
   }
   // Raden byts inte ut medan man tittar på den. Ett nytt urval kommer nästa dag.
   function ritaGenreTips() {
@@ -2584,6 +2574,67 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     nyaTitlar.filter(g => g.bakgrund).forEach(g => lagg(g, KICKER[g.typ] || 'Nytt projekt'));
     return block;
   }
+  /* ---------- Sparat ger plats åt nytt i För dig ---------- */
+  // En titel man har i Att se eller Sett tar inte plats i blocken överst eller i Händer just nu. Den kommer tillbaka
+  // om något nytt händer i projektet efter att man sparade den, eller när den har premiär inom en vecka.
+  // Premiärer framåt är en kalender över allt och visar sparade titlar som förut.
+  function sparadNar(k) {
+    const s = settLista().find(x => x.k === k);
+    if (s) return s.sett || s.tillagd || '';
+    const a = attseLista().find(x => x.k === k);
+    return a ? a.tillagd || '' : null;
+  }
+  function doljSparad(g) {
+    let nar = sparadNar(titelNyckel(g));
+    if (nar === null && g.k) nar = sparadNar(g.k);
+    if (nar === null) return false;
+    if (g.datum) {
+      const dagar = Math.round((new Date(g.datum + 'T12:00:00') - new Date(idag() + 'T12:00:00')) / 864e5);
+      if (dagar >= 0 && dagar <= 6) return false;
+    }
+    return !(nar && (g.handelser || []).some(h => String(h.tid || '') > nar));
+  }
+  const tonaUt = el => el.classList.add('tonar-ut');
+  // byter ett block eller kort mot nytt innehåll på samma plats, eller tar bort det om inget finns
+  function bytPaPlats(el, html, efter) {
+    const lugn = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    tonaUt(el);
+    setTimeout(() => {
+      if (!el.isConnected) return;
+      if (!html) { el.remove(); efter?.(); return; }
+      const tmp = document.createElement('div');
+      tmp.innerHTML = html;
+      const nytt = tmp.firstElementChild;
+      if (!lugn) nytt.classList.add('tonar-ut');
+      el.replaceWith(nytt);
+      requestAnimationFrame(() => requestAnimationFrame(() => nytt.classList.remove('tonar-ut')));
+      efter?.();
+    }, lugn ? 0 : 300);
+  }
+  // Ett block eller ett kort i Händer just nu som man sparat ger plats åt nästa i kön
+  function ersattFlode(k, el, arBlock) {
+    if ((!harAttSe(k) && !harSett(k)) || !el.isConnected) return;
+    const titlar = gruppera(poster().filter(p => p.typ !== 'nyhet')), synliga = titlar.filter(g => !doljSparad(g));
+    const visas = new Set([...document.querySelectorAll('#nytt-hero .hero [data-attse], #nytt .handelser [data-attse]')].map(b => b.dataset.attse));
+    if (arBlock) {
+      // det som redan står i Händer just nu blir inte ett block, så att samma titel inte syns två gånger
+      const iHander = new Set([...document.querySelectorAll('#nytt .handelser [data-attse]')].map(b => b.dataset.attse));
+      const kand = synliga.filter(g => !iHander.has(titelNyckel(g)));
+      const nya = kand.filter(g => dagarSedan(g.tid) <= 30).sort((a, b) => b.tid.localeCompare(a.tid));
+      const kom = kand.filter(arKommande), dat = kom.filter(g => g.datum).sort((a, b) => a.datum.localeCompare(b.datum));
+      const block = dagensBlock(kand, nya, dat, kom), ny = block.find(b => !visas.has(titelNyckel(b.g)));
+      bytPaPlats(el, ny ? hero(ny.g, ny.etikett) : '', () => { $('nytt-hero').dataset.nyckel = block.map(b => titelNyckel(b.g) + ':' + b.etikett).join('|'); });
+    } else {
+      const x = handelserNu(synliga).find(x => !visas.has(titelNyckel(x.g)));
+      bytPaPlats(el, x ? sKort({...x.g, handelse: x.text}, 'handelse') : '');
+    }
+  }
+  // efter ett tryck på Att se eller Har sett i För dig: en dryg sekund att ångra, sedan byts det ut
+  function efterSparat(t, k) {
+    if (t.closest('#nytt-genre')) return setTimeout(() => ersattGenreKort(k), 1100);
+    const block = t.closest('#nytt-hero .hero'), kort = t.closest('#nytt .handelser .skort');
+    if (block || kort) setTimeout(() => ersattFlode(k, block || kort, Boolean(block)), 1100);
+  }
   function ritaNytt() {
     const n = personer().length;
     const antalNya = st.nya.size;
@@ -2595,19 +2646,21 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if (!n) { sattHero('nytt-hero', '', ''); $('nytt').innerHTML = tomt('Du följer ingen än', 'Sök efter en skådespelare, en regissör, en kompositör eller en film du gillar. Följ dem du vill hålla koll på, så samlar Zineast deras nya projekt och premiärer här. Hela filmografin finns på varje persons sida.', sokKnapp); return; }
 
     const titlar = gruppera(poster().filter(p => p.typ !== 'nyhet'));
-    const nyaTitlar = titlar.filter(g => dagarSedan(g.tid) <= 30).sort((a, b) => b.tid.localeCompare(a.tid));
-    const kommande = titlar.filter(arKommande);
-    const daterade = kommande.filter(g => g.datum).sort((a, b) => a.datum.localeCompare(b.datum));
+    // det man redan sparat tar inte plats i blocken eller i Händer just nu, om inget nytt hänt
+    const synliga = titlar.filter(g => !doljSparad(g));
+    const nyaTitlar = synliga.filter(g => dagarSedan(g.tid) <= 30).sort((a, b) => b.tid.localeCompare(a.tid));
+    const kommande = titlar.filter(arKommande), kommandeSynliga = synliga.filter(arKommande);
+    const daterade = kommandeSynliga.filter(g => g.datum).sort((a, b) => a.datum.localeCompare(b.datum));
 
     // Upp till tre stora block med trailer: det som är nytt på riktigt först, sedan dagens urval
-    const block = dagensBlock(titlar, nyaTitlar, daterade, kommande);
+    const block = dagensBlock(synliga, nyaTitlar, daterade, kommandeSynliga);
     sattHero('nytt-hero', block.map(b => hero(b.g, b.etikett)).join(''), block.map(b => titelNyckel(b.g) + ':' + b.etikett).join('|'));
     const iBlock = new Set(block.map(b => b.g));
 
     let html = '';
 
     // Händer just nu: premiärer den här veckan och det som hänt i projekten de senaste tre veckorna
-    const handelser = handelserNu(titlar).filter(x => !iBlock.has(x.g)).slice(0, 16);
+    const handelser = handelserNu(synliga).filter(x => !iBlock.has(x.g)).slice(0, 16);
     if (handelser.length) html += `<div class="sektion urad handelser"><p class="sekt-rubrik etikett">Händer just nu</p>
       <div class="ustrip">${handelser.map(x => sKort({...x.g, handelse: x.text}, 'handelse')).join('')}</div></div>`;
     // genretipsen kommer efter Händer just nu, och det som redan finns i flödet tipsas inte om
@@ -3914,7 +3967,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     else if ('histperson' in d) { tillNyheter(d.histperson); }
     else if ('trivia' in d) { visaTrivia(t); }
     else if ('musikVis' in d) { visaMusik(t); }
-    else if ('attse' in d) { vaxlaAttSe(d.attse, !harAttSe(d.attse)); if (t.closest('#nytt-genre')) setTimeout(() => ersattGenreKort(d.attse), 1100); }
+    else if ('attse' in d) { vaxlaAttSe(d.attse, !harAttSe(d.attse)); efterSparat(t, d.attse); }
     else if ('tipsa' in d) { oppnaTipsa(d.tipsa); }
     else if ('mottagare' in d) { const v = st.tipsar.till; v.has(d.mottagare) ? v.delete(d.mottagare) : v.add(d.mottagare); t.setAttribute('aria-pressed', String(v.has(d.mottagare))); $('skicka-tips').disabled = !v.size; }
     else if ('skickaTips' in d) { skickaTips(); }
@@ -3925,7 +3978,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     else if ('tipsRad' in d) { const box = t.closest('.tips'), oppen = box.getAttribute('aria-expanded') === 'true'; box.setAttribute('aria-expanded', String(!oppen)); box.querySelector('.tips-mer').hidden = oppen; }
     else if ('tipsBort' in d) { taBortTips(d.tipsBort); }
     else if ('tipsAttse' in d) { tipsTillAttSe(d.tipsAttse); }
-    else if ('settDirekt' in d) { vaxlaSettDirekt(d.settDirekt, t); if (t.closest('#nytt-genre')) setTimeout(() => ersattGenreKort(d.settDirekt), 1100); }
+    else if ('settDirekt' in d) { vaxlaSettDirekt(d.settDirekt, t); efterSparat(t, d.settDirekt); }
     else if ('sett' in d) { settMedRorelse(t, d.sett); }
     else if ('attseBort' in d) { vaxlaAttSe(d.attseBort, false); }
     else if ('settBort' in d) { taBortSett(d.settBort); }
@@ -4397,7 +4450,13 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       const {json} = await lasRepoFil(ATTSE);
       const alla = json?.paket ? await dekryptera(await familjNyckel(), json.paket) : {};
       // Ändringar som inte hunnit sparas än ligger kvar lokalt tills de är skrivna
-      if (!st.attseVantar) { spara('zinefox-attse', alla); ritaAttSe(); uppdateraAttseKnappar(); uppdateraProfilNivaer(); uppdateraGenreTips(); }
+      if (!st.attseVantar) {
+        // ändrades de egna listorna ritas För dig om, så att det man sparat inte tar plats där
+        const avtryck = () => JSON.stringify([attseLista().map(x => x.k + (x.tillagd || '')), settLista().map(x => x.k + (x.sett || ''))]);
+        const fore = avtryck();
+        spara('zinefox-attse', alla); ritaAttSe(); uppdateraAttseKnappar(); uppdateraProfilNivaer();
+        if (st.data && avtryck() !== fore) ritaNytt(); else uppdateraGenreTips();
+      }
     } catch (e) { /* listan på enheten duger tills vidare */ }
   }
   function uppdateraAttseKnappar() {

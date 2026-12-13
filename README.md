@@ -163,6 +163,8 @@ Listan är personlig för varje profil och följer med mellan enheter. Den spara
 - Premiärer i dag, i morgon och resten av veckan, till exempel *Premiär på fredag*. De räknas fram i appen.
 - Händelser från roboten de senaste tre veckorna: *Inspelningen har börjat*, *Inspelningen är klar*, *Ny trailer*, *Har fått premiärdatum* och *Nytt premiärdatum*.
 
+**Det man sparar ger plats åt nytt:** lägger man till en titel i Att se eller markerar den som sedd från ett block överst eller i Händer just nu syns bokmärket fyllt en kort stund. Sedan tonar blocket eller kortet ut och nästa i kön tonar in på samma plats. Trycker man igen inom en dryg sekund ligger det kvar. Titlar man redan har i Att se eller Sett tar inte plats i blocken eller i Händer just nu när flödet ritas. De kommer tillbaka om något nytt händer i projektet efter att man sparade dem, eller när premiären är inom en vecka. Premiärer framåt är en kalender över allt och visar sparade titlar som förut. Ändras listorna på en annan enhet ritas För dig om när de hämtats.
+
 **Sugen på …?** (till exempel *Sugen på sci-fi?*) kommer efter Händer just nu, med oväntade tips i den genre profilen är inne på just nu. Den räknas fram i appen, inte av roboten:
 - Genren kommer från de senaste titlarna i Sett och Att se. Sedda väger fullt, sparade hälften och ju nyare desto mer. Karusellen roterar mellan de två eller tre starkaste genrerna, en per dag. Drama blir genren bara när inget annat sticker ut, eftersom nästan allt är drama.
 - Titlarna kommer från TMDB:s sökning per genre: filmer och serier med bra betyg som inte är de allra mest kända, från en slumpad sida, ungefär var tredje en serie. För skräck, thriller, romantik, historia och musik finns inga seriegenrer, så där blir det bara filmer.
