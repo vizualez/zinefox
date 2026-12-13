@@ -168,6 +168,7 @@ Listan är personlig för varje profil och följer med mellan enheter. Den spara
 - Titlarna kommer från TMDB:s sökning per genre: filmer och serier med bra betyg som inte är de allra mest kända, från en slumpad sida, ungefär var tredje en serie. För skräck, thriller, romantik, historia och musik finns inga seriegenrer, så där blir det bara filmer.
 - Det man redan sett, sparat, fått tipsat om eller har i flödet sorteras bort.
 - Urvalet gäller hela dagen och sparas i telefonen per profil, så att TMDB bara frågas en gång om dagen och raden står still medan man tittar. Nästa dag kommer ett nytt.
+- Lägger man till ett tips i Att se eller markerar det som sett syns bokmärket fyllt en kort stund. Sedan tonar kortet ut och ett nytt tips tonar in på samma plats. Ungefär tio titlar ligger i reserv från dagens hämtning, och när de är slut hämtas en ny sida i samma genre. Ångrar man inom en dryg sekund ligger kortet kvar, och det som en gång visats kommer inte tillbaka samma dag.
 - Utan titlar i Sett eller Att se visas ingen karusell.
 
 Roboten jämför varje uppdatering med förra gången. Status och trailer hämtas om var tredje dag för kommande titlar, och premiärdatum vid varje körning. Händelserna sparas på posten i flödet, högst fem per titel. Status och premiärdatum som redan ligger i flödet räknas som senast kända läge, så de händelserna fungerar direkt. Trailern får sin jämförelsepunkt första gången titeln hämtas om, så att inte alla äldre titlar får en *Ny trailer* på en gång.

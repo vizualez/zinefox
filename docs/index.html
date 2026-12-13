@@ -1107,6 +1107,9 @@ body.laddar-text .grind-ruta{opacity:0}
 .tzine-cta .zine-lagg{color:#fff;border-color:rgba(255,255,255,.5)}
 .tzine-cta .zine-sida-falt textarea{background:rgba(8,8,8,.62);border-color:rgba(255,255,255,.22);color:#fff}
 .tzine-cta .zine-sida-bort{color:rgba(255,255,255,.75)}
+#nytt-genre .skort{transition:opacity .3s ease,transform .3s ease}
+#nytt-genre .skort.tonar-ut{opacity:0;transform:scale(.94)}
+@media (prefers-reduced-motion:reduce){#nytt-genre .skort{transition:none}#nytt-genre .skort.tonar-ut{transform:none}}
 .zine-tummar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:460px;margin-top:14px}
 .zine-tumme{margin:0;min-width:0}
 .zine-tumme>span{display:block;aspect-ratio:4/5;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.06)}
@@ -2431,7 +2434,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const f = blanda(filmer.filter(t => !bort.has(t.k))), sr = blanda(serier.filter(t => !bort.has(t.k)));
     // ungefär var tredje är en serie, när det finns serier i genren
     const ut = [];
-    while (ut.length < GENRETIPS_ANTAL && (f.length || sr.length)) ut.push((((ut.length % 3 === 2) && sr.length) || !f.length ? sr : f).shift());
+    while (ut.length < GENRETIPS_ANTAL * 2 && (f.length || sr.length)) ut.push((((ut.length % 3 === 2) && sr.length) || !f.length ? sr : f).shift());
     return ut;
   }
   async function uppdateraGenreTips() {
@@ -2445,13 +2448,58 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     genreTipsPagar = true;
     try {
       const bort = new Set([...smakBort(), ...(st.flodeK || [])]);
-      const titlar = await hamtaGenreTips(genre, bort, slump(profil + '|' + dag + '|' + genre));
-      if (titlar.length >= 4) { const nu = genreTipsAlla(); nu[profil] = {dag, genre, titlar}; spara('zinefox-genretips', nu); }
+      const alla = await hamtaGenreTips(genre, bort, slump(profil + '|' + dag + '|' + genre));
+      // tio visas, resten ligger i reserv för de tips man lägger till
+      if (alla.length >= 4) { const nu = genreTipsAlla(); nu[profil] = {dag, genre, titlar: alla.slice(0, GENRETIPS_ANTAL), reserv: alla.slice(GENRETIPS_ANTAL), visade: [], omgang: 0}; spara('zinefox-genretips', nu); }
     } catch (e) { /* gårdagens urval får stå kvar, nästa försök vid nästa ritning */ }
     finally { genreTipsPagar = false; }
     if (profil === (st.profil || 'standard')) ritaGenreTips();
   }
-  // Raden byts inte ut medan man tittar på den. Ett nytt urval kommer först nästa dag.
+  // Ett tips man lägger till i Att se eller markerar som sett ger plats åt nästa: kortet tonar ut och ett nytt
+  // ur reserven tonar in på samma plats. När reserven är slut hämtas en ny sida i samma genre. Ångrar man
+  // inom en dryg sekund ligger kortet kvar. Det som en gång visats kommer inte tillbaka samma dag.
+  let genreFyller = false;
+  async function ersattGenreKort(k) {
+    if (!harAttSe(k) && !harSett(k)) return;
+    const profil = st.profil || 'standard', c = genreTipsAlla()[profil];
+    if (!c || !c.titlar.some(t => t.k === k)) return;
+    const bort = new Set([...smakBort(), ...(st.flodeK || []), ...c.titlar.map(t => t.k), ...(c.visade || [])]);
+    let reserv = (c.reserv || []).filter(t => !bort.has(t.k)), omgang = c.omgang || 0;
+    if (!reserv.length && !genreFyller && inst.tmdb) {
+      genreFyller = true;
+      try {
+        for (let forsok = 0; forsok < 2 && !reserv.length; forsok++) {
+          omgang++;
+          reserv = await hamtaGenreTips(c.genre, bort, slump(profil + '|' + c.dag + '|' + c.genre + '|' + omgang));
+        }
+      } catch (e) { /* då krymper raden i stället */ }
+      finally { genreFyller = false; }
+    }
+    // cachen läses om, ifall något hunnit ändras medan nästa sida hämtades
+    const nu = genreTipsAlla(), cc = nu[profil];
+    if (!cc || cc.dag !== c.dag) return;
+    const i = cc.titlar.findIndex(t => t.k === k);
+    if (i < 0) return;
+    const ny = reserv.shift();
+    if (ny) cc.titlar[i] = ny; else cc.titlar.splice(i, 1);
+    cc.reserv = reserv; cc.omgang = omgang; cc.visade = [...new Set([...(cc.visade || []), k])];
+    nu[profil] = cc; spara('zinefox-genretips', nu);
+    const kort = [...document.querySelectorAll('#nytt-genre .skort')].find(el => el.querySelector(`[data-attse="${CSS.escape(k)}"]`));
+    if (!kort) return ritaGenreTips();
+    const lugn = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    kort.classList.add('tonar-ut');
+    setTimeout(() => {
+      if (!kort.isConnected) return;
+      if (!ny) { kort.remove(); if (cc.titlar.length < 4) ritaGenreTips(); return; }
+      const tmp = document.createElement('div');
+      tmp.innerHTML = sKort(smakTitel(ny), 'genre');
+      const nytt = tmp.firstElementChild;
+      if (!lugn) nytt.classList.add('tonar-ut');
+      kort.replaceWith(nytt);
+      requestAnimationFrame(() => requestAnimationFrame(() => nytt.classList.remove('tonar-ut')));
+    }, lugn ? 0 : 300);
+  }
+  // Raden byts inte ut medan man tittar på den. Ett nytt urval kommer nästa dag.
   function ritaGenreTips() {
     const box = $('nytt-genre');
     if (!box) return;
@@ -2460,7 +2508,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const ok = Boolean(titlar.length >= 4 && GENRE_OM[c?.genre]);
     box.hidden = !ok;
     sattHero('nytt-genre', ok ? `<p class="sekt-rubrik etikett">Sugen på ${esc(GENRE_OM[c.genre])}?</p>
-      <div class="ustrip">${titlar.map(t => sKort(smakTitel(t), 'genre')).join('')}</div>` : '', ok ? (st.profil || 'standard') + c.dag + c.genre + titlar.length : 'tom');
+      <div class="ustrip">${titlar.map(t => sKort(smakTitel(t), 'genre')).join('')}</div>` : '', ok ? (st.profil || 'standard') + c.dag + c.genre + titlar.map(t => t.k).join(',') : 'tom');
   }
 
   // Den man nyss börjat följa: roboten startar direkt men behöver några minuter. Raden står kvar tills projekten
@@ -3866,7 +3914,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     else if ('histperson' in d) { tillNyheter(d.histperson); }
     else if ('trivia' in d) { visaTrivia(t); }
     else if ('musikVis' in d) { visaMusik(t); }
-    else if ('attse' in d) { vaxlaAttSe(d.attse, !harAttSe(d.attse)); }
+    else if ('attse' in d) { vaxlaAttSe(d.attse, !harAttSe(d.attse)); if (t.closest('#nytt-genre')) setTimeout(() => ersattGenreKort(d.attse), 1100); }
     else if ('tipsa' in d) { oppnaTipsa(d.tipsa); }
     else if ('mottagare' in d) { const v = st.tipsar.till; v.has(d.mottagare) ? v.delete(d.mottagare) : v.add(d.mottagare); t.setAttribute('aria-pressed', String(v.has(d.mottagare))); $('skicka-tips').disabled = !v.size; }
     else if ('skickaTips' in d) { skickaTips(); }
@@ -3877,7 +3925,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     else if ('tipsRad' in d) { const box = t.closest('.tips'), oppen = box.getAttribute('aria-expanded') === 'true'; box.setAttribute('aria-expanded', String(!oppen)); box.querySelector('.tips-mer').hidden = oppen; }
     else if ('tipsBort' in d) { taBortTips(d.tipsBort); }
     else if ('tipsAttse' in d) { tipsTillAttSe(d.tipsAttse); }
-    else if ('settDirekt' in d) { vaxlaSettDirekt(d.settDirekt, t); }
+    else if ('settDirekt' in d) { vaxlaSettDirekt(d.settDirekt, t); if (t.closest('#nytt-genre')) setTimeout(() => ersattGenreKort(d.settDirekt), 1100); }
     else if ('sett' in d) { settMedRorelse(t, d.sett); }
     else if ('attseBort' in d) { vaxlaAttSe(d.attseBort, false); }
     else if ('settBort' in d) { taBortSett(d.settBort); }
