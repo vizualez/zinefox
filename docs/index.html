@@ -550,36 +550,6 @@ span.ring{cursor:default}
 .tillbaka{margin-top:14px}
 /* Filmsidan: fakta, rollistan och vilka som gjort den */
 #titel .hero{margin-top:10px}
-/* bilder och extramaterial på filmsidan */
-.tbilder{grid-auto-columns:236px}
-.tbild,.tvideo{display:block;align-self:start;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;scroll-snap-align:start;min-width:0}
-.tbild img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#222}
-.tvideor{grid-auto-columns:236px}
-.tvideo-bild{position:relative;display:block}
-.tvideo-bild img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#222}
-.tvideo-spela{position:absolute;left:10px;bottom:10px;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff}
-.tvideo-spela svg{width:16px;height:16px;fill:currentColor;margin-left:2px}
-.tvideo-typ{display:block;margin-top:9px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}
-.tvideo-namn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font-size:14px;line-height:1.35;font-weight:600}
-.tbild:focus-visible img,.tvideo:focus-visible img{outline:3px solid var(--ink);outline-offset:2px}
-.tlankar{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-.tlankar .knapp{gap:8px}
-.tkalla{margin:12px 0 0;font-size:13px;color:var(--mut)}
-@media (min-width:900px){.tbilder,.tvideor{grid-auto-columns:300px}}
-.visare{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#080808;padding:calc(env(safe-area-inset-top) + 56px) 0 calc(env(safe-area-inset-bottom) + 96px)}
-.visare[hidden]{display:none}
-.visare-scen{display:grid;place-items:center;width:100%;height:100%;min-height:0}
-.visare-scen img{width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
-.visare-video{width:min(100%,calc((100vh - 200px) * 16 / 9));aspect-ratio:16/9;background:#000}
-.visare-video iframe{display:block;width:100%;height:100%;border:0}
-.visare-text{position:fixed;left:20px;right:20px;bottom:calc(env(safe-area-inset-bottom) + 76px);margin:0;text-align:center;font-size:13.5px;color:#cfcfcb}
-.visare-stang{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);min-width:150px;min-height:46px;padding:0 26px;border:0;border-radius:999px;background:#fff;color:#111;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
-.visare-pil{position:fixed;top:50%;display:none;place-items:center;width:46px;height:46px;margin-top:-23px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
-.visare.flera .visare-pil{display:grid}
-.visare-pil svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.visare-pil.vanster{left:12px}.visare-pil.hoger{right:12px}
-@media (pointer:coarse){.visare.flera .visare-pil{display:none}}
-body.visare-oppen{overflow:hidden}
 .tfakta{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:18px 28px;margin:0}
 .tfakta dt{margin:0 0 5px;color:var(--mut);font-size:10px}
 .tfakta dd{margin:0;font-size:15px;line-height:1.4}
@@ -1575,13 +1545,6 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     <div class="valj-tips" id="hemskarm-tips" hidden></div>
   </div>
   <button class="valj-stang" type="button" data-stang-profiler id="stang-profiler">Stäng</button>
-</div>
-<div class="visare" id="visare" hidden role="dialog" aria-modal="true" aria-label="Bilder och videor">
-  <div class="visare-scen"></div>
-  <button class="visare-pil vanster" type="button" data-visare-steg="-1" aria-label="Föregående bild"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-  <button class="visare-pil hoger" type="button" data-visare-steg="1" aria-label="Nästa bild"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-  <p class="visare-text" aria-live="polite"></p>
-  <button class="visare-stang" type="button" data-stang-visare>Stäng</button>
 </div>
 <div class="lager" id="pin" hidden role="dialog" aria-modal="true" aria-labelledby="pin-rubrik">
   <form class="ruta pinruta" id="pin-form" novalidate>
@@ -2983,7 +2946,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const alla = [...document.querySelectorAll('.film[data-trailer]')];
     alla.forEach(el => { if (trailerVakt && !el.dataset.bevakad) { el.dataset.bevakad = '1'; trailerVakt.observe(el); } });
     // medan en berättelse är öppen står alla trailers still
-    if (!$('story').hidden || !$('visare').hidden) { alla.forEach(el => { if (el.dataset.startad) yt(el, 'pauseVideo'); }); return; }
+    if (!$('story').hidden) { alla.forEach(el => { if (el.dataset.startad) yt(el, 'pauseVideo'); }); return; }
     const synliga = alla.filter(synlig);
     let aktiv = synliga.find(el => el.classList.contains('spelare') && (synlighet.get(el) ?? 1) > 0) || null;
     if (!aktiv && !trailerVakt) aktiv = synliga[0] || null;
@@ -3281,7 +3244,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       $('titel').innerHTML = '<p class="rapport" style="margin-top:24px">Hämtar…</p>';
       let d;
       try {
-        d = await tmdb(`/${media}/${id}`, {append_to_response: (media === 'tv' ? 'aggregate_credits,videos,external_ids,images' : 'credits,videos,release_dates,external_ids,images'), include_video_language: 'sv,en,null', include_image_language: 'null'});
+        d = await tmdb(`/${media}/${id}`, {append_to_response: (media === 'tv' ? 'aggregate_credits,videos,external_ids' : 'credits,videos,release_dates,external_ids'), include_video_language: 'sv,en,null'});
         if (!d.overview) { try { d.overview = (await tmdb(`/${media}/${id}`, {language: 'en-US'})).overview || ''; } catch (e) { /* utan handling */ } }
       } catch (e) {
         $('titel').innerHTML = tomt('Gick inte att hämta', e.message === 'nyckel' ? 'TMDB godkände inte nyckeln. Kolla den under kugghjulet.' : esc(e.message));
@@ -3358,8 +3321,6 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       ['Status', it.status && it.status !== 'släppt' ? it.status : ''],
     ].filter(([, v]) => v);
     if (fakta.length) html += `<div class="sektion"><p class="sekt-rubrik etikett">Fakta</p><dl class="tfakta">${fakta.map(([k, v]) => `<div><dt class="etikett">${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>`;
-    // Bilder och extramaterial: stillbilder och videor från TMDB, och länkar dit TMDB inte når
-    html += bilderHtml(d) + extraHtml(d, it);
     // Musik och foto, med Lyssna på musiken. Musiken kan komma efter att sidan visats, då ritas bara den här delen om.
     st.tdata.musikFoto = {musik, foto};
     html += `<div id="titel-musikfoto-plats">${musikFotoHtml(musik, foto, media, it)}</div>`;
@@ -3374,7 +3335,6 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     styrTrailers();
   }
 
-  /* ---------- Bilder och extramaterial på filmsidan ---------- */
   // Budget och intäkter i dollar som TMDB anger dem. Väldigt små belopp är oftast fel i TMDB och visas inte.
   function pengar(n) {
     if (!n || n < 10000) return '';
@@ -3383,91 +3343,6 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if (n >= 1e6) return `${tal(n / 1e6, n < 1e7 ? 1 : 0)} miljoner dollar`;
     return `${tal(Math.round(n / 1000) * 1000, 0)} dollar`;
   }
-  // Stillbilder utan text, högst tjugo. Ett tryck öppnar visaren.
-  const titelBilder = d => (d.images?.backdrops || []).filter(b => b.file_path).slice(0, 20).map(b => b.file_path);
-  function bilderHtml(d) {
-    const bilder = titelBilder(d);
-    if (bilder.length < 2) return '';
-    return `<div class="sektion urad" id="titel-bilder"><p class="sekt-rubrik etikett">Bilder</p><div class="ustrip tbilder">${bilder.map((b, i) =>
-      `<button class="tbild" type="button" data-visa-bild="${i}" aria-label="Visa bild ${i + 1} av ${bilder.length}"><img src="${BILD}w300${esc(b)}" alt="" loading="lazy"></button>`).join('')}</div></div>`;
-  }
-  // Extramaterial: allt utom trailern som spelas överst, bakom kulisserna och featurettes först
-  const VIDEO_TYP = {'Behind the Scenes': 'Bakom kulisserna', Featurette: 'Featurette', Clip: 'Klipp', Bloopers: 'Bloopers', Teaser: 'Teaser', Trailer: 'Trailer', 'Opening Credits': 'Förtexter'};
-  const VIDEO_ORDNING = ['Behind the Scenes', 'Featurette', 'Clip', 'Bloopers', 'Teaser', 'Trailer', 'Opening Credits'];
-  function titelVideor(d) {
-    const huvud = valjTrailer(d.videos?.results), sett = new Set([huvud]);
-    return (d.videos?.results || []).filter(v => v.site === 'YouTube' && v.key && VIDEO_TYP[v.type] && !sett.has(v.key) && sett.add(v.key))
-      .sort((a, b) => VIDEO_ORDNING.indexOf(a.type) - VIDEO_ORDNING.indexOf(b.type) || String(b.published_at || '').localeCompare(String(a.published_at || ''))).slice(0, 16);
-  }
-  function extraHtml(d, it) {
-    const videor = titelVideor(d), imdb = d.imdb_id || d.external_ids?.imdb_id;
-    const sok = encodeURIComponent(`${it.titel} ${(it.datum || '').slice(0, 4)} interview`.trim());
-    const lankar = `<div class="tlankar">${imdb ? `<a class="knapp glas" href="https://www.imdb.com/title/${esc(imdb)}/technical/" target="_blank" rel="noopener">Teknisk info på IMDb${UT}</a>` : ''}<a class="knapp glas" href="https://www.youtube.com/results?search_query=${sok}" target="_blank" rel="noopener">Intervjuer på YouTube${UT}</a></div>`;
-    return `<div class="sektion urad" id="titel-extramaterial"><p class="sekt-rubrik etikett">Extramaterial</p>${videor.length ? `<div class="ustrip tvideor">${videor.map(v =>
-      `<button class="tvideo" type="button" data-visa-video="${esc(v.key)}" data-namn="${esc(v.name || '')}"><span class="tvideo-bild"><img src="https://i.ytimg.com/vi/${esc(encodeURIComponent(v.key))}/mqdefault.jpg" alt="" loading="lazy"><span class="tvideo-spela">${PLAY}</span></span>
-        <span class="tvideo-typ">${esc(VIDEO_TYP[v.type])}</span><span class="tvideo-namn">${esc(v.name || '')}</span></button>`).join('')}</div>` : ''}${lankar}<p class="tkalla">Kamera, optik och annan teknik finns inte hos TMDB, men IMDb samlar den.</p></div>`;
-  }
-  // Visaren: bilderna i stort format, eller en video med ljud och kontroller. Stängs med krysset, Esc eller svep nedåt.
-  const vis = {lage: '', i: 0, bilder: []};
-  function oppnaVisare() {
-    const v = $('visare');
-    if (v.hidden) { v.hidden = false; document.body.classList.add('visare-oppen'); vis.fokusFore = document.activeElement; }
-    styrTrailers();
-    v.querySelector('.visare-stang').focus({preventScroll: true});
-  }
-  function visaBild(i) {
-    vis.lage = 'bild'; vis.i = (i + vis.bilder.length) % vis.bilder.length;
-    const scen = $('visare').querySelector('.visare-scen');
-    scen.innerHTML = `<img src="${BILD}w1280${esc(vis.bilder[vis.i])}" alt="Bild ${vis.i + 1} av ${vis.bilder.length}">`;
-    $('visare').querySelector('.visare-text').textContent = `${vis.i + 1} av ${vis.bilder.length}`;
-    $('visare').classList.toggle('flera', vis.bilder.length > 1);
-    // nästa bild förbereds
-    new Image().src = `${BILD}w1280${vis.bilder[(vis.i + 1) % vis.bilder.length]}`;
-    oppnaVisare();
-  }
-  function visaVideo(key, namn) {
-    vis.lage = 'video';
-    const q = new URLSearchParams({autoplay: 1, controls: 1, playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, fs: 1});
-    $('visare').querySelector('.visare-scen').innerHTML = `<div class="visare-video"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(key)}?${q}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(namn || 'Video')}"></iframe></div>`;
-    $('visare').querySelector('.visare-text').textContent = namn || '';
-    $('visare').classList.remove('flera');
-    oppnaVisare();
-  }
-  function stangVisare() {
-    const v = $('visare');
-    if (v.hidden) return;
-    v.hidden = true; vis.lage = '';
-    v.querySelector('.visare-scen').innerHTML = '';
-    document.body.classList.remove('visare-oppen');
-    vis.fokusFore?.focus?.({preventScroll: true});
-    styrTrailers();
-  }
-  document.addEventListener('click', e => {
-    const b = e.target.closest('[data-visa-bild],[data-visa-video],[data-stang-visare],[data-visare-steg]');
-    if (!b) { if (e.target.id === 'visare' || e.target.classList.contains('visare-scen')) stangVisare(); return; }
-    if ('visaBild' in b.dataset) { vis.bilder = st.tdata ? titelBilder(st.tdata.d) : []; if (vis.bilder.length) visaBild(+b.dataset.visaBild); }
-    else if ('visaVideo' in b.dataset) visaVideo(b.dataset.visaVideo, b.dataset.namn);
-    else if ('stangVisare' in b.dataset) stangVisare();
-    else if ('visareSteg' in b.dataset && vis.lage === 'bild') visaBild(vis.i + +b.dataset.visareSteg);
-  });
-  document.addEventListener('keydown', e => {
-    if ($('visare').hidden) return;
-    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); stangVisare(); }
-    else if (vis.lage === 'bild' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); visaBild(vis.i + (e.key === 'ArrowRight' ? 1 : -1)); }
-  }, true);
-  // svep i sidled byter bild, svep nedåt stänger
-  (() => {
-    let start = null;
-    const v = $('visare');
-    v.addEventListener('touchstart', e => { start = e.touches.length === 1 ? {x: e.touches[0].clientX, y: e.touches[0].clientY} : null; }, {passive: true});
-    v.addEventListener('touchend', e => {
-      if (!start) return;
-      const t = e.changedTouches[0], dx = t.clientX - start.x, dy = t.clientY - start.y;
-      start = null;
-      if (vis.lage === 'bild' && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) visaBild(vis.i + (dx < 0 ? 1 : -1));
-      else if (dy > 90 && Math.abs(dy) > Math.abs(dx)) stangVisare();
-    });
-  })();
 
   /* Zines på filmsidan. Har man inte sett titeln skriver man utan stjärnor, och premiären står med om den är
      framåt. Har man sett den finns stjärnor om man vill. Under står de andras Zines. */
