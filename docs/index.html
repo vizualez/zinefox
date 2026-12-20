@@ -455,7 +455,8 @@ h3 a:hover,.hero h2 a:hover{text-decoration:underline;text-decoration-thickness:
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .mer{display:flex;justify-content:center;margin:26px 0 0}
 .knapp{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 26px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none;font-size:15px;cursor:pointer;transition:opacity .2s;white-space:nowrap;gap:8px}
-.knapp:hover{opacity:.85}
+/* bara med mus: i telefonen ligger hover kvar efter ett tryck och gjorde knappen blek */
+@media (hover:hover){.knapp:hover{opacity:.85}}
 .knapp.ljus{background:var(--yta);color:var(--ink)}
 .lank{display:inline-flex;align-items:center;min-height:40px;border:0;background:none;padding:0;font-size:13.5px;font-weight:700;cursor:pointer;text-decoration:underline;text-decoration-color:var(--fin);text-underline-offset:4px;color:var(--ink)}
 .lank.dampad{color:var(--mut);font-weight:600}
@@ -849,7 +850,10 @@ body.laddar-text .grind-ruta{opacity:0}
 .attse-ikon{position:absolute;z-index:2;top:8px;right:8px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;border:0;background:rgba(0,0,0,.62);color:#fff;cursor:pointer;transition:background .15s,transform .15s}
 .attse-ikon svg{width:17px;height:17px}
 .attse-ikon:hover{background:rgba(0,0,0,.75)}
-.attse-ikon[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+/* Sparad är rävens orange, på samma sätt som sedd är turkos, så att man ser det utan att läsa */
+.attse-ikon[aria-pressed=true]{background:var(--rav);color:#2a0f02}
+.attse-knapp[aria-pressed=true],.knapp.glas.attse-knapp[aria-pressed=true],.film-under .knapp.glas.attse-knapp[aria-pressed=true],.lista-knappar .knapp.glas.attse-knapp[aria-pressed=true]{background:var(--rav);border-color:var(--rav);color:#2a0f02}
+
 .attse-knapp{gap:7px}
 .attse-knapp svg{width:15px;height:15px}
 .knapp.attse-knapp svg{width:17px;height:17px}
