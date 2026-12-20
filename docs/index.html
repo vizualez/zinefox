@@ -16,14 +16,14 @@
 <meta name="apple-mobile-web-app-title" content="Zineast">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500&family=Manrope:wght@400;500;600;700;800&family=Schibsted+Grotesk:wght@400..600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: lugn, personlig och stilren, i samma anda som vizualez.se
    IDEA: en fotografisk portfolio där folket bakom filmerna får samma ro som ett eget arbete
    PICTURE: en utvald titel med stor bild överst, affischer i full färg, porträtt som runda bilder
    COLOUR and TYPE: bara mörkt, nästan svart med ljus text och gråtoner, rävorange bara i märket och som ny-prick; Manrope; spärrade versaler som etiketter
    LAYOUT: sökfältet är navet högst upp; flikarna För dig (med Filmer och Nyheter) och Följer; flikrad nertill på mobil; två spalter från 1000px */
-:root{--bg:#0f0f0f;--ink:#f2f2f0;--mut:#9d9d99;--fin:#262625;--yta:#1a1a19;--glas:rgba(15,15,15,.88);--rav:#ff7436;--skugga:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.5);--flyt:0 2px 6px rgba(0,0,0,.5),0 24px 60px rgba(0,0,0,.6);--nav:72px;color-scheme:dark}
+:root{--las:"Schibsted Grotesk",Manrope,system-ui,sans-serif;--bg:#0f0f0f;--ink:#f2f2f0;--mut:#9d9d99;--fin:#262625;--yta:#1a1a19;--glas:rgba(15,15,15,.88);--rav:#ff7436;--skugga:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.5);--flyt:0 2px 6px rgba(0,0,0,.5),0 24px 60px rgba(0,0,0,.6);--nav:72px;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:130px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 24px)}
@@ -285,17 +285,18 @@ a.affisch:hover{transform:translateY(-2px)}
 /* filmsidan: Film eller Serie med speltiden överst, år och genre som brickor, beskrivningen som ingress */
 .tmeta-rad{display:flex;align-items:center;gap:16px;font-size:15px;font-weight:700;color:var(--ink)}
 .film-overlay .tmeta-rad{color:#fff}
-.tmeta-tid{display:inline-flex;align-items:center;gap:6px;font-weight:500}
+.tmeta-tid{display:inline-flex;align-items:center;gap:7px;font-weight:600}
 .tmeta-tid svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .tmeta-brickor{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tmeta-rad+.tmeta-brickor{margin-top:12px}
 .tmeta-brickor>span{display:inline-flex;align-items:center;padding:4px 11px;border:1px solid rgba(255,255,255,.22);border-radius:999px;font-size:13px;line-height:1.3;color:var(--ink)}
 .film-overlay .tmeta-brickor>span{color:#fff;border-color:rgba(255,255,255,.35)}
 .tmeta-brickor .betyg{margin:0}
 .tover{margin-top:16px;max-width:64ch}
-.tover-text{margin:0;overflow:hidden;max-height:calc(1.6em * 4);font-family:Fraunces,Georgia,serif;font-size:18px;line-height:1.6;color:#ecebe7;text-wrap:pretty;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+.tover-text{margin:0;overflow:hidden;max-height:calc(1.65em * 4);font-family:var(--las);font-size:17px;font-weight:400;line-height:1.65;color:#e6e4df;text-wrap:pretty;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
 .tover.kort .tover-text,.tover.oppen .tover-text{-webkit-mask-image:none;mask-image:none}
 .tover.oppen .tover-text{max-height:none}
-.film-overlay .tover-text{font-size:17px;color:rgba(255,255,255,.92)}
+.film-overlay .tover-text{color:rgba(255,255,255,.9)}
 .tover-knapp{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:8px 0;border:0;background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .film-overlay .tover-knapp{color:#fff}
 .tover-knapp[hidden]{display:none}
@@ -1050,7 +1051,7 @@ body.laddar-text .grind-ruta{opacity:0}
 .rec-knapp svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 .rec-knapp:hover,.rec-knapp:focus-visible{color:var(--ink);border-color:var(--mut)}
 .min-rec{margin-top:6px}
-.min-rec-text{margin:3px 0 0;font-family:Fraunces,Georgia,serif;font-style:italic;font-size:14.5px;line-height:1.4;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.min-rec-text{margin:3px 0 0;font-family:var(--las);font-size:14.5px;line-height:1.45;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .min-rec-knappar{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:2px}
 .rec-lank{border:0;background:none;padding:4px 0;color:var(--mut);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:underline;text-decoration-color:var(--fin);text-underline-offset:3px}
 .rec-lank:hover,.rec-lank:focus-visible{color:var(--ink)}
@@ -1075,7 +1076,7 @@ body.laddar-text .grind-ruta{opacity:0}
 @keyframes rec-studs{50%{transform:scale(1.28) rotate(-8deg)}}
 .rec-ord{margin-left:8px;font-size:13.5px;font-weight:700;color:var(--ink)}
 .rec-falt{position:relative;display:block;margin-top:8px}
-.rec-falt textarea{display:block;width:100%;min-height:84px;padding:12px 14px 26px;border:1px solid var(--fin);border-radius:12px;background:var(--bg);color:var(--ink);font-family:Fraunces,Georgia,serif;font-style:italic;font-size:17px;line-height:1.45;resize:vertical}
+.rec-falt textarea{display:block;width:100%;min-height:84px;padding:12px 14px 26px;border:1px solid var(--fin);border-radius:12px;background:var(--bg);color:var(--ink);font-family:var(--las);font-size:16px;line-height:1.55;resize:vertical}
 .rec-falt textarea::placeholder{color:#6d6c68}
 .rec-falt textarea:focus{outline:none;border-color:var(--mut)}
 .rec-rakna{position:absolute;right:12px;bottom:8px;font-size:11.5px;font-weight:700;color:#6d6c68;font-variant-numeric:tabular-nums}
@@ -1085,7 +1086,7 @@ body.laddar-text .grind-ruta{opacity:0}
 .rec-knappar .knapp{min-height:44px;padding:0 24px}
 .rec-knappar .knapp:disabled{opacity:.35;cursor:default}
 @media (prefers-reduced-motion:reduce){.rec-panel.in,.rec-panel.ut,.rec-stjarnor button.studs svg{animation:none}}
-.min-rec-langtan{margin:6px 0 0;font-family:Fraunces,Georgia,serif;font-style:italic;font-size:14.5px;line-height:1.4;color:var(--mut);text-wrap:pretty}
+.min-rec-langtan{margin:6px 0 0;font-family:var(--las);font-size:14.5px;line-height:1.45;color:var(--mut);text-wrap:pretty}
 .min-rec-langtan span{margin-right:6px;font-family:Manrope,system-ui,sans-serif;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#d9ceb4}
 .rec-inre .min-rec-langtan{margin:0 0 10px}
 /* Zines på filmsidan: mer luft ovanför, och en hög bildruta med filmens stillbilder bakom en mörk platta */
@@ -1135,7 +1136,7 @@ body.laddar-text .grind-ruta{opacity:0}
 .zine-sida-bild{display:block;width:76px;height:96px;border-radius:8px;overflow:hidden;background:rgba(255,255,255,.06)}
 .zine-sida-bild img{display:block;width:100%;height:100%;object-fit:cover}
 .zine-sida-falt{display:block}
-.zine-sida-falt textarea{display:block;width:100%;height:96px;padding:10px 12px;border:1px solid var(--fin);border-radius:10px;background:var(--bg);color:var(--ink);font-family:Fraunces,Georgia,serif;font-style:italic;font-size:15.5px;line-height:1.4;resize:none}
+.zine-sida-falt textarea{display:block;width:100%;height:96px;padding:10px 12px;border:1px solid var(--fin);border-radius:10px;background:var(--bg);color:var(--ink);font-family:var(--las);font-size:15px;line-height:1.5;resize:none}
 .zine-sida-falt textarea::placeholder{color:#6d6c68}
 .zine-sida-falt textarea:focus{outline:none;border-color:var(--mut)}
 .zine-sida-bort{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;color:var(--mut);cursor:pointer}
@@ -1157,14 +1158,14 @@ body.laddar-text .grind-ruta{opacity:0}
 .zine-tumme{margin:0;min-width:0}
 .zine-tumme>span{display:block;aspect-ratio:4/5;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.06)}
 .zine-tumme img{display:block;width:100%;height:100%;object-fit:cover}
-.zine-tumme figcaption{margin-top:6px;font-family:Fraunces,Georgia,serif;font-style:italic;font-size:13.5px;line-height:1.35;color:var(--mut);overflow-wrap:anywhere}
+.zine-tumme figcaption{margin-top:6px;font-family:var(--las);font-size:13.5px;line-height:1.4;color:var(--mut);overflow-wrap:anywhere}
 .zine-tumme.saknas{display:none}
 .zine-tummar.liten{display:flex;gap:6px;margin-top:6px}
 .zine-tummar.liten .zine-tumme>span{width:38px;aspect-ratio:4/5;border-radius:4px}
-.tzine-text{margin:8px 0 0;font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:500;font-size:19px;line-height:1.4;color:var(--ink);text-wrap:pretty;overflow-wrap:anywhere}
+.tzine-text{margin:8px 0 0;font-family:var(--las);font-weight:400;font-size:17px;line-height:1.6;color:var(--ink);text-wrap:pretty;overflow-wrap:anywhere}
 .tzine-not{margin:8px 0 0;font-size:13.5px;color:var(--mut)}
 .tzine .min-rec-knappar{margin-top:6px}
-.story-langtan{margin:12px 0 0;font-family:Fraunces,Georgia,serif;font-style:italic;font-size:16px;line-height:1.4;color:rgba(255,255,255,.78);text-wrap:pretty}
+.story-langtan{margin:12px 0 0;font-family:var(--las);font-size:15.5px;line-height:1.45;color:rgba(255,255,255,.78);text-wrap:pretty}
 .story-langtan span{margin-right:6px;font-family:Manrope,system-ui,sans-serif;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fceecd}
 /* Årets filmmusik: stora kvadratiska omslag att svepa mellan, så att raden skiljer sig från filmaffischerna */
 .astrip{display:grid;grid-auto-flow:column;grid-auto-columns:min(78vw,320px);gap:16px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding:0 20px;margin:0 -20px;padding:16px 20px 12px;scrollbar-width:none}
@@ -1250,7 +1251,7 @@ body.laddar-text .grind-ruta{opacity:0}
 .story-betyg .rec-stjarnrad i.pa svg{fill:#f5b942}
 .story-citat{margin:12px 0 0;padding:0}
 .story-citat::before{content:"”";display:block;height:.42em;margin:0 0 6px -2px;font-family:Fraunces,Georgia,serif;font-style:italic;font-size:64px;line-height:.9;color:var(--rav)}
-.story-citat p{margin:0;font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:500;color:#fff;text-wrap:pretty;overflow-wrap:anywhere}
+.story-citat p{margin:0;font-family:var(--las);font-weight:600;letter-spacing:-.015em;color:#fff;text-wrap:pretty;overflow-wrap:anywhere}
 .story-citat.kort p{font-size:34px;line-height:1.16;letter-spacing:-.01em}
 .story-citat.mellan p{font-size:27px;line-height:1.26}
 .story-citat.lang p{font-size:22px;line-height:1.38}
@@ -1267,7 +1268,7 @@ body.laddar-text .grind-ruta{opacity:0}
 .story-sidbild img{display:block;max-width:100%;max-height:min(52vh,560px);width:auto;height:auto;border-radius:4px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
 .story-sidbild.laddar{min-height:min(40vh,420px);border-radius:4px;background:rgba(255,255,255,.06)}
 .story-sidbild.laddar img,.story-sidbild.saknas{display:none}
-.story-sidtext{margin:0;font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:500;color:#fff;text-wrap:pretty;overflow-wrap:anywhere}
+.story-sidtext{margin:0;font-family:var(--las);font-weight:500;letter-spacing:-.01em;color:#fff;text-wrap:pretty;overflow-wrap:anywhere}
 .story-sidtext.kort{font-size:24px;line-height:1.24}
 .story-sidtext.lang{font-size:19px;line-height:1.4}
 .story-inne.sida .story-film{margin-top:18px;padding-top:14px}
@@ -3397,14 +3398,14 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const regi = jobb('Director'), manus = jobb('Screenplay', 'Writer', 'Novel', 'Story'), musik = jobb('Original Music Composer', 'Music'), foto = jobb('Director of Photography');
     const skapare = (d.created_by || []).map(pers);
     const team = `<dl class="team">${teamRad('Regi', regi, {antal: 3}) + teamRad('Skapad av', skapare, {antal: 3}) + teamRad('Manus', manus, {antal: 3})}</dl>`;
-    // Överst Film eller Serie och speltiden med en tunn klocka, under den år, genre och betyg som brickor
+    // Året står i etiketten ovanför titeln. Under titeln speltiden med en tunn klocka, sedan genre och betyg som brickor.
     const tid = media === 'movie' ? langd(d.runtime) : (d.episode_run_time?.[0] ? `${langd(d.episode_run_time[0])} per avsnitt` : '');
-    const brickor = [(it.datum || '').slice(0, 4), ...(d.genres || []).slice(0, 3).map(g => g.name ? g.name[0].toUpperCase() + g.name.slice(1) : '')].filter(Boolean);
+    const brickor = (d.genres || []).slice(0, 3).map(g => g.name ? g.name[0].toUpperCase() + g.name.slice(1) : '').filter(Boolean);
     const bet = betyg(it.betyg, it.roster, false);
-    const meta = `<span class="tmeta-rad"><span>${media === 'tv' ? 'Serie' : 'Film'}</span>${tid ? `<span class="tmeta-tid">${KLOCKA}${esc(tid)}</span>` : ''}</span>`
+    const meta = (tid ? `<span class="tmeta-rad"><span class="tmeta-tid">${KLOCKA}${esc(tid)}</span></span>` : '')
       + (brickor.length || bet ? `<span class="tmeta-brickor">${brickor.map(x => `<span>${esc(x)}</span>`).join('')}${bet ? `<span>${bet}</span>` : ''}</span>` : '');
     const extra = `<div id="titel-extra">${kortKnappar(it, false, titelExtraVal(it))}</div>`;
-    const etikett = media === 'tv' ? 'Serie' : 'Film';
+    const etikett = (media === 'tv' ? 'Serie' : 'Film') + ((it.datum || '').slice(0, 4) ? ' · ' + it.datum.slice(0, 4) : '');
     // Utan bakgrundsbild står affischen och rubriken bredvid varandra överst. Knapparna har samma gruppering som
     // blocken och de breda korten: Lägg till film och Har sett på en rad, Dela under och länken till IMDb sist.
     const knappar = `<div class="film-knappar lista-knappar">${attseKnapp(it, 'stor')}${settKnapp(it, 'stor')}${tipsKnapp(it, 'stor')}<a class="knapp glas" href="${esc(it.lank)}" target="_blank" rel="noopener">Mer info${sajtNamn(it.lank) ? ' på ' + sajtNamn(it.lank) : ''}${UT}</a></div>`;
