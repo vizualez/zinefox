@@ -471,6 +471,8 @@ def samla_team(d):
                              or [c for c in crew if c.get("job") in ("Story", "Novel")], 3),
         "skapare": personer_ur(d.get("created_by") or [], 3),
         "medverkande": personer_ur(cast, 6, med_roll=True),
+        # kompositören, så att rätt soundtrack kan väljas när det finns flera
+        "musik": personer_ur([c for c in crew if c.get("job") in ("Original Music Composer", "Music")], 3),
     }
 
 
@@ -676,6 +678,9 @@ MUSIK_DAGAR = 14            # titlar utan album kollas igen efter så här mång
 MUSIK_OM_DAGAR = 45         # hittade album utan direktlänk kollas om ibland, länkarna fylls på i MusicBrainz efter hand
 MUSIK_FORE_PREMIAR = 30     # soundtrack släpps ofta strax före premiären
 MAX_MUSIK_PER_KORNING = 20
+# Höjs när sättet att hitta musiken ändras, så att gamla träffar prövas om med de nya reglerna.
+# Version 2: bara soundtrack som hör till filmen, kompositörens album först, ärliga sökningar.
+MUSIK_VERSION = 2
 # Ord som får stå efter filmens titel i ett albumnamn, till exempel "Dune (Original Motion Picture Soundtrack)"
 SOUNDTRACKORD = {"original", "motion", "picture", "soundtrack", "soundtracks", "music", "from", "the", "score", "scores",
                  "series", "film", "movie", "netflix", "amazon", "apple", "tv", "hbo", "max", "disney", "prime", "video",
@@ -744,23 +749,29 @@ def wikidata_soundtrack(q_lista):
     q_lista = sorted({q for q in q_lista if re.fullmatch(r"Q\d+", q or "")})
     ut = {}
     for i in range(0, len(q_lista), 50):
-        fraga = ("SELECT ?film ?album ?titel ?spotify ?mb WHERE { VALUES ?film { " + " ".join("wd:" + q for q in q_lista[i:i + 50])
+        fraga = ("SELECT ?film ?album ?titel ?spotify ?mb ?artist WHERE { VALUES ?film { " + " ".join("wd:" + q for q in q_lista[i:i + 50])
                  + " } ?film wdt:P406 ?album . OPTIONAL { ?album rdfs:label ?titel FILTER(LANG(?titel) = 'en') } "
-                 "OPTIONAL { ?album wdt:P2205 ?spotify } OPTIONAL { ?album wdt:P436 ?mb } }")
+                 "OPTIONAL { ?album wdt:P2205 ?spotify } OPTIONAL { ?album wdt:P436 ?mb } "
+                 "OPTIONAL { ?album wdt:P175 ?art . ?art rdfs:label ?artist FILTER(LANG(?artist) = 'en') } }")
         try:
             svar = json.loads(hamta_webb(WDQS + "?" + urllib.parse.urlencode({"query": fraga, "format": "json"}),
                                          headers={"User-Agent": MB_AGENT, "Accept": "application/sparql-results+json"}))
         except (RuntimeError, ValueError) as e:
             print(f"Wikidata gick inte att nå för musiken ({type(e).__name__})")
             continue
+        # en film kan ha flera album, till exempel filmmusiken och ett med låtar. Alla tas med och väljs sedan i hitta_musik.
         for rad in (svar.get("results") or {}).get("bindings") or []:
             film = rad["film"]["value"].rsplit("/", 1)[-1]
-            info = {"titel": (rad.get("titel") or {}).get("value", ""), "spotify": (rad.get("spotify") or {}).get("value", ""),
-                    "mbid": (rad.get("mb") or {}).get("value", "")}
-            tidigare = ut.get(film)
-            # helst ett album som går att länka till
-            if not tidigare or (not info["mbid"], not info["spotify"]) < (not tidigare["mbid"], not tidigare["spotify"]):
-                ut[film] = info
+            album = (rad.get("album") or {}).get("value", "") or (rad.get("titel") or {}).get("value", "")
+            lista = ut.setdefault(film, [])
+            info = next((x for x in lista if x["album"] == album), None)
+            if not info:
+                info = {"album": album, "titel": (rad.get("titel") or {}).get("value", ""), "spotify": (rad.get("spotify") or {}).get("value", ""),
+                        "mbid": (rad.get("mb") or {}).get("value", ""), "artister": []}
+                lista.append(info)
+            artist = (rad.get("artist") or {}).get("value", "")
+            if artist and artist not in info["artister"]:
+                info["artister"].append(artist)
     return ut
 
 
@@ -774,11 +785,12 @@ def mb_via_imdb(lank):
         if "HTTP 404" in str(e):
             return []  # ingen har kopplat ihop filmen med något album
         raise
+    # Bara album märkta som soundtrack. Allt annat som råkar vara kopplat till filmens sida, som en artists vanliga
+    # album eller en singel, var det som gjorde musiken slumpmässig.
     ut = []
     for r in svar.get("relations") or []:
         rg = r.get("release_group") or {}
-        typer = rg.get("secondary-types")
-        if rg.get("id") and (typer is None or "Soundtrack" in typer):
+        if rg.get("id") and "Soundtrack" in (rg.get("secondary-types") or []):
             ut.append((rg["id"], rg.get("title", "")))
     return ut
 
@@ -798,22 +810,46 @@ def mb_sok_soundtrack(titlar, ar):
 
 
 def mb_lankar(rg_id):
-    """Länkar till Qobuz och Spotify från albumets utgåvor i MusicBrainz, plus albumets namn och artist."""
+    """Länkar till Qobuz och Spotify från albumets utgåvor i MusicBrainz, plus albumets namn och artist.
+    Namnet och artisten tas från den utgåva som har flest länkar, så att de hör ihop med länkarna."""
     svar = mb("release", **{"release-group": rg_id, "inc": "url-rels artist-credits", "limit": 25})
-    qobuz = spotify = artist = titel = ""
+    qobuz = spotify = ""
+    bast, bast_antal = None, -1
     for rel in svar.get("releases") or []:
-        titel = titel or rel.get("title", "")
-        if not artist and rel.get("artist-credit"):
-            artist = (rel["artist-credit"][0] or {}).get("name", "")
+        rq = rs = ""
         for r in rel.get("relations") or []:
             url = (r.get("url") or {}).get("resource") or ""
             m = QOBUZ_ID.search(url)
-            if m and not qobuz:
-                qobuz = m.group(1)
+            rq = rq or (m.group(1) if m else "")
             m = SPOTIFY_ID.search(url)
-            if m and not spotify:
-                spotify = m.group(1)
+            rs = rs or (m.group(1) if m else "")
+        qobuz, spotify = qobuz or rq, spotify or rs
+        antal = bool(rq) + bool(rs)
+        if antal > bast_antal:
+            bast, bast_antal = rel, antal
+    titel = (bast or {}).get("title", "")
+    artist = (((bast or {}).get("artist-credit") or [{}])[0] or {}).get("name", "")
     return qobuz, spotify, artist, titel
+
+
+INSPIRERAT = re.compile(r"inspired by|music inspired|karaoke|tribute|lullab|8-bit|piano version|covers?\b|remix", re.I)
+ORIGINAL = re.compile(r"\bscore\b|original (?:motion picture |series |film |tv |television )?(?:soundtrack|score|music)|music from the (?:motion picture|film|series)", re.I)
+
+
+def album_poang(titel, titlar, kompositorer, artister=()):
+    """Lägre är bättre. Rätt film i namnet, kompositören som artist och filmmusik framför låtar inspirerade av filmen."""
+    poang = 0
+    if any(ar_soundtrack_titel(sokfras(titel), t) or ar_soundtrack_titel(titel, t) for t in titlar):
+        poang -= 4
+    elif any(slugga(t) and slugga(t) in slugga(titel) for t in titlar):
+        poang -= 2
+    if kompositorer and {slugga(k) for k in kompositorer} & {slugga(a) for a in artister}:
+        poang -= 3
+    if INSPIRERAT.search(titel or ""):
+        poang += 5
+    if ORIGINAL.search(titel or ""):
+        poang -= 1
+    return poang
 
 
 def qobuz_direkt(album, artist):
@@ -829,29 +865,34 @@ def qobuz_direkt(album, artist):
 
 
 def hitta_musik(post, wd=None):
+    """Filmens soundtrack. Wikidatas koppling (P406) gäller före MusicBrainz, och från MusicBrainz godtas bara album
+    märkta som soundtrack. Finns flera väljs det där filmens namn och kompositören stämmer, och filmmusiken går före
+    album med låtar inspirerade av filmen. Finns ingen direktlänk blir länken en sökning, och appen säger det."""
     titlar = [t for t in (post.get("original"), post.get("titel")) if t]
     ar = int(post["datum"][:4]) if (post.get("datum") or "")[:4].isdigit() else 0
-    album = (wd or {}).get("titel", "")
-    spotify = (wd or {}).get("spotify", "")
-    rg = (wd or {}).get("mbid", "")
-    fras = sokfras(album) if album else ""
-    if not rg:
-        kandidater = mb_via_imdb(post.get("lank", ""))
-        if not kandidater and not wd:
-            traff = mb_sok_soundtrack(titlar, ar)
-            kandidater = [traff] if traff else []
-        if kandidater:
-            rg = kandidater[0][0]
-            album = album or kandidater[0][1]
-    if not album and not rg:
+    kompositorer = [p.get("namn", "") for p in ((post.get("team") or {}).get("musik") or []) if p.get("namn")]
+    if isinstance(wd, dict):
+        wd = [wd]
+    kandidater = [{"album": x.get("titel", ""), "spotify": x.get("spotify", ""), "rg": x.get("mbid", ""), "artister": x.get("artister") or [], "kalla": "wd"}
+                  for x in (wd or []) if x.get("titel") or x.get("mbid")]
+    if not kandidater:
+        kandidater = [{"album": t, "spotify": "", "rg": rg, "artister": [], "kalla": "imdb"} for rg, t in mb_via_imdb(post.get("lank", ""))]
+    if not kandidater and not wd:
+        traff = mb_sok_soundtrack(titlar, ar)
+        kandidater = [{"album": traff[1], "spotify": "", "rg": traff[0], "artister": [], "kalla": "sok"}] if traff else []
+    if not kandidater:
         return None
+    # helst rätt film och kompositör, sedan ett album som går att länka till
+    kandidater.sort(key=lambda k: (album_poang(k["album"], titlar, kompositorer, k["artister"]), not k["rg"], not k["spotify"]))
+    k = kandidater[0]
+    album, spotify, rg = k["album"], k["spotify"], k["rg"]
+    fras = sokfras(album) if album else ""
     qobuz = artist = ""
     if rg:
         qobuz, s, artist, rel_titel = mb_lankar(rg)
         spotify = spotify or s
         if rel_titel:  # utgåvans riktiga namn söker bäst
             album = fras = rel_titel
-    fras = fras or album
     if not album:
         return None
     if not qobuz and artist:
@@ -859,10 +900,12 @@ def hitta_musik(post, wd=None):
             qobuz = qobuz_direkt(fras, artist)
         except RuntimeError:
             pass
+    # en sökning blir säkrare med filmens namn och kompositören än med bara albumets namn
+    sok = f"{titlar[0]} {kompositorer[0]}" if titlar and kompositorer else fras
     return {"album": album,
-            "qobuz": f"https://open.qobuz.com/album/{qobuz}" if qobuz else qobuz_sok_lank(fras),
+            "qobuz": f"https://open.qobuz.com/album/{qobuz}" if qobuz else qobuz_sok_lank(sok),
             "qobuz_direkt": bool(qobuz),
-            "spotify": f"https://open.spotify.com/album/{spotify}" if spotify else "https://open.spotify.com/search/" + urllib.parse.quote(fras),
+            "spotify": f"https://open.spotify.com/album/{spotify}" if spotify else "https://open.spotify.com/search/" + urllib.parse.quote(sok),
             "spotify_direkt": bool(spotify)}
 
 
@@ -876,6 +919,8 @@ def musik_till_titlar(poster, nu_dt, budget=MAX_MUSIK_PER_KORNING):
         try:
             senast = datetime.strptime(post.get("musik_kollad") or "", "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
         except ValueError:
+            return True
+        if post.get("musik_v") != MUSIK_VERSION:
             return True
         m = post.get("musik")
         if m and m.get("qobuz_direkt") and m.get("spotify_direkt"):
@@ -894,10 +939,14 @@ def musik_till_titlar(poster, nu_dt, budget=MAX_MUSIK_PER_KORNING):
             print(f"MusicBrainz svarade inte, resten kollas nästa gång ({str(e)[:160]})")
             break
         post["musik_kollad"] = iso(nu_dt)
+        post["musik_v"] = MUSIK_VERSION
         kollade += 1
         if m:
             post["musik"] = m
             hittade += 1
+        else:
+            # ett album från de gamla reglerna som inte håller längre tas bort, hellre ingen musik än fel musik
+            post.pop("musik", None)
     print(f"Musik: {hittade} av {kollade} titlar har ett album")
 
 
@@ -1097,7 +1146,10 @@ def hitta_filmmusik(f, d, wd_album=None):
     lankar = None
     if not rg:
         imdb = d.get("imdb_id") or (d.get("external_ids") or {}).get("imdb_id") or ""
-        kandidater = ([(wd_album["mbid"], wd_album.get("titel", ""))] if (wd_album or {}).get("mbid") else []) + mb_via_imdb(lank_for("movie", f["tmdb"], imdb))
+        # Wikidata kan ge flera album. De med MusicBrainz-id provas, kompositörens och filmmusikens först.
+        wd_lista = wd_album if isinstance(wd_album, list) else [wd_album] if wd_album else []
+        wd_lista = sorted((x for x in wd_lista if x.get("mbid")), key=lambda x: album_poang(x.get("titel", ""), titlar, kompositorer, x.get("artister") or []))
+        kandidater = [(x["mbid"], x.get("titel", "")) for x in wd_lista] + mb_via_imdb(lank_for("movie", f["tmdb"], imdb))
         for kandidat, namn in list(dict.fromkeys(kandidater))[:3]:
             l = mb_lankar(kandidat)
             if av_kompositor(l[2], kompositorer):

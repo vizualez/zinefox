@@ -1971,8 +1971,9 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const m = g.musik;
     if (!m || !m.qobuz) return '';
     const namn = m.album ? ` title="${esc(m.album)}"` : '';
-    const spotify = m.spotify ? `<a class="musik-lank musik-spotify" href="${esc(m.spotify)}" target="_blank" rel="noopener"${namn}>${tjanstIkon('spotify.com')}Spotify${UT}</a>` : '';
-    return `<div class="musik${liten ? ' liten' : ''}"><p class="musik-rubrik etikett">Lyssna på musiken</p><div class="musik-lankar"><a class="musik-lank musik-qobuz" href="${esc(m.qobuz)}" target="_blank" rel="noopener"${namn}>${tjanstIkon('qobuz.com')}Qobuz${UT}</a>${spotify}</div></div>`;
+    // en länk som bara är en sökning säger det, så att den inte ser ut att leda direkt till albumet
+    const spotify = m.spotify ? `<a class="musik-lank musik-spotify" href="${esc(m.spotify)}" target="_blank" rel="noopener"${namn}>${tjanstIkon('spotify.com')}${m.spotify_direkt === false ? 'Sök på Spotify' : 'Spotify'}${UT}</a>` : '';
+    return `<div class="musik${liten ? ' liten' : ''}"><p class="musik-rubrik etikett">Lyssna på musiken</p><div class="musik-lankar"><a class="musik-lank musik-qobuz" href="${esc(m.qobuz)}" target="_blank" rel="noopener"${namn}>${tjanstIkon('qobuz.com')}${m.qobuz_direkt === false ? 'Sök på Qobuz' : 'Qobuz'}${UT}</a>${spotify}</div></div>`;
   }
   // Längst ner i korten och blocken: först listknapparna (Lägg till film, Sett och Mer om filmen),
   // sedan en jämn verktygsrad med Visste du?, Musik och Dela. Visste du? och Musik fäller ut sitt innehåll under raden.
@@ -3196,46 +3197,85 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
   // Samma väg som roboten: soundtracket enligt Wikidata, annars albumet som MusicBrainz kopplat till filmens IMDb-sida
   const QOBUZ_ID = /qobuz\.com\/(?:[a-z]{2}-[a-z]{2}\/)?album\/(?:[^/?#\s]+\/)?([a-z0-9]+)\/?(?:[?#]|$)/i, SPOTIFY_ID = /open\.spotify\.com\/(?:intl-[a-z]+\/)?album\/([A-Za-z0-9]{22})/;
-  async function hamtaMusik(q, imdb) {
-    let album = '', spotify = '', rg = '';
+  /* Lyssna på musiken för titlar som roboten inte redan kollat. Samma regler som i roboten: Wikidatas soundtrack (P406)
+     gäller först, och från MusicBrainz godtas bara album märkta som soundtrack. Finns flera väljs det där filmens namn
+     och kompositören stämmer, och filmmusiken går före låtar inspirerade av filmen. Hittas inget visas ingen musik,
+     och en länk som bara är en sökning söker på filmens namn och kompositören. */
+  const SOUNDTRACKORD = new Set('original motion picture soundtrack soundtracks music from the score scores series film movie netflix amazon apple tv hbo max disney prime video official songs ost and inspired by deluxe edition expanded complete of a an vol volume limited musik fran filmen originalmusik soundtracket'.split(' '));
+  const slugga = x => String(x || '').toLowerCase().normalize('NFKD').replace(/[^\x00-\x7f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  function arSoundtrackTitel(album, film) {
+    const a = slugga(album).split('-'), f = slugga(film).split('-');
+    if (!f[0] || f.some((o, i) => a[i] !== o)) return false;
+    return a.slice(f.length).every(o => SOUNDTRACKORD.has(o) || /^\d+$/.test(o));
+  }
+  const sokfras = album => album.replace(/^(.*?)\s*\(([^)]*\b(?:soundtrack|score)\b[^)]*)\)\s*$/i, (m, namn, inne) => /\d{4}|\bfilm\b|\bseries\b/i.test(inne) ? namn + ' soundtrack' : m);
+  const INSPIRERAT = /inspired by|music inspired|karaoke|tribute|lullab|8-bit|piano version|covers?\b|remix/i;
+  const ORIGINAL = /\bscore\b|original (?:motion picture |series |film |tv |television )?(?:soundtrack|score|music)|music from the (?:motion picture|film|series)/i;
+  function albumPoang(titel, titlar, kompositorer, artister = []) {
+    let p = 0;
+    if (titlar.some(t => arSoundtrackTitel(sokfras(titel), t) || arSoundtrackTitel(titel, t))) p -= 4;
+    else if (titlar.some(t => slugga(t) && slugga(titel).includes(slugga(t)))) p -= 2;
+    const k = new Set(kompositorer.map(slugga));
+    if (artister.some(x => k.has(slugga(x)))) p -= 3;
+    if (INSPIRERAT.test(titel || '')) p += 5;
+    if (ORIGINAL.test(titel || '')) p -= 1;
+    return p;
+  }
+  async function hamtaMusik(q, imdb, {titlar = [], kompositorer = []} = {}) {
+    let kandidater = [];
     if (q) {
-      const fraga = `SELECT ?titel ?spotify ?mb WHERE { wd:${q} wdt:P406 ?album . OPTIONAL { ?album rdfs:label ?titel FILTER(LANG(?titel) = 'en') } OPTIONAL { ?album wdt:P2205 ?spotify } OPTIONAL { ?album wdt:P436 ?mb } }`;
+      const fraga = `SELECT ?album ?titel ?spotify ?mb ?artist WHERE { wd:${q} wdt:P406 ?album . OPTIONAL { ?album rdfs:label ?titel FILTER(LANG(?titel) = 'en') } OPTIONAL { ?album wdt:P2205 ?spotify } OPTIONAL { ?album wdt:P436 ?mb } OPTIONAL { ?album wdt:P175 ?art . ?art rdfs:label ?artist FILTER(LANG(?artist) = 'en') } }`;
       try {
         const r = await fetch(`https://query.wikidata.org/sparql?${new URLSearchParams({query: fraga, format: 'json'})}`, {headers: {Accept: 'application/sparql-results+json'}});
-        const rader = (await r.json()).results?.bindings || [];
-        const b = rader.sort((x, y) => (!y.mb) - (!x.mb))[0];
-        if (b) { album = b.titel?.value || ''; spotify = b.spotify?.value || ''; rg = b.mb?.value || ''; }
+        const per = new Map();
+        for (const b of (await r.json()).results?.bindings || []) {
+          const id = b.album?.value || b.titel?.value || '';
+          if (!per.has(id)) per.set(id, {album: b.titel?.value || '', spotify: b.spotify?.value || '', rg: b.mb?.value || '', artister: []});
+          if (b.artist?.value) per.get(id).artister.push(b.artist.value);
+        }
+        kandidater = [...per.values()].filter(k => k.album || k.rg);
       } catch (e) { /* Wikidata svarade inte */ }
     }
     const MB = 'https://musicbrainz.org/ws/2/';
-    if (!rg && imdb) {
+    if (!kandidater.length && imdb) {
       try {
         const r = await fetch(`${MB}url?${new URLSearchParams({resource: `https://www.imdb.com/title/${imdb}/`, inc: 'release-group-rels', fmt: 'json'})}`);
-        if (r.ok) {
-          const g = ((await r.json()).relations || []).map(x => x.release_group).find(x => x && (!x['secondary-types'] || x['secondary-types'].includes('Soundtrack')));
-          if (g) { rg = g.id; album = album || g.title; }
-        }
+        if (r.ok) kandidater = ((await r.json()).relations || []).map(x => x.release_group)
+          .filter(g => g?.id && (g['secondary-types'] || []).includes('Soundtrack')).map(g => ({album: g.title || '', spotify: '', rg: g.id, artister: []}));
       } catch (e) { /* MusicBrainz svarade inte */ }
     }
-    let qobuz = '';
+    if (!kandidater.length) return null;
+    kandidater.sort((x, y) => (albumPoang(x.album, titlar, kompositorer, x.artister) - albumPoang(y.album, titlar, kompositorer, y.artister)) || (!x.rg - !y.rg) || (!x.spotify - !y.spotify));
+    let {album, spotify, rg} = kandidater[0], qobuz = '';
     if (rg) {
       try {
         const r = await fetch(`${MB}release?${new URLSearchParams({'release-group': rg, inc: 'url-rels', limit: 25, fmt: 'json'})}`);
+        let bast = null, bastAntal = -1;
         for (const rel of (await r.json()).releases || []) {
-          album = rel.title || album;
+          let rq = '', rs = '';
           for (const x of rel.relations || []) {
             const u = x.url?.resource || '';
-            qobuz = qobuz || (u.match(QOBUZ_ID) || [])[1] || '';
-            spotify = spotify || (u.match(SPOTIFY_ID) || [])[1] || '';
+            rq = rq || (u.match(QOBUZ_ID) || [])[1] || '';
+            rs = rs || (u.match(SPOTIFY_ID) || [])[1] || '';
           }
-          if (qobuz && spotify) break;
+          qobuz = qobuz || rq; spotify = spotify || rs;
+          if (Boolean(rq) + Boolean(rs) > bastAntal) { bast = rel; bastAntal = Boolean(rq) + Boolean(rs); }
         }
+        // namnet från den utgåva som har flest länkar
+        if (bast?.title) album = bast.title;
       } catch (e) { /* länkarna blir sökningar */ }
     }
     if (!album) return null;
-    const fras = album.replace(/\s*\(([^)]*\b(?:soundtrack|score)\b[^)]*)\)\s*$/i, (m, inne) => /\d{4}|\bfilm\b|\bseries\b/i.test(inne) ? ' soundtrack' : m);
-    return {album, qobuz: qobuz ? `https://open.qobuz.com/album/${qobuz}` : `https://www.qobuz.com/se-en/search?${new URLSearchParams({q: fras, i: 'boutique'})}`,
-      spotify: spotify ? `https://open.spotify.com/album/${spotify}` : `https://open.spotify.com/search/${encodeURIComponent(fras)}`};
+    const sok = titlar[0] && kompositorer[0] ? `${titlar[0]} ${kompositorer[0]}` : sokfras(album);
+    return {album, qobuz: qobuz ? `https://open.qobuz.com/album/${qobuz}` : `https://www.qobuz.com/se-en/search?${new URLSearchParams({q: sok, i: 'boutique'})}`, qobuz_direkt: Boolean(qobuz),
+      spotify: spotify ? `https://open.spotify.com/album/${spotify}` : `https://open.spotify.com/search/${encodeURIComponent(sok)}`, spotify_direkt: Boolean(spotify)};
+  }
+  // filmens namn och kompositörer, så att rätt soundtrack kan väljas
+  function musikUnderlag(d) {
+    const crew = (d.credits || d.aggregate_credits)?.crew || [];
+    const jobb = c => [c.job, ...(c.jobs || []).map(j => j.job)];
+    return {titlar: [...new Set([d.original_title || d.original_name, d.title || d.name].filter(Boolean))],
+      kompositorer: [...new Set(crew.filter(c => jobb(c).some(j => j === 'Original Music Composer' || j === 'Music')).map(c => c.name).filter(Boolean))]};
   }
   async function ritaTitel(media, id) {
     const nyckel = media + ':' + id, hash = `#${media === 'tv' ? 'serie' : 'film'}-${id}`;
@@ -3254,7 +3294,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       const kanda = kandaUppgifter(nyckel), ext = d.external_ids || {};
       st.tdata = {nyckel, media, id, d, musik: kanda.musik, wiki: kanda.wiki, allaRoller: false};
       // Wikipedia och musik hämtas medan sidan visas. Hinner de inte på en liten stund läggs de till när de kommer.
-      const extra = Promise.all([kanda.wiki ? kanda.wiki : hamtaWiki(ext.wikidata_id).catch(() => null), kanda.musik ? kanda.musik : hamtaMusik(ext.wikidata_id, d.imdb_id || ext.imdb_id).catch(() => null)])
+      const extra = Promise.all([kanda.wiki ? kanda.wiki : hamtaWiki(ext.wikidata_id).catch(() => null), kanda.musik ? kanda.musik : hamtaMusik(ext.wikidata_id, d.imdb_id || ext.imdb_id, musikUnderlag(d)).catch(() => null)])
         .then(([wiki, musik]) => { if (st.tdata?.nyckel === nyckel) { st.tdata.wiki = wiki; st.tdata.musik = musik; } });
       const hann = await Promise.race([extra.then(() => true), new Promise(r => setTimeout(() => r(false), 1500))]);
       if (location.hash !== hash) return;

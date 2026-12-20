@@ -581,19 +581,57 @@ dagar = lambda n: z.iso(nu_dt - timedelta(days=n))
 kollade = []
 riktig = z.hitta_musik
 z.hitta_musik = lambda post, wd=None: kollade.append(post["titel"]) or None
+V = z.MUSIK_VERSION
+gammal_musik = {"titel": "gammal regel", "datum": nyligen, "musik_kollad": dagar(2), "musik": {"album": "Fel album", "qobuz_direkt": True, "spotify_direkt": True}}
 z.musik_till_titlar([
     {"titel": "ny", "datum": nyligen},
-    {"titel": "klar", "datum": nyligen, "musik_kollad": dagar(400), "musik": {"qobuz_direkt": True, "spotify_direkt": True}},
-    {"titel": "sökning", "datum": nyligen, "musik_kollad": dagar(50), "musik": {"qobuz_direkt": False, "spotify_direkt": True}},
-    {"titel": "sökning nyss", "datum": nyligen, "musik_kollad": dagar(10), "musik": {"qobuz_direkt": False, "spotify_direkt": True}},
-    {"titel": "inget nyss", "datum": nyligen, "musik_kollad": dagar(5)},
-    {"titel": "inget förr", "datum": nyligen, "musik_kollad": dagar(20)},
+    {"titel": "klar", "datum": nyligen, "musik_kollad": dagar(400), "musik_v": V, "musik": {"qobuz_direkt": True, "spotify_direkt": True}},
+    {"titel": "sökning", "datum": nyligen, "musik_kollad": dagar(50), "musik_v": V, "musik": {"qobuz_direkt": False, "spotify_direkt": True}},
+    {"titel": "sökning nyss", "datum": nyligen, "musik_kollad": dagar(10), "musik_v": V, "musik": {"qobuz_direkt": False, "spotify_direkt": True}},
+    {"titel": "inget nyss", "datum": nyligen, "musik_kollad": dagar(5), "musik_v": V},
+    {"titel": "inget förr", "datum": nyligen, "musik_kollad": dagar(20), "musik_v": V},
     {"titel": "långt fram", "datum": framtid},
     {"titel": "nyhet", "datum": nyligen, "typ": "nyhet"},
     {"titel": "utan datum", "datum": ""},
+    gammal_musik,
 ], nu_dt)
-assert sorted(kollade) == ["inget förr", "ny", "sökning"], kollade
+assert sorted(kollade) == ["gammal regel", "inget förr", "ny", "sökning"], kollade
+# ett album från de gamla reglerna som inte håller längre tas bort, och titeln får den nya versionen
+assert "musik" not in gammal_musik and gammal_musik["musik_v"] == V, gammal_musik
 z.hitta_musik = riktig
+
+# ---------- Musik, version 2: bara soundtrack som hör till filmen ----------
+MB_URL["https://www.imdb.com/title/tt0000888/"] = {"relations": [
+    {"target-type": "release_group", "release_group": {"id": "rg-artist", "title": "En artists vanliga album", "secondary-types": []}},
+    {"target-type": "release_group", "release_group": {"id": "rg-singel", "title": "Låten ur filmen"}},
+    {"target-type": "release_group", "release_group": {"id": "rg-ratt", "title": "Filmen X (Original Motion Picture Soundtrack)", "secondary-types": ["Soundtrack"]}}]}
+MB_URL["https://www.imdb.com/title/tt0000999/"] = {"relations": [
+    {"target-type": "release_group", "release_group": {"id": "rg-artist", "title": "En artists vanliga album", "secondary-types": []}}]}
+MB_UTGAVOR["rg-ratt"] = [
+    {"title": "Filmen X (Deluxe)", "artist-credit": [{"name": "Någon"}], "relations": []},
+    {"title": "Filmen X (Original Motion Picture Soundtrack)", "artist-credit": [{"name": "Kompositör K"}],
+     "relations": [{"url": {"resource": "https://open.spotify.com/album/1111111111111111111111"}},
+                   {"url": {"resource": "https://www.qobuz.com/se-en/album/filmen-x/qqq999"}}]}]
+x = z.hitta_musik({"titel": "Filmen X", "datum": "2026-01-01", "lank": "https://www.imdb.com/title/tt0000888/"})
+assert x["album"] == "Filmen X (Original Motion Picture Soundtrack)" and x["qobuz"].endswith("/qqq999") and x["spotify"].endswith("/1111111111111111111111"), x
+assert z.hitta_musik({"titel": "Filmen Y", "datum": "2026-01-01", "lank": "https://www.imdb.com/title/tt0000999/"}) is None, "bara ett vanligt album kopplat: ingen musik"
+# flera album hos Wikidata: kompositörens filmmusik före låtalbumet och det inspirerade
+barbie = [{"titel": "Barbie The Album", "spotify": "2222222222222222222222", "mbid": "", "artister": ["Various Artists"]},
+          {"titel": "Barbie (Music Inspired by the Film)", "spotify": "3333333333333333333333", "mbid": "", "artister": []},
+          {"titel": "Barbie (Score from the Original Motion Picture Soundtrack)", "spotify": "4444444444444444444444", "mbid": "", "artister": ["Mark Ronson", "Andrew Wyatt"]}]
+b = z.hitta_musik({"titel": "Barbie", "datum": "2023-07-21", "lank": "", "team": {"musik": [{"namn": "Mark Ronson"}]}}, barbie)
+assert b["spotify"].endswith("/4444444444444444444444"), b
+b = z.hitta_musik({"titel": "Barbie", "datum": "2023-07-21", "lank": ""}, barbie[:2])
+assert b["spotify"].endswith("/2222222222222222222222"), "låtalbumet före det inspirerade"
+# gammalt format från Wikidata, ett enda album, fungerar fortfarande
+assert z.hitta_musik({"titel": "Barbie", "datum": "2023-07-21", "lank": ""}, barbie[2])["spotify_direkt"]
+# utan direktlänk: sökningen innehåller filmens namn och kompositören
+s = z.hitta_musik({"titel": "Tyst film", "original": "Silent Film", "datum": "2026-01-01", "lank": "", "team": {"musik": [{"namn": "Kompositör K"}]}},
+                  [{"titel": "Silent Film (Original Motion Picture Soundtrack)", "spotify": "", "mbid": "", "artister": []}])
+assert not s["spotify_direkt"] and s["spotify"] == "https://open.spotify.com/search/Silent%20Film%20Komposit%C3%B6r%20K", s
+assert not s["qobuz_direkt"] and "q=Silent+Film+Komposit%C3%B6r+K" in s["qobuz"], s
+# kompositören följer med i teamet
+assert z.samla_team({"credits": {"crew": [{"job": "Original Music Composer", "name": "Hans Zimmer", "id": 947}]}})["musik"][0]["namn"] == "Hans Zimmer"
 
 # ---------- Årets filmmusik ----------
 # Bara album av filmens kompositör och med ett riktigt omslag. Albumen letas upp några i taget.
