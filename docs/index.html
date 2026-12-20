@@ -206,7 +206,7 @@ body[data-vy=foljer] .rad1{padding-bottom:0}
 @media (max-width:600px){
   .hero.affischlage{grid-template-columns:118px minmax(0,1fr);gap:14px 16px;padding:16px;border-radius:14px}
   .hero.affischlage .hero-text{display:contents}
-  .hero.affischlage>.affisch,.hero.affischlage .al-huvud{grid-row:1}
+  .hero.affischlage>.ikonbild,.hero.affischlage .al-huvud{grid-row:1}
   .hero.affischlage .al-huvud{align-self:center}
   .hero.affischlage .hero-text>:not(.al-huvud){grid-column:1/-1}
   .hero.affischlage .oversikt{margin:2px 0 0}
@@ -317,6 +317,15 @@ a.affisch:hover{transform:translateY(-2px)}
   .film-under .kort-verktyg{grid-template-columns:repeat(var(--antal-mobil,var(--antal)),minmax(0,1fr));max-width:calc(var(--antal-mobil,var(--antal)) * 170px)}
   .film-under .kort-verktyg .bara-dator-knapp,.film-under .kort-verktyg.utan-mobil{display:none}
 }
+/* spara och sett i blockens hörn, i rad med ljudknappen när en trailer går */
+.hero-ikoner{position:absolute;z-index:3;top:14px;right:14px;display:flex;gap:8px}
+.hero-ikoner .attse-ikon,.hero-ikoner .sett-ikon{position:static;width:42px;height:42px}
+.hero-ikoner svg{width:19px;height:19px}
+.film[data-startad] .hero-ikoner{right:64px}
+.film.spelare .hero-ikoner{display:none}
+.ikonbild{position:relative;display:block;min-width:0}
+.ikonbild .attse-ikon{top:6px;right:6px;width:34px;height:34px}
+.ikonbild .sett-ikon{top:46px;right:6px;width:34px;height:34px}
 .film-ljud,.film-stang{position:absolute;z-index:3;top:14px;right:14px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.35);color:#fff;display:grid;place-items:center;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .film-ljud svg,.film-stang svg{width:20px;height:20px}
 .film-stang{display:none}
@@ -435,7 +444,7 @@ h3 a:hover,.hero h2 a:hover{text-decoration:underline;text-decoration-thickness:
 .bredkort .vem{font-size:15px}
 .bredkort .oversikt{-webkit-line-clamp:3}
 /* I mobilen står affisch och rubrik bredvid varandra, handling och medverkande tar hela bredden under */
-@media (max-width:600px){.bredkort>div{display:contents}.bredkort>.affisch,.bredkort .bk-huvud{grid-row:1}.bredkort>div>.oversikt,.bredkort>div>.team,.bredkort>div>.trivia-plats{grid-column:1/-1;margin-top:4px}.bredkort>div>.lista-knappar{grid-column:1/-1;max-width:none;margin-top:6px}.bredkort .tlista .tp{justify-content:flex-start}}
+@media (max-width:600px){.bredkort>div{display:contents}.bredkort>.bk-bild,.bredkort .bk-huvud{grid-row:1}.bredkort>div>.oversikt,.bredkort>div>.team,.bredkort>div>.trivia-plats{grid-column:1/-1;margin-top:4px}.bredkort>div>.lista-knappar{grid-column:1/-1;max-width:none;margin-top:6px}.bredkort .tlista .tp{justify-content:flex-start}}
 @media (max-width:600px){.bredkort{grid-template-columns:118px minmax(0,1fr);gap:14px;padding:14px;border-radius:14px}.bredkort h3{font-size:18px}.bredkort .oversikt{font-size:14px}}
 .kort .datum{margin:0 0 4px;color:var(--mut);font-size:10.5px}
 /* publikbetyget från TMDB, litet och lugnt bredvid datumet */
@@ -2000,7 +2009,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   function kortKnappar(g, medInfo, opt = {}) {
     const info = !medInfo ? '' : sidaFor(g) ? `<a class="ut-knapp" href="${sidaFor(g)}">${merOm(g)}</a>`
       : g.lank ? `<a class="ut-knapp" href="${esc(g.lank)}" target="_blank" rel="noopener">Mer info${sajtNamn(g.lank) ? ' på ' + sajtNamn(g.lank) : ''}${UT}</a>` : '';
-    const lista = medInfo ? attseKnapp(g, 'liten') + settKnapp(g, 'liten') : '';
+    const lista = medInfo && !opt.utanLista ? attseKnapp(g, 'liten') + settKnapp(g, 'liten') : '';
     const huvud = lista || info ? `<div class="kort-knappar">${lista}${info}</div>` : '';
     let fraga = '';
     if (VISA_TRIVIA && g.wiki && (g.wiki.sv || g.wiki.en)) {
@@ -2095,7 +2104,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   function bredKort(g, opt = {}) {
     const datum = g.datum ? datumText(g.datum, true) : 'datum ej satt';
     const forst = opt.typ ? (KICKER[g.typ] ? esc(KICKER[g.typ]) + ' · ' : '') : nyttMarke(g);
-    return `<article class="bredkort">${affisch(g)}<div>
+    return `<article class="bredkort"><span class="ikonbild bk-bild">${affisch(g)}${attseKnapp(g, 'ikon')}${settKnapp(g, 'ikon')}</span><div>
       <div class="bk-huvud"><p class="datum etikett">${forst}${esc(datum)}${g.status ? ' · ' + esc(g.status) : ''}${betyg(g.betyg, g.roster, false)}</p>
       <h3>${titelRubrik(g)}</h3>
       <p class="vem">${folkText(g)}</p></div>
@@ -2103,13 +2112,12 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       ${listKnappar(g)}${kortKnappar(g, false, {utanDela: true})}
     </div></article>`;
   }
-  // Knapparna i de breda korten, i samma stil som i de stora blocken: Mer om filmen vit med info-ikon,
-  // Lägg till film och Har sett på raden under, och Dela på en egen rad längst ner.
+  // De breda korten har bara Mer om filmen som ram. Spara och sett är runda ikoner på affischen, Dela finns på filmsidan.
   function listKnappar(g) {
     const sida = sidaFor(g);
-    const mer = sida ? `<a class="knapp vit mer-om" href="${sida}">${INFO_IKON}${merOm(g)}</a>`
+    const mer = sida ? `<a class="knapp glas mer-om" href="${sida}">${INFO_IKON}${merOm(g)}</a>`
       : g.lank ? `<a class="knapp glas" href="${esc(g.lank)}" target="_blank" rel="noopener">Mer info${sajtNamn(g.lank) ? ' på ' + sajtNamn(g.lank) : ''}${UT}</a>` : '';
-    return `<div class="film-knappar lista-knappar">${mer}${attseKnapp(g, 'stor')}${settKnapp(g, 'stor')}${g.id ? tipsKnapp(g, 'stor') : ''}</div>`;
+    return mer ? `<div class="film-knappar lista-knappar">${mer}</div>` : '';
   }
   const FA = 2; // så här få titlar i en grupp ger breda kort
   const kortGrupp = (lista, opt = {}) => lista.length <= FA
@@ -2133,15 +2141,17 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const KRYSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
   function filmHero(it, o) {
     const sida = o.filmsida ? '' : sidaFor(it);
-    // Mer om filmen är vit som Spela trailer och ligger direkt under den, med en info-ikon
-    const mer = sida ? `<a class="knapp vit mer-om" href="${sida}">${INFO_IKON}${merOm(it)}</a>` : `<a class="knapp glas" href="${esc(it.lank)}" target="_blank" rel="noopener">Mer info${sajtNamn(it.lank) ? ' på ' + sajtNamn(it.lank) : ''}${UT}</a>`;
-    // I mobilen ligger Dela som en hel knapp under Lägg till film och Har sett. På datorn finns den i verktygsraden under bilden.
-    const knappar = medDela => `<div class="film-knappar">${it.trailer ? `<button class="knapp vit" type="button" data-spela>${PLAY}Spela trailer</button>` : ''}${mer}${it.id ? attseKnapp(it, 'stor') + settKnapp(it, 'stor') + (medDela ? tipsKnapp(it, 'stor') : '') : ''}</div>`;
+    // I listorna är blocket till för att se titeln: Spela trailer är vit, Mer om filmen en ram under den, och
+    // spara och sett är runda ikoner i bildens hörn som på korten. Dela och de stora knapparna finns bara på filmsidan.
+    const mer = sida ? `<a class="knapp glas mer-om" href="${sida}">${INFO_IKON}${merOm(it)}</a>` : `<a class="knapp glas" href="${esc(it.lank)}" target="_blank" rel="noopener">Mer info${sajtNamn(it.lank) ? ' på ' + sajtNamn(it.lank) : ''}${UT}</a>`;
+    // På filmsidan ligger Dela som en hel knapp under Sparad och Har sett i mobilen. På datorn finns den i verktygsraden under bilden.
+    const knappar = medDela => `<div class="film-knappar">${it.trailer ? `<button class="knapp vit" type="button" data-spela>${PLAY}Spela trailer</button>` : ''}${mer}${it.id && o.filmsida ? attseKnapp(it, 'stor') + settKnapp(it, 'stor') + (medDela ? tipsKnapp(it, 'stor') : '') : ''}</div>`;
+    const ikoner = it.id && !o.filmsida ? `<div class="hero-ikoner">${attseKnapp(it, 'ikon')}${settKnapp(it, 'ikon')}</div>` : '';
     const over = it.oversikt ? `<p class="oversikt">${esc(it.oversikt)}</p>` : '';
     return `<article class="hero film" data-nyckel="${esc(o.nyckel)}"${it.trailer ? ` data-trailer="${esc(it.trailer)}"` : ''}>
       <div class="film-media">
         <img class="film-bild" src="${BILD}w1280${esc(it.bakgrund)}" srcset="${BILD}w780${esc(it.bakgrund)} 780w, ${BILD}w1280${esc(it.bakgrund)} 1280w" sizes="(min-width:1180px) 1140px, 100vw" alt="" loading="lazy">
-        <div class="film-video"></div><div class="film-skugga"></div>
+        <div class="film-video"></div><div class="film-skugga"></div>${ikoner}
         ${it.trailer ? `<button class="film-ljud" type="button" data-ljud aria-label="Slå på ljudet">${LJUD_AV}</button><button class="film-stang" type="button" data-stang-spelare aria-label="Stäng trailern">${KRYSS}</button>` : ''}
         <div class="film-overlay">
           ${kicker(o.ny, o.etikett)}
@@ -2153,20 +2163,20 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     </article>`;
   }
   function hero(g, etikett) {
-    if (g.bakgrund) return filmHero(g, {nyckel: titelNyckel(g) + ':' + etikett, etikett, ny: g.ny, meta: metaText(g), vem: `<p class="vem">${folkText(g)}</p>`, trivia: kortKnappar(g, false, {hero: true})});
+    if (g.bakgrund) return filmHero(g, {nyckel: titelNyckel(g) + ':' + etikett, etikett, ny: g.ny, meta: metaText(g), vem: `<p class="vem">${folkText(g)}</p>`, trivia: kortKnappar(g, false, {hero: true, utanDela: true})});
     const text = `<div class="hero-text">
       ${kicker(g.ny, etikett)}
       <h2>${titelRubrik(g)}</h2>
       <p class="vem">${folkText(g)}</p>
       ${metaText(g) ? `<p class="meta">${metaText(g)}</p>` : ''}
       ${g.oversikt ? `<p class="oversikt">${esc(g.oversikt)}</p>` : ''}
-      ${kortKnappar(g, true)}
+      ${kortKnappar(g, true, {utanDela: true, utanLista: true})}
     </div>`;
     if (g.bakgrund) {
       return `<article class="hero"><a class="hero-bild" ${titelHref(g)} tabindex="-1" aria-hidden="true">
         <img src="${BILD}w780${esc(g.bakgrund)}" srcset="${BILD}w780${esc(g.bakgrund)} 780w, ${BILD}w1280${esc(g.bakgrund)} 1280w" sizes="(min-width:1000px) 680px, 100vw" alt="" loading="lazy"></a>${text}</article>`;
     }
-    return `<article class="hero affischlage">${affisch(g)}${text}</article>`;
+    return `<article class="hero affischlage"><span class="ikonbild">${affisch(g)}${attseKnapp(g, 'ikon')}${settKnapp(g, 'ikon')}</span>${text}</article>`;
   }
   const tomt = (rubrik, text, knapp) => `<div class="tomt"><h2>${rubrik}</h2><p>${text}</p>${knapp || ''}</div>`;
   const sokKnapp = '<button class="knapp" type="button" data-fokus-sok>Sök någon att följa</button> <a class="knapp ljus" href="#utforska">Utforska nytt</a>';
@@ -2287,7 +2297,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       const forst = r.id === 'bio' ? valjBioBlock(titlar) : titlar.find(t => t.bakgrund) || null;
       const ovriga = titlar.filter(t => t !== forst);
       const block = forst ? filmHero(forst, {nyckel: 'u:' + r.id + ':' + titelNyckel(forst), etikett: UETIKETT[r.id] || r.rubrik, meta: metaText(forst),
-        vem: forst.folk.length ? `<p class="vem">${folkText(forst)}</p>` : '', trivia: kortKnappar(forst, false, {hero: true})}) : '';
+        vem: forst.folk.length ? `<p class="vem">${folkText(forst)}</p>` : '', trivia: kortKnappar(forst, false, {hero: true, utanDela: true})}) : '';
       const resten = !ovriga.length ? '' : UHERO[r.id] === 'svep' ? `<div class="ustrip">${ovriga.map(t => sKort(t, r.id)).join('')}</div>`
         : `<div class="kortgrid">${ovriga.map(t => uKort(t, r.id)).join('')}</div>`;
       return `<div class="sektion urad">${rubrik}${block}${resten}</div>`;
