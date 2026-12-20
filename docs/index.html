@@ -550,9 +550,16 @@ span.ring{cursor:default}
 .tillbaka{margin-top:14px}
 /* Filmsidan: fakta, rollistan och vilka som gjort den */
 #titel .hero{margin-top:10px}
-.tfakta{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:18px 28px;margin:0}
-.tfakta dt{margin:0 0 5px;color:var(--mut);font-size:10px}
-.tfakta dd{margin:0;font-size:15px;line-height:1.4}
+/* Fakta: status och premiär överst, sedan en rad per uppgift. Två kolumner med rader på datorn. */
+.tfakta-topp{margin:4px 0 14px}
+.tstatus{display:inline-block;margin:0 0 10px;padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.1);color:var(--ink);font-size:12.5px;font-weight:600;line-height:1.3}
+.tpremiar{margin:0;font-size:21px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
+.tpremiar-under{margin:3px 0 0;font-size:13.5px;color:var(--mut);line-height:1.4}
+.tfakta{display:grid;grid-template-columns:minmax(0,1fr);column-gap:48px;margin:0;border-top:1px solid var(--fin)}
+.tfakta>div{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:11px 0;border-bottom:1px solid var(--fin)}
+.tfakta dt{flex:none;margin:0;color:var(--mut);font-size:14px}
+.tfakta dd{margin:0;font-size:15px;line-height:1.4;text-align:right;text-wrap:balance;overflow-wrap:anywhere}
+@media (min-width:900px){.tfakta{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .trollista,.tbakom{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:2px 24px;margin:0 -8px}
 .tfler{margin-top:10px}
 /* I sökningen: en tydlig knapp till filmsidan, lika bred som raden ovanför (sfolk är indragen 32px) */
@@ -3168,6 +3175,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   /* ---------- Filmsidan: allt om en film eller serie, med trailer, fakta, rollista och musik ---------- */
   const STATUS_SV = {'Released': 'släppt', 'Post Production': 'efterarbete', 'In Production': 'inspelning', 'Planned': 'planerad', 'Rumored': 'ryktad',
     'Canceled': 'inställd', 'Returning Series': 'pågår', 'Ended': 'avslutad', 'Pilot': 'pilot'};
+  const STATUS_ETIKETT = {efterarbete: 'I efterarbete', inspelning: 'Under inspelning', planerad: 'Planerad', ryktad: 'Ryktad', inställd: 'Inställd', pågår: 'Pågår', avslutad: 'Avslutad', pilot: 'Pilot'};
   const langd = min => !min ? '' : min < 60 ? `${min} min` : `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60} min` : ''}`;
   const langdatum = d => d ? new Date(d.slice(0, 10) + 'T12:00:00').toLocaleDateString('sv-SE', {day: 'numeric', month: 'long', year: 'numeric'}) : '';
   function valjTrailer(videor) {
@@ -3345,22 +3353,32 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
           ${it.oversikt ? `<p class="oversikt">${esc(it.oversikt)}</p>` : ''}${knappar}${team}${extra}</div></article>`;
     // Zines: ens eget, eller en uppmaning att skriva ett, och vad de andra skrivit om titeln
     html += `<div id="titel-zines-plats">${titelZinesHtml()}</div>`;
-    // Fakta
+    // Fakta: status och premiär överst, sedan en uppgift per rad med etiketten till vänster och värdet till höger
     const se = media === 'movie' ? svenskPremiar(d) : null;
+    const status = it.status && it.status !== 'släppt' ? STATUS_ETIKETT[it.status] || it.status : '';
+    let premiar = '', premiarUnder = '';
+    if (se) {
+      premiar = langdatum(se.datum);
+      const varld = it.datum && it.datum.slice(0, 10) !== se.datum.slice(0, 10) ? langdatum(it.datum) : '';
+      premiarUnder = `${se.satt === 'digitalt' ? 'Digitalt' : 'På bio'} i Sverige${varld ? ` · världspremiär ${varld}` : ''}`;
+    } else if (it.datum) {
+      premiar = langdatum(it.datum);
+      premiarUnder = media === 'tv' ? 'Första avsnittet' : 'Premiär';
+    }
+    const forsta = s => s ? s[0].toUpperCase() + s.slice(1) : '';
     const fakta = [
-      ['Originaltitel', it.original],
       ['Längd', media === 'movie' ? langd(d.runtime) : (d.episode_run_time?.[0] ? `ca ${langd(d.episode_run_time[0])} per avsnitt` : '')],
-      ['Premiär i Sverige', se ? `${langdatum(se.datum)}${se.satt === 'digitalt' ? ', digitalt' : ''}` : ''],
-      [media === 'tv' ? 'Första avsnittet' : 'Premiär', langdatum(it.datum)],
+      ['Säsonger', media === 'tv' && d.number_of_seasons ? `${plural(d.number_of_seasons, 'säsong', 'säsonger')}, ${plural(d.number_of_episodes || 0, 'avsnitt', 'avsnitt')}` : ''],
+      ['Genre', forsta((d.genres || []).map(g => g.name.toLowerCase()).join(', '))],
+      ['Kanal', (d.networks || []).slice(0, 2).map(n => n.name).join(', ')],
+      ['Betyg', d.vote_count >= MIN_ROSTER ? `${d.vote_average.toFixed(1).replace('.', ',')} av 10 på TMDB, ${d.vote_count.toLocaleString('sv-SE')} röster` : ''],
       ['Budget', media === 'movie' ? pengar(d.budget) : ''],
       ['Biointäkter', media === 'movie' ? pengar(d.revenue) : ''],
-      ['Säsonger', media === 'tv' && d.number_of_seasons ? `${plural(d.number_of_seasons, 'säsong', 'säsonger')}, ${plural(d.number_of_episodes || 0, 'avsnitt', 'avsnitt')}` : ''],
-      ['Kanal', (d.networks || []).slice(0, 2).map(n => n.name).join(', ')],
-      ['Genre', (d.genres || []).map(g => g.name.toLowerCase()).join(', ')],
-      ['Betyg', d.vote_count >= MIN_ROSTER ? `${d.vote_average.toFixed(1).replace('.', ',')} av 10 på TMDB, ${d.vote_count.toLocaleString('sv-SE')} röster` : ''],
-      ['Status', it.status && it.status !== 'släppt' ? it.status : ''],
+      ['Originaltitel', it.original],
     ].filter(([, v]) => v);
-    if (fakta.length) html += `<div class="sektion"><p class="sekt-rubrik etikett">Fakta</p><dl class="tfakta">${fakta.map(([k, v]) => `<div><dt class="etikett">${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>`;
+    if (fakta.length || premiar || status) html += `<div class="sektion" id="titel-fakta"><p class="sekt-rubrik etikett">Fakta</p>
+      ${status || premiar ? `<div class="tfakta-topp">${status ? `<span class="tstatus">${esc(status)}</span>` : ''}${premiar ? `<p class="tpremiar">${esc(premiar)}</p><p class="tpremiar-under">${esc(premiarUnder)}</p>` : ''}</div>` : ''}
+      ${fakta.length ? `<dl class="tfakta">${fakta.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}</div>`;
     // Musik och foto, med Lyssna på musiken. Musiken kan komma efter att sidan visats, då ritas bara den här delen om.
     st.tdata.musikFoto = {musik, foto};
     html += `<div id="titel-musikfoto-plats">${musikFotoHtml(musik, foto, media, it)}</div>`;
