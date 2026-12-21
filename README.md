@@ -157,7 +157,7 @@ Listan är personlig för varje profil och följer med mellan enheter. Den spara
 
 ## För dig: dagens urval och Händer just nu
 
-**Blocken överst byts varje dag.** Det som är nytt på riktigt kommer först: ett nytt projekt den senaste veckan och en händelse de senaste tre dagarna, till exempel en ny trailer. Därefter kommer nästa premiär, om den är inom två veckor. Övriga platser fylls med *Dagens urval* bland allt som är på gång hos dem man följer, helst titlar med trailer. Ordningen är densamma hela dagen men ny nästa dag, och olika för varje profil.
+**Blocken överst roterar vid varje besök.** Ett nytt besök börjar när man öppnar appen, drar ned för att ladda om eller kommer tillbaka efter en halvtimme borta. Under besöket står blocken still, så de byts inte när man går tillbaka från en filmsida. Det som är nytt på riktigt kommer först: ett nytt projekt den senaste veckan och en händelse de senaste tre dagarna, till exempel en ny trailer. Därefter kommer en premiär inom två veckor. Övriga platser fylls med *Dagens urval* bland allt som är på gång hos dem man följer. Varje plats väljer bland alla kandidater, och färska titlar, nära premiärer och titlar med trailer har större chans. Den närmaste premiären heter *Nästa premiär* och de andra *Kommande premiär*. Titlarna som låg överst förra besöket hamnar sist i kön, så att man ser något nytt när det finns tillräckligt att välja på. Valet är olika för varje profil.
 
 **Händer just nu** är en rad mellan blocken och Premiärer framåt:
 - Premiärer i dag, i morgon och resten av veckan, till exempel *Premiär på fredag*. De räknas fram i appen.
@@ -187,7 +187,7 @@ Medan appen syns kollar den var 30:e sekund om roboten har skrivit ett nytt flö
 
 Fliken *Utforska* visar nytt utanför dem du följer, för inspiration eller när du precis har börjat. De här sex raderna är lika för alla profiler:
 
-- **Snart på bio i Sverige:** filmer med svensk biopremiär inom fyra månader, sorterade efter datum. Ett stort block med trailer, sedan en rad att svepa. Blocket byter film varje gång appen öppnas: det väljs bland de åtta närmaste premiärerna med bild, och filmer med trailer får försprång. Under tiden appen är öppen står valet still, även när man drar ned för att uppdatera. Raden under står kvar i datumordning, utan filmen i blocket.
+- **Snart på bio i Sverige:** filmer med svensk biopremiär inom fyra månader, sorterade efter datum. Ett stort block med trailer, sedan en rad att svepa. Blocket byter film varje gång appen öppnas: det väljs bland de åtta närmaste premiärerna med bild, och filmer med trailer får försprång. Valet följer samma besök som blocken i För dig: det byts när man drar ned för att ladda om eller kommer tillbaka efter en halvtimme, och står still däremellan. Raden under står kvar i datumordning, utan filmen i blocket.
 - **Högst betyg senaste året:** en topp 10 med stora siffror bakom affischerna. Titlar med högt snitt och många röster, där antalet röster vägs in så att smala titlar med några hundra entusiastiska röster inte hamnar överst. Betyget är publikens på TMDB, inte kritikernas.
 - **Mest omtalat just nu:** det som trendar på TMDB den här veckan, filmer och serier. Ett stort block med trailer och sedan ett rutnät.
 - **Nytt att streama i Sverige:** filmer som släppts digitalt och serier som haft premiär de senaste två månaderna, på tjänster som ingår i ett abonnemang i Sverige.

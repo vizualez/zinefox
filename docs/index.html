@@ -2293,13 +2293,27 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   // Blocket i Snart på bio byter film varje gång appen öppnas: ett frö per session väljer bland de åtta närmaste
   // premiärerna med bild, och den med trailer får försprång. Under sessionen står valet still, även vid omladdning.
   const BIO_URVAL = 8;
-  function bioFro() {
-    try {
-      let f = sessionStorage.getItem('zinefox-bio');
-      if (!f) { f = Math.random().toString(36).slice(2); sessionStorage.setItem('zinefox-bio', f); }
-      return f;
-    } catch (e) { return idag(); }
+  /* ---------- Topplocken roterar ----------
+     Varje besök får ett eget frö som blandar de stora blocken överst i För dig och bioblocket i Utforska. Ett nytt besök
+     börjar när appen öppnas, när man drar ned för att ladda om och när man kommer tillbaka efter en halvtimme borta.
+     Under besöket står blocken still. Titlarna som låg överst förra besöket hamnar sist i kön. */
+  const BESOK_PAUS = 30 * 60e3;
+  let besok = Math.random().toString(36).slice(2);
+  const lasToppen = () => { try { return JSON.parse(localStorage.getItem('zinefox-toppen') || '{}').k || []; } catch (e) { return []; } };
+  let forraToppen = new Set(lasToppen());
+  function sparaToppen(nycklar) {
+    try { localStorage.setItem('zinefox-toppen', JSON.stringify({k: nycklar})); } catch (e) {}
   }
+  let doldSedan = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') { doldSedan = Date.now(); return; }
+    if (!doldSedan || Date.now() - doldSedan < BESOK_PAUS) return;
+    doldSedan = 0;
+    besok = Math.random().toString(36).slice(2);
+    forraToppen = new Set(lasToppen());
+    if (st.data) { ritaNytt(); ritaUtforska(); }
+  });
+  const bioFro = () => besok;
   function valjBioBlock(titlar) {
     const s = dagensSlump(bioFro());
     return titlar.filter(t => t.bakgrund).slice(0, BIO_URVAL).map(t => ({t, v: s() + (t.trailer ? .35 : 0)})).sort((a, b) => b.v - a.v)[0]?.t || null;
@@ -2331,7 +2345,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     delar.unshift('<div class="sektion urad" id="u-rec" hidden></div>');
     const html = delar.join('');
     // Byggs bara om när innehållet ändras, så att en trailer som spelar inte börjar om
-    sattHero('utforska', html, rader.map(r => r.id + ':' + r.titlar.map(t => t.id).join(',')).join('|') + '|' + minaAlla().map(p => p.tmdb).join(',')
+    sattHero('utforska', html, besok + '|' + rader.map(r => r.id + ':' + r.titlar.map(t => t.id).join(',')).join('|') + '|' + minaAlla().map(p => p.tmdb).join(',')
       + '|m:' + album.map(a => [a.mbid, a.omslag, a.omslag_fil, a.pris, a.qobuz, a.spotify, (a.personer || []).map(p => p.id).join('+')].join('~')).join(','));
     laddaOmslag();
     ritaSmak();
@@ -2602,21 +2616,26 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   function dagensBlock(titlar, nyaTitlar, daterade, kommande) {
     const block = [];
     const lagg = (g, etikett) => { if (g && g.bakgrund && block.length < 3 && !block.some(b => b.g === g)) block.push({g, etikett}); };
-    // 1. nytt på riktigt
-    const farsktProjekt = nyaTitlar.filter(g => g.bakgrund && dagarSedan(g.tid) <= 7);
-    lagg(farsktProjekt.find(g => g.trailer) || farsktProjekt[0], 'Nytt projekt');
-    const farskHandelse = titlar.map(g => ({g, h: (g.handelser || []).find(x => dagarSedan(x.tid) <= 3)})).filter(x => x.h && x.g.bakgrund)
-      .sort((a, b) => String(b.h.tid).localeCompare(String(a.h.tid)))[0];
-    if (farskHandelse) lagg(farskHandelse.g, farskHandelse.h.text);
-    // 2. nästa premiär, om den är nära
-    const nasta = daterade.find(g => g.bakgrund);
-    if (nasta && (new Date(nasta.datum + 'T12:00:00') - Date.now()) / 864e5 <= 14) lagg(nasta, nasta === daterade[0] ? 'Nästa premiär' : 'Kommande premiär');
-    // 3. dagens urval bland allt som är på gång, helst med trailer
-    const slump = dagensSlump(idag() + ':' + (st.profil || 'standard'));
-    const pool = kommande.filter(g => g.bakgrund && !block.some(b => b.g === g)).map(g => ({g, v: slump() + (g.trailer ? 0.35 : 0)})).sort((a, b) => b.v - a.v);
-    pool.forEach(x => lagg(x.g, 'Dagens urval'));
+    // Varje plats väljer bland flera kandidater. Färskt, nära och trailer väger tyngre, och det som låg överst
+    // förra besöket kommer sist.
+    // varje titel får ett eget slumptal per besök, så att valet inte hoppar när listorna laddas in under besöket
+    const slump = g => dagensSlump(besok + ':' + (st.profil || 'standard') + ':' + titelNyckel(g))();
+    const vikt = (g, extra = 0) => slump(g) + extra + (g.trailer ? .35 : 0) - (forraToppen.has(titelNyckel(g)) ? 2 : 0);
+    const basta = lista => lista.filter(x => x.g.bakgrund && !block.some(b => b.g === x.g)).map(x => ({...x, v: vikt(x.g, x.extra || 0)})).sort((a, b) => b.v - a.v);
+    // 1. nytt på riktigt: ett nytt projekt från veckan och något som hänt de senaste tre dagarna
+    const projekt = basta(nyaTitlar.filter(g => dagarSedan(g.tid) <= 7).map(g => ({g, extra: (7 - dagarSedan(g.tid)) / 7 * .3})))[0];
+    if (projekt) lagg(projekt.g, 'Nytt projekt');
+    const handelse = basta(titlar.map(g => ({g, h: (g.handelser || []).filter(x => dagarSedan(x.tid) <= 3).sort((a, b) => String(b.tid).localeCompare(String(a.tid)))[0]}))
+      .filter(x => x.h).map(x => ({...x, extra: (3 - dagarSedan(x.h.tid)) / 3 * .3})))[0];
+    if (handelse) lagg(handelse.g, handelse.h.text);
+    // 2. en premiär inom två veckor, den närmaste väger tyngst
+    const dagarTill = g => (new Date(g.datum + 'T12:00:00') - Date.now()) / 864e5;
+    const premiar = basta(daterade.filter(g => dagarTill(g) <= 14).map(g => ({g, extra: (14 - dagarTill(g)) / 14 * .3})))[0];
+    if (premiar) lagg(premiar.g, premiar.g === daterade.find(g => g.bakgrund) ? 'Nästa premiär' : 'Kommande premiär');
+    // 3. dagens urval bland allt som är på gång
+    basta(kommande.map(g => ({g}))).forEach(x => lagg(x.g, 'Dagens urval'));
     // finns det för lite på gång fylls det på med de senaste projekten
-    nyaTitlar.filter(g => g.bakgrund).forEach(g => lagg(g, KICKER[g.typ] || 'Nytt projekt'));
+    basta(nyaTitlar.map(g => ({g}))).forEach(x => lagg(x.g, KICKER[x.g.typ] || 'Nytt projekt'));
     return block;
   }
   /* ---------- Sparat ger plats åt nytt i För dig ---------- */
@@ -2700,6 +2719,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     // Upp till tre stora block med trailer: det som är nytt på riktigt först, sedan dagens urval
     const block = dagensBlock(synliga, nyaTitlar, daterade, kommandeSynliga);
     sattHero('nytt-hero', block.map(b => hero(b.g, b.etikett)).join(''), block.map(b => titelNyckel(b.g) + ':' + b.etikett).join('|'));
+    sparaToppen(block.map(b => titelNyckel(b.g)));
     const iBlock = new Set(block.map(b => b.g));
 
     let html = '';
