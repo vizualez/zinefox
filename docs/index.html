@@ -1344,6 +1344,7 @@ details[open]>summary::after{content:"\2212"}
 .textgrupp{margin:26px 0 -6px;color:var(--mut)}
 /* TMDB:s krav: notis, länk och logga i en Om-del, loggan mindre än vår egen */
 footer p{margin:0 0 6px}
+footer .appversion{margin-top:12px;font-variant-numeric:tabular-nums}
 footer a,.grind-fot a,.tmdb-ruta a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .tmdb-lank{display:inline-block;text-decoration:none!important}
 .tmdb-logga{display:block;height:32px;width:auto;margin:0 0 10px}
@@ -1449,6 +1450,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     <a class="tmdb-lank" href="https://www.themoviedb.org" target="_blank" rel="noopener" aria-label="The Movie Database"><img class="tmdb-logga" src="https://www.themoviedb.org/assets/v4/logos/v2/blue_square_2-d537fb228cf3ded904ef09b136fe3fec72548ebc1fea3fbbd1ad9e36364db38b.svg" alt="TMDB" onerror="this.remove()"></a>
     <p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
     <p>Film- och seriedata från <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>, nyheter via Google Nyheter, musik från MusicBrainz.</p>
+    <p class="appversion" data-appversion hidden></p>
   </footer>
 </main>
 
@@ -1531,6 +1533,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     <section class="inst-del" id="om">
       <h3>Om Zineast</h3>
       <p class="hint" data-text="om"></p>
+      <p class="hint appversion" data-appversion hidden></p>
       <div class="tmdb-ruta">
         <a class="tmdb-lank" href="https://www.themoviedb.org" target="_blank" rel="noopener" aria-label="The Movie Database"><img class="tmdb-logga" src="https://www.themoviedb.org/assets/v4/logos/v2/blue_square_2-d537fb228cf3ded904ef09b136fe3fec72548ebc1fea3fbbd1ad9e36364db38b.svg" alt="TMDB" onerror="this.remove()"></a>
         <p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
@@ -1638,6 +1641,11 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const FILM = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 9h18M3 15h18M8 5v4M16 5v4M8 15v4M16 15v4" stroke="currentColor" stroke-width="1.6"/></svg>';
   const PIL = '<span class="pil"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>';
   const $ = id => document.getElementById(id);
+  /* Versionsnumret sätts när sidan publiceras (se webbplats.yml): antal dagar appen har uppdaterats, punkt, vilken
+     uppdatering det är den dagen. 13.2 är andra uppdateringen den trettonde dagen. Lokalt står platshållaren kvar
+     och raden visas inte. */
+  const APPVERSION = '__ZINEAST_VERSION__';
+  if (/^\d/.test(APPVERSION)) document.querySelectorAll('[data-appversion]').forEach(el => { el.textContent = `Version ${APPVERSION}`; el.hidden = false; });
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const las = (k, std) => { try { return JSON.parse(localStorage.getItem(k)) ?? std; } catch (e) { return std; } };
   const spara = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };

@@ -263,6 +263,8 @@ Sök på en film eller serie, tryck på den och sedan på *Visa filmen*. Sidan h
 
 **Läsfonten.** Längre texter som beskrivningar och Zines sätts i Schibsted Grotesk, en grotesk ritad för nyhetsläsning som är lätt att läsa i små storlekar på mörk bakgrund. Den ligger i variabeln `--las` i stilmallen, så den byts på ett ställe. Resten av appen använder Manrope, och det orangea citattecknet i Zines är kvar i Fraunces.
 
+**Versionsnummer.** Längst ned i varje vy och under *Om Zineast* i kugghjulsmenyn står appens version, till exempel *Version 13.2*. Den första siffran är antalet dagar som appen har uppdaterats och den andra vilken uppdatering i ordningen det är den dagen, så nästa ändring samma dag blir 13.3 och den första nästa dag 14.1. Bara ändringar i själva appen räknas, inte robotens dagliga data. Numret räknas fram ur historiken i GitHub när sidan publiceras, så det behöver aldrig ändras för hand. Det är till för att man ska kunna se om någon har den senaste versionen.
+
 ## Arkivet: Att se, Delat med mig och Sett
 
 Fliken *Arkivet* har tre flöden i en undermeny, som För dig: *Att se* (det man sparat), *Delat med mig* (tips från andra i familjen) och *Sett*. Rubriken Sparat står still när man byter flöde, och antalet till höger gäller flödet man är i. Har man tips man inte sett står antalet i orange på Delat med mig och som "2 nya" vid rubriken. Lägger man till ett tips i Att se stannar man kvar i Delat med mig om det finns fler tips. Var det det sista byter sidan till Att se, där titeln lyser upp. Trycker man ✓ Sett blir knappen turkos och kortet lyfts bort. Sedan glider markören i undermenyn över till Sett, Sett-flödet glider in från höger och titeln man nyss sett lyser upp en stund.

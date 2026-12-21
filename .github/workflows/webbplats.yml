@@ -29,6 +29,19 @@ jobs:
       url: ${{ steps.publicering.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # hela historiken behövs för versionsnumret
+          filter: blob:none
+      # Versionsnumret räknar appens egna uppdateringar, alltså ändringar i docs/index.html och inte robotens data:
+      # antal dagar med uppdateringar, punkt, vilken uppdatering i ordningen det är den senaste dagen (svensk tid).
+      - name: Versionsnummer
+        run: |
+          datum=$(TZ=Europe/Stockholm git log --format=%cd --date=short-local -- docs/index.html)
+          dagar=$(printf '%s\n' "$datum" | sort -u | wc -l)
+          senast=$(printf '%s\n' "$datum" | head -n 1)
+          idag=$(printf '%s\n' "$datum" | grep -c "^$senast$")
+          sed -i "s/__ZINEAST_VERSION__/$dagar.$idag/" docs/index.html
+          echo "Version $dagar.$idag"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
