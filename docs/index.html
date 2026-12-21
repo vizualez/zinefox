@@ -289,6 +289,9 @@ a.affisch:hover{transform:translateY(-2px)}
 .tmeta-tid svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .tmeta-brickor{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .tmeta-rad+.tmeta-brickor{margin-top:12px}
+.tmeta-rad+.tmeta-rad{margin-top:8px}
+.tmeta-brickor .tmeta-status{background:rgba(255,255,255,.12);border-color:transparent;font-weight:600}
+.film-overlay .orig{color:rgba(255,255,255,.75)}
 .tmeta-brickor>span{display:inline-flex;align-items:center;padding:4px 11px;border:1px solid rgba(255,255,255,.22);border-radius:999px;font-size:13px;line-height:1.3;color:var(--ink)}
 .film-overlay .tmeta-brickor>span{color:#fff;border-color:rgba(255,255,255,.35)}
 .tmeta-brickor .betyg{margin:0}
@@ -582,15 +585,6 @@ span.ring{cursor:default}
 /* Filmsidan: fakta, rollistan och vilka som gjort den */
 #titel .hero{margin-top:10px}
 /* Fakta: status och premiär överst, sedan en rad per uppgift. Två kolumner med rader på datorn. */
-.tfakta-topp{margin:0 0 14px}
-.tstatus{display:inline-block;margin:0 0 10px;padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.1);color:var(--ink);font-size:12.5px;font-weight:600;line-height:1.3}
-.tpremiar{margin:0;font-size:21px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
-.tpremiar-under{margin:3px 0 0;font-size:13.5px;color:var(--mut);line-height:1.4}
-.tfakta{display:grid;grid-template-columns:minmax(0,1fr);column-gap:48px;margin:0;border-top:1px solid var(--fin)}
-.tfakta>div{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:11px 0;border-bottom:1px solid var(--fin)}
-.tfakta dt{flex:none;margin:0;color:var(--mut);font-size:14px}
-.tfakta dd{margin:0;font-size:15px;line-height:1.4;text-align:right;text-wrap:balance;overflow-wrap:anywhere}
-@media (min-width:900px){.tfakta{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .trollista,.tbakom{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:2px 24px;margin:0 -8px}
 .tfler{margin-top:10px}
 /* I sökningen: en tydlig knapp till filmsidan, lika bred som raden ovanför (sfolk är indragen 32px) */
@@ -2175,7 +2169,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
         ${it.trailer ? `<button class="film-ljud" type="button" data-ljud aria-label="Slå på ljudet">${LJUD_AV}</button><button class="film-stang" type="button" data-stang-spelare aria-label="Stäng trailern">${KRYSS}</button>` : ''}
         <div class="film-overlay">
           ${kicker(o.ny, o.etikett)}
-          <h2 class="film-titel"><a ${sida ? `href="${sida}"` : `href="${esc(it.lank)}" target="_blank" rel="noopener"`}>${esc(it.titel)}</a></h2>
+          <h2 class="film-titel"><a ${sida ? `href="${sida}"` : `href="${esc(it.lank)}" target="_blank" rel="noopener"`}>${esc(it.titel)}</a>${o.filmsida && it.original ? `<span class="orig">${esc(it.original)}</span>` : ''}</h2>
           <div class="bara-dator">${o.meta ? `<p class="film-meta">${o.meta}</p>` : ''}${over}${knappar(false)}</div>
         </div>
       </div>
@@ -3370,6 +3364,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   /* Beskrivningen på filmsidan är en ingress i serif. Fyra rader syns och tonar ut nedåt, Läs mer fäller ut resten
      på plats och Visa mindre fäller ihop den igen. Knappen visas bara när texten är längre än fyra rader. */
   const KLOCKA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+  const KALENDER = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>';
   const NEDPIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   const ingress = text => `<div class="tover"><p class="tover-text">${esc(text)}</p><button class="tover-knapp" type="button" data-tover aria-expanded="false" hidden><span>Läs mer</span>${NEDPIL}</button></div>`;
   function kollaIngress() {
@@ -3419,11 +3414,20 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const skapare = (d.created_by || []).map(pers);
     const team = `<dl class="team">${teamRad('Regi', regi, {antal: 3}) + teamRad('Skapad av', skapare, {antal: 3}) + teamRad('Manus', manus, {antal: 3})}</dl>`;
     // Året står i etiketten ovanför titeln. Under titeln speltiden med en tunn klocka, sedan genre och betyg som brickor.
-    const tid = media === 'movie' ? langd(d.runtime) : (d.episode_run_time?.[0] ? `${langd(d.episode_run_time[0])} per avsnitt` : '');
+    // Raderna med ikon: speltiden (för serier också säsonger och kanal) och premiären, helst den svenska.
+    // Sedan status, genre och betyg som brickor.
+    const tid = [media === 'movie' ? langd(d.runtime) : (d.episode_run_time?.[0] ? `${langd(d.episode_run_time[0])} per avsnitt` : ''),
+      media === 'tv' && d.number_of_seasons ? plural(d.number_of_seasons, 'säsong', 'säsonger') : '',
+      media === 'tv' ? (d.networks || []).slice(0, 2).map(n => n.name).join(', ') : ''].filter(Boolean).join(' · ');
+    const se = media === 'movie' ? svenskPremiar(d) : null;
+    const premiar = se ? `${langdatum(se.datum)} ${se.satt === 'digitalt' ? 'digitalt' : 'på bio'} i Sverige`
+      : it.datum ? `${media === 'tv' ? 'Första avsnittet' : 'Premiär'} ${langdatum(it.datum)}` : '';
+    const status = it.status && it.status !== 'släppt' ? STATUS_ETIKETT[it.status] || it.status : '';
     const brickor = (d.genres || []).slice(0, 3).map(g => g.name ? g.name[0].toUpperCase() + g.name.slice(1) : '').filter(Boolean);
     const bet = betyg(it.betyg, it.roster, false);
-    const meta = (tid ? `<span class="tmeta-rad"><span class="tmeta-tid">${KLOCKA}${esc(tid)}</span></span>` : '')
-      + (brickor.length || bet ? `<span class="tmeta-brickor">${brickor.map(x => `<span>${esc(x)}</span>`).join('')}${bet ? `<span>${bet}</span>` : ''}</span>` : '');
+    const rad = (ikon, text) => text ? `<span class="tmeta-rad"><span class="tmeta-tid">${ikon}${esc(text)}</span></span>` : '';
+    const meta = rad(KLOCKA, tid) + rad(KALENDER, premiar)
+      + (status || brickor.length || bet ? `<span class="tmeta-brickor">${status ? `<span class="tmeta-status">${esc(status)}</span>` : ''}${brickor.map(x => `<span>${esc(x)}</span>`).join('')}${bet ? `<span>${bet}</span>` : ''}</span>` : '');
     const extra = `<div id="titel-extra">${kortKnappar(it, false, titelExtraVal(it))}</div>`;
     const etikett = (media === 'tv' ? 'Serie' : 'Film') + ((it.datum || '').slice(0, 4) ? ' · ' + it.datum.slice(0, 4) : '');
     // Utan bakgrundsbild står affischen och rubriken bredvid varandra överst. Knapparna har samma gruppering som
@@ -3436,32 +3440,6 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
           ${it.oversikt ? ingress(it.oversikt) : ''}${knappar}${team}${extra}</div></article>`;
     // Zines: ens eget, eller en uppmaning att skriva ett, och vad de andra skrivit om titeln
     html += `<div id="titel-zines-plats">${titelZinesHtml()}</div>`;
-    // Fakta: status och premiär överst, sedan en uppgift per rad med etiketten till vänster och värdet till höger
-    const se = media === 'movie' ? svenskPremiar(d) : null;
-    const status = it.status && it.status !== 'släppt' ? STATUS_ETIKETT[it.status] || it.status : '';
-    let premiar = '', premiarUnder = '';
-    if (se) {
-      premiar = langdatum(se.datum);
-      const varld = it.datum && it.datum.slice(0, 10) !== se.datum.slice(0, 10) ? langdatum(it.datum) : '';
-      premiarUnder = `${se.satt === 'digitalt' ? 'Digitalt' : 'På bio'} i Sverige${varld ? ` · världspremiär ${varld}` : ''}`;
-    } else if (it.datum) {
-      premiar = langdatum(it.datum);
-      premiarUnder = media === 'tv' ? 'Första avsnittet' : 'Premiär';
-    }
-    const forsta = s => s ? s[0].toUpperCase() + s.slice(1) : '';
-    const fakta = [
-      ['Längd', media === 'movie' ? langd(d.runtime) : (d.episode_run_time?.[0] ? `ca ${langd(d.episode_run_time[0])} per avsnitt` : '')],
-      ['Säsonger', media === 'tv' && d.number_of_seasons ? `${plural(d.number_of_seasons, 'säsong', 'säsonger')}, ${plural(d.number_of_episodes || 0, 'avsnitt', 'avsnitt')}` : ''],
-      ['Genre', forsta((d.genres || []).map(g => g.name.toLowerCase()).join(', '))],
-      ['Kanal', (d.networks || []).slice(0, 2).map(n => n.name).join(', ')],
-      ['Betyg', d.vote_count >= MIN_ROSTER ? `${d.vote_average.toFixed(1).replace('.', ',')} av 10 på TMDB, ${d.vote_count.toLocaleString('sv-SE')} röster` : ''],
-      ['Budget', media === 'movie' ? pengar(d.budget) : ''],
-      ['Biointäkter', media === 'movie' ? pengar(d.revenue) : ''],
-      ['Originaltitel', it.original],
-    ].filter(([, v]) => v);
-    if (fakta.length || premiar || status) html += `<div class="sektion" id="titel-fakta"><p class="sekt-rubrik etikett">Fakta</p>
-      ${status || premiar ? `<div class="tfakta-topp">${status ? `<span class="tstatus">${esc(status)}</span>` : ''}${premiar ? `<p class="tpremiar">${esc(premiar)}</p><p class="tpremiar-under">${esc(premiarUnder)}</p>` : ''}</div>` : ''}
-      ${fakta.length ? `<dl class="tfakta">${fakta.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}</div>`;
     // Musik och foto, med Lyssna på musiken. Musiken kan komma efter att sidan visats, då ritas bara den här delen om.
     st.tdata.musikFoto = {musik, foto};
     html += `<div id="titel-musikfoto-plats">${musikFotoHtml(musik, foto, media, it)}</div>`;
@@ -3478,14 +3456,6 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     styrTrailers();
   }
 
-  // Budget och intäkter i dollar som TMDB anger dem. Väldigt små belopp är oftast fel i TMDB och visas inte.
-  function pengar(n) {
-    if (!n || n < 10000) return '';
-    const tal = (x, d) => x.toLocaleString('sv-SE', {maximumFractionDigits: d});
-    if (n >= 1e9) return `${tal(n / 1e9, 1)} miljarder dollar`;
-    if (n >= 1e6) return `${tal(n / 1e6, n < 1e7 ? 1 : 0)} miljoner dollar`;
-    return `${tal(Math.round(n / 1000) * 1000, 0)} dollar`;
-  }
 
   /* Zines på filmsidan. Har man inte sett titeln skriver man utan stjärnor, och premiären står med om den är
      framåt. Har man sett den finns stjärnor om man vill. Under står de andras Zines. */
