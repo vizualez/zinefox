@@ -1710,8 +1710,9 @@ def hamta_storfilmer(nu_dt):
 # ---------- Utforska: nytt utanför dem man följer ----------
 UTFORSKA_TIMMAR = 24        # raderna hämtas om en gång per dygn
 UTFORSKA_BIO_DAGAR = 120    # Snart på bio: premiärer i Sverige inom så här många dagar
-UTFORSKA_PER_RAD = 10
-UTFORSKA_VERSION = 3        # höjs när urvalet ändras, så hämtas raderna om direkt
+UTFORSKA_PER_RAD = 10       # så många visar appen
+UTFORSKA_MED_RESERV = 20    # resten fyller på när man redan sett eller sparat några av de första
+UTFORSKA_VERSION = 4        # höjs när urvalet ändras, så hämtas raderna om direkt
 UTFORSKA_SKIPPA_GENRER = {10763, 10764, 10766, 10767}  # nyheter, dokusåpa, såpa och pratshow
 
 
@@ -1754,11 +1755,15 @@ def hamta_utforska(nu_dt, tidigare=None):
     sett = set()
     gamla = {t["id"]: t for rad in (tidigare or {}).get("rader") or [] for t in rad.get("titlar") or []}
 
-    def fyll(kandidater, villkor=lambda t: True):
-        ut = []
+    fyllda, nekade = [], set()
+
+    def fyll(kandidater, villkor=lambda t: True, ut=None, antal=UTFORSKA_PER_RAD):
+        if ut is None:
+            ut = []
+            fyllda.append((ut, kandidater, villkor))
         for media, r in kandidater:
             nyckel = f"{media}:{r.get('id')}"
-            if len(ut) >= UTFORSKA_PER_RAD or nyckel in sett or not r.get("poster_path"):
+            if len(ut) >= antal or (id(ut), nyckel) in nekade or nyckel in sett or not r.get("poster_path"):
                 continue
             if UTFORSKA_SKIPPA_GENRER & set(r.get("genre_ids") or []):
                 continue
@@ -1768,11 +1773,13 @@ def hamta_utforska(nu_dt, tidigare=None):
                 print(f"  En titel i Utforska gick inte att hämta ({type(e).__name__})")
                 continue
             if not villkor(t):
+                nekade.add((id(ut), nyckel))
                 continue
             for falt in ("wiki", "wiki_kollad", "musik", "musik_kollad"):  # Wikipedia och musiken kollas inte om varje dygn
                 if falt in gamla.get(t["id"], {}):
                     t[falt] = gamla[t["id"]][falt]
             sett.add(nyckel)
+            t["ordning"] = len(ut)
             ut.append(t)
         return ut
 
@@ -1783,7 +1790,6 @@ def hamta_utforska(nu_dt, tidigare=None):
                     page=sida, with_release_type="2|3", **{"release_date.gte": idag, "release_date.lte": till})
         bio += [("movie", r) for r in svar.get("results") or []]
     rad_bio = fyll(bio, lambda t: t["svensk_premiar"] and idag <= t["datum"] <= till)
-    rad_bio.sort(key=lambda t: t["datum"])
 
     trend = tmdb("/trending/all/week", language=SPRAK)
     rad_trend = fyll([(r.get("media_type"), r) for r in trend.get("results") or [] if r.get("media_type") in ("movie", "tv")])
@@ -1846,6 +1852,11 @@ def hamta_utforska(nu_dt, tidigare=None):
         return fyll(lista)
 
     rad_strom, rad_svenskt, rad_klassiker = rad("strom", strommat), rad("svenskt", svenskt), rad("klassiker", klassiker)
+
+    # Reserven hämtas när alla rader har sina tio, så att den aldrig tar en titel från en annan rads tio första
+    for ut, kandidater, villkor in fyllda:
+        fyll(kandidater, villkor, ut, UTFORSKA_MED_RESERV)
+    rad_bio.sort(key=lambda t: t["datum"])
 
     return {"version": UTFORSKA_VERSION, "rader": [
         {"id": "bio", "rubrik": "Snart på bio i Sverige", "titlar": rad_bio},

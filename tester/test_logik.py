@@ -208,8 +208,9 @@ assert notiser == [], "inga notiser vid första körningen"
 # Utforska: raderna utan dubletter, oberoende av följlistan
 rader = {r["id"]: r for r in f1["utforska"]["rader"]}
 assert list(rader) == ["bio", "betyg", "omtalat", "strom", "svenskt", "klassiker"], list(rader)
-assert len(rader["strom"]["titlar"]) == 10 and {t["media"] for t in rader["strom"]["titlar"]} == {"film", "serie"}, rader["strom"]["titlar"]
-assert len(rader["svenskt"]["titlar"]) == 10 and len(rader["klassiker"]["titlar"]) == 10
+assert 10 <= len(rader["strom"]["titlar"]) <= 20 and {t["media"] for t in rader["strom"]["titlar"]} == {"film", "serie"}, rader["strom"]["titlar"]
+assert all(10 <= len(rader[x]["titlar"]) <= 20 for x in ("svenskt", "klassiker"))
+assert all(sorted(t["ordning"] for t in r["titlar"]) == list(range(len(r["titlar"]))) for r in rader.values()), "ordningen säger vilka tio som är först"
 alla_u = [t["id"] for r in rader.values() for t in r["titlar"]]
 assert len(alla_u) == len(set(alla_u)), alla_u
 assert rader["bio"]["titlar"] and all(t["svensk_premiar"] and t["datum"] == svensk for t in rader["bio"]["titlar"]), rader["bio"]

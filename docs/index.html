@@ -484,6 +484,8 @@ h3 a:hover,.hero h2 a:hover{text-decoration:underline;text-decoration-thickness:
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px;margin:0 0 6px}
 .chips::-webkit-scrollbar{display:none}
 .sekt-rubrik+.chips{margin-top:4px}
+.dol-rad{margin:10px 0 0;color:var(--mut);font-size:13.5px}
+.dol-rad .lank{min-height:32px;margin-left:4px}
 .chip{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--yta);font-weight:600;font-size:14px;cursor:pointer;color:var(--mut)}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .mer{display:flex;justify-content:center;margin:26px 0 0}
@@ -1659,7 +1661,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   const arende = (titel, text) => agare ? `https://github.com/${agare}/${repo}/issues/new?title=${encodeURIComponent(titel)}&body=${encodeURIComponent(text)}` : '';
 
   const inst = Object.assign({tmdb: '', gh: ''}, las('zinefox-inst', {}));
-  const st = {data: null, senast: null, nya: new Set(), nyhetPerson: '', nyhetAntal: 40, kom: 'alla', allaNyheter: false, filter: '',
+  const st = {nyssLagt: new Set(), visaSparade: false, data: null, senast: null, nya: new Set(), nyhetPerson: '', nyhetAntal: 40, kom: 'alla', allaNyheter: false, filter: '',
               vantar: {folj: {}, sluta: {}}, profil: '', inbjuden: false,
               bilder: las('zinefox-bilder', {}), pinkoder: las('zinefox-pinkoder', {}), sajt: Object.assign({loggaLjus: '', loggaMork: '', texter: {}}, las('zinefox-sajt', {}))};
   try { st.profil = localStorage.getItem('zinefox-profil') || ''; } catch (e) {}
@@ -2314,6 +2316,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     doldSedan = 0;
     besok = Math.random().toString(36).slice(2);
     forraToppen = new Set(lasToppen());
+    st.nyssLagt.clear();
     if (st.data) { ritaNytt(); ritaUtforska(); }
   });
   const bioFro = () => besok;
@@ -2321,9 +2324,19 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const s = dagensSlump(bioFro());
     return titlar.filter(t => t.bakgrund).slice(0, BIO_URVAL).map(t => ({t, v: s() + (t.trailer ? .35 : 0)})).sort((a, b) => b.v - a.v)[0]?.t || null;
   }
+  const URAD_ANTAL = 10;
+  // Roboten skickar fler titlar än raden visar. De tio första man inte redan lagt till visas, i radens egen ordning.
+  // Bioraden är sorterad på datum, så där säger ordning vilka som är mest aktuella.
+  function utforskaRad(titlar) {
+    const valj = l => [...l].sort((a, b) => (a.ordning ?? 0) - (b.ordning ?? 0)).slice(0, URAD_ANTAL);
+    const alla = valj(titlar), visas = new Set(st.visaSparade ? alla : valj(titlar.filter(t => !doljILista(t))));
+    return {titlar: titlar.filter(t => visas.has(t)), dolda: alla.filter(doljILista).length};
+  }
   function ritaUtforska() {
-    const rader = (st.data?.utforska?.rader || []).filter(r => r.titlar?.length);
-    if (!rader.length) { sattHero('utforska', st.data ? tomt('Utforska fylls snart', 'Roboten hämtar premiärer, det mest omtalade och det med högst betyg en gång per dygn. Titta in igen om en stund.') : '', 'tom'); return; }
+    st.ritadUtforska = st.nyssLagt.size ? '' : sparSignatur();
+    const allaRader = (st.data?.utforska?.rader || []).filter(r => r.titlar?.length).map(r => ({...r, ...utforskaRad(r.titlar)}));
+    const dolda = allaRader.reduce((n, r) => n + r.dolda, 0), rader = allaRader.filter(r => r.titlar.length);
+    if (!allaRader.length) { sattHero('utforska', st.data ? tomt('Utforska fylls snart', 'Roboten hämtar premiärer, det mest omtalade och det med högst betyg en gång per dygn. Titta in igen om en stund.') : '', 'tom'); return; }
     // Snart på bio och det mest omtalade börjar med ett stort block med trailer. Högst betyg är en topp 10,
     // och de övriga raderna går att svepa i sidled.
     const delar = rader.map(r => {
@@ -2346,9 +2359,10 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if (album.length) delar.splice(rader.findIndex(r => r.id === 'bio') + 1, 0, musikRadHtml(album));
     // Recensionerna från profilerna kommer först. Appen bygger på det sociala.
     delar.unshift('<div class="sektion urad" id="u-rec" hidden></div>');
+    delar.push(dolRad(dolda));
     const html = delar.join('');
     // Byggs bara om när innehållet ändras, så att en trailer som spelar inte börjar om
-    sattHero('utforska', html, besok + '|' + rader.map(r => r.id + ':' + r.titlar.map(t => t.id).join(',')).join('|') + '|' + minaAlla().map(p => p.tmdb).join(',')
+    sattHero('utforska', html, besok + '|' + dolda + (st.visaSparade ? 'v' : '') + '|' + rader.map(r => r.id + ':' + r.titlar.map(t => t.id).join(',')).join('|') + '|' + minaAlla().map(p => p.tmdb).join(',')
       + '|m:' + album.map(a => [a.mbid, a.omslag, a.omslag_fil, a.pris, a.qobuz, a.spotify, (a.personer || []).map(p => p.id).join('+')].join('~')).join(','));
     laddaOmslag();
     ritaSmak();
@@ -2443,10 +2457,10 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   function ritaSmak() {
     const box = $('u-smak');
     if (!box) return;
-    const c = smakAlla()[st.profil || 'standard'], titlar = c?.titlar || [];
+    const c = smakAlla()[st.profil || 'standard'], titlar = (c?.titlar || []).filter(t => !doljILista({id: 'u:' + t.k}));
     box.hidden = titlar.length < 4;
     sattHero('u-smak', box.hidden ? '' : `<p class="sekt-rubrik etikett">Mer i din smak</p><div class="ustrip">${titlar.map(t => sKort(smakTitel(t), 'smak')).join('')}</div>`,
-      box.hidden ? 'tom' : (st.profil || 'standard') + c.sig + c.tid);
+      box.hidden ? 'tom' : (st.profil || 'standard') + c.sig + c.tid + '|' + titlar.length);
   }
 
   /* ---------- Sugen på …?: en karusell i För dig med oväntade titlar i en genre ---------- */
@@ -2644,7 +2658,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   /* ---------- Sparat ger plats åt nytt i För dig ---------- */
   // En titel man har i Att se eller Sett tar inte plats i blocken överst eller i Händer just nu. Den kommer tillbaka
   // om något nytt händer i projektet efter att man sparade den, eller när den har premiär inom en vecka.
-  // Premiärer framåt är en kalender över allt och visar sparade titlar som förut.
+  // Premiärer framåt och Utforska döljer det man sparat helt, se doljILista.
   function sparadNar(k) {
     const s = settLista().find(x => x.k === k);
     if (s) return s.sett || s.tillagd || '';
@@ -2660,6 +2674,22 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       if (dagar >= 0 && dagar <= 6) return false;
     }
     return !(nar && (g.handelser || []).some(h => String(h.tid || '') > nar));
+  }
+  // Premiärer framåt och raderna i Utforska döljer allt som ligger i Att se eller Sett. Det man sparar medan man står
+  // i listan ligger kvar tills man byter flik, så att inget hoppar och man hinner ångra sig (st.nyssLagt).
+  const arSparad = g => { const k = titelNyckel(g); return harAttSe(k) || harSett(k) || Boolean(g.k && (harAttSe(g.k) || harSett(g.k))); };
+  const doljILista = g => arSparad(g) && !st.nyssLagt.has(titelNyckel(g));
+  const dolRad = antal => !antal ? '' : `<p class="dol-rad">${st.visaSparade
+    ? `${antal === 1 ? 'En titel' : antal + ' titlar'} du redan lagt till visas också.` : `${antal === 1 ? 'En titel du redan lagt till är dold.' : antal + ' titlar du redan lagt till är dolda.'}`} <button class="lank" type="button" data-visa-sparade>${st.visaSparade ? 'Dölj' : 'Visa'}</button></p>`;
+  // ritar om listorna när man kommer tillbaka till en flik, men bara om något sparats eller tagits bort sedan sist
+  const sparSignatur = () => [st.profil, ...[...attseLista(), ...settLista()].map(t => t.k).sort()].join(',');
+  function bytHuvudvy(vy) {
+    if (st.huvudvy === vy) return;
+    st.huvudvy = vy;
+    st.nyssLagt.clear();
+    if (!st.data) return;
+    if (vy === 'nytt' && st.ritadNytt !== sparSignatur()) ritaNytt();
+    if (vy === 'utforska' && st.ritadUtforska !== sparSignatur()) ritaUtforska();
   }
   const tonaUt = el => el.classList.add('tonar-ut');
   // byter ett block eller kort mot nytt innehåll på samma plats, eller tar bort det om inget finns
@@ -2698,11 +2728,13 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
   // efter ett tryck på Att se eller Har sett i För dig: en dryg sekund att ångra, sedan byts det ut
   function efterSparat(t, k) {
+    if (!t.closest('#nytt-hero, #nytt .handelser, #nytt-genre')) st.nyssLagt.add(k);
     if (t.closest('#nytt-genre')) return setTimeout(() => ersattGenreKort(k), 1100);
     const block = t.closest('#nytt-hero .hero'), kort = t.closest('#nytt .handelser .skort');
     if (block || kort) setTimeout(() => ersattFlode(k, block || kort, Boolean(block)), 1100);
   }
   function ritaNytt() {
+    st.ritadNytt = st.nyssLagt.size ? '' : sparSignatur();
     const n = personer().length;
     const antalNya = st.nya.size;
     // Förslag baserat på de 36 personer du följer. Antalet går att trycka på och leder till Följer.
@@ -2738,9 +2770,10 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     // Premiärer framåt, per år, med filter för film och serie
     const framat = kommande.filter(g => !iBlock.has(g));
     if (framat.length) {
-      const lista = framat.filter(g => st.kom === 'alla' || g.media === st.kom);
+      const valda = framat.filter(g => st.kom === 'alla' || g.media === st.kom), dolda = valda.filter(doljILista).length;
+      const lista = st.visaSparade ? valda : valda.filter(g => !doljILista(g));
       const chips = [['alla', 'Allt'], ['film', 'Filmer'], ['serie', 'Serier']].map(([k, t]) => `<button class="chip" type="button" data-kom="${k}" aria-pressed="${st.kom === k}">${t}</button>`).join('');
-      html += `<div class="sektion"><p class="sekt-rubrik etikett">Premiärer framåt</p><div class="chips" role="group" aria-label="Film eller serie">${chips}</div>`;
+      html += `<div class="sektion"><p class="sekt-rubrik etikett">Premiärer framåt</p><div class="chips" role="group" aria-label="Film eller serie">${chips}</div>${dolRad(dolda)}`;
       const datum = lista.filter(g => g.datum).sort((a, b) => a.datum.localeCompare(b.datum));
       const utan = lista.filter(g => !g.datum).sort((a, b) => b.tid.localeCompare(a.tid));
       let ar = '', grupp = [];
@@ -2748,7 +2781,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       for (const g of datum) { const a = g.datum.slice(0, 4); if (a !== ar) { tom(); ar = a; } grupp.push(g); }
       tom();
       if (utan.length) { ar = 'Datum inte satt'; grupp = utan; tom(); }
-      if (!lista.length) html += `<p class="mut">Inga ${st.kom === 'film' ? 'filmer' : 'serier'} på gång just nu.</p>`;
+      if (!lista.length && dolda) html += '<p class="mut">Du har redan lagt till allt som är på gång här.</p>';
+      else if (!lista.length) html += `<p class="mut">Inga ${st.kom === 'film' ? 'filmer' : 'serier'} på gång just nu.</p>`;
       html += '</div>';
     }
     ritaNyheter();
@@ -3608,6 +3642,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       if (st.attseDel === 'sett' && st.nivaGlans?.vantar) setTimeout(nivaFram, 450);
     }
     document.body.dataset.vy = vy;
+    if (VYER.includes(vy)) bytHuvudvy(vy);
     if (vy === 'utforska' && forraVy !== 'utforska') { uppdateraSmak(); ritaRecensioner(); }
     sokfalt.forEach(s => { s.stang(); s.querySelector('input').value = ''; });
     // Vyerna har element med samma id som adressen (#nytt, #attse). En scroll som faktiskt flyttar sidan
@@ -3738,6 +3773,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
   }
   function valjProfil(id, tyst) {
     st.profil = id;
+    st.nyssLagt.clear(); st.visaSparade = false;
     try { localStorage.setItem('zinefox-profil', id); } catch (e) {}
     laddaVantar();
     st.nyhetPerson = '';
@@ -4081,7 +4117,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     if (e.detail === 0) stangOvriga(traffadeSok(e));
     // mätarens bubbla ligger ovanpå innehållet: ett tryck utanför den stänger den
     if (st.nivaRuta && !st.nivaRuta.vantar && !e.target.closest('.niva-ruta,[data-niva-info]')) stangNiva();
-    const t = e.target.closest('[data-folj],[data-person],[data-hperson],[data-histtyp],[data-kom],[data-fler],[data-allanyheter],[data-oppna-inst],[data-stang-inst],[data-fokus-sok],[data-visa-foljer],[data-personid],[data-histperson],[data-tillbaka],[data-trivia],[data-attse],[data-sett],[data-attse-bort],[data-sett-bort],[data-tipsa],[data-mottagare],[data-skicka-tips],[data-dela-tips],[data-stang-tips],[data-tips-rad],[data-tips-bort],[data-tips-attse],[data-sett-direkt],[data-musik-vis],[data-stang-niva],[data-niva-info],[data-ptyp],[data-helbio],[data-stor],[data-spela],[data-ljud],[data-stang-spelare],[data-oppna-profiler],[data-valj-profil],[data-redaktor-satt],[data-redaktor-vaxla],[data-ny-profil],[data-har-inbjudan],[data-stang-profiler],[data-byt-bild],[data-ta-bort-bild],[data-egen-kod],[data-kopiera-kod],[data-dela-kod],[data-ta-bort-inbjudan],[data-byt-logga],[data-aterstall-logga],[data-aterstall-texter],[data-pin-satt],[data-pin-bort],[data-pin-bort-for],[data-ta-bort-profil],[data-pin-avbryt],[data-oppna-om],[data-nperson],[data-nyhetfler],[data-fler-roller]');
+    const t = e.target.closest('[data-folj],[data-person],[data-hperson],[data-histtyp],[data-kom],[data-visa-sparade],[data-fler],[data-allanyheter],[data-oppna-inst],[data-stang-inst],[data-fokus-sok],[data-visa-foljer],[data-personid],[data-histperson],[data-tillbaka],[data-trivia],[data-attse],[data-sett],[data-attse-bort],[data-sett-bort],[data-tipsa],[data-mottagare],[data-skicka-tips],[data-dela-tips],[data-stang-tips],[data-tips-rad],[data-tips-bort],[data-tips-attse],[data-sett-direkt],[data-musik-vis],[data-stang-niva],[data-niva-info],[data-ptyp],[data-helbio],[data-stor],[data-spela],[data-ljud],[data-stang-spelare],[data-oppna-profiler],[data-valj-profil],[data-redaktor-satt],[data-redaktor-vaxla],[data-ny-profil],[data-har-inbjudan],[data-stang-profiler],[data-byt-bild],[data-ta-bort-bild],[data-egen-kod],[data-kopiera-kod],[data-dela-kod],[data-ta-bort-inbjudan],[data-byt-logga],[data-aterstall-logga],[data-aterstall-texter],[data-pin-satt],[data-pin-bort],[data-pin-bort-for],[data-ta-bort-profil],[data-pin-avbryt],[data-oppna-om],[data-nperson],[data-nyhetfler],[data-fler-roller]');
     if (!t) return;
     const d = t.dataset;
     if ('folj' in d) {
@@ -4121,6 +4157,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     else if ('helbio' in d) { st.pdata.heltBio = true; renderPerson(); }
     else if ('nperson' in d) { st.nyhetPerson = d.nperson; st.nyhetAntal = 40; ritaNyheter(); const topp = $('flode-nyheter').getBoundingClientRect().top + window.scrollY - 140; if (window.scrollY > topp) window.scrollTo(0, Math.max(0, topp)); }
     else if ('nyhetfler' in d) { st.nyhetAntal += 40; ritaNyheter(); }
+    else if ('visaSparade' in d) { st.visaSparade = !st.visaSparade; ritaNytt(); ritaUtforska(); styrTrailers(); }
     else if ('kom' in d) { st.kom = d.kom; ritaNytt(); styrTrailers(); }
     else if ('spela' in d) { const el = t.closest('.film'); spelaTrailer(el); el.scrollIntoView({behavior: 'smooth', block: 'nearest'}); }
     else if ('ljud' in d) {
@@ -4588,7 +4625,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
         const avtryck = () => JSON.stringify([attseLista().map(x => x.k + (x.tillagd || '')), settLista().map(x => x.k + (x.sett || ''))]);
         const fore = avtryck();
         spara('zinefox-attse', alla); ritaAttSe(); uppdateraAttseKnappar(); uppdateraProfilNivaer();
-        if (st.data && avtryck() !== fore) ritaNytt(); else uppdateraGenreTips();
+        if (st.data && avtryck() !== fore) { ritaNytt(); ritaUtforska(); } else uppdateraGenreTips();
       }
     } catch (e) { /* listan på enheten duger tills vidare */ }
   }
