@@ -277,13 +277,9 @@ Fliken *Arkivet* har tre flöden i en undermeny, som För dig: *Att se* (det man
 
 **Sök och filtrera i Sett:** när Sett har sex titlar eller fler står samma sorts fält som i Följer överst i listan. Det söker på titel och år medan man skriver, och versaler och accenter spelar ingen roll. Filterikonen till höger öppnar Sortera (Senast sedda, A–Ö, Mitt betyg, Utgivningsår) och Visa bara (Filmer och Serier om listan har båda, Betygsatta, Inte betygsatta, Med recension och Tips från andra när det finns sådana). Inte betygsatta fungerar som en att göra-lista: betygsätter man en titel där försvinner den ur urvalet. En rad som "Inte betygsatta · Mitt betyg · 12 av 80" sammanfattar läget, och Nollställ tömmer både sökningen och valen. Valen sparas per profil på enheten. Markerar man något nytt som sett nollställs sökningen, och den nya raden syns tills man själv söker eller filtrerar.
 
-## Mätaren och nivåer (pausad)
+## Mätaren och nivåer
 
-**Mätaren är pausad sedan december 2026.** Den kändes stressande, och den gjorde Zineast till en tävling där man lägger till filmer för poängens skull, gärna gamla, i stället för att följa dem som gör filmerna. Allt som beskrivs nedan är därför dolt: stjärnan och siffran i toppen, mätaren i Sett, nivån under namnen i profilöversikten, pratbubblan, titlarna och nivåtexterna i meddelandena. Recensionerna och betygen finns kvar som förut.
-
-Koden ligger kvar orörd bakom en enda brytare, `const MATARE = false` överst i skriptet i `docs/index.html`. Sätts den till `true` kommer allt tillbaka som det var. Den senaste versionen med mätaren påslagen är commit `df16dab`. Testerna `niva_test` och `profilniva_test` hoppar över sig själva så länge mätaren är pausad.
-
-En tanke för en eventuell ny version är något som utgår från hur man faktiskt tittar, till exempel betygen på filmerna man ser, snarare än hur många titlar man har samlat.
+Mätaren var pausad en tid i december 2026, eftersom den kändes stressande, men är på igen sedan den 31 december. Allt styrs av en enda brytare, `const MATARE = true` överst i skriptet i `docs/index.html`. Sätts den till `false` döljs stjärnan och siffran i toppen, mätaren i Sett, nivån i profilöversikten, pratbubblan, titlarna och nivåtexterna. Hur den fungerar står under *Så fungerar mätaren* nedan.
 
 ## Betyg
 
@@ -301,7 +297,7 @@ Enheten minns vilken profil koden hör till när koden används. Äldre enheter 
 
 ## Smaktitel i profilöversikten
 
-I stället för en nivå står en kort titel under namnet i profilöversikten, som beskriver smaken i stället för att räkna. Appen tittar på genrerna i det profilen har sett och det den lagt till i Att se, och kombinerar de två som väger tyngst: sci-fi och drama blir *Rymdpoeten*, western och action *Spaghettisheriffen*, kriminal och thriller *Neonnoir-nörden*, skräck och thriller *Giallo-gourmet*. Ligger tvåan långt efter ettan används ettans egen titel, till exempel *Deckarräven* eller *Dammiga stövlar*. Drama väger lättare, och thriller och komedi lite lättare, eftersom nästan allt är drama.
+Bredvid nivån står också en kort titel under namnet i profilöversikten, som beskriver smaken i stället för att räkna. Appen tittar på genrerna i det profilen har sett och det den lagt till i Att se, och kombinerar de två som väger tyngst: sci-fi och drama blir *Rymdpoeten*, western och action *Spaghettisheriffen*, kriminal och thriller *Neonnoir-nörden*, skräck och thriller *Giallo-gourmet*. Ligger tvåan långt efter ettan används ettans egen titel, till exempel *Deckarräven* eller *Dammiga stövlar*. Drama väger lättare, och thriller och komedi lite lättare, eftersom nästan allt är drama.
 
 - Titeln syns bara i profilöversikten, under namnet, i kursiv stil. Under den egna profilen står den större på en rad, under de andra mindre och högst två rader. Titlarna är högst 18 tecken.
 - Det man sett väger fullt och det man vill se väger hälften, eftersom det man faktiskt tittat på säger mest om smaken. En titel som finns i båda listorna räknas bara som sedd.
@@ -310,7 +306,7 @@ I stället för en nivå står en kort titel under namnet i profilöversikten, s
 - Tv-genrer räknas som sina filmsyskon (Action & Adventure som action, Sci-Fi & Fantasy som sci-fi), och nyheter, reality, talkshow och såpa räknas inte.
 - Titlarna finns i `SMAK_EN` (en genre) och `SMAK_PAR` (två genrer) i `docs/index.html` och går lätt att byta eller fylla på.
 
-Så här fungerade den:
+## Så fungerar mätaren
 
 Överst i Sett finns mätaren, en turkos stapel som visar hur långt man kommit mot nästa nivå. Nivåerna räknas från listan Sett, så tar man bort titlar sjunker nivån igen.
 

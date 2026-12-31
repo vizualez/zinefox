@@ -1627,10 +1627,10 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script>
-  // Nivåmätaren är pausad: stjärnan och siffran i toppen, mätaren i Sett, nivåbubblan, titlarna och texterna.
-  // Den kändes stressande och lockade till att samla filmer för poängens skull. All kod ligger kvar, så den går att
-  // slå på igen med true. Senaste versionen med mätaren påslagen är commit df16dab.
-  const MATARE = false;
+  // Nivåmätaren: stjärnan och siffran i toppen, mätaren i Sett, nivåbubblan, titlarna och texterna.
+  // Den var pausad i december 2026 för att den kändes stressande, och slogs på igen den 31 december.
+  // Sätt false för att dölja allt igen.
+  const MATARE = true;
 {
   const BILD = 'https://image.tmdb.org/t/p/';
   const TMDB = 'https://api.themoviedb.org/3';
@@ -5780,7 +5780,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
     const ruta = document.querySelector('#attse .niva-ruta');
     if (ruta) { ruta.classList.add('ut'); setTimeout(() => ruta.remove(), 300); }
     // först belöningen, sedan en stilla fråga om vad man tyckte, inne i raden så att den inte täcker något
-    if (st.recFraga) { const k = st.recFraga; st.recFraga = null; setTimeout(() => oppnaRecPanel(k), 320); }
+    if (st.recFraga) { const k = st.recFraga; st.recFraga = null; setTimeout(() => oppnaRecPanel(k, {visa: true}), 320); }
   }
   // ✓ Sett: knappen blir turkos, kortet lyfts bort, och sedan byter sidan till Sett där titeln lyser upp
   function settMedRorelse(knapp, k) {
@@ -5836,7 +5836,7 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
       if (location.hash !== '#sett') location.hash = '#sett';
       return;
     }
-    st.recFraga = minRec(k) ? null : k;
+    st.recFraga = !minRec(k) || zineTyp(minRec(k)) === 'langtar' ? k : null;
     const fore = settLista().filter(x => x.k !== k).length, n = fore + 1;
     // pratbubblan kommer varje gång, och berättar när man nått en ny nivå
     const upp = nivaFor(n).niva > nivaFor(fore).niva ? nivaFor(n).niva : 0;
