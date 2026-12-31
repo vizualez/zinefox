@@ -125,6 +125,7 @@ body[data-vy=foljer] .rad1{padding-bottom:0}
 .unav-antal{min-width:20px;padding:0 6px;border-radius:999px;background:var(--fin);color:var(--ink);font-size:12px;line-height:20px;text-align:center}
 .unav-antal.nya{background:var(--rav);color:#fff}
 @media (max-width:420px){.undernav a{padding:0 13px;font-size:14px;gap:6px}}
+@media (max-width:350px){.undernav{gap:0}.undernav a{padding:0 9px;font-size:13px;white-space:nowrap}}
 .undernav{position:relative}
 .undernav a{position:relative;z-index:1;transition:color .25s}
 .unav-markor{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;border-radius:999px;background:var(--bg);box-shadow:var(--skugga);transition:transform .38s cubic-bezier(.3,.9,.25,1),width .38s cubic-bezier(.3,.9,.25,1)}
@@ -1389,8 +1390,8 @@ footer{margin:72px 0 24px;padding-top:18px;border-top:1px solid var(--fin);font-
 <main class="sida">
   <section id="v-nytt">
     <div class="intro"><h1>För dig</h1><p class="rapport" id="rapport-nytt">Hämtar flödet…</p><p class="vantar-rad" id="vantar-nytt" role="status" hidden></p></div>
-    <nav class="undernav" aria-label="Filmer eller nyheter">
-      <a href="#nytt" id="u-filmer">Filmer</a>
+    <nav class="undernav" aria-label="Filmer och serier eller nyheter">
+      <a href="#nytt" id="u-filmer">Filmer och serier</a>
       <a href="#nyheter" id="u-nyheter">I nyheterna<span class="unav-antal" id="nyheter-antal" hidden></span></a>
     </nav>
     <div id="flode-filmer"><div id="nytt-hero"></div><div id="nytt"></div></div>
